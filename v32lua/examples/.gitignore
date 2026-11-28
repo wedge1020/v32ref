@@ -1,0 +1,12 @@
+# Files produced by v32lua and the Vircon32 tools.
+# Source art and sound (.png, .wav) and the .csv/.map files are NOT ignored.
+*.asm
+*.xml
+*.vbin
+*.vtex
+*.vsnd
+*.v32
+Make.sh
+Make.bat
+bin/
+obj/
