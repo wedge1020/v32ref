@@ -29,7 +29,7 @@ tutorial are in the series' `examples/` folders, complete and buildable.
 | look up an instruction, a port, a register or a file format | the [assembly language reference](asmref.md) |
 | write games in assembly, and understand the machine from the bottom up | the [v32as series](v32as/README.md) |
 | write games in Lua (or port PICO-8 / TIC-80 carts) | the [v32lua series](v32lua/README.md) |
-| write games in plain C, or build stock-compiler projects with a better C compiler | the [v32cc series](v32cc/README.md) (in progress) |
+| write games in plain C, or build stock-compiler projects with a community drop-in replacement for `compile` | the [v32cc series](v32cc/README.md) (in progress) |
 | write games in C++ (or C), with classes, `virtual` and RAII on a 32-bit word machine | the [v32cxx series](v32cxx/README.md) |
 | optimise, or debug | the v32as series ([debugging](v32as/15-debugging.md), [advanced features](v32as/16-advanced-features.md)) and the debugging chapters of the v32cxx series; guides for v32opt and v32sim are planned, and the v32cc series will have its own |
 

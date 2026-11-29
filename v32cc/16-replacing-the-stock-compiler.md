@@ -251,7 +251,7 @@ game.asm  game.vbin  game.xml  gameOpt.asm  gameOpt.vbin  gameOpt.xml
 </rom-definition>
 ```
 
-A project with textures and sounds gains more: every `<texture>` and `<sound>` entry, with its regions, comes from `#texture` and `#sound` lines ([chapter 4](04-the-build-pipeline.md#the-four-cartridge-hints)), and the asset paths stop living in two places. The build is also better than the one it replaces: `Make.sh` builds the optimized twin `gameOpt.v32` when `v32opt` is installed, assembles with `v32as`, and checks that each tool exists before it starts.
+A project with textures and sounds gains more: every `<texture>` and `<sound>` entry, with its regions, comes from `#texture` and `#sound` lines ([chapter 4](04-the-build-pipeline.md#the-four-cartridge-hints)), and the asset paths stop living in two places. The generated build also does a few things the hand-written script did not: `Make.sh` builds the optimized twin `gameOpt.v32` when `v32opt` is installed, assembles with `v32as`, and checks that each tool exists before it starts.
 
 > [!NOTE]
 > `#title` and the other hints are directives only v32cc knows: the stock compiler stops with `fatal error: unsupported preprocessor directive "title"`. Once you add hints, the source no longer builds with `compile`. That is the real point of no return of a port, and the reason steps 1 and 2 come first.
