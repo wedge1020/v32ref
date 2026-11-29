@@ -31,9 +31,8 @@ Conventions used throughout:
     second slot; `Immediate`  is a constant that  follows the instruction
     word.
 
-This  reference   is  part   of  **v32ref**:   the  [overview](README.md)
-lists  the   tutorial  series  built  on   it  ([v32as](v32as/README.md),
-[v32lua](v32lua/README.md), ...).
+This reference is part of **v32ref**: the [overview](README.md) lists the
+tutorial series built on it ([v32as](v32as/README.md), [v32lua](v32lua/README.md), ...).
 
 [v32lua]: https://github.com/wedge1020/v32lua
 [v32as]: https://github.com/wedge1020/v32as

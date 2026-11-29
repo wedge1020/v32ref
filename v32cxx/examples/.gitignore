@@ -1,0 +1,16 @@
+# Build products of the v32cxx examples (Make.sh / Make.bat regenerate them).
+# The sources (.c, .cpp, .hpp), make_assets.py and the generated assets (.png, .wav, .bin) are kept.
+# Generated C goes to obj/, so *.c is NOT ignored: some examples are written in C.
+*.vbin
+*.vtex
+*.vsnd
+*.v32
+*.xml
+*.debug
+*.sym
+*.d
+*Opt.asm
+Make.sh
+Make.bat
+bin/
+obj/
