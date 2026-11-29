@@ -1,0 +1,5 @@
+# A is held for 7 frames, released, then pressed again and held until the end
+0 connect 0 1
+300 press 0 a
+307 release 0 a
+320 press 0 a

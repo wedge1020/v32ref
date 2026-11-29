@@ -519,8 +519,28 @@ What is new:
 
 - **`#include "input.h"`** brings in the gamepad functions of the stock header. The console has up to four gamepads, and the input port reads **the selected one**: `select_gamepad( 0 )` chooses the first (gamepads are numbered from 0). Selecting each frame is not strictly necessary for one pad, but it is cheap and it keeps the code right when a second player arrives ([chapter 8](08-input.md)).
 - **`gamepad_direction( &dx, &dy )`** writes the D-pad into two variables as -1, 0 or 1: `dx` is -1 for left and 1 for right, `dy` is -1 for up and 1 for down (y grows downwards, like on the screen). It takes **pointers**, so the call passes the *addresses* of `dx` and `dy`: the function writes through them. (Left wins over right and up over down if both are held.) The header also has the raw reads, `gamepad_left()`, `gamepad_right()`, `gamepad_up()`, `gamepad_down()`, `gamepad_button_a()` and friends, and `gamepad_is_connected()`; [chapter 8](08-input.md) covers what they return.
-- **`static int clamp(...)`** is an ordinary C function. `static` is accepted and means what it means in C (the stock compiler does not know it: [chapter 5](05-c-on-vircon32.md)). The numbers 520 and 340 are the screen size minus the size of the text, so the text stops at the edges instead of leaving the screen.
+- **`static int clamp(...)`** is an ordinary C function marked `static`. The stock compiler does not know the keyword (it stops with `identifier "static" has not been declared`), so if you come from it, the note below explains what the keyword does. The numbers 520 and 340 are the screen size minus the size of the text, so the text stops at the edges instead of leaving the screen.
 - The **state** is two local variables, `x` and `y`, which keep their values from frame to frame because the `while` loop never leaves `main`. The frame has the shape all the later chapters build on: *read input, update, clear, draw, `end_frame`*.
+
+> [!NOTE]
+> **What `static` means.** C gives the keyword two jobs, depending on where it appears.
+>
+> - **Before a function or a global variable**, `static` limits the name to the file it is written in. Without it, a function or global is *external*: every `.c` file in the program can see and call it, and two files that both define a `clamp` clash when the program is linked (`error: duplicate definition of 'clamp' (first defined in a.c:1)`). With `static`, each file can have its own private `clamp`, and other files cannot call it by accident. It also tells the compiler that nothing outside this file uses the function, so if this file does not call it either, the link can drop it from the cartridge, and `-Wall` warns about it (`warning: static function 'clamp' is defined but not used [-Wunused-function]`). In a program of one file, like this one, `static` changes nothing in how the program runs; it records the intent "this is a helper for this file", which starts to matter in a [multi-file project](14-multi-file-projects.md).
+> - **Before a local variable inside a function**, `static` changes *how long* the variable lives, not who can see it. An ordinary local is created each time the function is called and lost when it returns. A `static` local is created once, before `main` starts, lives in RAM like a global for the whole run, and keeps its value from one call to the next. Its initializer runs once, not on every call:
+>
+>   ```c
+>   // Returns 1, then 2, then 3, ... on successive calls.
+>   int next_id( void )
+>   {
+>       static int last = 0;    // one copy, set to 0 once, kept between calls
+>       last = last + 1;
+>       return last;
+>   }
+>   ```
+>
+>   This is the tidy way to give one function a counter or a cache without making a global that the rest of the program can change.
+>
+> The stock compiler has neither meaning: every function and global it compiles is visible to the whole program, and a local that must survive between calls has to become a global. [Chapter 5](05-c-on-vircon32.md#enums-switch--static-and-inline) shows `static` and `inline` side by side and what the stock dialect lacks.
 
 To see it do something without a gamepad, script one. This holds Right for the 30 frames from frame 300, then Up for 20 frames, and prints where the first letter is drawn every 8 frames:
 

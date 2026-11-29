@@ -4,7 +4,8 @@
 #   make check      check every relative link and #anchor in the markdown files (needs python3)
 #   make examples   build every v32as, v32cc, v32cxx and v32lua example with its generated Make.sh (needs v32as,
 #                   v32cc, v32c++, v32lua, the official compile/assemble/packrom/png2vircon/wav2vircon on the PATH)
-#   make clean      remove the examples' build products (what make examples and Make.sh write)
+#   make clean      remove the examples' build products (what make examples and Make.sh write) and old
+#                   archives (*.zip, *.patch here, ../v32ref-project-*.zip)
 #   make version    stamp v32ref's own version (VERSION) where it is quoted and report the tool
 #                   versions the documents describe (TOOLVERSIONS); VERSION=YYYYMMDD-status (or V=)
 #                   sets a new v32ref version first:  make version VERSION=20261201-dev
@@ -82,7 +83,7 @@ EXAMPLE_ASM = $(filter-out $(addsuffix /%,$(MAKE_DIRS)),$(shell find v32as/examp
 all: help
 
 help:
-	@sed -n '3,17s/^# \{0,1\}//p' Makefile
+	@sed -n '3,18s/^# \{0,1\}//p' Makefile
 
 check:
 	@$(PYTHON) tools/checklinks.py
@@ -138,6 +139,7 @@ clean:
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) -type f \( -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
 	@find . -name '__pycache__' -type d -prune -exec rm -rf {} +
+	@rm -f *.zip *.patch ../$(PROJ)-project.zip ../$(PROJ)-project-[0-9]*.zip
 
 version:
 	@v='$(VERSION)'; \

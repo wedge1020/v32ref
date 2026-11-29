@@ -1,0 +1,10 @@
+# ports 0 and 1 connected from the start; A pressed on port 2 while it is not connected (ignored);
+# port 2 plugged in; A pressed on ports 1 and 2; port 1 unplugged
+0 connect 0 1
+0 connect 1 1
+270 press 2 a
+280 press 0 start
+290 connect 2 1
+300 press 2 a
+310 press 1 b
+330 connect 1 0

@@ -1,0 +1,7 @@
+# A is pressed on cartridge frame 5 (console frame 255) and let go 4 frames later;
+# Left goes down with it and stays down for the rest of the run
+0 connect 0 1
+255 press 0 a
+255 press 0 left
+259 release 0 a
+268 tap 0 a

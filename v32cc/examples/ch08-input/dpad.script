@@ -1,0 +1,6 @@
+# right for 20 frames, then right and down together for 20 frames
+0 connect 0 1
+270 press 0 right
+290 press 0 down
+310 release 0 right
+310 release 0 down

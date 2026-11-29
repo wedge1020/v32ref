@@ -1,0 +1,7 @@
+# tap DOWN, then hold DOWN for 40 frames (a repeat at 20, 24, 28, ...), then hold RIGHT on LIVES
+0 connect 0 1
+270 tap 0 down
+290 press 0 down
+330 release 0 down
+345 press 0 right
+380 release 0 right
