@@ -8,12 +8,12 @@ what it does, and what it costs), a handful of gotchas where the compiler
 or the hardware surprised somebody, and links to the tutorial chapters
 that teach each area.
 
-It describes v32lua `20261126-dev`, and was checked against the compiler
+It describes v32lua `20261128-dev`, and was checked against the compiler
 source (`src/intrinsics/*.c`, `src/runtime/*.s`) as well as against
 upstream's [doc/API.md](https://github.com/wedge1020/v32lua/blob/main/doc/API.md).
 Where the two disagree, the source wins and the difference is noted in
 [Source versus documentation](#source-versus-documentation). For the
-hardware behind the ports, see the [hardware reference](../../README.md).
+hardware behind the ports, see the [hardware reference](../../asmref.md).
 
 ## Contents
 
@@ -53,7 +53,7 @@ replaces the intrinsic.
 
 **Cost classes.** Each entry says how it compiles, because on a console
 with 250,000 CPU cycles per frame (see
-[how a frame runs](../../README.md#how-a-frame-runs)) that matters:
+[how a frame runs](../../asmref.md#how-a-frame-runs)) that matters:
 
 | Class | Meaning |
 |---|---|
@@ -108,14 +108,14 @@ Everything you can do with the wrapper you can do directly with
 their value is that they pick the cheapest draw command for you and set
 the multiply color and blending consistently. See
 [chapter 7](../07-graphics.md) for the tutorial and
-[GPU](../../README.md#gpu) for the hardware.
+[GPU](../../asmref.md#gpu) for the hardware.
 
 The screen is **640 x 360** pixels, origin at the top left. Each frame
 the GPU may spend 9 screens worth of pixels (2,073,600), and every draw is
 charged its whole size, on screen or not, plus extra for zoom and
 rotation; once the budget is gone the remaining draws of that frame
 silently do nothing (see
-[GPU pixel budget](../../README.md#gpu-pixel-budget)). `ioports.gpu.pixels`
+[GPU pixel budget](../../asmref.md#gpu-pixel-budget)). `ioports.gpu.pixels`
 shows what is left.
 
 ### Defining texture regions
@@ -158,7 +158,7 @@ spr(region, x, y [, scale_x [, scale_y [, angle [, color [, blend]]]]])
 | `region` | required | Region slot (`GPU_SelectedRegion`) of the currently selected texture. |
 | `x`, `y` | required | Screen position of the region's *hotspot* (the top-left corner unless you moved it). |
 | `scale_x`, `scale_y` | `1` | Independent zoom. Negative values mirror. |
-| `angle` | `0` | **Degrees**, clockwise on screen (y points down); converted to radians for `GPU_DrawingAngle`. Upstream API.md says counter-clockwise, but the runtime passes the angle to the GPU unchanged and the hardware rotates clockwise. |
+| `angle` | `0` | **Degrees**, clockwise on screen (y points down); converted to radians for `GPU_DrawingAngle` (so `ioports.gpu.angle` takes radians and `spr()` degrees). |
 | `color` | `0xFFFFFFFF` | Multiply color, a packed `0xAABBGGRR` word. Tints and fades. |
 | `blend` | `"alpha"` | `"alpha"` / `"default"`, `"add"`, `"subtract"` (string **literal**) or the number `0x20` / `0x21` / `0x22`. |
 
@@ -179,7 +179,7 @@ commands:
 | not 1 | not 0 | `DrawRegionRotozoomed` | +40% |
 
 (The surcharges come from the
-[pixel budget rules](../../README.md#gpu-pixel-budget); a zoomed region's
+[pixel budget rules](../../asmref.md#gpu-pixel-budget); a zoomed region's
 size is multiplied by its scale first.) The multiply color and blending
 mode are written on *every* call, because they are persistent GPU state
 that every draw uses; `ioports.gpu.scaleX/Y` and `angle` are only written
@@ -234,7 +234,7 @@ fourth argument is ignored without being evaluated.
 
 Characters are drawn from the BIOS texture (texture -1, region number =
 character code), **10 x 20 pixels** each (see
-[BIOS text](../../README.md#bios-text)), so a 640-pixel line holds 64
+[BIOS text](../../asmref.md#bios-text)), so a 640-pixel line holds 64
 characters. There is no newline handling: draw one `print` per line. The
 routine saves and restores the selected texture and region around the
 draw. **Cost: call**, plus the number-to-text conversion when `value` is
@@ -386,7 +386,7 @@ without any state of its own: `ioports.inp.A == 1` is "pressed this
 frame" (the hardware latches input once per frame, so reads do not change
 mid-frame). `ioports.inp.inputs` collates all eleven ports in one go, handy
 for recording input; it is a held-state snapshot and there is no edge
-version. See [INPUT](../../README.md#input) and
+version. See [INPUT](../../asmref.md#input) and
 [chapter 8](../08-input.md).
 
 ## Keyboard and mouse
@@ -514,7 +514,7 @@ layers too (in their screen units).
 The SPU has **16 channels**. Each plays one sound (a `--#sound` resource)
 at a time, with its own volume, speed, position and loop flag; the SPU
 mixes a frame's worth of audio at the start of each frame. See
-[SPU](../../README.md#spu) and [chapter 9](../09-sound.md).
+[SPU](../../asmref.md#spu) and [chapter 9](../09-sound.md).
 
 v32lua gives you two namespaces on top of the raw ports. `music.*` and
 `sfx.*` are the same machinery with different defaults and different
@@ -654,11 +654,12 @@ An unknown `system.foo()` is a compile error.
 | `seed` | `RNG_CurrentValue` | int, W | Reseeds (the sign bit is dropped; a seed of `0` is ignored). |
 
 The hardware generator is a small linear congruential generator (see
-[RNG](../../README.md#rng)): after reset it produces the same sequence every
+[RNG](../../asmref.md#rng)): after reset it produces the same sequence every
 run until you seed it. Seed from the clock if you want variety, for
 example `ioports.rng.seed = ioports.tim.time`. `math.random()` reads the
-same port (see
-[Source versus documentation](#source-versus-documentation)).
+same port and `math.randomseed()` writes it, so `ioports.rng` and
+`math.random` are one generator: each call of either consumes a value,
+and reseeding through one restarts the sequence for both.
 
 | `ioports.car` / `ioports.mem` | Port | Type | Meaning |
 |---|---|---|---|
@@ -705,10 +706,13 @@ compile time, never a runtime value. All three calls are **call** class.
 * No layers, no collision helpers, no TMX/TSX parsing: declare several
   maps and render in order; "is this a wall" is comparing the tile id.
 
-The file path is resolved **relative to the directory you run the
-compiler from**, not relative to the source file (unlike
-`--#include`, which tries the including file's directory first). Compile
-from the project root, or the build stops with "could not open ...".
+The file path is resolved **relative to the folder of the source file you
+compile** (also for a hint in an included file), like
+texture and sound paths (an absolute path is used as it is), so it does
+not matter which directory you compile from. A map that is not found stops
+the build with `--#tilemap 'M': could not open 'x.csv' (a tilemap path is
+relative to the source file's folder, not to the current directory; tried
+'dir/x.csv')`.
 
 See [chapter 14](../14-tilemaps-and-saves.md).
 
@@ -717,7 +721,7 @@ See [chapter 14](../14-tilemaps-and-saves.md).
 The memory card is a real peripheral: persistent storage mapped at
 `0x30000000` (256K words), separate from RAM and ROM, and written back to
 its file by the emulator at the end of a frame in which it changed (see
-[MEMCARD](../../README.md#memcard)). The
+[MEMCARD](../../asmref.md#memcard)). The
 VM is **word-addressed**, so a position advances one 4-byte word at a
 time, and a string takes one word per character.
 
@@ -857,7 +861,8 @@ Cost and deviations worth knowing:
   sign of `x`.
 * `math.random()` is in [0, 1); `math.random(n)` is an integer in
   [1, n]; `math.random(m, n)` in [m, n]. `math.randomseed(x)` takes one
-  argument; a non-number (a string, `nil`) seeds from the clock. There is
+  argument; a negative number seeds like its absolute value (`-5` like `5`), and a
+  non-number (a string, `nil`) seeds from the clock. There is
   **no** `math.tointeger`, `math.type`, `math.ult`, `math.maxinteger`.
 * `modf` and `frexp` return two values.
 
@@ -875,8 +880,13 @@ Cost and deviations worth knowing:
 | `string.match`, `gmatch` | **Not implemented**: compile error. |
 
 Methods work on string values for `len sub upper lower rep byte find
-reverse gsub`: `s:sub(2, #s)`, `("abc"):upper()`. `s:format(...)` and
-`s:char(...)` compile but evaluate to nothing useful; use the dotted form.
+reverse gsub`: `s:sub(2, #s)`, `("abc"):upper()`. Any other method on a
+string *literal* is a compile error that names the replacement:
+`("%d"):format(x)` gives `string method ':format()' is not supported
+(...); use string.format(fmt, ...) instead of (fmt):format(...)`. On a
+variable the same call (`s:format(x)`) is not diagnosed and stops the
+cartridge at run time (`ATTEMPT TO INDEX A NON-TABLE VALUE`); use the
+dotted form.
 Strings are immutable and hold **one word per character**, so building a
 long string a piece at a time uses quadratic memory. Strings used as table
 keys compare by content. A NUL character is stored as word 256 internally
@@ -919,7 +929,7 @@ A function whose body contains inline assembly gets no `returns=` hint
 for the v32opt optimiser, since the compiler cannot see what the assembly
 does. Mind the [assembler constant rule](#ioportsspu): names such as
 `SPU_Command` are accepted only as `IN`/`OUT` operands. The instruction set is in the
-[hardware reference](../../README.md), and
+[hardware reference](../../asmref.md), and
 [chapter 16](../16-advanced-features.md) has worked examples.
 
 ## Library modules
@@ -1034,7 +1044,11 @@ cartridge settings. Put them at the top (and `--#api` / `--#p8` *before*
 any PICO-8-only syntax, since the lexer needs to know). A command-line
 option with the same name takes precedence over the hint, and a hint over
 the defaults in `inc/config.h`. The build pipeline, the XML and the
-generated scripts are in [chapter 4](../04-build-pipeline.md).
+generated scripts are in [chapter 4](../04-build-pipeline.md). A
+`--#texture`, `--#sound`, `--#tilemap` or `--#include` the compiler cannot
+read (a bare or single-quoted path, an unclosed quote) is an error; a
+malformed `--#title` or `--#rate` and an unknown hint name are warnings
+and the hint is ignored.
 
 | Hint | Argument | Applies | CLI option | Notes |
 |---|---|---|---|---|
@@ -1044,9 +1058,9 @@ generated scripts are in [chapter 4](../04-build-pipeline.md).
 | `--#version` | `"1.2"` | all | none | Cartridge version in the XML. |
 | `--#texture` | `NAME "path.png"` | native | none | Adds a texture; `NAME` becomes a global holding its index (0, 1, ... in source order). Quotes required. PICO-8 reserves texture 0, TIC-80 textures 0-16. |
 | `--#sound` | `NAME "path.wav"` | native | none | Adds a sound; `NAME` holds its index. WAVs must be 44100 Hz 16-bit stereo for `wav2vircon`. |
-| `--#tilemap` | `NAME "path.csv"` | native | none | Embeds a tile map. Path relative to the compiler's working directory. Declaring a name twice is an error. |
+| `--#tilemap` | `NAME "path.csv"` | native | none | Embeds a tile map. Path relative to the source file's folder. Declaring a name twice is an error. |
 | `--#include` | `"file.lua"` | all | none | Textual splice before parsing; search order above. |
-| `--#api` | `"pico8"` or `"tic80"` | all | `--api` | The hint cannot say `vircon32` (the option can). |
+| `--#api` | `"pico8"`, `"tic80"` or `"vircon32"` | all | `--api` | Same values as the option (`native` and `v32` also mean the native API). |
 | `--#p8` | `"cart.p8"` | PICO-8 | none | Take sprites, flags, map and sound from a `.p8`; implies `--#api "pico8"`. |
 | `--#rate` | `11025`, `22050`, `44100` | PICO-8, TIC-80 | `--rate` | Sample rate of synthesised sound. `--#p8rate` is the old name. |
 | `--#bezel` | `off`, `on` or `"art.png"` | PICO-8 | `--bezel`, `--no-bezel` | Side panels. |
@@ -1073,16 +1087,28 @@ Command-line only (no hint): `-o`, `-b` (BIOS build, native API only),
 | `pcall`, `error`, `assert`, `select`, `next`, `unpack`, `exit`, `collectgarbage`, `load`, `dofile`, `require` | `Undeclared function` compile error. | Return error codes; `table.unpack`; `system.halt()`; `--#include` |
 | `string.match`, `string.gmatch`, other unknown `string.*`, `math.*` | Compile error ("Unknown string method" / "Unknown math function"). | `string.find` / `string.sub` loops |
 | metamethods `__add`, `__eq`, `__lt`, `__concat`, `__unm` | Silently ignored. | Named methods |
-| `os.*`, `io.*`, `coroutine.*`, `debug.*` | **Compile without any error**, but they read from a global table that does not exist; the call fails at run time. | `system.*`, `print`; restructure as state machines |
+| `os.*`, `io.*`, `coroutine.*`, `debug.*`, `utf8.*`, `package.*` | Compile error naming the replacement (a program that defines its own global of that name is not affected). | `system.*`, `print`, `memcard.*`; restructure as state machines |
 | Garbage collection | None by default. | Reuse tables, or [arenas](#arenas) |
 | Integers | Every number is float32; integers above 2^24 are inexact. | Split large values |
 
+The compiler reports reads of `os`, `io`, `coroutine`, `debug`, `utf8` and
+`package` (the last three since `20261128-dev`), including a bare `if os then`,
+unless the program defines that name itself:
+
+```text
+[Semantic Error] on line 3: 'os.time' is not supported: v32lua has no 'os' library (there is no operating system on the console: for the clock use system.time() / system.date() or ioports.tim.*, for the frame count system.frames()). A program that defines its own 'os' table is not affected
+```
+
+```text
+[Semantic Error] on line 3: 'debug.traceback' is not supported: v32lua has no 'debug' library (for tracebacks and breakpoints use the v32sim debugger, for arena escapes build with --gc-check, to show a value use print(x, y, value)). A program that defines its own 'debug' table is not affected
+```
+
 > [!WARNING]
-> The silent cases are the dangerous ones. Any dotted call the compiler
-> does not recognise (`os.time()`, `foo.bar()`) becomes an ordinary table
-> lookup on a global. In the *native* API the compiler does check
-> `system.*`, `string.*`, `math.*` and `ioports.*` and reports unknown
-> names, but a wrong prefix passes unnoticed.
+> The silent cases are the dangerous ones. Any other dotted call the
+> compiler does not recognise (`foo.bar()`, a misspelt `sytem.wait()`) becomes
+> an ordinary table lookup on a global. In the *native* API the compiler
+> does check `system.*`, `string.*`, `math.*` and `ioports.*` and reports
+> unknown names, but a wrong prefix passes unnoticed.
 
 **Under `--#api "pico8"` or `"tic80"`** `ioports.*`, `system.*`, `arena.*`,
 `kbd.*` and `mouse()` still work, but the rest of this document does not:
@@ -1098,22 +1124,11 @@ Differences found while writing this reference. The source of truth is
 the compiler; these are places where an upstream document or a comment in
 the tree says something else.
 
-* **`math.random` and the hardware RNG share state.** upstream's API.md
-  says `math.random()` is a software generator that shares nothing with
-  `ioports.rng`. In the source, `__builtin_random` reads
-  `RNG_CurrentValue` and `math.randomseed` writes it, so they are the same
-  generator.
 * **`tonumber(s, base)` exists.** A comment in the intrinsic source says
   there is no base argument; the code below it implements one.
 * **`exit()` in native mode.** `lib/misc.lua` says a bare `exit()` compiles
   to `HLT`. In native mode `exit` is undeclared (only the TIC-80 layer has
   it, with different, deferred semantics).
-* **`lib/time.lua` header** says the language has no bitwise operators;
-  it does now.
-* **Unknown dotted calls** (`os.time()`) compile silently; the docs only
-  say "not available".
-* **`--#tilemap` paths** are resolved against the working directory, which
-  the documentation does not say.
 * **`print` with extra arguments** ignores the extras without evaluating
   them.
 
@@ -1123,8 +1138,8 @@ the tree says something else.
 declares a texture, two sounds and a tile map, builds three regions,
 renders the map, moves and rotates a sprite with the gamepad, plays an
 effect, draws a translucent HUD and saves to the memory card. Regenerate
-its placeholder assets with `python3 make_assets.py`, then compile **from
-that directory** (the tile map path is relative to it):
+its placeholder assets with `python3 make_assets.py`, then compile (from
+any directory: the tile map path is relative to the source file):
 
 ```sh
 cd examples/api-tour

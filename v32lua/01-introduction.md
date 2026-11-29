@@ -23,9 +23,9 @@ built  as   a  product,   defined  by   a  specification   instead,  with
 emulators  that  implement  it.  Because the  machine  is  small,  simple
 and  completely   specified,  you  can   understand  all  of   it,  which
 is  a  large  part  of  the   appeal.  The  full  hardware  reference  is
-in   this   repository's   [README](../README.md);   the   numbers   that
+in   this   repository's   [assembly   reference](../asmref.md);   the   numbers   that
 matter  for   game  programming   are  these   (see  its   [System  Quick
-Reference](../README.md#system-quick-reference)):
+Reference](../asmref.md#system-quick-reference)):
 
 | | |
 |---|---|
@@ -55,14 +55,14 @@ ports*, and  it is responsible  for keeping time:  if it takes  more than
 **The frame is the  unit of time.** A game is a loop.  Each pass does the
 game's work, draws, and then executes the `WAIT` instruction, which stops
 the CPU  until the  next frame begins.  The hardware  reference describes
-this  precisely  in  [How a  frame  runs](../README.md#how-a-frame-runs);
+this  precisely  in  [How a  frame  runs](../asmref.md#how-a-frame-runs);
 chapter [6](06-game-loop-and-timing.md) of this series covers it from the
 programmer's side.
 
 A  Vircon32  program  is  shipped  as  a  **cartridge**,  a  `.v32`  file
 that  holds  the  compiled  program,   the  textures  (`.vtex`)  and  the
 sounds  (`.vsnd`).   The  file  format   is  described  in   [Packed  V32
-ROM](../README.md#packed-v32-rom).
+ROM](../asmref.md#packed-v32-rom).
 
 ## What v32lua is
 
@@ -74,7 +74,7 @@ into a cartridge.
 It was written to  sit beside the official C compiler, not  on top of it.
 In the  official toolchain you  pick a language, C  or Lua, and  from the
 assembly stage onward  the build is the  same either way. At  the time of
-writing (v32lua  `20261126-dev`) it is  a work in progress:  the language
+writing (v32lua  `20261128-dev`) it is  a work in progress:  the language
 subset  is large,  but not  complete (chapter  [5](05-lua-on-vircon32.md)
 lists what is missing).
 
@@ -221,10 +221,11 @@ Step by step:
    `gameOpt.v32`. This is why the compiler always writes the twin XML.
 
 The       official      tools       are       described      in       the
-[Toolchain](../README.md#toolchain)  section of  the hardware  reference.
+[Toolchain](../asmref.md#toolchain)  section of  the hardware  reference.
 Chapter [2](02-installing.md) shows how to get each one.
 
-> [!NOTE] You rarely run these steps  by hand. `Make.sh` does it all, and
+> [!NOTE]
+> You rarely run these steps  by hand. `Make.sh` does it all, and
 > chapter [4](04-build-pipeline.md) explains how  to take over the script
 > or replace it with a Makefile.
 

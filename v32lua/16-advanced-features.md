@@ -8,7 +8,7 @@ override options, the planned C interop, performance habits grounded in
 what the compiler actually generates, how values are represented, and the
 limits you should know about.
 
-It describes v32lua `20261126-dev`. Several of these areas move quickly;
+It describes v32lua `20261128-dev`. Several of these areas move quickly;
 where behaviour is plausibly in flux the text says "at the time of
 writing".
 
@@ -176,11 +176,11 @@ language cannot reach (above), an instruction with no Lua spelling, and
 experiments while learning the machine.
 
 The assembly language itself, the instruction set and the calling
-convention are in the [hardware reference](../README.md): see the
-[instruction categories](../README.md#vircon32-instruction-set-category-overview),
-the [detailed view](../README.md#vircon32-instruction-set-detailed-view),
-the [registers](../README.md#vircon32-registers) and the
-[calling convention](../README.md#calling-convention). The v32lua
+convention are in the [assembly reference](../asmref.md): see the
+[instruction categories](../asmref.md#vircon32-instruction-set-category-overview),
+the [detailed view](../asmref.md#vircon32-instruction-set-detailed-view),
+the [registers](../asmref.md#vircon32-registers) and the
+[calling convention](../asmref.md#calling-convention). The v32lua
 specifics (what the generated code expects: values in `R0`, extra
 return values in `R2`/`R3`, `RET_COUNT`, `MV_BUF`) are in
 [`doc/DEBUGGING.md`](https://github.com/wedge1020/v32lua/blob/main/doc/DEBUGGING.md).
@@ -216,7 +216,7 @@ When the runtime hits an error it clears the screen to dark red, prints
 
 Errors that the **CPU** raises itself (a bad memory access, an
 integer or float division by zero, and so on; see the
-[error table](../README.md#cpu-error-codes)) are reported by the BIOS's
+[error table](../asmref.md#cpu-error-codes)) are reported by the BIOS's
 own system-fault screen, not by v32lua. v32lua avoids most of them: for
 example `x / 0` gives a large finite number instead of faulting.
 
@@ -247,7 +247,8 @@ writes the assembly **and** `obj/game.asm.debug`, a map from assembly
 lines to Lua file, line and function (`asmfile,asmline,luafile,lualine,function`).
 Assemble with the assembler's `-g` (`assemble -g program obj/game.asm`,
 which is what the generated `Make.sh` runs when you built with `-g`; or
-`v32as -g`), which produces `obj/game.vbin.debug`. `v32sim` looks for
+`v32as -g obj/game.asm -o obj/game.vbin`), which produces
+`obj/game.vbin.debug` (and, with `v32as`, `obj/game.vbin.vars`). `v32sim` looks for
 that file beside the cartridge (and in `obj/`, `../obj/` and
 `--debug-dir`) and gives you **source-level** debugging.
 
@@ -259,7 +260,7 @@ flowchart LR
     C --> S["v32sim -L src --source game.v32"]
 ```
 
-[v32sim](https://github.com/g7n-org/v32sim) is a text-based debugger and
+[v32sim](https://github.com/wedge1020/v32sim) is a text-based debugger and
 simulator for the whole console: it single-steps the CPU, shows registers,
 memory and I/O ports, sets breakpoints and watchpoints, profiles, and
 renders the screen to a PNG (`screenshot`). It has no window and plays no
@@ -281,12 +282,53 @@ v32sim -L src --source bin/game.v32        # source lines shown at each stop
 | `--heap=obj/game.asm` | the heap watch described in [Chapter 13](13-memory-and-arenas.md#measuring-the-heap) |
 | `-M card.memc` | a memory card file, for testing saves ([Chapter 14](14-tilemaps-and-saves.md#testing-saves)) |
 
-The exact command and option syntax is in the
-[v32sim README](https://github.com/g7n-org/v32sim) (and `man v32sim`);
-it has been changing quickly, so check it for your version. `locals`
-needs the `.vbin.vars` file that `assemble -g` / `v32as -g` writes from
-the `;@var` and `;@scope` lines `v32lua -g` emits; a local the optimizer
-moved to a register is shown from there, or as `<optimized out>`.
+A real session, on `examples/ch06-game-loop/dodge.lua` built with
+`v32lua -g`, assembled with `v32as -g` and packed (typed at the
+`v32sim>` prompt, here piped in; `v32sim -B StandardBios.v32 -L src
+--source bin/dodge.v32`):
+
+```text
+v32sim> break dodge.lua:60
+[break] 0x20000360 (dodge.lua:60 in update_title)
+v32sim> continue
+[breakpoint] triggered on 0x20000360 (dodge.lua:60 in update_title)
+  LUA dodge.lua:60:     if btnp(4) or btnp(5) then start_game() end
+v32sim> bt
+#0  update_title (dodge.lua:60)
+#1  game_loop (dodge.lua:112)  [0x20000BC2]
+#2  ?? [0x20000022]
+#3  ?? [0x10000008]
+v32sim> list
+     56	    end
+     57	end
+     58	
+     59	local function update_title()
+=>   60	    if btnp(4) or btnp(5) then start_game() end
+     61	end
+v32sim> locals
+SW = 640.0000    (lua, @0x0000007B, global)
+SH = 360.0000    (lua, @0x0000007C, global)
+...
+```
+
+(The commands are typed at the prompt; the line numbers are those of the
+example.) `break`, `bt` and `list` work from the `.vbin.debug` file alone,
+which the official `assemble -g program` writes. `locals` needs the
+`.vbin.vars` file, which only **`v32as -g`** writes (from the `;@var` and
+`;@scope` lines `v32lua -g` emits): with the official `assemble` it
+answers `No locals.`, and with a cartridge that has no vars file at all it
+says `no local variable information is loaded`. A local the optimizer
+moved to a register is shown from there, or as `<optimized out>`. The
+exact command and option syntax is in the
+[v32sim README](https://github.com/wedge1020/v32sim) (and `man v32sim`);
+it has been changing quickly, so check it for your version. A command
+file (`-C FILE`) does the same as piping the commands in, `continue` and
+`run N` included, since v32sim `20261128-dev`: with the commands `break
+dodge.lua:60`, `continue`, `bt` and `quit` in `t.cmd`, `v32sim -B StandardBios.v32
+-L src --fast -q --source -C t.cmd bin/dodge.v32 </dev/null` stopped at the
+breakpoint and printed the same backtrace as above. (Older versions ran the
+whole file again from the top at the first `continue`, so the breakpoint
+was never reached; if you must use one of them, pipe the commands in.)
 
 > [!TIP]
 > Debug the **unoptimized** build. After `v32opt -O2` and above, locals
@@ -377,7 +419,16 @@ once):
 * the program defines a parameterless `function error_handler()`, which
   the console runs when the CPU raises a hardware error, in addition to
   `main()` (or `game_loop()`);
-* exactly **one** `--#texture` and **at most one** `--#sound`;
+* exactly **one** `--#texture` and exactly **one** `--#sound`: the
+  official `packrom` refuses a BIOS ROM definition with any other count,
+  and since `20261128-dev` the compiler checks it too, at compile time:
+
+  ```text
+  Compiler Error: -b (BIOS) requires exactly one --#sound (found 0); packrom refuses a BIOS with no sound or with more than one
+  ```
+
+  (the same message for `--#texture`; older versions accepted a BIOS with
+  no sound and left the failure to `packrom`);
 * the native vircon32 API (not `pico8` or `tic80`).
 
 The output begins with the hardware error vector (`CALL
@@ -389,11 +440,12 @@ offsets inside NaN boxes are the same). The generated XML gets
 both `v32lua` and `assemble`.
 
 [`examples/ch16-advanced/bios_demo.lua`](examples/ch16-advanced/bios_demo.lua)
-is a minimal program that satisfies the rules and compiles with `-b`
-(its one texture is a 16 x 16 placeholder made by `make_assets.py`).
+is a minimal program that satisfies the rules and builds with `-b`
+(its one texture is a 16 x 16 placeholder and its one sound a tenth of a
+second of silence, both made by `make_assets.py`).
 This is mainly useful for people experimenting with the console's
 firmware; ordinary games never need it. (See the memory map for the BIOS
-page in the [hardware reference](../README.md#vircon32-memory-map).)
+page in the [hardware reference](../asmref.md#vircon32-memory-map).)
 
 ## `--skip-fn` and `--hook-fn`
 
@@ -490,7 +542,7 @@ The arena marks are plain numbers and do not cross the boundary.
 These are grounded in the code the compiler generates today (at the time
 of writing), not in folklore. Use `system.cycles()` to measure; the budget
 is **250,000 cycles per frame** (see the
-[hardware notes](../README.md#pitfalls-and-hardware-details)).
+[hardware notes](../asmref.md#pitfalls-and-hardware-details)).
 
 **Call named global functions directly.** A call to a global function
 the compiler knows by name becomes a direct `CALL __function_NAME` with
@@ -657,7 +709,8 @@ writing. These are known, deliberate gaps, not bugs:
 
 * **Errors and protected calls:** no `pcall`, `error` or `assert`.
 * **Strings:** no `string.match` or `gmatch`; `string.format` cannot be
-  used as a method (`("%d"):format(x)`: use `string.format(...)`).
+  used as a method (`("%d"):format(x)` is a compile error: use
+  `string.format(...)`).
 * **Metatables:** `__index`, `__newindex`, `__call`, `__tostring`,
   `__len`, `__metatable` work; the arithmetic, comparison and
   concatenation events (`__add`, `__eq`, `__lt`, `__concat`, `__unm`, ...)

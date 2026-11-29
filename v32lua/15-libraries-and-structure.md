@@ -124,10 +124,10 @@ A few warnings that apply to the whole folder:
   `sleep`) are common words. If you also define your own function with
   one of these names, whichever is defined last wins, and v32lua does not
   warn you.
-* Some of the header comments are older than the compiler: they say
-  v32lua has "no bitwise operators", which is no longer true (the
-  compiler has `& | ~ << >>`; see the project README). The code in the
-  files is unaffected.
+* The header comments of `lib/time.lua` used to say that v32lua has "no
+  bitwise operators", which was never true of the compiler (it has
+  `& | ~ << >>`); 20261128-dev corrected the comment. The code in the
+  files was unaffected.
 * All seven files compile together without error (checked at the time of
   writing), but every function you include is compiled in. Include only
   what you use.
@@ -164,9 +164,13 @@ The conventions that make this comfortable:
    `setmetatable({}, {__index = Entity})`) are order-sensitive.
 4. **One responsibility per file.** The compiler does not care, but
    `git diff` and your future self do.
-5. **Build from the project folder** so relative paths (including
-   `--#tilemap`, which is relative to the compiler's working directory)
-   resolve the same way every time. A `Makefile` that lists the sources as
+5. **Write `--#tilemap` paths from the main file's folder.** The path is
+   relative to the source file you pass to `v32lua`, **also in a hint
+   inside an included file**: a `--#tilemap M "x.csv"` in `sub/inc.lua`
+   looks for `x.csv` beside the main file, not beside `inc.lua` (checked:
+   with the main file in `/tmp/t/inc/` the error says `tried
+   '/tmp/t/inc/x.csv'`). Which directory you compile from does not
+   matter. A `Makefile` that lists the sources as
    dependencies, as the demo's does, rebuilds when any file changes. See
    [Chapter 4](04-build-pipeline.md).
 
@@ -591,6 +595,12 @@ order:
 --#include "src/gameplay.lua"
 --#include "src/screens.lua"
 ```
+
+A detail from the demo's constants file: `FONT_CHAR_WIDTH` is **10**, the
+width of the BIOS font's 10 x 20 characters, which is how far `print()`
+advances per character. Through 20261126-dev it was 8, so centered and
+right-aligned text was placed too far left; 20261128-dev corrected it. Any
+code that lays text out by hand should use 10.
 
 Things worth copying:
 

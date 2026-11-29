@@ -8,7 +8,7 @@ default allocator does, and how the opt-in **arena** mode (`--gc arena`)
 lets you free whole groups of objects in a few instructions. It ends with
 the habits that keep a game's heap flat.
 
-It describes v32lua `20261126-dev`. Heap management is an area that
+It describes v32lua `20261128-dev`. Heap management is an area that
 changes between versions, so the exact word counts below are "at the
 time of writing"; the rules are stable.
 
@@ -34,7 +34,7 @@ time of writing"; the rules are stable.
 
 The Vircon32 has 4,194,304 words of RAM (4M words, 16 MB), addressed from
 `0x00000000` to `0x003FFFFF` (see the
-[memory map](../README.md#vircon32-memory-map)). The unit is the *word*:
+[memory map](../asmref.md#vircon32-memory-map)). The unit is the *word*:
 32 bits, and exactly the size of one Lua value in v32lua (see
 [NaN-boxing](16-advanced-features.md#nan-boxing-in-moderate-detail)).
 Everything below counts in words, not bytes.
@@ -730,29 +730,70 @@ ARENA ERROR: A VALUE MADE IN THE OPEN ARENA
 WAS STORED IN SOMETHING OLDER (--gc-check)
 VALUE AT WORD:              <address of the value>
 STORED INTO (0 = GLOBAL):   <address of the container, 0 for a global>
-ARENA STARTS AT WORD:       <heap address where the innermost arena begins>
+ARENA STARTS AT WORD:       <heap address where the arena the value belongs to begins>
 ```
 
-The condition checked: an arena is open; the value is a heap object whose
-address is at or above the innermost arena's start; and the container is
-below it (a global always counts as older). Values from *outer* arenas
-pass, as do numbers, booleans, `nil`, string literals and plain
-functions.
+**Exactly when it fires.** The check is made **at run time, when the
+store executes**, by a small routine (`__arena_check_store` /
+`__arena_check_global` in `arena.s`) called before each checked store. It
+panics only when **all** of these hold:
 
-**What it checks:**
+1. an arena is open (`arena.mark()` has been called and not released);
+2. the **value** being stored is a heap object whose address is at or
+   above the start of an open arena, that is, it was allocated after one
+   of the `arena.mark()` calls that are still open (the check scans every
+   open arena, the innermost and the outer ones; before `20261128-dev` it
+   looked at the innermost only). The heap objects are tables,
+   strings made at run time (a RAM string) and closures. Numbers,
+   booleans, `nil`, string literals (they live in ROM) and plain
+   functions (a function with no captured variables) are never objects
+   and always pass;
+3. the **container** is below the start of the arena the value belongs to
+   (or is a global, which always counts as older): a global, an upvalue
+   cell, or a table whose *header* was allocated before that arena's mark.
 
-* stores into globals,
+A store whose container is itself made in the same arena (or in a more
+inner one) passes, since the container goes away no later than the value.
+Both of these are checked below: a value from the inner arena stored into
+a table made in the outer arena fires, and so does a value from an *outer*
+arena stored into a global while an inner arena is open (it would dangle
+when the outer one is released). Before `20261128-dev` the second one
+passed without a word, because only the innermost arena was looked at.
+
+**What it checks** (each of these calls the check before it writes):
+
+* stores into globals (the *value* is checked; storing `nil` or a number
+  into a global is always fine),
 * writes to upvalues (captured locals),
 * every table store: `t[k] = v`, `t.k = v`, constructors, `rawset`,
-  `table.insert`, PICO-8's `add()`; both the value and the key,
-* `setmetatable`.
+  `table.insert`, PICO-8's `add()`; both the value **and the key**
+  (`T[k] = 1` with an arena string `k` fires),
+* `setmetatable` (the metatable).
 
 **What it does not check:**
 
-* locals of an *outer function* (an arena value returned or passed into a
-  caller's local slot),
+* ordinary locals: a store into a local variable is never checked, so an
+  arena value returned from a function, or passed into a caller's local,
+  is not seen (it is the program's job to stop using it after the
+  release);
 * arena values handed to C through the FFI (planned: a `retains` mark),
 * anything written with inline assembly.
+
+Fifteen small programs were compiled with `--gc arena --gc-check` and run
+in v32sim to confirm the list. The ones that stopped on the red screen:
+an arena string stored into a global; an arena closure stored into a
+global; an arena string stored through an upvalue; an arena table stored
+into a table created before the mark (`T.x = {}`); an arena string used as
+a **key** in an older table; `table.insert(T, {})` into an older table;
+`setmetatable(T, {})` with a metatable made in the arena; an arena
+string put in a table made in an *outer* arena while an inner one is open;
+and a table of an *outer* arena stored into a global while an inner arena is
+open (the one that stopped silently before `20261128-dev`).
+The ones that ran without a stop: a number, `nil`, a string literal or a
+captured-nothing function stored into an older table or a global; a store
+with no arena open; a store after the `arena.release`; a value stored into
+a table made inside the same arena; and an arena string returned from a
+function into a local of its caller.
 
 Use it like this: compile your normal build, then a development build
 with `--gc arena --gc-check`, and play it through. A violation stops at
@@ -773,8 +814,8 @@ with the screen above. Without `--gc-check`, the same cart runs and
 prints whatever happens to be in the freed words.
 
 > [!IMPORTANT]
-> `--gc-check` is strict by design: it flags a value made in the
-> innermost open arena that is stored in a global *even if you clear the
+> `--gc-check` is strict by design: it flags a value made in an
+> open arena that is stored in a global *even if you clear the
 > global again before the release*. That is why the level pattern above
 > keeps its data in locals instead of a global `enemies` that gets
 > `nil`-ed out before the release: that version would trip the check at
@@ -797,9 +838,17 @@ heap top in a limited way, by reading RAM word 0 with inline assembly
 the heap of a v32lua cart while it runs:
 
 ```sh
-v32sim --heap=obj/game.asm obj/game.v32       # interactive/with prompt
-v32orun --heap -a obj/game.asm bin/game.vbin  # headless
+v32sim --heap=obj/game.asm bin/game.v32                  # stops at its prompt
+v32sim -r -q --fast --max-frames=420 --heap=obj/game.asm bin/game.v32   # unattended
+v32orun --heap -a obj/game.asm obj/game.vbin             # headless, no BIOS
 ```
+
+(`-r` runs without stopping, `-q` is quiet, `--max-frames` ends the run; all
+three forms were run on the scroller's cartridge. `--heap` with no `=FILE`
+also worked here, finding `obj/scroller.asm` from `bin/scroller.v32`. The
+frame numbers differ: `v32sim` counts the BIOS's frames too, so the first
+frame of the cartridge is about F250 with StandardBios, while `v32orun`
+starts at F0.)
 
 It prints one line at the end of every frame and a summary when the run
 ends:
@@ -809,6 +858,13 @@ HEAP F263 ptr=0x00000389 used=780 peak=790 free=56 blocks=3
 HEAP F263 ptr=0x0000010E used=122 peak=122 free=0 blocks=0 floor=0x00000101 pin=0x00000000 depth=2 stack=0x000000F4,0x00000101
 HEAP PEAK used=790 ptr=0x... frame=263
 HEAP END ptr=0x... used=780 peak=790 free=56 blocks=3 frame=263
+```
+
+Real output of the scroller (`examples/scroller`, no input) at the end of a
+420-frame run:
+
+```text
+HEAP END ptr=0x0000031F used=531 peak=531 free=73 blocks=11 frame=420 floor=0x00000000 pin=0x00000000 depth=0 stack=-
 ```
 
 * `used` is the heap top minus `HEAP_START`; `free` and `blocks` total

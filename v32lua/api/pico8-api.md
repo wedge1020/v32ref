@@ -10,12 +10,12 @@ every supported function does on this hardware, what it costs, and what
 is missing, and ends with how to write *new* PICO-8-style programs for the
 console.
 
-It describes v32lua `20261126-dev`, checked against the compiler source
+It describes v32lua `20261128-dev`, checked against the compiler source
 (`src/intrinsics/pico8*.c`, `src/pico8_*.c`, `src/runtime/pico8.s`,
 `src/generator.c`) and upstream's
 [doc/PICO8.md](https://github.com/wedge1020/v32lua/blob/main/doc/PICO8.md).
 The native API is in [native-api.md](native-api.md); the hardware in the
-[reference](../../README.md).
+[reference](../../asmref.md).
 
 ## Contents
 

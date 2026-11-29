@@ -12,7 +12,7 @@ the `music`/`sfx` API and its channel conventions, looping and loop
 points, volume and pitch, and the raw port interface including the write
 order rules that make it easy to get wrong.
 
-This document describes v32lua `20261126-dev`.
+This document describes v32lua `20261128-dev`.
 
 ## Contents
 
@@ -30,7 +30,7 @@ This document describes v32lua `20261126-dev`.
 
 ## The SPU model
 
-(Hardware details: [SPU](../README.md#spu) in the reference.)
+(Hardware details: [SPU](../asmref.md#spu) in the reference.)
 
 * **Sounds** are the assets: up to 1024 per cartridge, each a sequence of
   **samples** (16-bit, stereo, 44,100 samples per second). Sounds live in

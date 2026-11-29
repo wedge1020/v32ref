@@ -7,7 +7,7 @@ scripts (`Make.sh` and `Make.bat`) and when they are rewritten, project
 layouts, writing your own Makefile, and how command-line options, hints
 and defaults combine.
 
-Everything here describes v32lua `20261126-dev`. Details such as
+Everything here describes v32lua `20261128-dev`. Details such as
 default values may change; `v32lua --help` and the project's
 [USAGE.md](https://github.com/wedge1020/v32lua/blob/main/doc/USAGE.md)
 are the final word for the version you have.
@@ -88,7 +88,7 @@ status 1. Option values can be given as `--opt value` or `--opt=value`.
 
 | Option | Effect |
 |---|---|
-| `-o FILE` | The assembly output file. Default: the input name with the extension replaced by `.asm`, beside the input. The **folder must already exist**: the compiler does not create it |
+| `-o FILE` | The assembly output file. Default: the input name with the extension replaced by `.asm`, beside the input. A missing folder is created: `-o obj/game.asm` makes `obj/` (and any folders above it) if it is not there |
 | `-v`, `--verbose` | Show the compiler's five stages, the cart titles, and every file it saves |
 | `-w` | Suppress all warnings |
 | `-g` | Also write `FILE.debug` (for example `game.asm.debug`): a map from assembly lines to Lua lines, plus `;@src` markers in the assembly. Used with `v32as` and `v32sim` (chapter [16](16-advanced-features.md)) |
@@ -144,11 +144,28 @@ no effect at run time.
   `<texture>` and `<sound>` lines in the XML.
 - Resource names (`ship` in `--#texture ship "..."`) become names you
   can use in code, holding the resource's number.
-- An unknown hint, or one whose arguments do not match what it expects,
-  is **silently ignored**: no error, no warning. A misspelled hint, or a
-  `--#texture` whose path is missing its quotes, simply does nothing,
-  and the first sign is usually an empty `<textures />` in the XML. Check
-  the XML (or run with `-v`) whenever a resource seems missing.
+- **A hint the compiler cannot read is reported**, not ignored. For the
+  four hints that name a file (`--#texture`, `--#sound`, `--#tilemap`,
+  `--#include`) it is an **error** and the compile stops:
+
+  ```text
+  [Semantic Error] on line 1: --#texture: cannot read the hint '--#texture bg x.png'; expected --#texture NAME "path" (a name, then the path in double quotes; single quotes and bare paths are not accepted)
+  ```
+
+  A `--#title` without quoted text, a hint with no value at all, and a
+  hint name the compiler does not know are **warnings**: the hint is
+  ignored and the compile goes on.
+
+  ```text
+  [Semantic Warning] on line 1: --#title: expected the text in double quotes, e.g. --#title "My Game"; hint ignored (got '--#title Foo')
+  [Semantic Warning] on line 2: --#rate: missing value; hint ignored
+  [Semantic Warning] on line 3: unknown hint '--#foo' ignored (known hints: api, p8, title, titleopt, version, texture, sound, tilemap, include, rate, bezel, keyboard, mouse, gc, gc-check, fast-circles, skip-fn, hook-fn, bdr-step, allow-float-as-clearcolor, no-diff-opt-title); to write a plain comment, put a space after the dashes: -- #...
+  ```
+
+  (The warnings are shortened here: each also prints the source line.)
+  A comment that merely starts with `--#` therefore draws a warning;
+  write `-- #` (a space after the dashes) for an ordinary comment. A
+  `--###` banner line is not reported.
 - A hint on the command line (`--title`, `--api`, ...) wins over the same
   hint in the source ([precedence](#precedence-options-hints-and-defaults)).
 
@@ -167,9 +184,9 @@ no effect at run time.
 
 | Hint | What it does | Notes |
 |---|---|---|
-| `--#texture NAME "path/image.png"` | Adds texture number N (0, 1, 2, ...). `NAME` holds N. | A cartridge can hold up to 256 textures. The XML names the converted `.vtex` |
+| `--#texture NAME "path/image.png"` | Adds texture number N (0, 1, 2, ...). `NAME` holds N. | A cartridge can hold up to 256 textures. The XML names the converted `.vtex`. The path is in **double quotes**; a bare or single-quoted path is an error |
 | `--#sound NAME "path/sound.wav"` | Adds sound number N. `NAME` holds N. | The XML names the converted `.vsnd`. WAV files must be 44100 Hz, 16-bit, stereo for `wav2vircon` |
-| `--#tilemap NAME "path/map.csv"` | Reads a CSV tile map at compile time and embeds it in the ROM. `NAME` is used only with `tilemap.*`. | Not a Vircon32 file type: the data is inside the program. Chapter [14](14-tilemaps-and-saves.md) |
+| `--#tilemap NAME "path/map.csv"` | Reads a CSV tile map at compile time and embeds it in the ROM. `NAME` is used only with `tilemap.*`. | Not a Vircon32 file type: the data is inside the program. The path is relative to the source file's folder. Chapter [14](14-tilemaps-and-saves.md) |
 | `--#include "file.lua"` | Pastes the file into your program here, before parsing. | The only way to split a program across files. Chapter [15](15-libraries-and-structure.md) |
 
 `--#include` accepts single or double quotes, may be indented, and a
@@ -182,7 +199,7 @@ messages report the right file and line.
 
 | Hint | What it does |
 |---|---|
-| `--#api "pico8"` or `"tic80"` | Selects a compatibility layer. Put it first in the file, before any layer-specific syntax. `--#api "vircon32"` is **not** accepted as a hint (the native API is the default); only the command-line `--api vircon32` accepts that name |
+| `--#api "pico8"`, `"tic80"` or `"vircon32"` | Selects the API layer, with the same values as `--api` (`native` and `v32` also work for the native API, which is the default). Put it first in the file, before any layer-specific syntax. An unknown name is an error that lists the choices |
 | `--#p8 "cart.p8"` | PICO-8: take the sprite sheet, flags and map from a `.p8` file; implies `--#api "pico8"` |
 | `--#rate 11025\|22050\|44100` | Sample rate of sounds synthesised from a PICO-8 or TIC-80 cart (default 22050). `--#p8rate` is the old name |
 | `--#bezel off\|on\|"art.png"` | PICO-8 side panels |
@@ -240,7 +257,7 @@ and so on, compiled with `-o obj/game.asm`).
 | `<sounds>` / `<sound>` | One line per `--#sound`, in order |
 
 The ROM header holds a title of up to 63 characters (the hardware
-reference's [Packed V32 ROM](../README.md#packed-v32-rom) lists the
+reference's [Packed V32 ROM](../asmref.md#packed-v32-rom) lists the
 fields), so keep titles short.
 
 ### Where the files are expected: bare names
@@ -390,16 +407,20 @@ the **parent as the project folder**: the build scripts go there. The
 XML goes beside the `-o` file (`obj/`), with bare names, and the
 converted assets are expected in `obj/` too. Hint paths such as
 `assets/ship.png` are found relative to the current directory or, if not
-there, relative to the source file. The exception at the time of
-writing is `--#tilemap`, whose CSV the compiler reads itself: that path
-is resolved from the current directory only, so compile from the
-project folder (as `Make.sh` does; see
+there, relative to the source file. `--#tilemap` paths, which the
+compiler reads itself, are relative to the source file's folder, the
+same as texture and sound paths (see
 [chapter 14](14-tilemaps-and-saves.md)). This is the layout of
 [examples/hello-make](examples/hello-make/).
 
-The compiler does not create `obj/`: create it yourself for a manual
-compile, or let `Make.sh` (which runs `mkdir -p` for every folder it
-needs) or your Makefile do it.
+The compiler creates `obj/` (and `v32as` creates the folder of its
+`-o` file too), so `v32lua -o obj/game.asm src/game.lua` works in a
+fresh folder. The other tools do not: `png2vircon`, `wav2vircon`,
+`assemble` and `packrom` fail if their output folder is missing, so
+`Make.sh` runs `mkdir -p` for every folder it needs and a Makefile does
+the same (the `obj bin:` rule). With this layout cleaning is
+`rm -rf bin obj`: the sources and assets are untouched, and the next
+build makes the folders again.
 
 ### Assets beside the source, XML at the project root
 
@@ -528,8 +549,8 @@ the mark:
 
 1. Run `v32lua game.lua` once to get a script that fits your project.
 2. Open `Make.sh`, and change the line `# Generated by v32lua
-   20261126-dev for game.lua.` to anything else (for example `# Based on
-   output of v32lua 20261126-dev, edited by hand.`).
+   20261128-dev for game.lua.` to anything else (for example `# Based on
+   output of v32lua 20261128-dev, edited by hand.`).
 3. Edit the rest. From now on a compile leaves it alone (and warns once
    per compile unless you pass `--no-build-scripts`).
 
@@ -671,8 +692,18 @@ functions; stage 5 writes the assembly. The title lines show the outcome of the 
 rules; "saving build script" tells you whether a script was written (a
 script you own is skipped, with a warning).
 
-**`-w`** hides warnings. Use it sparingly: warnings such as "`main()`:
-no WAIT or `ioports.gpu.sync()` present" are usually right.
+**`-w`** hides warnings. Use it sparingly: warnings such as
+"`main(): no WAIT or ioports.gpu.sync() found in main() or in the
+functions it calls`" are usually right. The check follows calls to
+your own functions, so a `system.wait()` in a helper that `main()` calls
+(directly or through other helpers) counts. When `main()` or one of
+those functions also calls through a variable, a table field or a
+closure, which the check cannot follow, the same warning adds that it is
+only a note:
+
+```text
+[Semantic Warning]: main(): no WAIT or ioports.gpu.sync() found in main() or in the functions it calls directly; it also calls functions through variables, tables or closures, which this check does not follow, so this is only a note (make sure system.wait() runs every frame)
+```
 
 **`-g`** writes `FILE.debug` (in the form `game.asm.debug`, a CSV of
 `asmfile,asmline,luafile,lualine,function`) and `;@src FILE:LINE`
@@ -697,11 +728,12 @@ inside an included file name that file and its own line number.
 
 | Symptom | Cause |
 |---|---|
-| XML has `<textures />` although you wrote a `--#texture` | The hint was ignored: its path needs **double quotes**, and the form is `--#texture NAME "path"` |
-| `Could not open output file 'obj/game.asm'` | `obj/` does not exist; the compiler does not create it |
+| `--#texture: cannot read the hint ...` | The hint is malformed: its path needs **double quotes**, and the form is `--#texture NAME "path"` |
+| `unknown hint '--#foo' ignored` (a warning) | A misspelled hint name, or a comment that begins with `--#`; write `-- #` for a plain comment |
+| `Could not create the output folder 'obj' (for 'obj/game.asm'): ...` | `-o` creates missing folders, so this means it could not: a *file* with the folder's name, no permission, or a drive that does not exist. The reason follows the colon |
+| `Could not open output file 'obj/game.asm' for writing` | The folder exists but the file cannot be written (permissions, or a read-only file) |
 | `packrom` cannot find `ship.vtex` | The converted file is not beside the XML. Convert to the XML's folder, or switch layout/`--xml-preserve-paths` consistently |
 | The wrong image appears | Texture numbers follow hint order; a hint added at the top renumbers the rest. Use the names, never literal numbers |
-| `--#api "vircon32"` gives `Unknown API` | Native is the default; leave the hint out (the *command-line* form `--api vircon32` is accepted) |
 | An edit to `Make.sh` vanished | You compiled by hand, which rewrote the generated script. Remove the `Generated by v32lua` mark to keep it ([Taking over](#taking-over-the-build-script)) |
 | `Make.sh already exists and was not written by v32lua` | A harmless warning for a script you own. Pass `--no-build-scripts` in your own builds |
 | Sounds fail in `wav2vircon` | Source WAVs must be 44100 Hz, 16-bit, stereo |

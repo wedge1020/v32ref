@@ -12,10 +12,10 @@ This chapter explains the model (textures, regions, hotspots), how to
 define regions from a sprite sheet, every way to draw, how colors,
 tinting and blending work, and what the pixel budget means in practice.
 
-This document describes v32lua `20261126-dev`. For the complete argument
+This document describes v32lua `20261128-dev`. For the complete argument
 lists see [api/native-api.md](api/native-api.md) and the upstream
 [API.md](https://github.com/wedge1020/v32lua/blob/main/doc/API.md); for the
-hardware itself see the [GPU section](../README.md#gpu) of the reference.
+hardware itself see the [GPU section](../asmref.md#gpu) of the reference.
 
 ## Contents
 
@@ -277,11 +277,14 @@ the actual values that count.
 
 Other facts:
 
-* **Direction of rotation.** The angle goes straight to the GPU, whose
-  positive direction is **clockwise** on screen (y points down). The upstream
-  `API.md` says "counter-clockwise"; the runtime source converts degrees to
-  radians with no sign change, which gives clockwise. If a sprite spins the
-  wrong way for you, negate the angle.
+* **Direction of rotation.** A positive angle turns the sprite
+  **clockwise** on screen (y points down), and `spr()` takes **degrees**:
+  the runtime multiplies by pi/180 before it writes the GPU's drawing
+  angle, which is in radians (this is why `ioports.gpu.angle` takes
+  radians and `spr()` degrees). Checked in v32sim with a sprite whose top
+  edge is white and right edge red: at `spr(0, x, y, 1, 1, 90)` the white
+  edge is on the right and the red one at the bottom. If a sprite spins
+  the wrong way for your game, negate the angle.
 * `spr()` writes the multiply color and the blending mode on **every**
   call, so a tint or blend never leaks into the next `spr()`. It does not
   reset the scale or angle ports, which only the zoomed/rotated commands
@@ -479,7 +482,7 @@ Notes:
   per character. The screen is therefore 64 columns by 18 rows of text.
 * It does not interpret `\n`; place each line yourself with a new `y`.
 * The font is the BIOS character set (Windows-1252-like codes). See the
-  [BIOS font](../README.md#bios-font) in the reference for the glyphs.
+  [BIOS font](../asmref.md#bios-font) in the reference for the glyphs.
 * It saves and restores the selected texture and region.
 * It draws with the current multiply color and blending mode, so
   [tint it](#tinting-fading-and-transparency) by setting `ioports.gpu.multiply`.
@@ -524,7 +527,7 @@ every command spends from it:
 
 | Operation | Cost in pixels |
 |---|---|
-| Plain draw | width x height of the region, clipped to the screen |
+| Plain draw | width x height of the region, each side limited to the screen size (640 x 360) |
 | Zoomed draw | (width x scale_x) x (height x scale_y), then x 1.15 |
 | Rotated draw | width x height x 1.25 |
 | Rotozoomed draw | scaled size x 1.40 |
@@ -544,8 +547,14 @@ for this chapter prints it. Reading it and doing a little arithmetic:
 * A 100 x 100 sprite scaled 3x is 90,000 x 1.15, about 104,000 pixels;
   about twenty of those would fill the budget.
 
-Pixels outside the screen are clipped from the cost, so partly off-screen
-sprites are cheaper.
+The cost is the **size of the drawn region**, with its width limited to 640
+and its height to 360, wherever the draw lands: the GPU does not charge
+less for the part that is off-screen (checked in the official GPU source,
+`VirconGPU.cpp`: it multiplies `min(width, 640)` by `min(height, 360)`, and
+by the scaling and rotation factors, without looking at the position). A
+sprite that is half off-screen costs as much as one fully on it; only a
+region bigger than the screen is capped. The picture is clipped, the bill
+is not.
 
 ## Putting it together
 

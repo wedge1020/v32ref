@@ -15,7 +15,7 @@ finished game is
 [`examples/scroller/scroller.lua`](examples/scroller/scroller.lua).
 
 > [!NOTE]
-> Everything below was checked by compiling with v32lua `20261126-dev`
+> Everything below was checked by compiling with v32lua `20261128-dev`
 > (also with `--gc-check`). It is described, not run: expected behaviour
 > comes from the v32lua docs and the Vircon32 specification.
 
@@ -247,7 +247,8 @@ end
 
 * `math.floor(...)` keeps the offset a whole number of pixels, so the
   layers do not shimmer. `%` works on floats, as in Lua.
-* Drawing a region partly off-screen is fine: the GPU clips it.
+* Drawing a region partly off-screen is fine: the GPU clips it. It does
+  not make it cheaper, though (see the tip below).
 * `draw_background` leaves `SPRITES` selected, so every later draw is
   correct without thinking about it.
 * The mountains (region 2) are 120 pixels tall and drawn at `y = 240` so
@@ -268,10 +269,18 @@ with `camera_x = 0` and `scroll = 2` among the globals.
 
 > [!TIP]
 > GPU time is limited too: roughly nine screens' worth of pixels per
-> frame (see [system quick reference](../README.md#system-quick-reference)). The two layers
-> are about one and a quarter screens, so there is a lot of room left, but this
-> is the kind of cost that adds up; `ioports.gpu.pixels` tells you how
-> much remains.
+> frame (see [system quick reference](../asmref.md#system-quick-reference)).
+> The GPU charges a drawn region's full size, limited to the screen, even
+> when part of it is off-screen. Each layer is drawn **twice**: the far
+> layer is 640 x 360 (one screen per copy, two screens) and the near layer
+> is 640 x 120 (a third of a screen per copy, two thirds), so the two
+> layers cost about **2.67 screens**, roughly 30% of the budget, not the
+> 1.25 screens you would get by counting only the visible pixels. There is
+> still room left, but this is the kind of cost that adds up;
+> `ioports.gpu.pixels` tells you how much remains. Measured with v32sim's
+> `--frame-stats` on the finished game's title screen (the same two
+> layers plus a little text): 734,800 pixels a frame, 35.44% of the
+> budget.
 
 **You should now see** the stars drifting slowly and the mountains
 faster, endlessly, behind a motionless ship.
@@ -955,11 +964,12 @@ end
 ```
 
 `init()` still runs once before `main()`; it holds the region definitions
-and the pool setup. (The `system.wait()` at the end of `main`'s loop is
-there to keep the compiler quiet: it checks that `main()` itself contains
-a `WAIT`, and does not look inside the functions it calls, so at the time
-of writing it would otherwise warn "no WAIT or ioports.gpu.sync()
-present" even though the program waits every frame.)
+and the pool setup. (The `system.wait()` at the end of `main`'s loop is one idle frame
+between games, not something the compiler needs: since 20261128-dev the
+check for a `WAIT` in `main()` follows the calls to `title_screen()` and
+`play_game()`, which wait, so removing it gives no warning. Through
+20261126-dev it looked only inside `main()` and the line kept the
+warning quiet.)
 
 `step_level(level, banner)` is one frame of a level: it advances the
 camera, runs the updates and collisions, draws, and returns `RUNNING`,
@@ -1611,7 +1621,6 @@ From `examples/scroller/`, with the Vircon32 DevTools (`assemble`,
 
 ```sh
 python3 make_assets.py       # optional: needs Pillow; the assets are committed
-mkdir -p obj bin
 v32lua -o obj/scroller.asm scroller.lua
 ./Make.sh                    # on Windows: Make.bat
 ```
@@ -1623,12 +1632,12 @@ the build scripts. `Make.sh` repeats the compile, converts the two PNGs
 in the program. The `--#gc arena` hint is in the source, so the build
 scripts need no extra option; to get a checked development build, add
 `--gc-check` to the first compile (`v32lua --gc-check -o obj/scroller.asm
-scroller.lua`) and the generated `Make.sh` repeats it. See
-[04-build-pipeline.md](04-build-pipeline.md).
+scroller.lua`) and the generated `Make.sh` repeats it. `rm -rf bin obj`
+cleans up. See [04-build-pipeline.md](04-build-pipeline.md).
 
-If you have [v32sim](https://github.com/g7n-org/v32sim) 20261124-dev or
+If you have [v32sim](https://github.com/wedge1020/v32sim) 20261124-dev or
 later you can watch the heap while the game runs
-(`v32sim --heap=obj/scroller.asm bin/scroller.v32`): with the arenas the
+(`v32sim -r -q --fast --max-frames=420 --heap=obj/scroller.asm bin/scroller.v32`; without `-r -q` it stops at its prompt): with the arenas the
 `used` figure should return to the same value every frame, and at the
 end of every level.
 

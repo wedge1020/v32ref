@@ -1,0 +1,181 @@
+; step2.asm: the snake as a ring buffer in RAM (chapter 12, step 2)
+%include "../../lib/hw.inc"
+%title   "Snake step 2"
+%version 1.0
+%texture TEX_SHEET "../assets/snake.png"
+
+; ---------------------------------------------------------------------------
+; Constants
+; ---------------------------------------------------------------------------
+%define CELL        20              ; a grid cell is 20 x 20 pixels
+%define GRID_W      32              ; 32 columns ...
+%define GRID_H      17              ; ... and 17 rows below a 20 pixel HUD strip
+%define FIELD_Y     20              ; screen y of the top of the grid
+%assign CAP         GRID_W * GRID_H ; most cells the snake could ever fill: 544
+
+%define DIR_RIGHT   0               ; directions run clockwise from "right"
+%define DIR_DOWN    1
+%define DIR_LEFT    2
+%define DIR_UP      3
+
+%define TILE_BODY   0               ; the sprite sheet: region number = tile number
+%define TILE_FOOD   1
+%define TILE_HEAD   2               ; 2..5: right, down, left, up
+%define TILE_DEAD   6
+%define NUM_TILES   7
+
+; ---------------------------------------------------------------------------
+; RAM variables (one word each, addresses from 0)
+; ---------------------------------------------------------------------------
+%define V_HEAD      0x00            ; ring index of the head
+%define V_TAIL      0x01            ; ring index of the tail
+%define V_LEN       0x02            ; number of cells the snake covers
+%define V_DIR       0x03            ; heading, DIR_*
+%assign BODY_X      0x20            ; ring buffer: x of each body cell   (CAP words)
+%assign BODY_Y      BODY_X + CAP    ; ring buffer: y of each body cell   (CAP words)
+
+_main:
+    call  _define_regions
+    call  _new_game
+_frame:
+    call  _draw
+    wait
+    jmp   _frame
+
+; ---------------------------------------------------------------------------
+; _new_game: a 3-cell snake in the middle of the field, heading right
+; inputs: none   outputs: none   clobbers: nothing
+; ---------------------------------------------------------------------------
+_new_game:
+    push  R0
+    push  R1
+    mov   R0, 0                     ; R0 = slot number, 0 (tail) to 2 (head)
+.cell:
+    mov   R1, R0
+    iadd  R1, 9
+    mov   [R0 + BODY_X], R1         ; x = 9, 10, 11 ...
+    mov   R1, 8
+    mov   [R0 + BODY_Y], R1         ; ... all on row 8
+    iadd  R0, 1
+    mov   R1, R0
+    ilt   R1, 3
+    jt    R1, .cell
+    mov   R0, 0
+    mov   [V_TAIL], R0
+    mov   [V_DIR], R0               ; DIR_RIGHT
+    mov   R0, 2
+    mov   [V_HEAD], R0
+    mov   R0, 3
+    mov   [V_LEN], R0
+    pop   R1
+    pop   R0
+    ret
+
+; ---------------------------------------------------------------------------
+; _draw: clear the screen, draw the field and the snake
+; ---------------------------------------------------------------------------
+_draw:
+    push  R0
+    push  R1
+    push  R2
+    push  R3
+    push  R4
+    CLEAR 0xFF281818
+    mov   R0, 0
+    mov   R1, %eval(FIELD_Y - 1)
+    mov   R2, SCREEN_W
+    mov   R3, 1
+    mov   R4, 0xFF886644
+    call  _fill_rect                ; a line between the HUD strip and the field
+    call  _draw_snake
+    pop   R4
+    pop   R3
+    pop   R2
+    pop   R1
+    pop   R0
+    ret
+
+; ---------------------------------------------------------------------------
+; _draw_tile: draw tile R0 at grid cell (R1, R2)
+; inputs: R0 = tile (region) number, R1 = x, R2 = y in cells   outputs: none
+; clobbers: nothing (the sheet texture must be selected)
+; ---------------------------------------------------------------------------
+_draw_tile:
+    push  R1
+    push  R2
+    imul  R1, CELL                  ; cell -> pixels
+    imul  R2, CELL
+    iadd  R2, FIELD_Y
+    out   GPU_SelectedRegion, R0
+    DRAW  R1, R2
+    pop   R2
+    pop   R1
+    ret
+
+; ---------------------------------------------------------------------------
+; _draw_snake: walk the ring from the tail; the head gets its own picture
+; inputs: none   outputs: none   clobbers: nothing (selects the sheet texture)
+; ---------------------------------------------------------------------------
+_draw_snake:
+    push  R0
+    push  R1
+    push  R2
+    push  R3
+    push  R4
+    SELECT_TEXTURE TEX_SHEET
+    mov   R3, [V_TAIL]              ; R3 = ring index of the cell being drawn
+    mov   R4, [V_LEN]
+    isub  R4, 1                     ; R4 = body cells, not counting the head
+    jf    R4, .head
+.body:
+    mov   R0, TILE_BODY
+    mov   R1, [R3 + BODY_X]
+    mov   R2, [R3 + BODY_Y]
+    call  _draw_tile
+    iadd  R3, 1                     ; next slot ...
+    imod  R3, CAP                   ; ... and 543 + 1 wraps to 0
+    isub  R4, 1
+    jt    R4, .body
+.head:
+    mov   R0, [V_DIR]
+    iadd  R0, TILE_HEAD             ; the head tile for this direction
+    mov   R3, [V_HEAD]
+    mov   R1, [R3 + BODY_X]
+    mov   R2, [R3 + BODY_Y]
+    call  _draw_tile
+    pop   R4
+    pop   R3
+    pop   R2
+    pop   R1
+    pop   R0
+    ret
+
+; ---------------------------------------------------------------------------
+; _define_regions: one GPU region per tile of the sheet; region i = tile i
+; inputs: none   outputs: none   clobbers: R0 (selects the sheet texture)
+; ---------------------------------------------------------------------------
+_define_regions:
+    push  R1
+    push  R2
+    SELECT_TEXTURE TEX_SHEET
+    mov   R1, 0                     ; R1 = region (and tile) number
+_define_next:
+    out   GPU_SelectedRegion, R1
+    mov   R2, R1
+    imul  R2, CELL                  ; R2 = left edge of the tile
+    out   GPU_RegionMinX, R2
+    out   GPU_RegionHotspotX, R2    ; hotspot = top-left corner (set after min)
+    iadd  R2, %eval(CELL - 1)       ; R2 = right edge (inclusive)
+    out   GPU_RegionMaxX, R2
+    out   GPU_RegionMinY, 0
+    out   GPU_RegionHotspotY, 0
+    out   GPU_RegionMaxY, %eval(CELL - 1)
+    iadd  R1, 1
+    mov   R2, R1
+    ilt   R2, NUM_TILES
+    jt    R2, _define_next
+    pop   R2
+    pop   R1
+    ret
+
+%include "../../lib/draw.asm"

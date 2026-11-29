@@ -63,13 +63,19 @@ written straight into the program as constants, so a tilemap becomes
 part of the cartridge's code ROM. (See
 [the build pipeline](04-build-pipeline.md) for the other `--#` hints.)
 
-> [!IMPORTANT]
-> The path of a `--#tilemap` file is resolved relative to the
-> **compiler's current directory**, not relative to the source file (the
-> compiler's own comments flag this as something to revisit). Run
-> `v32lua` from the project folder, or the build will not find your map.
-> The generated `Make.sh` changes into its own folder before it runs the
-> compiler, so it is safe.
+> [!NOTE]
+> The path of a `--#tilemap` file is resolved relative to the folder of
+> the **source file you compile**, like the paths of textures and sounds
+> (also when the hint is in an `--#include`d file), so the compile
+> works from any current directory (`v32lua -o obj/game.asm
+> examples/api-tour/api_tour.lua` from the repository root finds
+> `examples/api-tour/assets/level.csv`). An absolute path is used as it
+> is. If the file is not found the message says where the compiler
+> looked:
+>
+> ```text
+> [Semantic Error] on line 1: --#tilemap 'M': could not open 'sub/missing.csv' (a tilemap path is relative to the source file's folder, not to the current directory; tried 'a/sub/missing.csv')
+> ```
 
 ### The CSV format and its limits
 
@@ -134,7 +140,7 @@ Details of `render` that matter:
   pixel-smooth scrolling done by hand.
 * Each drawn cell is one GPU draw, so the cost is the number of cells
   times the usual `spr()` cost and pixel budget (see
-  [the GPU pixel budget](../README.md#gpu-pixel-budget)).
+  [the GPU pixel budget](../asmref.md#gpu-pixel-budget)).
 
 Passing whole numbers for `x` and `y` is the safe habit; fractional
 coordinates are converted to integers by the hardware conversion, and you
@@ -229,7 +235,7 @@ is comfortably inside the 250,000-cycle frame at these sizes; if you push
 to 16-pixel tiles (about 900 cells) measure with `system.cycles()` (see
 [Chapter 6](06-game-loop-and-timing.md)), and consider `skip_id` or
 drawing only non-empty cells. The pixel budget (see the
-[GPU pixel budget](../README.md#gpu-pixel-budget)) is rarely the limit
+[GPU pixel budget](../asmref.md#gpu-pixel-budget)) is rarely the limit
 for tiles: 231 cells of 32 x 32 is about 237,000 pixels of a 2,073,600
 frame budget.
 
@@ -511,7 +517,7 @@ ROM. As far as the CPU is concerned it is a block of **262,144 words**
 (256k words, 1 MB) that appears at `0x30000000`, and whose contents
 **persist** between runs: the emulator writes the card back to its file
 at the end of every frame in which it changed. (The file format is in
-the [hardware reference](../README.md#memory-card-file).) There is one
+the [hardware reference](../asmref.md#memory-card-file).) There is one
 read-only port, `MEM_Connected`, that says whether a card is inserted.
 
 By the stock Vircon32 library's convention the **first 20 words** of the
@@ -867,9 +873,15 @@ table they return is a value made inside the open arena like any other.
 * **v32sim** takes a card file with `-M file` (`--memcfile=file`) and
   writes changes back to it at the end of every frame. A card file is
   the 8-byte signature `V32-MEMC` followed by 262,144 little-endian
-  words, 1,048,584 bytes in all. Run twice with the same card to test
-  persistence; delete the file to test the empty-card path; edit a byte
-  to test the checksum.
+  words, 1,048,584 bytes in all. **The file must exist**: with a missing
+  one v32sim stops with `Unable to open 'card.memc' for reading` (exit
+  status 11). Make an empty card once, for example
+  `python3 -c "open('card.memc','wb').write(b'V32-MEMC'+bytes(262144*4))"`,
+  then run `v32sim -r -q --fast --max-frames=400 -M card.memc
+  bin/save_game.v32` (with `-B` for the BIOS if you have one). Run it twice
+  with the same card to test persistence (the screen of `save_game.lua`
+  shows `PLAYS 2` the second time, checked); recreate the file to test the
+  empty-card path; edit a byte to test the checksum.
 * To test the **no card** path, simply run without a card file or
   without a card inserted in the emulator.
 * For the official emulator, see its own documentation for how the card

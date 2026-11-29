@@ -1,0 +1,9 @@
+# TOOLVERSIONS: the version of each tool that the documents describe ("tool version" per line).
+# The source of truth for `make version` reports; tools/stampversion.py rewrites it when you run
+#   make version v32lua=20261130-release        (tools: YYYYMMDD-status)
+#   make version devtools=v26.11.05             (official DevTools: vYY.MM.DD)
+v32as 20261128-dev
+v32lua 20261128-dev
+v32opt 20261128-dev
+v32sim 20261128-dev
+devtools v26.11.05

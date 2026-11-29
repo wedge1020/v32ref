@@ -13,7 +13,7 @@ for game development and, more importantly, what is different here. If
 you have never seen Lua, read a short tutorial first (the "Programming
 in Lua" book is free online) and come back.
 
-This document describes v32lua `20261126-dev`. The language subset is
+This document describes v32lua `20261128-dev`. The language subset is
 still growing, so where something is likely to change it says "at the
 time of writing".
 
@@ -434,8 +434,8 @@ Notes on the ones that are not quite what you expect:
 
 ## What is not available
 
-These are not (yet) implemented. Most compile to an *Undeclared
-function* error, so you find out immediately.
+These are not (yet) implemented. Nearly all of them stop the compile with
+an error, so you find out immediately.
 
 | Missing | Why / what to do instead |
 |---|---|
@@ -445,17 +445,43 @@ function* error, so you find out immediately.
 | bare `unpack` | `table.unpack`. |
 | `string.match`, `string.gmatch` | Loop with `string.byte` / `string.sub`, or `string.find` for a fixed substring. |
 | Pattern characters in `find`/`gsub` | The pattern is always literal text. |
-| `os.*`, `io.*` | There is no OS or file system. Use `system.date()` / `system.time()` for the clock, `memcard.*` for storage (chapter 14), `print(x, y, v)` for output. |
+| `os.*`, `io.*`, `debug.*`, `utf8.*`, `package.*` | There is no OS, file system, debugger, Unicode library or module system: a compile error. Use `system.date()` / `system.time()` for the clock, `memcard.*` for storage (chapter 14), `print(x, y, v)` for output and for showing a value, the v32sim debugger for tracebacks and breakpoints, `--#include` instead of `package`. |
 | `require`, `dofile`, `load` | Use `--#include "file.lua"`, a compile-time paste (chapter 15). |
 | `__add`, `__eq`, `__lt`, `__concat`, ... | Use named methods. |
-| `("%d"):format(x)` | Listed as unsupported upstream; use `string.format("%d", x)`. |
+| `("%d"):format(x)` | A compile error when the receiver is a string literal; use `string.format("%d", x)`. |
 | Garbage collection (`collectgarbage`) | None by default; see [chapter 13](13-memory-and-arenas.md). |
 
-> [!CAUTION]
-> `coroutine.create(...)` and `os.time()` currently **compile without an
-> error**: the compiler treats them as calls through undefined global
-> tables. There is nothing behind them, so do not use them. When in doubt,
-> check this chapter's list rather than relying on the compiler to object.
+The reads of the `os`, `io`, `coroutine`, `debug`, `utf8` and `package` libraries
+are compile errors, with a message that names the replacement (the `debug`,
+`utf8` and `package` ones are new in v32lua `20261128-dev`; before it they
+compiled and failed at run time):
+
+```text
+[Semantic Error] on line 3: 'os.time' is not supported: v32lua has no 'os' library (there is no operating system on the console: for the clock use system.time() / system.date() or ioports.tim.*, for the frame count system.frames()). A program that defines its own 'os' table is not affected
+[Semantic Error] on line 3: 'io.write' is not supported: v32lua has no 'io' library (there are no files or standard streams: draw text with print(x, y, text), persistent data goes through the memory card (memcard.*)). A program that defines its own 'io' table is not affected
+[Semantic Error] on line 3: 'coroutine.create' is not supported: v32lua has no 'coroutine' library (coroutines are not implemented: use a state variable that is updated every frame (or a closure that keeps its own state)). A program that defines its own 'coroutine' table is not affected
+[Semantic Error] on line 3: 'debug.traceback' is not supported: v32lua has no 'debug' library (for tracebacks and breakpoints use the v32sim debugger, for arena escapes build with --gc-check, to show a value use print(x, y, value)). A program that defines its own 'debug' table is not affected
+[Semantic Error] on line 2: 'utf8.len' is not supported: v32lua has no 'utf8' library (strings are plain bytes, one per character: use string.byte, string.sub and # instead). A program that defines its own 'utf8' table is not affected
+[Semantic Error] on line 2: 'package.path' is not supported: v32lua has no 'package' library (there are no modules: use --#include "file.lua" to paste a file in before compiling). A program that defines its own 'package' table is not affected
+[Semantic Error] on line 3: string method ':format()' is not supported (the string methods are len, sub, upper, lower, rep, byte, find, reverse and gsub); use string.format(fmt, ...) instead of (fmt):format(...)
+```
+
+Any read counts, not only calls: `if os then` is the same error
+(`'os' is not supported: ...`), so you cannot test for the library. Two
+limits to know:
+
+- A program that defines its own `os`, `io`, `coroutine`, `debug`, `utf8` or `package` is not
+  affected: an assignment to a global of that name, or a local or
+  parameter called that, makes it your table (`os = { time = ... }` and
+  then `os.time()` compiles).
+- The string-method check applies to a **string literal** receiver
+  only, `("%d"):format(x)`. `s:format(x)` on a variable still compiles,
+  and stops the cartridge at run time with the red `V32LUA PANIC` screen
+  (`RUNTIME ERROR: ATTEMPT TO INDEX A NON-TABLE VALUE`); write
+  `string.format(s, x)`. Other unknown dotted names (a misspelt
+  `bogus.thing()`) are not diagnosed either: they compile into a lookup
+  of a global table that does not exist, and end in the same panic
+  screen when they run.
 
 `print` is also not Lua's `print`: it takes the screen position first,
 `print(x, y, value)`, and draws with the BIOS font (chapter 7). There is

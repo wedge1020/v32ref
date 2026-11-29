@@ -15,7 +15,7 @@ done [Pong](10-tutorial-pong.md), read its first section on the frame
 model first; this chapter assumes `game_loop()` and `rectfill()`.
 
 > [!NOTE]
-> Everything below was checked by compiling with v32lua `20261126-dev`.
+> Everything below was checked by compiling with v32lua `20261128-dev`.
 > It is described, not run: expected behaviour comes from the v32lua docs
 > and the Vircon32 specification.
 
@@ -1191,7 +1191,6 @@ From `examples/snake/`, with the Vircon32 DevTools (`assemble`,
 
 ```sh
 python3 make_assets.py       # optional: needs Pillow; snake.png is committed
-mkdir -p obj bin
 v32lua -o obj/snake.asm snake.lua
 ./Make.sh                    # on Windows: Make.bat
 ```
@@ -1201,9 +1200,11 @@ build scripts `Make.sh` and `Make.bat` beside `snake.lua`. `Make.sh`
 repeats the compile, converts `assets/snake.png` with `png2vircon`,
 assembles and packs `bin/snake.v32`; with `v32opt` installed it also
 builds `bin/snakeOpt.v32`. Run the result in the Vircon32 emulator or
-[v32sim](https://github.com/g7n-org/v32sim); to see the high score
+[v32sim](https://github.com/wedge1020/v32sim); to see the high score
 persist, run it with a memory card attached to the emulator. See
 [04-build-pipeline.md](04-build-pipeline.md) for what each stage does.
+The compiler creates `obj/` and the script creates `bin/`; `rm -rf bin
+obj` removes everything the build made.
 
 ## Ideas to extend
 

@@ -1,0 +1,10 @@
+# Release archives and patches (`make archive` writes ../v32ref-project-YYYYMMDD.zip)
+*.zip
+*.patch
+*.tmp
+__pycache__/
+
+# Editor / OS litter
+.DS_Store
+*~
+*.swp

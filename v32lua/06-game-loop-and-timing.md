@@ -8,7 +8,7 @@ the loop (`main()` or `game_loop()`), how to count time in frames, how to
 structure a game as states, how random numbers work, and how to measure
 how much of a frame you are using.
 
-This document describes v32lua `20261126-dev`.
+This document describes v32lua `20261128-dev`.
 
 ## Contents
 
@@ -25,7 +25,7 @@ This document describes v32lua `20261126-dev`.
 ## The frame model
 
 The console runs one **frame** at a time, 60 times a second. A frame has
-three phases (see [How a frame runs](../README.md#how-a-frame-runs) in the
+three phases (see [How a frame runs](../asmref.md#how-a-frame-runs) in the
 hardware reference for the precise rules):
 
 1. **Frame start.** The timer's frame counter advances, the cycle counter
@@ -55,7 +55,7 @@ sequenceDiagram
 ```
 
 The budgets, from the hardware reference
-([System Quick Reference](../README.md#system-quick-reference)):
+([System Quick Reference](../asmref.md#system-quick-reference)):
 
 | Budget | Per frame | Per second |
 |---|---|---|
@@ -146,8 +146,13 @@ end
 The compiler checks that `main()` contains a `system.wait()` or
 `ioports.gpu.sync()` (they are the same instruction) and warns if not,
 because without one the program races through its loop with no pacing or
-simply ends. The warning only looks inside `main()` itself, so it is a
-false alarm if your waits live in helper functions called from `main()`.
+simply ends. The check follows calls to your own functions (directly,
+and through other functions), so a wait in a helper that `main()` calls
+counts. The warning is `main(): no WAIT or ioports.gpu.sync() found in
+main() or in the functions it calls`. If `main()` or one of those
+functions also calls through a variable, a table field or a closure,
+which the check cannot follow, the text adds that it is only a note
+([chapter 4](04-build-pipeline.md#diagnostics--v--w--g-and-friends)).
 
 The `main()` style earns its keep when the flow is naturally sequential:
 a title screen, then a level, then a game-over screen, each its own loop
@@ -397,16 +402,19 @@ Two interfaces, one generator underneath.
 | `ioports.rng.value` | the raw next value, an integer from 1 to 2,147,483,646 |
 | `ioports.rng.seed = x` | seeds it (write-only) |
 
-At the time of writing, `math.random` is built directly on the console's
-hardware RNG port (the generated code reads `RNG_CurrentValue` and
-reduces it), and `math.randomseed` writes the same port, so the two
-interfaces share state. (The upstream `API.md` describes `math.random` as
-a separate software generator; the runtime source and the hardware
-behaviour say otherwise. If your game depends on the two being independent,
-test it.)
+`math.random` is built directly on the console's hardware RNG port (the
+generated code reads `RNG_CurrentValue` and reduces it), and
+`math.randomseed` writes the same port: it is the same register as
+`ioports.rng.value` and `ioports.rng.seed`, so the two interfaces share
+one generator. Reseeding through either restarts the sequence for both,
+and a read of `ioports.rng.value` between two `math.random()` calls
+changes what the second one returns. Checked on v32sim: after
+`ioports.rng.seed = 5`, two reads of `ioports.rng.value` give `5` and
+`241355`; with a `math.random()` call between the two reads, the second
+read gives `913028992` instead, because the call consumed one value.
 
 What the hardware generator is
-([RNG in the hardware reference](../README.md#rng)): a simple linear
+([RNG in the hardware reference](../asmref.md#rng)): a simple linear
 congruential generator. Consequences:
 
 * **It is deterministic from reset.** After power-on the sequence is the
@@ -417,7 +425,12 @@ congruential generator. Consequences:
   (`math.randomseed(ioports.tim.time)`) or, better for a game, the frame
   counter at the moment the player presses Start (as `dodge.lua` below
   does): it depends on how long they sat on the title screen.
-* **A seed of 0 is ignored** (it would lock the generator). A seed that
+* **A seed of 0 is ignored** (it would lock the generator). **A negative
+  seed counts as its absolute value:** since `20261128-dev`,
+  `math.randomseed(-5)` seeds exactly like `math.randomseed(5)` (a test
+  that read `ioports.rng.value` right after each call got `5` both times).
+  The raw write `ioports.rng.seed = x` does not do that; the port only
+  clears the sign bit of what it is given. A seed that
   is not a number (such as the string `system.time()` returns first) falls
   back to a mix of the date and time (the compiler warns when it can see
   this happening).

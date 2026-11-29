@@ -37,7 +37,8 @@ everything is in place, and a troubleshooting section.
 You do  **not** need Lua installed,  a C compiler (unless  you build from
 source), `flex` or `bison`. v32lua is one self-contained executable.
 
-> [!NOTE]  The ExtendedDevTools/v32tools  in this  list (v32lua,  v32opt,
+> [!NOTE]
+> The ExtendedDevTools/v32tools  in this  list (v32lua,  v32opt,
 > v32as, v32cc, v32cxx,  v32sim) install into a  folder named `v32tools`,
 > next  to  the   official  `DevTools`  folder,  so  they   are  easy  to
 > find  together:  `/usr/local/Vircon32/v32tools`  on  Linux  and  macOS,
@@ -47,27 +48,78 @@ source), `flex` or `bison`. v32lua is one self-contained executable.
 
 ## Step 1: the official Vircon32 tools and emulator
 
-The  official tools  come from  the Vircon32  project's [ComputerSoftware
-releases](https://github.com/vircon32/ComputerSoftware/releases).    That
-page offers  the **DevTools**  (the command-line build  tools: `compile`,
-`assemble`, `packrom`,  `png2vircon`, `wav2vircon` and a  few others) and
-the  **emulator**, packaged  per  platform. The  project's  home page  is
-[vircon32.com](http://www.vircon32.com/).
+The official tools come from the Vircon32 project's [ComputerSoftware
+releases](https://github.com/vircon32/ComputerSoftware/releases). The
+project's home page is [vircon32.com](http://www.vircon32.com/). Two
+things are released there, each with its own tag: the **Dev Tools** (the
+command-line build tools: `compile`, `assemble`, `packrom`, `png2vircon`,
+`wav2vircon`, `tiled2vircon`, `joinpngs` and the "reverse" tools
+`disassemble`, `unpackrom`, `vircon2png` and `vircon2wav`) and the desktop
+**Emulator**. The emulator needs OpenGL Core 3.0 or OpenGL ES 2/3. The
+current Dev Tools release is **v26.11.05** (tag `devtools-v26.11.05`); the
+emulator has a release with the same number (tag `emulator-v26.11.05`).
 
-The file  names and installers on  that page are decided  by the Vircon32
-project and change between releases,  so follow its instructions for your
-system rather than a recipe from here. What you want when you are done:
+> [!NOTE]
+> When the releases list was fetched for this series it still showed Dev
+> Tools v26.04.24 as the newest entry and Emulator v26.2.18 as the newest
+> emulator; the maintainer confirms that v26.11.05 is released, and its
+> own release pages exist (both dated 8 November). Read the list yourself
+> for what is current.
 
-- `assemble`, `packrom`,  `png2vircon` and  `wav2vircon` runnable  from a
-  terminal (see [Step 4](#step-4-put-everything-on-your-path));
+Assets of the v26.11.05 releases, as the release pages list them (the
+Dev Tools and the Emulator use the same pattern, shown here with the Dev
+Tools):
 
-- an emulator you can start and load a `.v32` file into.
+| Platform | Asset |
+|---|---|
+| Linux x86_64 | `Vircon32-DevTools-26.11.05-linux-x86_64.deb` |
+| Linux arm64 | `Vircon32-DevTools-26.11.05-linux-arm64.deb` |
+| Raspberry Pi 4 | `Vircon32-DevTools-26.11.05-raspberrypi4-linux-armhf.deb` |
+| macOS arm64 | `Vircon32-DevTools-26.11.05-macos-arm64.tar.gz` |
+| Windows x86_64 | `Vircon32-DevTools-26.11.05-windows-x86_64.zip` |
+| Windows arm64 | `Vircon32-DevTools-26.11.05-windows-arm64.zip` |
 
-Typical install  locations, which  other community  tools also  look for,
-are  `/usr/local/Vircon32/DevTools`   and  `/usr/local/Vircon32/Emulator`
-on  Linux   and  macOS,  and  `C:\Program   Files\Vircon32\DevTools`  and
-`...\Emulator`  on   Windows.  The  emulator  needs   the  Vircon32  BIOS
-(`StandardBios.v32`), which the official emulator package includes.
+(`Vircon32-Emulator-26.11.05-...` has the same six endings.) The older
+releases used other names (`Vircon32-DevTools-26.04.24-Linux-64bit-Debian-family.zip`
+and so on), and the names change between releases, so if the page differs
+from this table, take the file for your system from the page: the Dev
+Tools zip, archive or package for your system, and the same for the
+emulator.
+
+The release notes (the v26.04.24 ones say so explicitly; the v26.11.05
+page was summarised only) tell you to **install the emulator first**, since
+it brings the dependencies the Dev Tools also need, then the Dev Tools,
+and give these steps:
+
+- **Windows:** extract the ZIP into any folder; the needed DLL files are
+  included.
+- **Linux:** install the DEB package (Debian family) with `sudo dpkg -i
+  <package>`, then `sudo apt-get install -f` to fetch the dependencies.
+  The notes also mention an RPM package and `sudo yum localinstall
+  <package>`, but the v26.11.05 assets listed above are DEB packages
+  only; on a Red Hat family system, or any system without a DEB, build
+  from source (below). Not tested here.
+- **macOS:** extract the archive into a folder you have write permission
+  for, then install the dependencies with Homebrew: `brew install SDL2`
+  and `brew install libpng` (the commands are the release notes'; the
+formula names were not looked up on formulae.brew.sh for this series).
+Not tested on macOS.
+- **Raspberry Pi 4:** the same as Linux, Debian family (the notes of the
+  older releases add that earlier Raspberry Pis are not supported).
+- The Dev Tools are command-line tools. **Add their folder to your
+  `PATH`**, so that scripts can find `assemble`, `packrom` and the rest
+  ([Step 4](#step-4-put-everything-on-your-path)).
+
+The release pages were read, but the packages were not downloaded or
+installed for this series, so what is inside them is not verified. Typical
+install locations, which other community tools also look for, are
+`/usr/local/Vircon32/DevTools` and `/usr/local/Vircon32/Emulator` on
+Linux and macOS, and `C:\Program Files\Vircon32\DevTools` and
+`...\Emulator` on Windows. (For Linux this comes from the official CMake
+script, which packages with the install prefix `/usr/local` and puts the
+tools under `Vircon32/DevTools`.) The emulator program is called
+`Vircon32` (`Vircon32.exe` on Windows), and the emulator package includes
+the Vircon32 BIOS (`StandardBios.v32`).
 
 If there  is no package  for your system,  the same repository  holds the
 source (a C++ code base built  with CMake). On **BSD and other systems**,
@@ -76,7 +128,8 @@ follow the  build notes in its  README. The DevTools alone  are enough to
 build  carts, and  `v32sim` (below)  can run  them without  the graphical
 emulator.
 
-> [!NOTE] **Keyboard and mouse.** The stock emulator reads only gamepads.
+> [!NOTE]
+> **Keyboard and mouse.** The stock emulator reads only gamepads.
 > If you want a  program that uses `key()` or `mouse()`,  you also need a
 > v32io adapter or a modified emulator  build. Skip this for now; chapter
 > [8](08-input.md) explains  it. Everything  in the first  chapters works
@@ -116,7 +169,7 @@ folder:
 
 ```sh
 sudo mkdir -p /usr/local/Vircon32/v32tools
-sudo unzip v32lua-20261126-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
+sudo unzip v32lua-20261128-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
 ```
 
 Then      put       `v32tools`      on      your       `PATH`      ([Step
@@ -127,17 +180,20 @@ folder that already is:
 sudo ln -s /usr/local/Vircon32/v32tools/v32lua /usr/local/bin/v32lua
 ```
 
-> [!TIP]  v32lua finds  `include/v32lua` *next  to the  real executable*.
+> [!TIP]
+> v32lua finds  `include/v32lua` *next  to the  real executable*.
 > On  Linux  the compiler  asks  the  system for  the  real  path of  the
 > running  program,  so  a  symbolic  link  into  `/usr/local/bin`  keeps
 > working.  If you  *copy* just  the  binary to  another folder  instead,
 > copy   `include/`  along   with  it   (or  set   `V32LUA_INCLUDE`,  see
 > [below](#where-v32lua-finds-its-include-library)).
 
-> [!NOTE] On **macOS**, a binary you  downloaded may be blocked the first
+> [!NOTE]
+> On **macOS**, a binary you  downloaded may be blocked the first
 > time ("cannot  be opened  because the  developer cannot  be verified").
 > Remove  the quarantine  flag once  with `xattr  -d com.apple.quarantine
-> v32lua` (or approve it in System Settings, Privacy and Security).
+> v32lua` (or approve it in System Settings, Privacy and Security). Not
+> tested on macOS.
 
 **Windows.**  Unpack the  zip into  `C:\Program Files\Vircon32\v32tools`.
 Writing  there   needs  an   administrator:  extract  from   an  elevated
@@ -179,7 +235,8 @@ Other targets you may meet: `make tests` (compile, assemble, pack and run
 every test on `v32sim`; needs the  DevTools and v32sim), `make demos` and
 `make clean`. On macOS and Linux nothing more is needed.
 
-> [!IMPORTANT] `make install` (the  home-directory install) copies **only
+> [!IMPORTANT]
+> `make install` (the  home-directory install) copies **only
 > the  binary**.  If  you  use `--#include`  with  the  standard  library
 > (`--#include  "string.lua"`), either  use  `sysinstall`,  or point  the
 > compiler at the library with the `V32LUA_INCLUDE` environment variable:
@@ -228,9 +285,19 @@ syntax. Build with  64-bit MinGW-w64, the same way  the official DevTools
 are built.
 
 1. Install [MSYS2](https://www.msys2.org/).
-2. Open an **MSYS2 MINGW64** (or UCRT64) shell and install the tools:
-   `pacman -S --needed git make mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake`
-   (use the `ucrt64` package names in a UCRT64 shell).
+2. Open an **MSYS2 UCRT64** shell (the one the release builds use) and
+   install the tools:
+   `pacman -S --needed git make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake`.
+   In a **MINGW64** shell use the same names with `mingw-w64-x86_64-` in
+   place of `mingw-w64-ucrt-x86_64-`. On packages.msys2.org I checked that
+   `mingw-w64-ucrt-x86_64-gcc`, `mingw-w64-ucrt-x86_64-cmake`,
+   `mingw-w64-x86_64-gcc` and `mingw-w64-x86_64-cmake` exist; `git` and
+   `make` are plain MSYS packages (no prefix), and `make` was checked by
+   the [v32as series](../v32as/02-installing.md#windows-building-with-msys2-and-mingw),
+   while `git` was not looked up. The MinGW package that provides GNU make
+   is `mingw-w64-ucrt-x86_64-make`, whose program is called
+   `mingw32-make`; the release workflow installs that one. Not tested on
+   Windows.
 3. Build with `make`, which writes `bin/v32lua.exe`, or with CMake:
 
    ```sh
@@ -243,8 +310,10 @@ are built.
    `C:\Program Files\Vircon32\v32tools`.
 
 The release  zips for Windows are  built the same way  (MSYS2 with UCRT64
-for x86_64, CLANGARM64 for arm64), so prefer a release unless you want to
-change the compiler.
+for x86_64, CLANGARM64 for arm64; the workflow installs
+`mingw-w64-ucrt-x86_64-gcc` and `mingw-w64-ucrt-x86_64-make`, and runs
+`mingw32-make`), so prefer a release unless you want to change the
+compiler.
 
 ### Where v32lua finds its include library
 
@@ -300,7 +369,7 @@ Files\Vircon32\v32tools\v32opt.exe`. Build it with MSYS2 and MinGW there.
 Chapter [16](16-advanced-features.md) covers how to use it.
 
 **v32sim,          the          simulator         and          debugger**
-([github.com/g7n-org/v32sim](https://github.com/g7n-org/v32sim)).       A
+([github.com/wedge1020/v32sim](https://github.com/wedge1020/v32sim)).       A
 text-mode  machine   model  for   running  a   cart  without   a  window,
 single-stepping,  setting  breakpoints,  taking screenshots  and  testing
 automatically. It  does not  play sound or  show a window.  It needs  a C
@@ -308,10 +377,10 @@ compiler and GNU readline; `flex`  and `bison` are optional because their
 output is checked in.
 
 ```sh
-git clone https://github.com/g7n-org/v32sim
+git clone https://github.com/wedge1020/v32sim
 cd v32sim
 make                        # writes bin/v32sim
-make install                # binary to ~/bin/, BIOS and tools under ~/.local/lib/v32sim
+make install                # binary to ~/bin/, helper tools under ~/.local/lib/v32sim/tools
 # or:  sudo make sysinstall # /usr/local/bin and /usr/local/Vircon32/v32tools/v32sim
 ```
 
@@ -371,10 +440,12 @@ change.  To try  a folder  for one  session only,  in Command  Prompt run
 `set  PATH=%PATH%;C:\Program Files\Vircon32\v32tools`,  or in  PowerShell
 `$env:Path += ";C:\Program Files\Vircon32\v32tools"`.
 
-> [!TIP] Prefer the dialog over `setx  PATH ...`: `setx` can silently cut
+> [!TIP]
+> Prefer the dialog over `setx  PATH ...`: `setx` can silently cut
 > a long `PATH` and replaces the user value with the combined one.
 
-> [!NOTE] Based on experience  troubleshooting installations, setting the
+> [!NOTE]
+> Based on experience  troubleshooting installations, setting the
 > PATH  tends to  be the  most  overlooked and  show-stopping issue  when
 > attempting to get started.
 
@@ -389,7 +460,7 @@ Run these in a **new** terminal. Each check should succeed.
    ```
 
    ```text
-   v32lua 20261126-dev
+   v32lua 20261128-dev
    Lua Compiler for Vircon32 (v32lua) by Matthew Haas
      github: https://github.com/wedge1020/v32lua
    ```
@@ -440,7 +511,7 @@ Run these in a **new** terminal. Each check should succeed.
 | `Make.sh` stops with `ERROR: v32lua is needed to build this project, but it was not found in your PATH` | The same, seen from the generated script: it checks for `v32lua` first. |
 | `assemble: command not found`, `packrom: command not found` | The official DevTools are not installed, or their folder is not on the `PATH` ([Step 1](#step-1-the-official-vircon32-tools-and-emulator)). |
 | `--#include: could not find 'x.lua' ...` followed by a list of places | The file is not in any of the places listed in [Where v32lua finds its include library](#where-v32lua-finds-its-include-library). For the standard library, run `sudo make sysinstall`, unpack a release zip with `include/` beside the binary, or set `V32LUA_INCLUDE` to the `lib/` folder. |
-| `Could not open output file 'obj/game.asm' for writing` | The compiler does **not** create output folders. Make `obj/` first (`mkdir obj`), or let the generated `Make.sh` do it. |
+| `Could not create the output folder 'obj' (for 'obj/game.asm'): ...` or `Could not open output file ... for writing` | The compiler creates missing output folders for `-o`, so this means it could not: no permission, a file with that name, or a read-only disk. The reason follows the colon. (The other tools, `png2vircon`, `wav2vircon`, `assemble` and `packrom`, do not create folders; the generated `Make.sh` makes them first.) |
 | `Make.sh already exists and was not written by v32lua; leaving it alone` | A warning, not an error: a `Make.sh` without v32lua's mark is never overwritten ([chapter 4](04-build-pipeline.md#regeneration-rules)). Add `--no-build-scripts` to silence it. |
 | `Permission denied` running `./Make.sh` | The execute bit was lost (a zip or another file system). Run `chmod +x Make.sh`, or `bash Make.sh`. |
 | `make` fails with a message about `flex` or `bison` | The checked-in lexer and parser were seen as older than their sources (file times lost in a copy or archive). Run `touch src/parser.c inc/parser.h`, wait a second, then `touch src/lexer.c`, and `make` again; or install `flex` and `bison`. |
@@ -448,7 +519,7 @@ Run these in a **new** terminal. Each check should succeed.
 | CMake complains about the compiler on Windows | MSVC is not supported. Use an MSYS2 MINGW64 shell and `-G "MSYS Makefiles"` ([above](#windows-building-with-msys2-and-mingw)). |
 | After `cmake --install --prefix X`, `--#include` still looks in `/usr/local/...` | The library path is fixed when you *configure*. Re-run `cmake` with `-DCMAKE_INSTALL_PREFIX=X`. |
 | The emulator reports it cannot load the cartridge or BIOS | Check that you pass a `.v32` (not `.vbin` or `.asm`), and that the emulator's BIOS path is set; see its own documentation. |
-| The version string differs from this series (`20261126-dev`) | The documents describe that version; newer builds may differ in small ways. The [CHANGELOG](https://github.com/wedge1020/v32lua/blob/main/CHANGELOG.md) lists what changed. |
+| The version string differs from this series (`20261128-dev`) | The documents describe that version; newer builds may differ in small ways. The [CHANGELOG](https://github.com/wedge1020/v32lua/blob/main/CHANGELOG.md) lists what changed. |
 
 If you hit  something this table does not cover,  run the failing command
 with `-v` (v32lua prints each stage as  it runs) and open an issue on the

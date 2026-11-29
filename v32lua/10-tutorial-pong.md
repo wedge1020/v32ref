@@ -13,7 +13,7 @@ effects. The finished game is in
 [`examples/pong/pong.lua`](examples/pong/pong.lua).
 
 > [!NOTE]
-> Everything below was checked by compiling with v32lua `20261126-dev`.
+> Everything below was checked by compiling with v32lua `20261128-dev`.
 > It is described, not run: expected behaviour comes from the v32lua docs
 > and the Vircon32 specification.
 
@@ -37,7 +37,7 @@ effects. The finished game is in
 A Vircon32 draws 60 frames per second. The CPU runs 15 million cycles a
 second, so one frame is **250,000 cycles** of work, and the GPU can fill
 about nine screens' worth of pixels in that time (the figures are in the
-[system quick reference](../README.md#system-quick-reference)). Nothing
+[system quick reference](../asmref.md#system-quick-reference)). Nothing
 you draw stays on screen by itself: the usual pattern is to clear the
 screen and draw everything again, every frame.
 
@@ -617,7 +617,7 @@ code from steps 1 to 3 moved into functions.
 * **`print(x, y, value)`** draws text with the BIOS font; note that **x
   and y come first**, then the value, which can be a string or a number
   (numbers are converted for you). Each character is 10 pixels wide and
-  20 tall (see [BIOS text](../README.md#bios-text)), which the helper
+  20 tall (see [BIOS text](../asmref.md#bios-text)), which the helper
   uses to centre a string:
 
   ```lua
@@ -1199,25 +1199,24 @@ From `examples/pong/`, with the Vircon32 DevTools (`assemble`,
 
 ```sh
 python3 make_assets.py       # optional: the WAVs are already there
-mkdir -p obj bin
 v32lua -o obj/pong.asm pong.lua
 ./Make.sh                    # on Windows: Make.bat
 ```
 
 The first `v32lua` run writes `obj/pong.asm`, `obj/pong.xml` and the two
-build scripts `Make.sh` and `Make.bat` beside `pong.lua`. (The `obj/`
-folder must exist before you run the compiler: it does not create it,
-whereas the script it writes does.) `Make.sh` repeats the compile, then
+build scripts `Make.sh` and `Make.bat` beside `pong.lua`. (The compiler
+creates `obj/` if it is not there, and the script creates `bin/`.) `Make.sh` repeats the compile, then
 converts each sound with `wav2vircon`, assembles with `assemble`, and
 packs with `packrom` into `bin/pong.v32`; if `v32opt` is installed it
 also builds an optimized `bin/pongOpt.v32`. Load `bin/pong.v32` in the
-Vircon32 emulator or in [v32sim](https://github.com/g7n-org/v32sim).
+Vircon32 emulator or in [v32sim](https://github.com/wedge1020/v32sim).
 The pieces of that pipeline are explained in
 [04-build-pipeline.md](04-build-pipeline.md).
 
 None of the generated files (`.asm`, `.xml`, `.vsnd`, `.vbin`, `.v32`,
 `Make.sh`, `Make.bat`) are kept in the repository; see
-`examples/.gitignore`.
+`examples/.gitignore`. Everything the build makes is in `obj/` and
+`bin/`, so `rm -rf bin obj` cleans up.
 
 ## Ideas to extend
 

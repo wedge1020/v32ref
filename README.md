@@ -1,107 +1,200 @@
-# v32ref: Vircon32 reference and tutorials
+# v32ref: Vircon32 references and tutorials
 
-An   information-dense,  quick-reference   markdown-formatted  guide   to
-Vircon32 development with its various tools.
+**v32ref** is a collection of reference documents and step-by-step tutorial
+series for making software for the [Vircon32](http://www.vircon32.com/)
+fantasy console, with the official development tools and the community
+**v32tools** ([v32as], [v32cc], [v32cxx], [v32lua], [v32opt], [v32sim],
+[v32io]).
 
-Information  in  this   document  is  based  on   the  official  Vircon32
-Specification  documents, and  the  Vircon32 source  code,  and has  been
-cross-checked  against  the  stock DesktopEmulator  and  DevelopmentTools
-sources  (`ComputerSoftware`)   and  ExtendedDevTools/v32tools  ([v32as],
-[v32cc], [v32sim], [v32opt], [v32cxx]; see [Toolchain](#toolchain)). Most
-images are from the specification documents.
+Everything here is plain markdown, meant to be read on GitHub: the tables,
+diagrams (mermaid) and notes render there. The example programs of every
+tutorial are in the series' `examples/` folders, complete and buildable.
 
-This document is based on Vircon32 DevTools **v26.11.05** or later; older
-versions will contain inconsistencies.
+**v32ref version:** `20261128-dev`
 
-Conventions used throughout:
+## Contents
 
-  * Vircon32 is a **32-bit, word-addressed** machine: there are no bytes.
-    Every address, pointer, offset, size and count in this document is in
-    **32-bit words**  unless it  says otherwise  (the cartridge/VTEX/VSND
-    *file* offsets  in the  ROM header  are the  exception: those  are in
-    bytes).
+- [Where to start](#where-to-start)
+- [The reference](#the-reference)
+- [The tutorial series](#the-tutorial-series)
+- [The toolchain at a glance](#the-toolchain-at-a-glance)
+- [Conventions shared by every document](#conventions-shared-by-every-document)
+- [Repository layout](#repository-layout)
+- [Maintaining this repository](#maintaining-this-repository)
 
-  * Integers  are 32-bit  two's  complement; floats  are IEEE-754  single
-    precision. A register holds either, as a bit pattern: nothing but the
-    instruction you choose says how it is interpreted.
+## Where to start
 
-  * For  assembly-language  references:  `DSTREG`   is  the  register  in
-    the  first  operand  slot  (and,  for  most  instructions,  also  the
-    destination);  `SRCREG`   is  the   register  in  the   second  slot;
-    `Immediate` is a constant that follows the instruction word.
+| If you want to... | Read |
+| --- | --- |
+| look up an instruction, a port, a register or a file format | the [assembly language reference](asmref.md) |
+| write games in assembly, and understand the machine from the bottom up | the [v32as series](v32as/README.md) |
+| write games in Lua (or port PICO-8 / TIC-80 carts) | the [v32lua series](v32lua/README.md) |
+| write in C or C++, optimise, or debug | the v32as series first ([debugging](v32as/15-debugging.md), [advanced features](v32as/16-advanced-features.md)); guides for v32cc, v32cxx, v32opt and v32sim are planned |
 
-Beyond this reference, the repository hosts tutorial and guide series for
-the community tools, each in its own directory:
+The series are independent: each starts from installing its tools. They
+share the reference, and they build the same three games (Pong, Snake and a
+side-scroller) so that you can compare how one design comes out in
+assembly and in a high-level language.
 
-| Guide | Covers |
-| ----- | ------ |
-| [v32lua/](v32lua/README.md) | making Vircon32 games in Lua with [v32lua]: installing, the build pipeline, graphics, input, sound, the native, PICO-8 and TIC-80 APIs, complete game tutorials (pong, snake, a scroller), arena memory management and advanced features |
+## The reference
 
-Guides for v32as, v32cc, v32cxx, v32opt and v32sim are planned.
+[**asmref.md**](asmref.md): the Vircon32 assembly language and hardware
+reference. An information-dense quick reference to the whole machine,
+cross-checked against the official specification documents, the emulator
+and development tools sources, and the v32tools:
 
-[v32lua]: https://github.com/wedge1020/v32lua
+- the [system quick reference](asmref.md#system-quick-reference) (screen,
+  clock, memory and limits);
+- the [assembly language syntax](asmref.md#assembly-language-syntax),
+  [data directives](asmref.md#assembler-data-directives) and a
+  [minimal program](asmref.md#a-minimal-program);
+- every [instruction](asmref.md#vircon32-instruction-set-detailed-view),
+  the [registers](asmref.md#vircon32-registers), the
+  [calling convention](asmref.md#calling-convention) and the
+  [CPU error codes](asmref.md#cpu-error-codes);
+- the [memory map](asmref.md#vircon32-memory-map) and every
+  [I/O port](asmref.md#ioports): timer, RNG, GPU, SPU, input, cartridge
+  and memory card;
+- the [BIOS](asmref.md#vircon32-bios) (texture and font) and the
+  [binary formats](asmref.md#vircon32-binary-specifications) (instruction
+  encoding, `.v32`, `.vbin`, `.vtex`, `.vsnd`, memory card files);
+- [pitfalls and hardware details](asmref.md#pitfalls-and-hardware-details).
+
+The tutorials link into it rather than repeating it.
+
+## The tutorial series
+
+| Series | Tool | What it covers |
+| --- | --- | --- |
+| [v32as/](v32as/README.md) | [v32as], the assembler | Making games in Vircon32 assembly: obtaining and installing the tools, a first cartridge built by hand and then automatically, just enough assembly, the build pipeline (generated ROM XML and build scripts), the preprocessor and macro libraries, the game loop and timing, graphics (textures, regions, drawing, text), gamepad input, sound, three complete games (Pong, Snake, a scroller), data and tilemaps, the memory card, debugging with v32sim, and advanced features (objects and linking, `--standard`, self-patching code, mixing with compiler output) |
+| [v32lua/](v32lua/README.md) | [v32lua], the Lua compiler | Making games in Lua: installing, the build pipeline and its hints, Lua as it works on this machine, the game loop, graphics, input, sound, the same three games, memory and arenas, tilemaps and saves, libraries, advanced features, and the native, PICO-8 and TIC-80 API references |
+| v32cc/ | [v32cc], the C compiler | planned |
+| v32cxx/ | [v32cxx], the C++ to C transpiler | planned |
+| v32opt/ | [v32opt], the assembly optimizer | planned |
+| v32sim/ | [v32sim], the debugger and simulator | planned |
+
+Each series has the same shape: an index (`README.md`) with the reading
+order and conventions, numbered chapters (`01-introduction.md`,
+`02-installing.md`, ...), each ending with a *previous · index · next*
+line, and an `examples/` folder holding every complete program of the
+chapters with its assets and the script that generates them.
+
+## The toolchain at a glance
+
+A Vircon32 cartridge (`.v32`) is a program plus the textures and sounds it
+uses. The official tools and the community tools fit together like this:
+
+```mermaid
+flowchart LR
+    lua[".lua"] -->|v32lua| asm
+    c[".c"] -->|"v32cc / compile"| asm
+    cpp[".cpp"] -->|v32cxx| c
+    asm[".asm"] -->|"v32opt (optional)"| asm
+    asm -->|"v32as / assemble"| vbin[".vbin"]
+    png[".png"] -->|png2vircon| vtex[".vtex"]
+    wav[".wav"] -->|wav2vircon| vsnd[".vsnd"]
+    vbin --> packrom
+    vtex --> packrom
+    vsnd --> packrom
+    xml["ROM definition .xml"] --> packrom
+    packrom --> v32[".v32 cartridge"]
+    v32 --> emu["Vircon32 emulator"]
+    v32 --> sim["v32sim (debugger)"]
+```
+
+| Tool | Purpose | Where |
+| --- | --- | --- |
+| `assemble` | official assembler: `.asm` to `.vbin` | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |
+| `compile` | official C compiler: `.c` to `.asm` | DevTools |
+| `png2vircon` | PNG image to `.vtex` texture | DevTools |
+| `wav2vircon` | WAV sound to `.vsnd` | DevTools |
+| `packrom` | ROM definition XML + `.vbin` + textures + sounds to a `.v32` cartridge | DevTools |
+| Vircon32 emulator | plays `.v32` cartridges | [Emulator](https://github.com/vircon32/ComputerSoftware/releases) |
+| [v32as] | assembler and linker (`v32asld`): a drop-in for `assemble` with a macro preprocessor, generated ROM XML and build scripts, objects, listings and debug output | v32tools |
+| [v32cc] | C compiler: the stock dialect and ISO C, separate compilation, a C library | v32tools |
+| [v32cxx] | C++ to C transpiler (`v32c++`, `v32c`) | v32tools |
+| [v32lua] | Lua compiler: `.lua` (or PICO-8 / TIC-80 carts) to `.asm`, ROM XML and build scripts | v32tools |
+| [v32opt] | peephole and dataflow optimizer for generated assembly | v32tools |
+| [v32sim] | text-mode debugger and simulator: breakpoints, watchpoints, headless runs, screenshots, profiling | v32tools |
+| [v32io] | keyboard, mouse, storage and serial libraries for Vircon32 peripherals | v32tools |
+
+The [v32tools](https://github.com/wedge1020/v32tools) meta project builds,
+tests and installs any selection of the community tools in one go.
+
+## Conventions shared by every document
+
+- **Word-addressed machine.** Vircon32 has no bytes: every address, size
+  and count is in 32-bit words unless a document says otherwise (RAM is 4M
+  words, i.e. 16 MB).
+- **Screen.** 640 x 360 pixels, origin at the top-left, x to the right, y
+  downward, 60 frames per second.
+- **Colours** are written `0xAABBGGRR`: alpha in the top byte, red in the
+  low byte.
+- **Versions.** Each series names the version of its tool that it
+  describes. The reference describes the official DevTools v26.11.05.
+- **Real output.** Commands and their output are copied from real runs.
+  Example programs were run in [v32sim]; where a chapter could not verify
+  something (a platform, the official emulator's sound), it says so.
+- **Notes** use GitHub's boxes: *Note* for something worth knowing, *Tip*
+  for a better way, *Important* for something that can cause problems,
+  *Warning* for something that can lose work.
+
+## Repository layout
+
+```text
+README.md        this overview
+asmref.md        the Vircon32 assembly language and hardware reference
+images/          the reference's figures (from the specification documents)
+v32as/           the v32as tutorial series and its examples/
+v32lua/          the v32lua tutorial series, API references and examples/
+v32cc/ v32cxx/   (planned series)
+v32opt/ v32sim/  (planned series)
+tools/           checklinks.py: checks every relative link and #anchor
+Makefile         version, archive, check
+VERSION          the version of this repository
+```
+
+## Maintaining this repository
+
+```sh
+make check        # every relative link and #anchor resolves (python3)
+make examples     # build every v32as example (needs v32as, packrom, png2vircon, wav2vircon)
+make clean        # remove the examples' build products
+make version      # stamp v32ref's version (VERSION) and report the tool versions the documents describe
+make version VERSION=20261201-dev   # set a new v32ref version first, then stamp it
+make version v32lua=20261130-release            # the documents now describe this v32lua
+make version v32as=20261201-dev v32sim=20261201-dev devtools=v26.12.01   # several at once
+make version v32lua=20261130-release DRY=1      # only list what would change
+make archive      # ../v32ref-project-YYYYMMDD.zip (the date of the version)
+```
+
+`make version` keeps two kinds of version apart. v32ref's own version
+(`VERSION`, `YYYYMMDD-status`) is stamped into this file. The version of
+each tool that the documents describe is recorded in `TOOLVERSIONS` (one
+`tool version` pair per line; tools `v32as`, `v32cc`, `v32cxx`, `v32lua`,
+`v32opt`, `v32sim`, `v32io` as `YYYYMMDD-status`, and `devtools` as
+`vYY.MM.DD`). Giving a tool name as a variable runs `tools/stampversion.py`,
+which rewrites, in every `*.md` (and the comment lines of example sources),
+only a version tied to that tool's name: `v32lua <version>`,
+v32lua `` `<version>` ``, `v32lua version <version>`,
+`v32lua (<version>)`, `--version` output lines, table rows and
+`v32lua-<version>-linux.zip`. It leaves other tools' versions, bare dates
+and thresholds ("before <version>", "<version> and later") alone, lists
+each file changed with a count, and prints any remaining occurrence of the
+old version that it did not touch, for you to check by hand. For `devtools`
+only the recorded version is replaced, so history such as "Dev Tools
+vOLD was the newest" stays. A malformed version is refused. Running
+`python3 -I tools/stampversion.py --dry-run v32lua=...` does the same as `DRY=1`.
+
+Corrections and new material are welcome as issues or pull requests.
+Keeping every example compiling against the current tools is the best
+check on the text, so please build the examples (and run `make check`)
+before sending a change.
+
 [v32as]: https://github.com/wedge1020/v32as
 [v32cc]: https://github.com/wedge1020/v32cc
-[v32sim]: https://github.com/g7n-org/v32sim
-[v32opt]: https://github.com/wedge1020/v32opt
 [v32cxx]: https://github.com/wedge1020/v32cxx
-
-## Toolchain
-
-| Tool        | Purpose                                                                  |
-| ----------- | ------------------------------------------------------------------------ |
-| `assemble`  | official assembler: `.asm` to `.vbin`                                    |
-| `compile`   | official C compiler: `.c` to `.asm`                                      |
-| `packrom`   | official packer: `.vbin` + textures + sounds to a `.v32` cartridge       |
-| [v32as]     | assembler (C port, drop-in for `assemble`, plus macros and extensions)   |
-| `v32ld`     | linker for `v32as -C` relocatable objects (ships with v32as)             |
-| [v32cc]     | C compiler (stock dialect and ISO C, separate compilation, libc)         |
-| [v32opt]    | peephole optimizer for generated assembly                                |
-| [v32sim]    | text-mode debugger/simulator (breakpoints, watchpoints, screenshots)     |
-| [v32lua]    | Lua compiler: `.lua` (or PICO-8 / TIC-80 cart) to `.asm` + cartridge XML |
-| [v32cxx]    | C++ to C transpiler usable with the Vircon32 C compilers                 |
-
-The  usual  flow  is  `compile` (or  hand-written  assembly)  to  `.asm`,
-`assemble` to `.vbin`, then `packrom`  to a `.v32` cartridge (see [Packed
-V32 ROM](#packed-v32-rom)).  `v32as -g` writes a  `.debug` file (address,
-file, line, label) that [v32sim] loads for source-level display.
-
-## System Quick Reference
-
-| Attribute                   | Value                             |
-| --------------------------- | --------------------------------- |
-| VirconVersion               | 1                                 |
-| VirconRevision              | 0                                 |
-| FramesPerSecond             | 60                                |
-| CyclesPerSecond             | 15,000,000                        |
-| CyclesPerFrame              | CyclesPerSecond / FramesPerSecond |
-| ScreenWidth                 | 640                               |
-| ScreenHeight                | 360                               |
-| GPUTextureSize              | 1024x1024                         |
-| GPUMaximumCartridgeTextures | 256                               |
-| GPURegionsPerTexture        | 4096                              |
-| GPUPixelCapacityPerFrame    | 9 * ScreenPixels                  |
-| GPUClearScreenPenalty       | -0.50f                            |
-| GPUScalingPenalty           | +0.15f                            |
-| GPURotationPenalty          | +0.25f                            |
-| SPUMaximumCartridgeSounds   | 1024                              |
-| SPUMaximumCartridgeSamples  | 1024 * 1024 * 256                 |
-| SPUMaximumBiosSamples       | 1024 * 1024 * 1                   |
-| SPUSoundChannels            | 16                                |
-| SPUSamplingRate             | 44,100                            |
-| SPUSamplesPerFrame          | SPUSamplingRate / FramesPerSecond |
-| MaximumCartridgeProgramROM  | 1024 * 1024 * 128                 |
-| MaximumBiosProgramROM       | 1024 * 1024 * 1                   |
-| RAMSize                     | 1024 * 1024 * 4                   |
-| MemoryCardSize              | 1024 * 256                        |
-| MemoryBusSlaves             | 4                                 |
-| ControlBusSlaves            | 8                                 |
-| GamepadPorts                | 4                                 |
-
-NOTE: `RAMSize`, `MemoryCardSize` and  the `MaximumProgramROM` values are
-in  **words** (RAM:  4M words  =  16MB; memory  card: 256k  words =  1MB;
-cartridge  ROM: 128M  words  = 512MB).  `CyclesPerFrame`  is 250,000  and
-`SPUSamplesPerFrame` is 735.
-
-NOTE: the  three GPU  "penalty" values  are not a  screen size:  see [GPU
-pixel budget](#gpu-pixel-budget) for how they are applied.
+[v32lua]: https://github.com/wedge1020/v32lua
+[v32opt]: https://github.com/wedge1020/v32opt
+[v32sim]: https://github.com/wedge1020/v32sim
+[v32io]: https://github.com/wedge1020/v32io

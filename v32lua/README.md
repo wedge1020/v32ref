@@ -87,7 +87,7 @@ next chapter.
 
 ## Conventions
 
-- **Version.**   The   series    describes   **v32lua   `20261126-dev`**.
+- **Version.**   The   series    describes   **v32lua   `20261128-dev`**.
   Where   behaviour  is   likely  to   change  it   says  "at   the  time
   of   writing".  Run   `v32lua  --version`   to  see   what  you   have;
   differences   based  on   project  versions   can  be   found  in   its
@@ -131,14 +131,14 @@ it.
 | `packrom` | XML, `.vbin`, `.vtex`, `.vsnd` to the `.v32` cartridge (official) | yes | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |
 | Vircon32 emulator | runs `.v32` cartridges (official) | to play | [Releases](https://github.com/vircon32/ComputerSoftware/releases) |
 | **v32opt** | optimises the assembly: a faster twin of your cart | optional | [github.com/wedge1020/v32opt](https://github.com/wedge1020/v32opt) |
-| **v32sim** | text-mode simulator and debugger; runs carts headless, takes screenshots | optional | [github.com/g7n-org/v32sim](https://github.com/g7n-org/v32sim) |
+| **v32sim** | text-mode simulator and debugger; runs carts headless, takes screenshots | optional | [github.com/wedge1020/v32sim](https://github.com/wedge1020/v32sim) |
 | **v32cc** | C compiler, a drop-in replacement for `compile`, the C counterpart of v32lua | not for Lua | [github.com/wedge1020/v32cc](https://github.com/wedge1020/v32cc) |
 | **v32cxx** | C++ to C transpiler for the official C compiler | not for Lua | [github.com/wedge1020/v32cxx](https://github.com/wedge1020/v32cxx) |
 
 The       Vircon32      project's       own       pages      are       at
 [vircon32.com](http://www.vircon32.com/).   The  hardware   and  assembly
-reference  this series  builds on  is the  [v32ref README](../v32as/README.md),
-with its own [toolchain overview](../README.md#toolchain).
+reference  this series  builds on  is the  [assembly reference](../asmref.md),
+with its own [toolchain overview](../asmref.md#toolchain).
 
 > [!NOTE]
 > This series covers v32lua. Companion series for the other tools
