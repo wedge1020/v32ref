@@ -1,0 +1,17 @@
+# two pads: player 1 flies up-right and fires, player 2 holds B (rapid fire) while flying left;
+# Y shows the overlay; START pauses; DOWN moves the menu cursor; pad 2 is unplugged and plugged back
+0 connect 0 1
+0 connect 1 1
+270 press 0 right
+270 press 0 up
+272 tap 0 a
+290 release 0 up
+300 press 1 left
+300 press 1 b
+330 tap 0 a
+340 release 1 b
+350 tap 0 y
+360 tap 0 start
+380 tap 0 down
+420 connect 1 0
+460 connect 1 1

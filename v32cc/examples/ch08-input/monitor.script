@@ -1,0 +1,5 @@
+# A held from frame 270, Right from 280, Start tapped at 285
+0 connect 0 1
+270 press 0 a
+280 press 0 right
+285 tap 0 start

@@ -173,7 +173,7 @@ The wrapping is real: the compiler narrows the value whenever it is stored into 
 - `int8_t`, `uint8_t`, `int16_t` and `uint16_t` are the narrow types under other names and wrap in the same way. `int32_t`, `uint32_t` and the others are the plain word.
 
 > [!IMPORTANT]
-> `limits.h` does not agree with the compiler here. It gives `CHAR_BIT` the value 32 and `UCHAR_MAX` and `USHRT_MAX` the value 4294967295, as if the narrow types were whole words, while `unsigned char` and `unsigned short` wrap at 256 and 65536 ([CONFORMANCE](https://github.com/wedge1020/v32cc/blob/main/docs/CONFORMANCE.md) lists this as an open decision). Do not size loops or tables from `UCHAR_MAX`; write the number you mean.
+> `limits.h` describes this split. `CHAR_BIT` is 32, since every type takes a word, and `CHAR_MIN`/`CHAR_MAX` are the `int` range, since plain `char` never wraps. The narrow types get the limits they really wrap at: `SCHAR_MIN`/`SCHAR_MAX` are -128/127, `UCHAR_MAX` 255, `SHRT_MIN`/`SHRT_MAX` -32768/32767 and `USHRT_MAX` 65535, the same as `INT8_MAX`, `UINT8_MAX` and the rest in `stdint.h`. So `x & UCHAR_MAX` masks to 8 bits and `int table[UCHAR_MAX + 1]` has 256 entries, as C programmers expect. The price is a departure from ISO C, which on a byte machine ties `UCHAR_MAX` to `2^CHAR_BIT - 1` ([CONFORMANCE](https://github.com/wedge1020/v32cc/blob/main/docs/CONFORMANCE.md)).
 
 The stock `math.h` defines `INT_MIN` and `INT_MAX` itself, with the same values; including `limits.h` as well is harmless.
 

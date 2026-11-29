@@ -325,6 +325,9 @@ void fill_rect( int x, int y, int w, int h, int color )
 
 The pixel's hotspot is its top-left corner, so `(x, y)` is the rectangle's top-left. Any alpha in the colour gives a translucent panel, and frames and lines are a few thin rectangles (`frame_rect` is four). Because the helper restores the scale and the colour it can be called anywhere; it does change the selected texture and region, as every drawing helper does.
 
+> [!TIP]
+> A cartridge with no texture of its own can still draw rectangles: the BIOS texture (`-1`) already has one. Its region **256** is a single white pixel, next to the 256 characters of the font (regions 0 to 255). `select_texture( -1 ); select_region( 256 );` in place of the first two lines of `fill_rect` gives the same rectangles, and keeps working in a program that has no sprite sheet yet. The BIOS defines that region at start-up; leave it as it is, since other code (or a library) may rely on it.
+
 ## Text
 
 ### The BIOS font

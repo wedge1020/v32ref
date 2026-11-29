@@ -1,0 +1,14 @@
+# six presses of two frames, starting on alternating frames
+0 connect 0 1
+270 press 0 a
+272 release 0 a
+291 press 0 a
+293 release 0 a
+312 press 0 a
+314 release 0 a
+333 press 0 a
+335 release 0 a
+354 press 0 a
+356 release 0 a
+375 press 0 a
+377 release 0 a
