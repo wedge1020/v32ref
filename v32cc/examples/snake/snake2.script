@@ -1,0 +1,5 @@
+# step 2: up to the top row, then left along it to the apple at the top left corner (it is always there:
+# the generator is not seeded in this step). Frame 560 is just after it was eaten: score 10, a new apple.
+0 connect 0 1
+262 tap 0 up
+359 tap 0 left

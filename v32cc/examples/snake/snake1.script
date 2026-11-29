@@ -1,0 +1,14 @@
+# step 1: grow by hand (six taps of A), turn down, then LEFT and UP on frames 330 and 331. Both land
+# in the same step (10 frames long): both turns are queued, and the snake makes them on two steps in a
+# row. The DOWN on frame 360 asks for a reversal of the snake going up: it is ignored.
+0 connect 0 1
+270 tap 0 a
+275 tap 0 a
+280 tap 0 a
+285 tap 0 a
+290 tap 0 a
+295 tap 0 a
+300 tap 0 down
+330 tap 0 left
+331 tap 0 up
+360 tap 0 down

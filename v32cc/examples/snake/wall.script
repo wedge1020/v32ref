@@ -1,0 +1,4 @@
+# a human game with no steering at all: PLAY (START on the title), and the snake goes straight on
+# into the right wall. The game over screen of a score that does not make the table.
+0 connect 0 1
+300 tap 0 start

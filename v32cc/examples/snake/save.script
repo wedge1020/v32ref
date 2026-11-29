@@ -1,0 +1,12 @@
+# the save run (build with -DDEMO_SAVES=1): the computer plays a game from the title (DOWN selects DEMO),
+# dies, and its score makes the table. The name entry opens near frame 3130; the taps below enter ZAC:
+# DOWN wraps A to Z, RIGHT, RIGHT, UP twice (A to C), then START finishes and the table goes to the card.
+0 connect 0 1
+300 tap 0 down
+310 tap 0 start
+3150 tap 0 down
+3160 tap 0 right
+3170 tap 0 right
+3180 tap 0 up
+3190 tap 0 up
+3230 tap 0 start

@@ -1,0 +1,6 @@
+# the demo again, paused: START on frame 700 pauses the computer's game, START on frame 760 resumes it
+0 connect 0 1
+300 tap 0 down
+310 tap 0 start
+700 tap 0 start
+760 tap 0 start
