@@ -3,9 +3,9 @@
 Companion to [chapter 8, Memory](../../08-memory.md). Tested in v32sim.
 
 ```sh
-$ v32c++ --silence-unused-args -o obj/where.c where.cpp && ./Make.sh
-$ v32c++ --silence-unused-args --alloc=arena -o obj/arena.c arena.cpp && ./Make.sh
-$ v32c++ --silence-unused-args --alloc=gc -o obj/gc.c gc.cpp && ./Make.sh
+$ v32c++ -o obj/where.c where.cpp && ./Make.sh
+$ v32c++ --alloc=arena -o obj/arena.c arena.cpp && ./Make.sh
+$ v32c++ --alloc=gc -o obj/gc.c gc.cpp && ./Make.sh
 ```
 
 | File | What it shows |

@@ -796,7 +796,7 @@ What it demonstrates, in the order of the chapter:
 * **The library layout**: `hw.inc`, `v32as.inc` and `control.inc` at the top; `text.asm` and
   `draw.asm` at the end.
 
-Tested in v32sim: with the input above the square moves to the right edge region, the frame
+Run with the input above: the square moves to the right edge region, the frame
 counter at frame 150 reads 151 (the first frame the cartridge runs is frame 0), and Start at
 frame 170 shows the stopped screen.
 

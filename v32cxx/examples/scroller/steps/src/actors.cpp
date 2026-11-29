@@ -8,7 +8,7 @@ Ship::Ship() : flame(RegShip0, 3, 4), cooldown(0), invulnerable(0) {
 }
 
 void Ship::spawn(float x, float y) {
-    place(x, y);
+    Entity::spawn(x, y);
     cooldown = 0;
 //@ 4
     invulnerable = 120;
@@ -51,7 +51,7 @@ Shot::Shot() {
 }
 
 void Shot::spawn(float x, float y) {
-    place(x, y);
+    Entity::spawn(x, y);
     vel.x = 7.0;
 }
 
@@ -91,7 +91,7 @@ Drone::Drone() : anim(RegDrone0, 2, 12), baseY(0.0), phase(0.0) {
 }
 
 void Drone::spawn(float x, float y) {
-    place(x, y);
+    Entity::spawn(x, y);
     hp = 2;
     flash = 0;
     sprite.tint = color_white;
@@ -118,7 +118,7 @@ Tank::Tank() : anim(RegTank0, 2, 10), reload(0) {
 }
 
 void Tank::spawn(float x, float y) {
-    place(x, y);
+    Entity::spawn(x, y);
     hp = 5;
     flash = 0;
     sprite.tint = color_white;
@@ -149,7 +149,7 @@ EnemyShot::EnemyShot() {
 }
 
 void EnemyShot::spawn(float x, float y) {
-    place(x, y);
+    Entity::spawn(x, y);
 }
 
 void EnemyShot::update() {
@@ -165,7 +165,7 @@ Explosion::Explosion() : anim(RegBoom0, 5, 4), life(0) {
 }
 
 void Explosion::spawn(float x, float y) {
-    place(x, y);
+    Entity::spawn(x, y);
     anim.restart();
     life = 20;
 }

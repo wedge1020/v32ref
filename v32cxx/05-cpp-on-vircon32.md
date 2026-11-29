@@ -27,6 +27,7 @@ chapter is real output from `v32sim`.
 - [The quirks the transpiler handles](#the-quirks-the-transpiler-handles)
 - [C and C++ together](#c-and-c-together)
 - [What is not there](#what-is-not-there)
+- [Summary](#summary)
 
 ## How to read the examples
 
@@ -34,16 +35,12 @@ Every example builds the same way (see [chapter 4](04-the-build-pipeline.md)):
 
 ```sh
 $ cd examples/ch05-language
-$ v32c++ --silence-unused-args -o obj/refs.c refs.cpp
+$ v32c++ -o obj/refs.c refs.cpp
 $ ./Make.sh                  # compile, assemble, pack: bin/refs.v32
 $ v32sim -B StandardBios.v32 bin/refs.v32     # or any Vircon32 emulator
 ```
 
-`--silence-unused-args` appears in most commands of chapters 5 to 8. The Vircon32 C compiler warns about
-every parameter a function never uses, and a C++ method that touches no member has a hidden `this`
-that it never uses; the flag makes the transpiler quiet that warning (it costs a little code, see
-`docs/VIRCON32_QUIRKS.md` #30 in the v32cxx project). The flag is recorded in the generated `Make.sh`,
-so `./Make.sh` needs no argument.
+The series describes **v32cxx `20261129-dev`**. The Vircon32 C compiler warns about every parameter a function never uses (and stops after ten warnings). The hidden `this` of a C++ method that touches no member counts, but v32c++ silences that one by itself (the method starts with a bare `this;`), so the programs need no flag for it. A parameter **of your own** that nothing reads still warns, and so do the parameters of a few `std::string` methods (`reserve(n)` ignores `n`): there the flag `--silence-unused-args` makes the transpiler quiet the warning (it costs a little code, see `docs/VIRCON32_QUIRKS.md` #30 in the v32cxx project). The commands below use it only where it is needed, and the flag is recorded in the generated `Make.sh`, so `./Make.sh` needs no argument.
 
 Every program starts with `#title "..."` (see [chapter 4](04-the-build-pipeline.md#the-cartridge-directives)),
 includes the SDK headers it uses with `#include "video.h"` (the plain C header, passed through), and
@@ -150,18 +147,68 @@ exactly one word. v32cxx maps the C++ types onto that:
 | pointers, references | one word | an address in words |
 | `enum`, `enum class` | one word | |
 | `sizeof(x)` | **words**, not bytes | `sizeof(int)` is 1 |
-| `NULL` / `nullptr` | `-1` | the SDK's `NULL` is -1 (not 0) |
+| `NULL` / `nullptr` | `-1` | the SDK's `NULL` is -1 (not 0) with the stock compiler; with `v32cc --target-compat=v32cxx` it is 0 ([chapter 18](18-advanced-features.md#the-v32cc-backend)) |
 
-The consequences are easy to see in one program:
+The consequences are easy to see in one program. [`quirks.cpp`](examples/ch05-language/quirks.cpp), the `main` of the program in full (the `Pair` struct and `swapped()` are defined above it in the file):
 
 ```cpp
+int main() {
     // sizes are counted in words, not bytes
     show::add("sizeof(char)   = ", (int)sizeof(char));
     show::add("sizeof(int)    = ", (int)sizeof(int));
     show::add("sizeof(float)  = ", (int)sizeof(float));
     show::add("sizeof(double) = ", (int)sizeof(double));
     show::add("sizeof(Pair)   = ", (int)sizeof(Pair));
+
+    // a char is a whole word: it does not wrap at 255
+    char c = 250;
+    c += 100;
+    show::add("char 250 + 100 = ", (int)c);
+
+    // the integer is 32 bits and wraps
+    int big = 2147483647;
+    big++;
+    show::add("2147483647 + 1 = ", big);
+
+    // C semantics for division and remainder
+    int m = -7;
+    show::add("-7 / 2 = ", m / 2);
+    show::add("-7 % 2 = ", m % 2);
+
+    // the right shift of a negative number is arithmetic, as in C
+    int neg = -8;
+    show::add("-8 >> 1 = ", neg >> 1);
+
+    // the ternary and the comma operators work (the transpiler rewrites them)
+    int k = (neg < 0) ? 100 : 200;
+    int j = (k = k + 1, k * 2);
+    show::add("ternary: ", k);
+    show::add("comma: ", j);
+
+    // a struct by value, in and out
+    Pair p = { 1, 2 };
+    Pair q = swapped(p);
+    show::add("swapped({1, 2}).a = ", q.a);
+
+    // a null pointer is -1 on this console
+    int *nothing = 0;
+    show::add("(int)nullptr = ", (int)nothing);
+
+    // a local array with a short initializer list is zero-filled by the transpiler
+    int zeros[6] = { 0 };
+    int total = 0;
+    for (int i = 0; i < 6; i++) total += zeros[i];
+    show::add("sum of int zeros[6] = {0}: ", total);
+
+    // float is the only floating type
+    float third = 1.0f / 3.0f;
+    show::add("1.0f / 3.0f = ", third);
+    show::forever();
+    return 0;
+}
 ```
+
+Its output:
 
 ```text
 sizeof(char)   = 1
@@ -181,8 +228,6 @@ swapped({1, 2}).a = 2
 sum of int zeros[6] = {0}: 0
 1.0f / 3.0f = 0.33333
 ```
-
-![the output of quirks.cpp](images/ch05-quirks.png)
 
 Three things to take away. First, an array of `char` is an array of words: a `char text[60]` uses 60 words
 (240 bytes), which is why `std::string` (below) is not free. Second, "unsigned char" tricks and bit-packing
@@ -231,6 +276,41 @@ int &highest(int &a, int &b) {
 // --- overloading ------------------------------------------------------------------
 ```
 
+All of these functions are called from the `main` of one program, [`refs.cpp`](examples/ch05-language/refs.cpp), the `main` of the program in full (the functions above and the overloads and namespaces of the next sections are defined above it in the file):
+
+```cpp
+int main() {
+    int a = 3, b = 9;
+    swap_ints(a, b);
+    show::add("swap_ints(3, 9) gives a = ", a);
+
+    Score s = { 100, 0 };
+    add_points(s, 10);
+    add_points(s, 10);
+    show::add("score after two hits: ", s.points);
+    show::add("total(s) = ", total(s));
+
+    int x = 5, y = 7;
+    highest(x, y) = 0;                   // assigns to y, the larger one
+    show::add("x = ", x);
+    show::add("y = ", y);
+
+    show::add("clamp_to(120, 0, 100) = ", clamp_to(120, 0, 100));
+    show::add("clamp_to(-0.5f, 0.0f, 1.0f) = ", clamp_to(-0.5f, 0.0f, 1.0f));
+    show::add("clamp_to(50, 40) = ", clamp_to(50, 40));
+
+    show::add("court::middle() = ", court::middle());
+    show::add("court::walls::inner_width() = ", court::walls::inner_width());
+
+    {
+        using namespace court;
+        show::add("with using: middle() = ", middle());
+    }
+    show::forever();
+    return 0;
+}
+```
+
 Run it and the output is what C++ gives:
 
 ```text
@@ -246,8 +326,6 @@ court::middle() = 320
 court::walls::inner_width() = 624
 with using: middle() = 320
 ```
-
-![the output of refs.cpp](images/ch05-refs.png)
 
 What `swap_ints(a, b)` becomes, in the C that v32c++ writes (`-vv`, see
 [What it lowers to](#what-it-lowers-to)):
@@ -290,15 +368,14 @@ Notice four things:
 - `const T &` is the way to pass something larger than one word without copying it. An object bigger than
   one word *can* be passed by value (the transpiler rewrites it into a hidden pointer and copies it into a
   local first: see [the quirks](#the-quirks-the-transpiler-handles)), but that copies every word at every
-  call, and, as [chapter 6](06-classes-and-objects.md#constructors-and-destructors) shows, it is a
-  copy that never runs your copy constructor.
+  call (and, if the class declares a copy constructor, it runs, as [chapter 6](06-classes-and-objects.md#copying) shows).
 - A reference **member** (`int &r;`) must be bound in the constructor's initializer list, as in C++. Chapter 6's
   `CycleMeter` does exactly that.
 
 > [!NOTE]
 > A reference to a pointer (`void reset(Node *&p)`) is lowered to `Node **`; both forms work and nothing
 > else about them needs your attention. There is no rvalue reference (`&&`) and no `std::move`: they exist to
-> avoid copy constructors, which are not part of the model here.
+> avoid copies; use a reference or a pointer.
 
 ## Overloading
 
@@ -353,21 +430,11 @@ float clamp_to__float_float_float(float v, float lo, float hi)
     }
 }
 
-int clamp_to__int_int_int(int v, int lo, int hi)
+int clamp_to__int_int(int v, int hi)
 {
-    if ((v < lo))
     {
-        int __v32_ret_tmp0 = lo;
+        int __v32_ret_tmp0 = clamp_to__int_int_int(v, 0, hi);
         return __v32_ret_tmp0;
-    }
-    if ((v > hi))
-    {
-        int __v32_ret_tmp1 = hi;
-        return __v32_ret_tmp1;
-    }
-    {
-        int __v32_ret_tmp2 = v;
-        return __v32_ret_tmp2;
     }
 }
 ```
@@ -376,6 +443,8 @@ A call such as `clamp_to(50, 40)` is resolved at transpile time to `clamp_to__in
 resolution is free at run time**. You will see these mangled names in `-vv` output, in v32sim backtraces and in
 the `.asm` the compiler writes, so it is worth recognizing the pattern: `Class__method__paramtypes`,
 `ns__function__paramtypes`, with `_ptr` for pointers and `_ref` for references.
+
+Resolution ranks the candidates in four levels: an exact match, a promotion (`bool`, `char` or an enum to `int`), an arithmetic conversion (`int`, `bool`, `char` or an enum to and from `float`), and a user conversion; an exact or better match always wins, so `f(3)` with both `f(int)` and `f(float)` is `f(int)`, and `f(3)` with only `f(float)` and `f(const char *)` converts the `3` to a float, as in C++. (In version 20261128 an `int` was not converted to `float` when the name was overloaded; that is why the game library has one constructor with default arguments.)
 
 Two limits are worth knowing, because both give an error rather than a wrong program:
 
@@ -399,8 +468,6 @@ namespace court {
         int inner_width() { return width - 2 * thickness; }
     }
 }
-
-int main() {
 ```
 
 becomes `court__width`, `court__middle__void()` and `court__walls__inner_width__void()` in the C (see the
@@ -409,7 +476,7 @@ time; they are a transpile-time convenience. `using namespace court;` works at f
 
 The SDK's own functions (`print_at`, `end_frame`, ...) are in the global namespace: they are plain C
 functions. The optional C++ wrappers in the v32cxx project (`<v32/video.hpp>` and friends) put theirs in
-`namespace v32`; this book mostly calls the SDK directly and keeps the wrappers for the toolbox chapters.
+`namespace v32`; this tutorial mostly calls the SDK directly and keeps the wrappers for the toolbox chapters.
 
 One rule to remember: a **class** in a namespace keeps its bare name in the generated C (`v32::String` is
 `String`), so your program cannot define a class with the same name as one in a header it includes.
@@ -425,8 +492,7 @@ transpiler's own checks, such as calling a non-const method on a const reference
 Other things that are accepted and mostly ignored: `inline`, `register`, `volatile`, `explicit`, file-scope
 `static` and `extern`, `auto` locals, range-based `for`, and `enum class`.
 
-A `const int` is **not** a constant expression for an array size, though. Write the size as a
-`#define` or an enum constant, which is what the examples do:
+A `const int` initialized with a constant **can** size an array (`const int N = 8; int a[N];`), and so can an enum constant or a `#define`; an **anonymous** `enum { A, B };` is accepted too. The examples of this series use a named enum for their constants, because it reads well and also works in C:
 
 ```cpp
 enum Limits { MaxLines = 20, Width = 60 };     // usable in array sizes: char text[MaxLines * Width];
@@ -439,6 +505,8 @@ enum Limits { MaxLines = 20, Width = 60 };     // usable in array sizes: char te
 C++ strings and containers are templates, and v32cxx has no templates. It provides three built-in forms
 with the standard spelling instead: `std::string`, `std::array<T, N>` and `std::vector<T>`. The
 generic machinery is the subject of [chapter 16](16-containers-strings-and-generics.md); here is the tour:
+
+[`strings.cpp`](examples/ch05-language/strings.cpp), the `main` of the program in full (`label()`, `Enemy` and the headers are above it in the file):
 
 ```cpp
 int main() {
@@ -481,6 +549,8 @@ int main() {
     for (Enemy &e : enemies) e.hp += 1;
     show::add("enemies[0].hp = ", enemies[0].hp);
     show::forever();
+    return 0;
+}
 ```
 
 ```text
@@ -528,7 +598,7 @@ That is also the best way to learn what a construct costs: ask it to show its wo
 $ v32c++ -vv --no-build-scripts -x -o obj/quirks.c quirks.cpp
 ```
 
-`-vv` adds explanatory comments to the generated C (which the listings in this book leave out to save space),
+`-vv` adds explanatory comments to the generated C (which the listings in this tutorial leave out to save space),
 and `-vvv` adds the parser's and the lowering's own dumps ([chapter 17](17-debugging.md)). The table is the
 chapter in one view; chapters 6 to 8 add the object parts:
 
@@ -553,7 +623,56 @@ Nothing in C++ is free here, and the cost model is the function call: the Vircon
 cache or register windows, but a call has to push arguments and a return address and a return has to pop them. The
 program `bench5.cpp` measures operations by reading the console's cycle counter around 100 repetitions and
 subtracting an empty loop (each frame has 250,000 cycles: see
-[chapter 9](09-game-loop-and-scenes.md#the-cycle-budget)):
+[chapter 9](09-game-loop-and-scenes.md#the-cycle-budget)). The `main` of [`bench5.cpp`](examples/ch05-language/bench5.cpp) in full (the `BENCH` macro and the small functions it times are above it in the file):
+
+```cpp
+int main() {
+    int counter = 0;
+    int shift_me = -1000;
+    float f = 1.5f;
+    Pair pair = { 3, 4 };
+    int c_array[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
+    std::array<int, 8> arr = { 1, 2, 3, 4, 5, 6, 7, 8 };
+    std::vector<int> vec;
+    vec.reserve(8);
+    for (int k = 0; k < 8; k++) vec.push_back(k);
+    std::string a = "player one";
+    std::string b = "x";
+
+    end_frame();
+    {
+        int t0 = get_cycle_counter();
+        for (int i = 0; i < N; i++) { }
+        int t1 = get_cycle_counter();
+        base_cycles = (t1 - t0) / N;
+    }
+    show::add("empty loop iteration (subtracted): ", base_cycles);
+
+    BENCH("a + b inline:            ", sink = i + 7)
+    BENCH("add_ints(i, 7):          ", sink = add_ints(i, 7))
+    BENCH("util::add(i, 7):         ", sink = util::add(i, 7))
+    BENCH("twice(int):              ", sink = twice(i))
+    BENCH("twice(float):            ", f = twice(f) * 0.25f)
+    BENCH("bump_ref(counter):       ", bump_ref(counter))
+    BENCH("bump_ptr(&counter):      ", bump_ptr(&counter))
+    BENCH("sum_value(pair):         ", sink = sum_value(pair))
+    BENCH("sum_ref(pair):           ", sink = sum_ref(pair))
+    BENCH("x >> 1 (signed, local):  ", sink = shift_me >> 1)
+    BENCH("x >> 1 (constant mask):  ", sink = (shift_me >> 1) & 255)
+    BENCH("shift_s(x) call:         ", sink = shift_s(shift_me))
+    BENCH("x / 2:                   ", sink = shift_me / 2)
+    BENCH("c_array[i & 7]:          ", sink = c_array[i & 7])
+    BENCH("arr[i & 7] (std::array): ", sink = arr[i & 7])
+    BENCH("vec[i & 7] (std::vector):", sink = vec[i & 7])
+    BENCH("std::string b = a:       ", b = a)
+    BENCH("std::string s(\"text\"):   ", { std::string s("text"); sink = s.size(); })
+    BENCH("s.size():                ", sink = a.size())
+    show::forever();
+    return 0;
+}
+```
+
+and what it prints:
 
 ```text
 empty loop iteration (subtracted): 8
@@ -577,8 +696,6 @@ std::string b = a:       68
 std::string s("text"):   197
 s.size():                19
 ```
-
-![the output of bench5.cpp](images/ch05-bench.png)
 
 How to read it:
 
@@ -604,24 +721,7 @@ any of it, because v32cxx rewrites your code. `docs/VIRCON32_QUIRKS.md` in the v
 what is done about each; the following program exercises the ones you will meet most, and the real C for the
 three most visible is below.
 
-```text
-sizeof(char)   = 1
-sizeof(int)    = 1
-sizeof(float)  = 1
-sizeof(double) = 1
-sizeof(Pair)   = 2
-char 250 + 100 = 350
-2147483647 + 1 = -2147483648
--7 / 2 = -3
--7 % 2 = -1
--8 >> 1 = -4
-ternary: 101
-comma: 202
-swapped({1, 2}).a = 2
-(int)nullptr = -1
-sum of int zeros[6] = {0}: 0
-1.0f / 3.0f = 0.33333
-```
+The program is `quirks.cpp` from [the start of the chapter](#types-and-the-word-machine), and its output is listed there.
 
 The ternary and the comma operator, a two-word struct returned by value, and the signed shift:
 
@@ -752,7 +852,14 @@ $ ./Make.sh
 A C++ file can use all of that next to classes: a C struct with a function pointer, `malloc`, and a class that
 wraps them, with `new` working beside `malloc` and the two kinds of `free` kept apart:
 
+The whole program, [`mixed.cpp`](examples/ch05-language/mixed.cpp):
+
 ```cpp
+// mixed.cpp: C and C++ in one program: a C struct with a function-pointer table next to a class
+#title "mixed"
+#include "show.hpp"
+#include "misc.h"
+
 // ---- C style: a struct, a typedef'd function pointer, malloc, a macro --------------
 #define SLOTS 3
 
@@ -781,7 +888,29 @@ private:
 };
 
 int main() {
+    // C: malloc'd array of structs, filled in with a loop
+    Rule *rules = (Rule *)malloc(SLOTS * sizeof(Rule));
+    for (int i = 0; i < SLOTS; i++) {
+        rules[i].id = i;
+        if (i % 2 == 0) rules[i].score = score_double;
+        else            rules[i].score = score_square;
+    }
+
+    // C++: the class wraps the C data, and `new` works next to malloc
+    Table *table = new Table(rules, SLOTS);
+    show::add("table size: ", table->size());
+    show::add("rule 0 on 7: ", table->apply(0, 7));
+    show::add("rule 1 on 7: ", table->apply(1, 7));
+    show::add("rule 2 on 7: ", table->apply(2, 7));
+
+    delete table;
+    free(rules);
+    show::forever();
+    return 0;
+}
 ```
+
+Its output:
 
 ```text
 table size: 3
@@ -806,19 +935,19 @@ you can read. Four things are permanently out of scope, and a few more are not d
 refused with an error or a warning, never silently miscompiled; the programs are in
 [`examples/ch05-language/not-supported/`](examples/ch05-language/not-supported/) and the messages below are real:
 
-| Feature | Message (v32cxx 20261128-dev) | Instead |
+| Feature | Message (v32cxx 20261129-dev) | Instead |
 |---|---|---|
 | templates | `syntax error, unexpected '<', expecting COLONCOLON` | overloads; `std::array`/`std::vector` built in |
-| exceptions (`try`, `throw`) | `syntax error, unexpected '{'` | return codes, `bool`/enum results |
+| exceptions (`try`, `throw`) | `syntax error, unexpected '{', expecting ',' or ';'` | return codes, `bool`/enum results |
 | multiple inheritance | `syntax error, unexpected ',', expecting '{'` | one base class plus composition |
 | RTTI (`typeid`) | `dynamic_cast` is a warning: it is a plain cast, nothing is checked | a `virtual int kind() const` |
 | lambdas | `syntax error, unexpected '['` | a function and a struct with a function pointer |
-| `static` class members | `static class members are not supported` | [chapter 6](06-classes-and-objects.md#static-members) |
-| nested classes, class-scope `enum` | `syntax error` | declare them beside the class |
-| `constexpr` | `syntax error` | `enum` constants, `#define`, `const` |
+| `static` class members | `static class members are not supported: use a variable or a function at file scope (a namespace groups them, ...)` | a file-scope variable or a namespace: [chapter 6](06-classes-and-objects.md#static-members) |
+| nested classes, class-scope `enum` | `syntax error, unexpected ';', expecting IDENTIFIER` | declare them beside the class |
+| `constexpr` | `syntax error, unexpected INT_KW, expecting COLONCOLON` | `enum` constants, `#define`, `const` |
 
 ```cpp
-// not-supported/multiple.cpp: single inheritance only
+// v32ref: expect-fail -- not-supported/multiple.cpp: single inheritance only
 class A { public: int a; };
 class B { public: int b; };
 class C : public A, public B { public: int c; };

@@ -363,7 +363,7 @@ What it demonstrates:
 * **AABB collision**: four compares, each with a `jt` out when the boxes cannot overlap.
 * The cycle meter and the pixel cost both measured, above.
 
-Tested in v32sim with the input above: Start at frame 10 begins a game, the first blocks spawn after 40 frames and
+Run with the input above: Start at frame 10 begins a game, the first blocks spawn after 40 frames and
 fall at 2 to 4 pixels per frame, a block hits the player after about two seconds ("SURVIVED 2"), and the meter
 shows 671 cycles on that frame. The optimized build (`bin/dodgeOpt.v32`, made by `Make.sh`) plays the same game.
 

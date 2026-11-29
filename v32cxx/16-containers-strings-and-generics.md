@@ -2,7 +2,7 @@
 
 C++ programmers reach for `std::string` and `std::vector` without thinking. On Vircon32 you can too, but both are different from the ones in a desktop compiler, because v32cxx has **no templates**. This chapter explains what it gives you instead (a fixed-capacity `std::string`, and `std::array<T, N>` and `std::vector<T>` generated one type at a time), what each of them costs in words of RAM and in CPU cycles, measured in v32sim, and when a plain fixed array in a class is the better tool.
 
-You need chapters [5](05-cpp-on-vircon32.md) (the language subset, `std::string` and `std::array` in brief), [6](06-classes-and-objects.md) (constructors and destructors) and [8](08-memory.md) (where objects live, `new`, allocators). The programs are in [`examples/ch16-containers/`](examples/ch16-containers/). Everything was run with v32cxx 20261129-dev, v32cc/v32as/v32opt/v32sim 20261128-dev, the official DevTools v26.11.05 and the StandardBios; `$BIOS` below is the path of its `StandardBios.v32`. The programs were tested in v32sim, not on the official emulator.
+You need chapters [5](05-cpp-on-vircon32.md) (the language subset, `std::string` and `std::array` in brief), [6](06-classes-and-objects.md) (constructors and destructors) and [8](08-memory.md) (where objects live, `new`, allocators). The programs are in [`examples/ch16-containers/`](examples/ch16-containers/). Everything was run with v32cxx 20261129-dev, v32cc 20261129-dev, v32as/v32opt/v32sim 20261128-dev, the official DevTools v26.11.05 and the StandardBios; `$BIOS` below is the path of its `StandardBios.v32`.
 
 ## Contents
 
@@ -19,15 +19,14 @@ v32c++ cannot compile `template <typename T>`: the grammar has no such thing, an
 
 `std::string` is the third built-in, but it is not generated per type: it is a normal C++ class, written in C++ and built into the transpiler ([STRING.md](https://github.com/wedge1020/v32cxx/blob/main/docs/STRING.md)). Include `<string>`, `<array>` or `<vector>`; there are no such files on disk, the transpiler recognises the lines.
 
-What is **not** there: `std::map`, `std::list`, `std::set`, `std::pair`, algorithms, iterators as types, streams. `#include <map>` is accepted without a word, and the first use fails with a message that does not mention maps at all ([`errors/map.cpp`](examples/ch16-containers/errors/map.cpp)):
+What is **not** there: `std::map`, `std::list`, `std::set`, `std::pair`, algorithms, iterators as types, streams. `#include <map>` (and `<unordered_map>`, `<set>`, `<unordered_set>`, `<list>`, `<forward_list>`, `<deque>`, `<queue>`, `<stack>`) is an error that says so ([`errors/map.cpp`](examples/ch16-containers/errors/map.cpp)); version 20261128 accepted the include and failed at the first use with a message that did not mention maps at all:
 
 ```sh
 $ v32c++ -o obj/map.c map.cpp
-map.cpp:4: error: syntax error, unexpected INT_KW
----- parse failed for map.cpp ----
+map.cpp:2: error: #include <map>: std::map is not supported -- the library has only std::string, std::array<T, N> and std::vector<T> (see docs/GENERICS.md); use a plain array or a class of your own
 ```
 
-If you see a syntax error at the first `<` after a `std::` name, it is almost always this. The same goes for your own templates ([`errors/twice.cpp`](examples/ch16-containers/errors/twice.cpp)):
+A syntax error at the first `<` after a name is almost always a template. That is what your own templates give ([`errors/twice.cpp`](examples/ch16-containers/errors/twice.cpp)):
 
 ```sh
 $ v32c++ -o obj/twice.c twice.cpp
@@ -38,11 +37,11 @@ twice.cpp:2: error: syntax error, unexpected '<', expecting COLONCOLON
 The replacements for a template of your own are the ones C programmers always used: a class per element type (copy it; on a machine this small the copies stay short), a `#define` for the element type or the size, or a base class with `virtual` functions when the elements are objects of one hierarchy. See [chapter 5](05-cpp-on-vircon32.md#what-is-not-there).
 
 > [!NOTE]
-> Every program in this chapter is built with `v32c++ --silence-unused-args`. `std::string` has a few methods that do nothing (`reserve`, `shrink_to_fit`) and ones that ignore `this`, and the stock Vircon32 compiler warns about every unused argument, then stops at ten warnings. The option starts each such function with a bare `name;`, which the compiler counts as a use. Without it the build still succeeds, with five warnings from `string` alone; see [chapter 17](17-debugging.md#reading-diagnostics).
+> The programs of this chapter that use `std::string` are built with `v32c++ --silence-unused-args`. A few `std::string` methods do nothing (`reserve`, `shrink_to_fit`), and the stock Vircon32 compiler warns about every unused argument, then stops at ten warnings (the `this` of a method that ignores it is silenced by v32c++ itself; the `n` of `reserve(n)` is not). The option starts each such function with a bare `name;`, which the compiler counts as a use. Without it the build still succeeds, with one warning from `string` (`argument "n" is not used`); see [chapter 17](17-debugging.md#unused-arguments).
 
 ## std::string
 
-A `std::string` keeps its characters **inside the object**, in an array of `V32_STRING_CAPACITY + 1` characters, and never allocates. The reason is the copy: v32c++ has no copy constructors, an object is copied as raw memory, and a string that pointed at heap memory would be shared by its copies and freed twice. With the characters in the object a copy is a real, independent copy, so a string can be assigned, passed, returned, held in a vector or a class member exactly as in C++. The generated C shows the layout (from `v32c++ -vv`):
+A `std::string` keeps its characters **inside the object**, in an array of `V32_STRING_CAPACITY + 1` characters, and never allocates. The reason is the copy: an object of a class without a copy constructor is copied as raw memory, and a string that pointed at heap memory would be shared by its copies and freed twice. With the characters in the object a copy is a real, independent copy, so a string can be assigned, passed, returned, held in a vector or a class member exactly as in C++. The generated C shows the layout (from `v32c++ -vv`):
 
 ```c
 struct string {
@@ -158,7 +157,7 @@ Building text is the expensive part: 896 cycles for one label, about 0.36% of a 
   semantic error at loopcond.cpp:6: this argument needs converting to 'string', which is not supported in a loop's condition or step -- construct the object in a variable first and pass that
   ---- 1 semantic error(s) in loopcond.cpp ----
   ```
-- A temporary built with a function-style cast is not parsed in every position: `std::string(names[i]) + ": "` is a syntax error. Declare a variable (`std::string line = names[i];`) and append to it, as `bench.cpp` does.
+- A function-style cast builds a temporary string: `std::string(names[i]) + ": "` works (version 20261128 rejected it as a syntax error, and `bench.cpp` still declares a variable and appends to it, which is also the cheaper way to build a line).
 
 ## Containers
 
@@ -254,6 +253,118 @@ void main() {
 }
 ```
 
+The output below is the output of the whole of [`bench.cpp`](examples/ch16-containers/bench.cpp), listed here in full so that nothing in it is unseen:
+
+<details>
+<summary>The whole program: <code>bench.cpp</code></summary>
+
+```cpp
+// bench.cpp: what containers and strings cost, in CPU cycles (chapter 16)
+// Each test runs inside one frame and is timed with get_cycle_counter();
+// the results are shown on screen and kept in results[] for v32sim --dump.
+#title "Container costs"
+#version 1.0
+
+#include "video.h"
+#include "time.h"
+#include <array>
+#include <vector>
+#include <string>
+
+#define N 200
+
+struct Shot {
+    int x;
+    int y;
+};
+
+int cArray[N];
+std::array<int, N> stdArray;
+std::vector<int> vec;
+Shot pool[64];                // a fixed pool: the alternative to a vector
+int results[10];
+
+std::string byValue(std::string s) { return s; }
+const std::string &byRef(const std::string &s) { return s; }
+
+void main() {
+    int t, sum;
+    for (int i = 0; i < N; i++) { cArray[i] = i; stdArray[i] = i; vec.push_back(i); }
+
+    // 0: summing N ints from a C array
+    t = get_cycle_counter(); sum = 0;
+    for (int i = 0; i < N; i++) sum += cArray[i];
+    results[0] = get_cycle_counter() - t;
+
+    // 1: the same from a std::array, indexed
+    t = get_cycle_counter(); sum = 0;
+    for (int i = 0; i < stdArray.size(); i++) sum += stdArray[i];
+    results[1] = get_cycle_counter() - t;
+
+    // 2: the same from a std::vector, indexed
+    t = get_cycle_counter(); sum = 0;
+    for (int i = 0; i < vec.size(); i++) sum += vec[i];
+    results[2] = get_cycle_counter() - t;
+
+    // 3: the same from a std::vector, range-based for
+    t = get_cycle_counter(); sum = 0;
+    for (int v : vec) sum += v;
+    results[3] = get_cycle_counter() - t;
+
+    // 4: 60 push_back calls on an empty vector (grows 4, 8, 16, 32, 64)
+    std::vector<Shot> grown;
+    t = get_cycle_counter();
+    for (int i = 0; i < 60; i++) { Shot s; s.x = i; s.y = i; grown.push_back(s); }
+    results[4] = get_cycle_counter() - t;
+
+    // 5: the same after reserve(60)
+    std::vector<Shot> reserved;
+    reserved.reserve(60);
+    t = get_cycle_counter();
+    for (int i = 0; i < 60; i++) { Shot s; s.x = i; s.y = i; reserved.push_back(s); }
+    results[5] = get_cycle_counter() - t;
+
+    // 6: the same 60 shots into a fixed pool
+    int used = 0;
+    t = get_cycle_counter();
+    for (int i = 0; i < 60; i++) { pool[used].x = i; pool[used].y = i; used++; }
+    results[6] = get_cycle_counter() - t;
+
+    // 7: build "SCORE 001500" (the scoreLabel of strings.cpp)
+    t = get_cycle_counter();
+    std::string text = "SCORE ";
+    text += std::to_string(1500);
+    results[7] = get_cycle_counter() - t;
+
+    // 8: pass a string by value (copies its whole 65-word body twice)
+    t = get_cycle_counter();
+    std::string copy = byValue(text);
+    results[8] = get_cycle_counter() - t;
+
+    // 9: pass it by const reference
+    t = get_cycle_counter();
+    const std::string &same = byRef(text);
+    sum += same.size();
+    results[9] = get_cycle_counter() - t;
+
+    static const char *names[10] = {
+        "C array sum", "std::array sum", "std::vector [i] sum", "vector range-for sum",
+        "60 push_back", "60 push_back + reserve", "60 into fixed pool",
+        "build SCORE text", "string by value", "string by const &" };
+    while (true) {
+        clear_screen(color_black);
+        for (int i = 0; i < 10; i++) {
+            std::string line = names[i];
+            line += ": " + std::to_string(results[i]);
+            print_at(10, 10 + i * 20, line.c_str());
+        }
+        end_frame();
+    }
+}
+```
+
+</details>
+
 ![the container program: capacity growth 4@1 8@5 16@9, size 4 after erase, sum 392, 3 of 4 enemies alive](images/ch16-containers.png)
 
 What the screen proves:
@@ -265,7 +376,7 @@ What the screen proves:
 - `sizeof(Bullet)` is **3** and `sizeof(enemies)` is **8**: sizes are in words, and `Enemy` is two words.
 
 > [!NOTE]
-> `bullets.push_back({i * 10, 100, -2});` does not parse: a braced list is not accepted as a function argument. Build the element, `Bullet(i * 10, 100, -2)`, which is why `Bullet` has a constructor.
+> `bullets.push_back({i * 10, 100, -2});` is an error: `a braced list {...} as a call argument is not supported: build the object first (P p = {1, 2, 3}; v.push_back(p);) or name the type (v.push_back(P(1, 2, 3));)`. Build the element, `Bullet(i * 10, 100, -2)`, which is why `Bullet` has a constructor.
 
 ### Accessors are written in place
 

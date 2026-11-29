@@ -1,4 +1,4 @@
-// sem.cpp: mistakes the semantic pass catches (meant to fail)
+// v32ref: expect-fail -- sem.cpp: mistakes the semantic pass catches (meant to fail)
 #include "video.h"
 
 class Ball {

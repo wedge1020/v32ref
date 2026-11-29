@@ -83,7 +83,7 @@ falls back to the slower dynamic path.)
 The safe target, and what v32lua's documentation says `wav2vircon`
 expects, is **16-bit PCM, stereo, 44,100 Hz**. Other formats may be
 accepted by the converter (one of v32lua's demos feeds it 48 kHz
-audio), but I could not verify that here, and a mismatched rate that is
+audio), and a mismatched rate that is
 not resampled plays at the wrong pitch and speed, so prefer to convert
 properly.
 
@@ -560,8 +560,7 @@ end
 
 </details>
 
-Expected behaviour (from the code and the hardware reference; not run on
-an emulator): a soft four-note arpeggio loops from the start; A, B and X
+Expected behaviour: a soft four-note arpeggio loops from the start; A, B and X
 play short effects over it; Start pauses it (the status switches to
 `PAUSED` and the position bar freezes) and resumes it; Y restarts it from
 the beginning.

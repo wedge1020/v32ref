@@ -3,7 +3,7 @@
 Companion to [chapter 7, Inheritance and virtual functions](../../07-inheritance-and-virtual.md). Tested in v32sim.
 
 ```sh
-$ v32c++ --silence-unused-args -o obj/entities.c entities.cpp && ./Make.sh
+$ v32c++ -o obj/entities.c entities.cpp && ./Make.sh
 $ v32sim -B StandardBios.v32 --input='Right@40-80,Down@90-110' bin/entities.v32
 ```
 

@@ -17,22 +17,23 @@ functions (`Scene`), and no clever tricks. Read it; it is about 600 lines in all
 #include "../lib/gamelib.hpp"       // everything; or include only the headers you need
 ```
 
-and build as always, with one flag:
+and build as always:
 
 ```sh
-v32c++ --silence-unused-args -o obj/game.c game.cpp
+v32c++ -o obj/game.c game.cpp
 ./Make.sh
 ```
 
 * **No `-I` is needed**: the library includes its own files relative to itself, and the only other things
   it includes are SDK headers (`video.h`, `input.h`, `audio.h`, `string.h`, `misc.h`, `math.h`, `time.h`),
   which v32c++ passes through to the C compiler and also reads for the names they define
-  (`color_white`, `screen_width`, ...). It does not need the `<v32/...>` headers of v32cxx. If your own program includes one of those
-  (`<v32/memcard.hpp>`, `<v32/memory.hpp>`, ...), v32c++ must be able to find it: install v32cxx, or pass
-  `-I <v32cxx checkout>` (the folder that contains `v32/`), or set `V32CXX_INCLUDE` to it.
-* **`--silence-unused-args`**: a method that touches no member (an empty `virtual void enter() {}`) gets a
-  `this` parameter that the Vircon32 compiler warns about as unused. The flag makes v32c++ mention the
-  parameter in the generated C so there is no warning. The flag is remembered in the generated `Make.sh`.
+  (`color_white`, `screen_width`, ...). If your own program includes a header of v32cxx
+  (`<v32/memcard.hpp>`, `<v32/memory.hpp>`, ...), v32c++ finds it beside its own binary (an installed copy or
+  a build tree); `-I` or `V32CXX_INCLUDE` is only for a copy somewhere else.
+* **`--silence-unused-args`** is not needed for the library itself: an empty `virtual void enter() {}` no
+  longer draws an `argument "this" is not used` warning. Add the flag when a parameter of *your* function is
+  never read (a callback such as `void onHit(int damage) {}`), which the Vircon32 compiler still warns about;
+  the flag is remembered in the generated `Make.sh`.
 * It builds with the stock `compile` and with `--compiler=v32cc` alike.
 * A program picks its textures and sounds with the usual `#texture` / `#sound` lines **in its own source
   file** (the hint names, such as `Sheet` and `Blip`, are the ids you pass to `SpriteSheet` and `Sound`).
@@ -187,11 +188,10 @@ is deleted by the game when replaced.
   Everything is in the global namespace. The names `Point`, `Channel`, `String`, `Date`, `Keyboard`, `Mouse` and
   `Stopwatch` are taken by classes of the `<v32/...>` headers (classes in a namespace keep their bare name
   in the generated C), so do not use them for your own classes if you include those headers.
-* **Overloaded names and `int` arguments**: v32c++ converts an `int` argument to `float` for a function that
-  has one signature, but *not* when its name is overloaded (the call is rejected as "no matching overload").
-  So the library has **no overloaded names that take floats**: `Vec2`, `Rect`, `Sound` ... have one
-  constructor with default arguments, and rectangles have `fillRect` (four numbers) and `fillBox` (a `Rect`).
-  Keep that in mind for your own classes.
+* **Overloaded names and `int` arguments**: an `int` argument converts to `float` for an overloaded name too
+  (an exact match wins, then a promotion, then an arithmetic conversion), so `Vec2(3, 4)` works whichever
+  way the constructors are written. The library still has one constructor with default arguments for
+  `Vec2`, `Rect` and `Sound`, and rectangles have `fillRect` (four numbers) and `fillBox` (a `Rect`).
 * **No `static` members, nested classes or class-scope enums**: v32cxx does not have them, so constants are
   file-scope enums (`MusicChannel`, `BtnA`, ...).
 * **By value or by reference**: `Vec2` and `Rect` can be passed and returned by value (v32c++ rewrites it

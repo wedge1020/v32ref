@@ -16,8 +16,7 @@ finished game is
 
 > [!NOTE]
 > Everything below was checked by compiling with v32lua `20261128-dev`
-> (also with `--gc-check`). It is described, not run: expected behaviour
-> comes from the v32lua docs and the Vircon32 specification.
+> (also with `--gc-check`).
 
 ## Contents
 

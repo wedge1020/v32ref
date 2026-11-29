@@ -10,7 +10,7 @@ Everything here is plain markdown, meant to be read on GitHub: the tables,
 diagrams (mermaid) and notes render there. The example programs of every
 tutorial are in the series' `examples/` folders, complete and buildable.
 
-**v32ref version:** `20261128-dev`
+**v32ref version:** `20261129-dev`
 
 ## Contents
 
@@ -29,7 +29,8 @@ tutorial are in the series' `examples/` folders, complete and buildable.
 | look up an instruction, a port, a register or a file format | the [assembly language reference](asmref.md) |
 | write games in assembly, and understand the machine from the bottom up | the [v32as series](v32as/README.md) |
 | write games in Lua (or port PICO-8 / TIC-80 carts) | the [v32lua series](v32lua/README.md) |
-| write in C or C++, optimise, or debug | the v32as series first ([debugging](v32as/15-debugging.md), [advanced features](v32as/16-advanced-features.md)); guides for v32cc, v32cxx, v32opt and v32sim are planned |
+| write games in C++ (or C), with classes, `virtual` and RAII on a 32-bit word machine | the [v32cxx series](v32cxx/README.md) |
+| optimise, or debug | the v32as series ([debugging](v32as/15-debugging.md), [advanced features](v32as/16-advanced-features.md)) and the debugging chapters of the v32cxx series; guides for v32cc, v32opt and v32sim are planned |
 
 The series are independent: each starts from installing its tools. They
 share the reference, and they build the same three games (Pong, Snake and a
@@ -68,8 +69,8 @@ The tutorials link into it rather than repeating it.
 | --- | --- | --- |
 | [v32as/](v32as/README.md) | [v32as], the assembler | Making games in Vircon32 assembly: obtaining and installing the tools, a first cartridge built by hand and then automatically, just enough assembly, the build pipeline (generated ROM XML and build scripts), the preprocessor and macro libraries, the game loop and timing, graphics (textures, regions, drawing, text), gamepad input, sound, three complete games (Pong, Snake, a scroller), data and tilemaps, the memory card, debugging with v32sim, and advanced features (objects and linking, `--standard`, self-patching code, mixing with compiler output) |
 | [v32lua/](v32lua/README.md) | [v32lua], the Lua compiler | Making games in Lua: installing, the build pipeline and its hints, Lua as it works on this machine, the game loop, graphics, input, sound, the same three games, memory and arenas, tilemaps and saves, libraries, advanced features, and the native, PICO-8 and TIC-80 API references |
+| [v32cxx/](v32cxx/README.md) | [v32cxx], the C++ to C transpiler | Making games in C++ (and C): installing, the build pipeline and its directives, the language as v32cxx gives it, classes and RAII, inheritance and `virtual`, memory and allocators, the game loop and scenes, graphics, input, sound, the same three games, containers and strings, debugging, and advanced features (mixing C and C++, libraries, inline assembly, native types, v32io, the v32cc backend) |
 | v32cc/ | [v32cc], the C compiler | planned |
-| v32cxx/ | [v32cxx], the C++ to C transpiler | planned |
 | v32opt/ | [v32opt], the assembly optimizer | planned |
 | v32sim/ | [v32sim], the debugger and simulator | planned |
 
@@ -133,8 +134,8 @@ tests and installs any selection of the community tools in one go.
 - **Versions.** Each series names the version of its tool that it
   describes. The reference describes the official DevTools v26.11.05.
 - **Real output.** Commands and their output are copied from real runs.
-  Example programs were run in [v32sim]; where a chapter could not verify
-  something (a platform, the official emulator's sound), it says so.
+  Example programs were built and run with scripted input in [v32sim]; where a
+  chapter could not verify something (a platform), it says so.
 - **Notes** use GitHub's boxes: *Note* for something worth knowing, *Tip*
   for a better way, *Important* for something that can cause problems,
   *Warning* for something that can lose work.
@@ -147,8 +148,9 @@ asmref.md        the Vircon32 assembly language and hardware reference
 images/          the reference's figures (from the specification documents)
 v32as/           the v32as tutorial series and its examples/
 v32lua/          the v32lua tutorial series, API references and examples/
-v32cc/ v32cxx/   (planned series)
-v32opt/ v32sim/  (planned series)
+v32cxx/          the v32cxx tutorial series and its examples/
+v32cc/ v32opt/   (planned series; the folders are empty)
+v32sim/
 tools/           checklinks.py: checks every relative link and #anchor
 Makefile         version, archive, check
 VERSION          the version of this repository
@@ -158,7 +160,7 @@ VERSION          the version of this repository
 
 ```sh
 make check        # every relative link and #anchor resolves (python3)
-make examples     # build every v32as example (needs v32as, packrom, png2vircon, wav2vircon)
+make examples     # build every v32as, v32cxx and v32lua example (needs the tools of each series on the PATH)
 make clean        # remove the examples' build products
 make version      # stamp v32ref's version (VERSION) and report the tool versions the documents describe
 make version VERSION=20261201-dev   # set a new v32ref version first, then stamp it

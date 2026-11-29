@@ -241,7 +241,7 @@ _update_player:
 
 ## Testing input without a pad
 
-Every program here was tested in v32sim with scripted input: no keyboard, no pad. The syntax is
+Every program here was run in v32sim with scripted input: no keyboard, no pad. The syntax is
 `BUTTON[+BUTTON]@FIRST-LAST,...` where the frames count from the cartridge's first (the BIOS logo is not counted) and the names are `Left`, `Right`, `Up`, `Down`, `A`, `B`,
 `X`, `Y`, `L`, `R`, `Start`. With `--screenshot-at=FRAMES` you get a picture at any frame, and with `--dump` the RAM at the end: these two cover
 nearly every input test. For a longer script, `--input=@FILE` reads it from a file. The idiom for a regression test is the one `log.asm` shows: **record what the
@@ -255,8 +255,6 @@ Build the three programs from `examples/ch09-input` as shown above. Things to tr
 * Add a **double tap**: remember the frame of the last press (use `TIM_FrameCounter`) and compare.
 * Make `log.asm` record the **Start** port of pad 1 across a pause and see what a button held across a change of state reads.
 * Write `_update_player` for two ships that steer with the d-pad and fire with A, and test it with `--input` and `--input2`.
-
-Verification note: all values quoted here were read from v32sim runs (tested in v32sim only; this chapter's programs were not run on the official console logic).
 
 ---
 

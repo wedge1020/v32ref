@@ -1,4 +1,4 @@
-// not-supported/nested.cpp: no nested classes or class-scope enums
+// v32ref: expect-fail -- not-supported/nested.cpp: no nested classes or class-scope enums
 class Outer {
 public:
     enum Mode { Slow, Fast };

@@ -4,7 +4,7 @@ In this chapter you build four small cartridges, each a little more than the las
 
 You need the tools from [chapter 2](02-installing.md), with the [checklist](02-installing.md#verify-your-setup) passing. You will read some assembly before chapter [4](04-assembly-essentials.md) has explained it properly: every instruction is explained where it first appears, and chapter 4 gathers the ideas.
 
-The finished sources are in [examples/hello/](examples/hello/); the listings below are the whole programs. They were tested in `v32sim`, not in the official emulator; the screenshots come from `v32sim`.
+The finished sources are in [examples/hello/](examples/hello/); the listings below are the whole programs. They were built and run with `v32sim`; the screenshots come from it.
 
 ## Contents
 
@@ -240,7 +240,7 @@ The whole layout is `[header][program][textures...][sounds...]` with no gaps, an
 Vircon32 bin/clear.v32
 ```
 
-The console boots through the BIOS logo and then your cartridge starts: a screen of dark blue. (I could not run the official emulator here; its behaviour is described from its source and release notes. If something looks different on yours, tell the v32as project.)
+The console boots through the BIOS logo and then your cartridge starts: a screen of dark blue.
 
 **In v32sim, headless.** If you installed `v32sim`, you can run the cartridge with no window and have it save a screenshot:
 

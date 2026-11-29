@@ -8,7 +8,7 @@ pool of channels) and **`Music`** (a looping track on a channel of its own), and
 You need [chapter 9](09-game-loop-and-scenes.md) (scenes) and [chapter 11](11-input.md) (the buttons that trigger the sounds). The
 SPU in full is in [v32as chapter 10](../v32as/10-sound.md) and the [assembly reference](../asmref.md#spu). The programs are in
 [`examples/ch12-sound/`](examples/ch12-sound/), with the four sounds made by `make_assets.py`. Build each with
-`v32c++ --silence-unused-args -o obj/NAME.c NAME.cpp && ./Make.sh`.
+`v32c++ -o obj/NAME.c NAME.cpp && ./Make.sh`.
 
 ## Contents
 
@@ -46,6 +46,76 @@ Two more facts shape the code:
 
 `sound.cpp` plays a blip with one press of A. The SPU trace of v32sim (`--spu-trace=FILE`, then `--trace-dump=FILE`) lists every
 write to the SPU ports in the frame:
+
+The output below is the output of the whole of [`sound.cpp`](examples/ch12-sound/sound.cpp), listed here in full so that nothing in it is unseen:
+
+<details>
+<summary>The whole program: <code>sound.cpp</code></summary>
+
+```cpp
+// sound.cpp: Sound effects on the shared channel pool.  A: blip, B: coin at a random pitch,
+// X: a long sweep (it keeps its channel busy), Y: fifteen blips at once.  The sixteen channels
+// are drawn as squares: grey stopped, green playing, yellow paused.
+
+#title "Ch 12: sound effects"
+#version 1.0
+#sound Blip "assets/blip.wav"
+#sound Coin "assets/coin.wav"
+#sound Long "assets/long.wav"
+
+#include "../lib/gamelib.hpp"
+
+Sound blip(Blip, 1.0);
+Sound coin(Coin, 0.8);
+Sound sweep(Long, 0.7);
+
+class SoundScene : public Scene {
+public:
+    Text t;
+    int lastChannel;       // what the last play() returned
+    int dropped;           // plays that found every channel busy
+
+    SoundScene() : t(), lastChannel(-2), dropped(0) {}
+
+    void note(int channel) {
+        lastChannel = channel;
+        if (channel < 0) dropped++;
+    }
+
+    void update() {
+        Gamepad &pad = game->pad1;
+        if (pad.pressed(BtnA)) note(blip.play());
+        if (pad.pressed(BtnB)) note(coin.playAtSpeed(0.7 + game->random.unit() * 0.8));
+        if (pad.pressed(BtnX)) note(sweep.play());
+        if (pad.pressed(BtnY)) {
+            for (int i = 0; i < 15; i++) note(sweep.play());
+        }
+    }
+
+    void draw() {
+        t.draw(20, 20, "A: BLIP   B: COIN (RANDOM PITCH)");
+        t.draw(20, 44, "X: LONG SWEEP   Y: 15 SWEEPS");
+        t.draw(20, 90, "CHANNELS (0 = MUSIC, 1..15 = EFFECTS)");
+        for (int c = 0; c < 16; c++) {
+            int state = get_channel_state(c);
+            int color = color_darkgray;
+            if (state == channel_playing) color = color_green;
+            if (state == channel_paused)  color = color_yellow;
+            fillRect(20 + c * 36, 120, 30, 30, color);
+            t.number(24 + c * 36, 160, c);
+        }
+        t.draw(20, 220, "LAST PLAY RETURNED");  t.number(300, 220, lastChannel);
+        t.draw(20, 246, "DROPPED (ALL BUSY)");  t.number(300, 246, dropped);
+    }
+};
+
+void main() {
+    Game game;
+    game.run(new SoundScene());
+}
+```
+
+</details>
 
 ```text
 W 0x300 SPU_Command = 0x00000032 (50)            stop the channel (a no-op for a stopped one)
@@ -259,6 +329,81 @@ Music theme(Theme, 0.7);
     }
 };
 ```
+
+The output below is the output of the whole of [`music.cpp`](examples/ch12-sound/music.cpp), listed here in full so that nothing in it is unseen:
+
+<details>
+<summary>The whole program: <code>music.cpp</code></summary>
+
+```cpp
+// music.cpp: looping music with loop points.  The track has a 0.5 s intro and a 2.5 s body: it
+// plays the intro once, then loops the body.  The bar shows the channel's position; the marker
+// is the loop start.  A: play from the start, B: pause / resume, X: stop,
+// Up / Down: volume.  Y: loop the WHOLE sound instead (intro included).
+
+#title "Ch 12: music"
+#version 1.0
+#sound Theme "assets/theme.wav"
+
+#include "../lib/gamelib.hpp"
+
+enum ThemeFacts { ThemeLength = 132300, LoopStart = 22050, LoopEnd = 132299 };
+
+Music theme(Theme, 0.7);
+
+class MusicScene : public Scene {
+public:
+    Text t;
+    float volume;
+
+    MusicScene() : t(), volume(0.7) {}
+
+    void enter() { theme.setLoopPoints(LoopStart, LoopEnd); }
+
+    void update() {
+        Gamepad &pad = game->pad1;
+        if (pad.pressed(BtnA)) theme.play();
+        if (pad.pressed(BtnB)) {
+            if (theme.playing()) theme.pause(); else theme.resume();
+        }
+        if (pad.pressed(BtnX)) theme.stop();
+        if (pad.pressed(BtnY)) {
+            theme.setLoopPoints(0, ThemeLength - 1);
+            theme.play();
+        }
+        if (pad.repeated(BtnUp, 15, 4) && volume < 1.5)   { volume += 0.1; theme.setVolume(volume); }
+        if (pad.repeated(BtnDown, 15, 4) && volume > 0.1) { volume -= 0.1; theme.setVolume(volume); }
+    }
+
+    void draw() {
+        t.draw(20, 20, "A: PLAY  B: PAUSE/RESUME  X: STOP");
+        t.draw(20, 44, "UP/DOWN: VOLUME  Y: LOOP EVERYTHING");
+
+        int state = get_channel_state(MusicChannel);
+        t.draw(20, 100, "STATE");
+        if (state == channel_playing) t.draw(100, 100, "PLAYING");
+        else if (state == channel_paused) t.draw(100, 100, "PAUSED");
+        else t.draw(100, 100, "STOPPED");
+
+        int position = get_channel_position(MusicChannel);
+        t.draw(20, 130, "POSITION");  t.number(130, 130, position);
+        t.draw(20, 156, "VOLUME x100");  t.number(170, 156, volume * 100.0);
+
+        // the bar: 600 pixels for the whole sound; a marker where the loop starts
+        fillRect(20, 220, 600, 20, color_darkgray);
+        fillRect(20, 220, position * 600.0 / ThemeLength, 20, color_green);
+        fillRect(20 + LoopStart * 600.0 / ThemeLength, 210, 2, 40, color_yellow);
+        t.draw(20, 260, "YELLOW: LOOP START (22050)");
+    }
+};
+
+void main() {
+    Game game;
+    game.run(new MusicScene());
+}
+```
+
+</details>
 
 ![the position 36,750 samples in (past the intro) and 44,101 after the loop wrapped](images/ch12-music.png)
 

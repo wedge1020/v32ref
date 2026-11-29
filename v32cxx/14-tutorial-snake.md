@@ -7,7 +7,7 @@ You need the previous chapters, above all [6. Classes and objects](06-classes-an
 This is Snake written for C++ and v32cxx, not translated from [the Lua](../v32lua/11-tutorial-snake.md) or [the assembly](../v32as/12-tutorial-snake.md) version. Where those keep numbers in arrays and branch on a state variable, this version gives every idea a type: `Cell`, `Grid`, `Snake`, `Board`, `HighScore`, and one `Scene` class per screen.
 
 > [!NOTE]
-> Everything below was built with v32cxx `20261128-dev` and the stock `compile`, and run in [v32sim](https://github.com/wedge1020/v32sim) with scripted input, screenshots and a memory card file. It was not run on the official emulator.
+> Everything below was built with v32cxx `20261129-dev` and the stock `compile`, and run in [v32sim](https://github.com/wedge1020/v32sim) with scripted input, screenshots and a memory card file.
 
 ## Contents
 
@@ -202,12 +202,12 @@ void defineRegions() {
 
 ```sh
 $ cd examples/snake/steps
-$ v32c++ -I $V32CXX --silence-unused-args -o obj/step1.c step1.cpp && ./Make.sh
+$ v32c++ -o obj/step1.c step1.cpp && ./Make.sh
 ...
 BUILD SUCCESSFUL
 ```
 
-`$V32CXX` is your v32cxx checkout, or the folder with the installed headers: only steps 6 onward need it (they include `<v32/memcard.hpp>`), the earlier steps build with just `--silence-unused-args` ([the library README](examples/lib/README.md) says why).
+No flag is needed: the library's unused `this` warning is silenced by v32c++ itself, and the steps that include `<v32/memcard.hpp>` (step 6 on) find that header beside the `v32c++` binary, from any folder ([the library README](examples/lib/README.md) says more).
 
 **You should now see** a green snake with its head to the right of three body cells, and an apple to the right of it.
 
@@ -294,12 +294,12 @@ enum SnakeLimits { SnakeCapacity = GridCells, TurnQueueSize = 2 };
 
 class Snake {
 public:
-    // The grid is shared with the Board that owns both: the snake keeps a pointer to it.
-    Snake(Grid *g) : grid(g), headIdx(0), tailIdx(0), count(0), dir(DirRight), turnCount(0) {}
+    // The grid is shared with the Board that owns both: the snake keeps a reference to it.
+    Snake(Grid &g) : grid(g), headIdx(0), tailIdx(0), count(0), dir(DirRight), turnCount(0) {}
 
     // Lays a snake of "len" cells ending at "head", heading in direction d, on an empty grid.
     void reset(const Cell &head, int len, int d) {
-        grid->clear();
+        grid.clear();
         dir = d;
         turnCount = 0;
         tailIdx = 0;
@@ -308,7 +308,7 @@ public:
         for (int i = 1; i < len; i++) c = c.toward((d + 2) % 4);   // walk back to the tail
         for (int i = 0; i < len; i++) {
             ring[i] = c;
-            grid->mark(c);
+            grid.mark(c);
             c = c.toward(d);
         }
         count = len;
@@ -354,7 +354,7 @@ public:
         }
         Cell h = head().toward(dir);
         if (!grow) {                       // the tail goes first: the head may enter its cell
-            grid->unmark(ring[tailIdx]);
+            grid.unmark(ring[tailIdx]);
             tailIdx++;
             if (tailIdx == SnakeCapacity) tailIdx = 0;
             count--;
@@ -362,12 +362,12 @@ public:
         headIdx++;
         if (headIdx == SnakeCapacity) headIdx = 0;
         ring[headIdx] = h;
-        grid->mark(h);
+        grid.mark(h);
         count++;
     }
 
 private:
-    Grid *grid;
+    Grid &grid;
     std::array<Cell, SnakeCapacity> ring;
     int headIdx;
     int tailIdx;
@@ -383,7 +383,7 @@ private:
 **The tail goes first.** In `advance()` the tail is removed *before* the head is added. If it were the other way round, a snake that moves into the cell its own tail is leaving would mark that cell and then clear it, and the grid would say the head's cell is empty.
 
 > [!NOTE]
-> `Snake` keeps the grid as a **pointer** (`Grid *grid`), and `Board` passes `&grid`. A reference member (`Grid &grid`, bound in the initializer list) is the usual C++ spelling, but `snake(grid)` in the initializer list of a class whose member `grid` is itself a class object comes out of v32c++ 20261128-dev as `Snake__Snake__Grid_ref(&this->snake, this->grid)`: the address-of is missing and the C compiler rejects it. A pointer is also honest about what it is: the `Snake` does not own the `Grid`.
+> `Snake` keeps the grid as a **reference** (`Grid &grid`), bound in the initializer list: `Board` writes `snake(grid)`, and `SteerScene` in step 3 does the same. The `Snake` does not own the `Grid`, and a reference says so without a null case to check. (v32cxx 20261128 dropped the address-of in `snake(grid)` when `grid` was itself a member object, so this tutorial used a pointer and `&grid` then; version 20261129 passes it correctly.)
 
 **Reading the generated C.** The ring is `this->ring.m_data[this->tailIdx]` and a `Cell` copy is a struct assignment: no function calls for either.
 
@@ -421,12 +421,12 @@ enum StepResult { StepMoved, StepAte, StepDied, StepWon };
 class Board {
 public:
     Grid  grid;
-    Snake snake;       // declared after grid: it is built second and takes the grid's address
+    Snake snake;       // declared after grid: it is built second and keeps a reference to the grid
     Cell  food;
     int   score;
     int   eaten;
 
-    Board() : grid(), snake(&grid), food(), score(0), eaten(0) {}
+    Board() : grid(), snake(grid), food(), score(0), eaten(0) {}
 
     void start(Random &random) {
         snake.reset(Cell(8, 8), 4, DirRight);
@@ -788,10 +788,10 @@ foreign card untouched
 
 ## Build it and test it
 
-The finished game, in `examples/snake/` (`$V32CXX` as above):
+The finished game, in `examples/snake/`:
 
 ```sh
-$ v32c++ -I $V32CXX --silence-unused-args -o obj/snake.c snake.cpp && ./Make.sh
+$ v32c++ -o obj/snake.c snake.cpp && ./Make.sh
 ...
 BUILD SUCCESSFUL
 $ ls bin

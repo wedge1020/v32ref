@@ -11,7 +11,7 @@
 #include "video.h"
 #include "time.h"
 
-int errorSeen = 0;                          // RAM word 3: the SDK allocator keeps words 0-2
+int errorSeen = 0;                          // RAM word 0: nothing is allocated, so it is the first global
 
 void error_handler() {
     errorSeen = 1;

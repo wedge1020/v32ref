@@ -1,4 +1,4 @@
-// not-supported/exceptions.cpp: no exceptions
+// v32ref: expect-fail -- not-supported/exceptions.cpp: no exceptions
 int main() {
     try {
         throw 1;

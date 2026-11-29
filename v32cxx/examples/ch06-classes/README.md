@@ -3,7 +3,7 @@
 Companion to [chapter 6, Classes and objects](../../06-classes-and-objects.md). Tested in v32sim.
 
 ```sh
-$ v32c++ --silence-unused-args -o obj/vec2_demo.c vec2_demo.cpp && ./Make.sh
+$ v32c++ -o obj/vec2_demo.c vec2_demo.cpp && ./Make.sh
 ```
 
 | File | What it shows |

@@ -1,6 +1,6 @@
 // step5.cpp: scenes (title, play, game over) and the HUD; best score kept in RAM only.
 //
-//   v32c++ --silence-unused-args -o obj/step5.c step5.cpp && ./Make.sh
+//   v32c++ -o obj/step5.c step5.cpp && ./Make.sh
 
 #title "Snake step 5"
 #version 1.0

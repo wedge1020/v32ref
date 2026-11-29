@@ -10,8 +10,8 @@ You need the build steps of [chapter 3](03-hello-world.md) and [4](04-the-build-
 virtual functions of [chapters 6](06-classes-and-objects.md) and [7](07-inheritance-and-virtual.md), and for the
 last part of the scene section a look at [memory](08-memory.md). The programs are in
 [`examples/ch09-loop/`](examples/ch09-loop/) and use the library in [`examples/lib/`](examples/lib/README.md); build
-each with `v32c++ --silence-unused-args -o obj/NAME.c NAME.cpp && ./Make.sh`, exactly as in chapter 4 (the flag
-is explained in [the library README](examples/lib/README.md#using-it)). The hardware is described in depth in
+each with `v32c++ -o obj/NAME.c NAME.cpp && ./Make.sh`, exactly as in chapter 4 (the library needs no flag:
+see [the library README](examples/lib/README.md#using-it)). The hardware is described in depth in
 [v32as chapter 7](../v32as/07-game-loop-and-timing.md) and the [assembly reference](../asmref.md#how-a-frame-runs);
 this chapter covers what C++ adds.
 
@@ -40,7 +40,7 @@ sequenceDiagram
     C->>C: update(): read input, move things
     C->>C: draw(): clear_screen, draw regions
     C->>H: end_frame()
-    Note over H,C: the rest of the frame is skipped; the next one starts on time
+    Note over H,C: the rest of the frame is skipped, the next one starts on time
 ```
 
 Two consequences follow, and they do not depend on the language you write in:
@@ -207,6 +207,104 @@ void BoxScene::update() {
 `Game game;` at file scope is a **file-scope object**: v32c++ constructs it at the top of `main()` and destroys it
 when `main()` ends ([chapter 6](06-classes-and-objects.md#constructors-and-destructors)). The scenes are built with
 `new` and freed by the loop, so the game never holds more than one at a time.
+
+The output below is the output of the whole of [`handmade.cpp`](examples/ch09-loop/handmade.cpp), listed here in full so that nothing in it is unseen:
+
+<details>
+<summary>The whole program: <code>handmade.cpp</code></summary>
+
+```cpp
+// handmade.cpp: a Scene base class and a Game loop written from scratch, no library.
+// Two scenes: a counter that counts frames, and a bouncing box; Start switches between them.
+
+#title "Ch 9: scenes by hand"
+#version 1.0
+
+#include "video.h"
+#include "input.h"
+#include "time.h"
+#include "string.h"
+
+// One screen of the game.  A pure virtual class: it only says what a scene can be asked to do.
+class Scene {
+public:
+    virtual ~Scene() {}
+    virtual void update() = 0;
+    virtual void draw() = 0;
+};
+
+class Game;
+
+// Owns the current scene and runs the loop.
+class Game {
+public:
+    Scene *current;
+    Scene *pending;
+
+    Game() : current(0), pending(0) {}
+
+    void change(Scene *next) { pending = next; }
+
+    void run(Scene *first) {
+        current = first;
+        while (true) {
+            current->update();
+            clear_screen(color_black);
+            current->draw();
+            end_frame();
+            if (pending != 0) {              // switch BETWEEN frames, never in the middle of one
+                delete current;
+                current = pending;
+                pending = 0;
+            }
+        }
+    }
+};
+
+Game game;                                   // a file-scope object: built when main() starts
+
+class BoxScene : public Scene {
+public:
+    int x;
+    int dx;
+    BoxScene() : x(100), dx(3) {}
+    void update();
+    void draw() {
+        select_texture(-1);
+        select_region(256);                  // the BIOS texture's one white pixel
+        set_drawing_scale(60.0, 60.0);
+        draw_region_zoomed_at(x, 150);
+    }
+};
+
+class CountScene : public Scene {
+public:
+    int count;
+    CountScene() : count(0) {}
+    void update() {
+        count++;
+        if (gamepad_button_start() == 1) game.change(new BoxScene());
+    }
+    void draw() {
+        int text[16];
+        itoa(count, text, 10);
+        print_at(20, 20, "COUNTING (START SWITCHES SCENE)");
+        print_at(20, 60, text);
+    }
+};
+
+void BoxScene::update() {
+    x += dx;
+    if (x > 500 || x < 20) dx = -dx;
+    if (gamepad_button_start() == 1) game.change(new CountScene());
+}
+
+void main() {
+    game.run(new CountScene());
+}
+```
+
+</details>
 
 ![a counter scene and a box scene, switched with Start](images/ch09-handmade.png)
 
@@ -413,6 +511,100 @@ void OverScene::update() {
 }
 ```
 
+The output below is the output of the whole of [`scenes.cpp`](examples/ch09-loop/scenes.cpp), listed here in full so that nothing in it is unseen:
+
+<details>
+<summary>The whole program: <code>scenes.cpp</code></summary>
+
+```cpp
+// scenes.cpp: the library's Game and Scene classes: a title, a play scene and a game-over scene
+// that switch to one another.  Play: a ball bounces for five seconds; A on the title starts.
+
+#title "Ch 9: scenes"
+#version 1.0
+
+#include "../lib/gamelib.hpp"
+
+class PlayScene;
+
+class TitleScene : public Scene {
+public:
+    Text big;
+    Text small;
+
+    TitleScene() : big(color_yellow, 3), small(color_white, 1) {}
+
+    void update();
+    void draw() {
+        big.drawCentered(120, "BOUNCE");
+        small.drawCentered(220, "PRESS START");
+    }
+};
+
+class OverScene : public Scene {
+public:
+    int bounces;
+    Text big;
+    Text small;
+
+    OverScene(int count) : bounces(count), big(color_red, 3), small(color_white, 1) {}
+
+    void update();
+    void draw() {
+        big.drawCentered(100, "TIME UP");
+        small.draw(250, 190, "BOUNCES");
+        small.number(340, 190, bounces);
+        small.drawCentered(240, "START: AGAIN");
+    }
+};
+
+class PlayScene : public Scene {
+public:
+    Vec2 pos;
+    Vec2 vel;
+    Rect court;
+    Countdown timer;
+    int bounces;
+    Text hud;
+
+    PlayScene() : pos(320.0, 180.0), vel(4.0, 3.0), court(20.0, 40.0, 600.0, 300.0),
+                  timer(300), bounces(0), hud() {}
+
+    void enter() { game->background = 0xFF301010; }
+    void leave() { game->background = color_black; }
+
+    void update() {
+        pos += vel;
+        if (pos.x < court.x || pos.x > court.right())  { vel.x = -vel.x; bounces++; }
+        if (pos.y < court.y || pos.y > court.bottom()) { vel.y = -vel.y; bounces++; }
+        timer.tick();
+        if (timer.done()) game->change(new OverScene(bounces));
+    }
+
+    void draw() {
+        frameBox(court, 2.0, color_gray);
+        fillRect(pos.x - 8.0, pos.y - 8.0, 16.0, 16.0, color_orange);
+        hud.draw(20, 10, "TIME");
+        hud.number(80, 10, timer.left / 60);
+    }
+};
+
+void TitleScene::update() {
+    if (game->pad1.pressed(BtnStart)) game->change(new PlayScene());
+}
+
+void OverScene::update() {
+    if (game->pad1.pressed(BtnStart)) game->change(new TitleScene());
+}
+
+void main() {
+    Game game;
+    game.run(new TitleScene());
+}
+```
+
+</details>
+
 ![the title, the play scene and the game-over scene](images/ch09-scenes.png)
 
 Things to see in `PlayScene`: the position and velocity are `Vec2` **value types** with `+=`; the court is a `Rect`;
@@ -435,6 +627,128 @@ each operation between two reads of the cycle counter, subtracting the 8 cycles 
 ```cpp
 #define MEASURE(n, stmt) { int t0 = get_cycle_counter(); stmt; int t1 = get_cycle_counter(); costs[n] = t1 - t0 - overhead; }
 ```
+
+The output below is the output of the whole of [`budget.cpp`](examples/ch09-loop/budget.cpp), listed here in full so that nothing in it is unseen:
+
+<details>
+<summary>The whole program: <code>budget.cpp</code></summary>
+
+```cpp
+// budget.cpp: what things cost, in CPU cycles.  Each operation is run once between two reads of
+// the cycle counter (the counter itself costs a little: that overhead is measured and removed).
+// The table is printed on the screen; the numbers are the ones quoted in chapter 9.
+
+#title "Ch 9: the cycle budget"
+#version 1.0
+
+#include "../lib/gamelib.hpp"
+
+// A scene whose update() does nothing, to time a virtual call.
+class Idle : public Scene {
+public:
+    void update() {}
+    void draw() {}
+};
+
+class Plain {                         // the same call without "virtual"
+public:
+    void update() {}
+};
+
+class Point3 {                        // three words, for a by-value copy
+public:
+    float a;
+    float b;
+    float c;
+    Point3() : a(1.0), b(2.0), c(3.0) {}
+};
+
+float takeByValue(Point3 p) { return p.a; }
+float takeByRef(const Point3 &p) { return p.a; }
+
+int costs[16];
+
+// MEASURE(label-index, statement): run the statement once and store its cost, overhead removed.
+int overhead = 0;
+#define MEASURE(n, stmt) { int t0 = get_cycle_counter(); stmt; int t1 = get_cycle_counter(); costs[n] = t1 - t0 - overhead; }
+
+class BudgetScene : public Scene {
+public:
+    Text t;
+    BudgetScene() : t() {}
+
+    void enter() {
+        int a = get_cycle_counter();
+        int b = get_cycle_counter();
+        overhead = b - a;
+
+        Idle idle;
+        Scene *scene = &idle;
+        Plain plain;
+        Vec2 u(1.0, 2.0);
+        Vec2 v(3.0, 4.0);
+        Vec2 w;
+        Rect r1(0.0, 0.0, 10.0, 10.0);
+        Rect r2(5.0, 5.0, 10.0, 10.0);
+        Point3 p3;
+        float f = 0.0;
+        bool hit = false;
+        int n = 0;
+
+        costs[0] = overhead;
+        MEASURE(1, plain.update());
+        MEASURE(2, scene->update());
+        MEASURE(3, w = u + v);
+        MEASURE(4, u += v);
+        MEASURE(5, f = u.length());
+        MEASURE(6, hit = r1.overlaps(r2));
+        MEASURE(7, n = game->random.range(0, 9));
+        MEASURE(8, game->pad1.update());
+        MEASURE(9, hit = game->pad1.pressed(BtnA));
+        MEASURE(10, f = takeByValue(p3));
+        MEASURE(11, f = takeByRef(p3));
+        MEASURE(12, t.draw(0, 0, "TEN CHARS!"));
+        MEASURE(13, t.number(0, 0, 12345));
+        MEASURE(14, fillRect(0.0, 0.0, 10.0, 10.0, color_red));
+        Vec2 *heap;
+        MEASURE(15, heap = new Vec2(1.0, 2.0));
+        delete heap;
+    }
+
+    void update() {}
+
+    void label(int row, const char *name) {
+        t.draw(40, 20 + row * 20, name);
+        t.number(420, 20 + row * 20, costs[row]);
+    }
+
+    void draw() {
+        label(0,  "two reads of the counter");
+        label(1,  "direct call, empty");
+        label(2,  "virtual call, empty");
+        label(3,  "Vec2 w = u + v");
+        label(4,  "Vec2 u += v");
+        label(5,  "u.length()");
+        label(6,  "Rect overlaps");
+        label(7,  "Random range");
+        label(8,  "Gamepad update");
+        label(9,  "Gamepad pressed");
+        label(10, "Point3 by value");
+        label(11, "Point3 by reference");
+        label(12, "Text draw 10 chars");
+        label(13, "Text number");
+        label(14, "fillRect");
+        label(15, "new Vec2");
+    }
+};
+
+void main() {
+    Game game;
+    game.run(new BudgetScene());
+}
+```
+
+</details>
 
 ![cycle costs measured on the console](images/ch09-budget.png)
 
@@ -491,6 +805,78 @@ machine frames. Up and Down change the load:
         cyclesUsed = get_cycle_counter();
     }
 ```
+
+The output below is the output of the whole of [`overrun.cpp`](examples/ch09-loop/overrun.cpp), listed here in full so that nothing in it is unseen:
+
+<details>
+<summary>The whole program: <code>overrun.cpp</code></summary>
+
+```cpp
+// overrun.cpp: what happens when a frame needs more than 250,000 cycles.
+// Up / Down change the amount of work done every frame; the scene counts its own loops
+// against the console's frame counter, so the loss of speed is visible.
+
+#title "Ch 9: overrunning the budget"
+#version 1.0
+
+#include "../lib/gamelib.hpp"
+
+enum Load { WorkStep = 2000, FrameBudget = 250000 };
+
+class OverrunScene : public Scene {
+public:
+    Text t;
+    int work;                    // loop iterations burned per frame (a few cycles each)
+    int sink;                    // keeps the burning loop from being "useless"
+    int windowStart;             // the machine's frame counter when the window began
+    int loopsAtStart;            // this game's frame count when the window began
+    int loopsPerSecond;          // how many loops of the game fit into 60 machine frames
+    int cyclesUsed;
+    Vec2 pos;
+
+    OverrunScene() : t(), work(0), sink(0), windowStart(0), loopsAtStart(0),
+                     loopsPerSecond(0), cyclesUsed(0), pos(0.0, 300.0) {}
+
+    void enter() {
+        windowStart = get_frame_counter();
+        loopsAtStart = game->frame;
+    }
+
+    void update() {
+        if (game->pad1.repeated(BtnUp, 20, 4))   work += WorkStep;
+        if (game->pad1.repeated(BtnDown, 20, 4) && work > 0) work -= WorkStep;
+
+        int s = sink;
+        for (int i = 0; i < work; i++) s += i;         // the work
+        sink = s;
+
+        pos.x += 4.0;                                  // a marker moving a fixed step per LOOP
+        if (pos.x > 620.0) pos.x = 0.0;
+        cyclesUsed = get_cycle_counter();
+    }
+
+    void draw() {
+        if (get_frame_counter() - windowStart >= 60) {
+            loopsPerSecond = game->frame - loopsAtStart;
+            windowStart = get_frame_counter();
+            loopsAtStart = game->frame;
+        }
+        t.draw(20, 20, "UP / DOWN: MORE / LESS WORK");
+        t.draw(20, 60, "WORK ITERATIONS");  t.number(300, 60, work);
+        t.draw(20, 90, "CYCLES THIS UPDATE"); t.number(300, 90, cyclesUsed);
+        t.draw(20, 120, "BUDGET");           t.number(300, 120, FrameBudget);
+        t.draw(20, 160, "LOOPS PER SECOND"); t.number(300, 160, loopsPerSecond);
+        fillRect(pos.x, pos.y, 20.0, 20.0, color_green);
+    }
+};
+
+void main() {
+    Game game;
+    game.run(new OverrunScene());
+}
+```
+
+</details>
 
 ![the same loop at 12,000 iterations and at 24,000](images/ch09-overrun.png)
 
@@ -554,6 +940,68 @@ public:
 Because it is one register, *every* `Random` object, and every call to `rand()` anywhere, shares the same stream. The
 class gives it a nicer interface; it does not give you independent generators. `random.cpp` prints the first values
 after two seeds and spreads 20,000 draws of `range(0, 9)` over ten buckets:
+
+The output below is the output of the whole of [`random.cpp`](examples/ch09-loop/random.cpp), listed here in full so that nothing in it is unseen:
+
+<details>
+<summary>The whole program: <code>random.cpp</code></summary>
+
+```cpp
+// random.cpp: the console's random number generator: its first values after reset, after a
+// seed, and how evenly Random::range() spreads 20,000 draws over ten buckets.
+
+#title "Ch 9: random numbers"
+#version 1.0
+
+#include "../lib/gamelib.hpp"
+
+class RandomScene : public Scene {
+public:
+    int first[5];                 // the first five raw values
+    int seeded[3];                // and after seed(12345)
+    int buckets[10];
+    Text t;
+
+    RandomScene() : t() {
+        for (int i = 0; i < 10; i++) buckets[i] = 0;
+    }
+
+    void enter() {
+        // The generator was already used by the BIOS before this cartridge started, so the
+        // values are not the power-on ones.  Seeding makes them known.
+        game->random.seed(1);
+        for (int i = 0; i < 5; i++) first[i] = game->random.next();
+        game->random.seed(12345);
+        for (int i = 0; i < 3; i++) seeded[i] = game->random.next();
+
+        game->random.seed(2024);
+        for (int i = 0; i < 20000; i++) buckets[game->random.range(0, 9)]++;
+    }
+
+    void update() {}
+
+    void draw() {
+        t.draw(20, 10, "AFTER SEED 1:");
+        for (int i = 0; i < 5; i++) t.number(20 + i * 120, 34, first[i]);
+        t.draw(20, 70, "AFTER SEED 12345:");
+        for (int i = 0; i < 3; i++) t.number(20 + i * 120, 94, seeded[i]);
+
+        t.draw(20, 130, "range(0, 9) x 20000 (BARS: COUNT / 14):");
+        for (int i = 0; i < 10; i++) {
+            int h = buckets[i] / 14;                       // about 2000 draws each: 143 pixels
+            fillRect(40 + i * 56, 340 - h, 40, h, color_cyan);
+            t.number(40 + i * 56, 340 - h - 24, buckets[i]);
+        }
+    }
+};
+
+void main() {
+    Game game;
+    game.run(new RandomScene());
+}
+```
+
+</details>
 
 ![values after a seed, and the distribution of range(0, 9)](images/ch09-random.png)
 

@@ -19,7 +19,7 @@ below is a complete program in [`examples/scroller/steps/`](examples/scroller/st
 > [!NOTE]
 > Everything here was assembled with v32as `20261128-dev` without warnings, packed with the official
 > `packrom`, and run in v32sim `20261128-dev` with scripted input; the screenshots and the
-> measurements come from those runs. It was not run on the official emulator.
+> measurements come from those runs.
 
 ## Contents
 

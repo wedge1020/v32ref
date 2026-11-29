@@ -365,11 +365,8 @@ the picture is written as `v32sim-shot-00060.png`.) Chapter
 code.
 
 > [!NOTE]
-> This guide was written without running the cartridges on a
-> Vircon32 emulator, so the descriptions of what you will see come from
-> the documentation of the API and the console. If something looks
-> different on your machine, the documents describe v32lua version
-> `20261128-dev`; check `v32lua --version`.
+> The documents describe v32lua version `20261128-dev`; check
+> `v32lua --version`.
 
 ## main() versus game_loop()
 

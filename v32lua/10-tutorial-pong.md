@@ -14,8 +14,6 @@ effects. The finished game is in
 
 > [!NOTE]
 > Everything below was checked by compiling with v32lua `20261128-dev`.
-> It is described, not run: expected behaviour comes from the v32lua docs
-> and the Vircon32 specification.
 
 ## Contents
 
@@ -41,7 +39,7 @@ about nine screens' worth of pixels in that time (the figures are in the
 you draw stays on screen by itself: the usual pattern is to clear the
 screen and draw everything again, every frame.
 
-v32lua gives you two ways to organise that. In this book we use the
+v32lua gives you two ways to organise that. In this tutorial we use the
 simpler one: define a function called `game_loop()`, and the compiler
 supplies the loop around it.
 

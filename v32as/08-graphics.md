@@ -556,8 +556,7 @@ $ v32sim -B StandardBios.v32 --fast -q -r -x --max-frames=700 --screenshot-at=10
 `gfx.asm`: **Start** flips through four pages (draw modes, colour and blending, text and rectangles, the budget); on page 1 the d-pad moves the
 target the right-hand ship aims at; on page 4 **Up** and **Down** change the number of blocks. It shows the techniques of the chapter in
 the way a game would write them: a jump table of pages (chapter 7), local macros `DRAW_AS`, `SCALE`, `TEXT`, `NUM`, `RECT` that make the drawing code
-read like a script, and the cost meter. Tested in v32sim with scripted input and screenshots for every page, and the cost numbers cross-checked on the official
-console logic.
+read like a script, and the cost meter. Run in v32sim with scripted input and screenshots for every page.
 
 A few things to try:
 

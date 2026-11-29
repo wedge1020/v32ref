@@ -1,7 +1,7 @@
 # Chapter 14 examples: data, tilemaps and saves
 
-The programs of [chapter 14](../../14-data-tilemaps-and-saves.md). Tested in v32sim (with
-scripted input), not on the official emulator. Build any of them from this folder:
+The programs of [chapter 14](../../14-data-tilemaps-and-saves.md). Run in v32sim (with
+scripted input). Build any of them from this folder:
 
 ```sh
 v32as --build-scripts -o obj/NAME.vbin NAME.asm

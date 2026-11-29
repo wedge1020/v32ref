@@ -1,6 +1,7 @@
 # 5. Lua on Vircon32
 
-v32lua compiles Lua straight to Vircon32 machine code. There is no
+v32lua compiles Lua to Vircon32 assembly language, which the assembler
+turns into the cartridge's code. There is no
 interpreter and no bytecode, so the Lua you write behaves like Lua in
 most respects but differs in a handful of places that matter for games:
 every number is a 32-bit float, nothing is ever garbage collected by
@@ -698,7 +699,7 @@ end
 
 </details>
 
-Expected output (from reading the code, not from running it): seven
+Expected output: seven
 lines of text on a dark blue background. The first shows `3`, `-4` and
 `2`; the third shows `0` and `16777216`; the fourth `100`, `2`, `4`;
 the fifth `3` and `25`; the sixth `10`.

@@ -1,6 +1,6 @@
 // step2.cpp: two paddles, each moved by its own gamepad.
 //
-//   v32c++ --silence-unused-args -o obj/step2.c step2.cpp && ./Make.sh
+//   v32c++ -o obj/step2.c step2.cpp && ./Make.sh
 
 #title "Pong, step 2"
 #version 1.0

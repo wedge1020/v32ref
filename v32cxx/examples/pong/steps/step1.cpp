@@ -1,6 +1,6 @@
 // step1.cpp: an empty court. A Game runs one Scene that draws the walls and the net.
 //
-//   v32c++ --silence-unused-args -o obj/step1.c step1.cpp && ./Make.sh
+//   v32c++ -o obj/step1.c step1.cpp && ./Make.sh
 
 #title "Pong, step 1"
 #version 1.0

@@ -28,7 +28,7 @@ every step is a complete program in
 > Everything below was assembled with v32as `20261128-dev`, packed with the
 > official `packrom`, and run in v32sim with scripted input on both gamepads;
 > the screenshots and the numbers (cycle counts, sound traces) come from those
-> runs. It was not run on the official emulator.
+> runs.
 
 ## Contents
 
@@ -1624,9 +1624,9 @@ music would use `SPU_ChannelLoopEnabled` and loop points, as in the scroller
 chapter.
 
 **You should now hear** a short high blip on a paddle hit, a lower blip on a
-wall bounce, and a falling tone when a point is scored. Nothing here can be
-heard from a headless run, so the check was the SPU trace of v32sim, which
-records every write to the SPU ports by frame:
+wall bounce, and a falling tone when a point is scored. A headless run has no
+audio, so the SPU trace of v32sim, which records every write to the SPU ports
+by frame, shows what was played:
 
 ```sh
 $ v32sim -B StandardBios.v32 -q -r -x --fast --seed=1 --fixed-clock --max-frames=1500 \

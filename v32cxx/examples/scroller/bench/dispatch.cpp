@@ -1,6 +1,6 @@
 // dispatch.cpp: what a virtual call costs, measured on the console's cycle counter.
 //
-//   v32c++ --silence-unused-args -o obj/dispatch.c dispatch.cpp && ./Make.sh
+//   v32c++ -o obj/dispatch.c dispatch.cpp && ./Make.sh
 //
 // Every test makes 640 calls (64 objects, 10 rounds) of a method that does one addition.  The
 // result is the cycles per call, shown on the screen (and the overhead of the loop itself,

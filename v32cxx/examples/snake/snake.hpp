@@ -14,12 +14,12 @@ enum SnakeLimits { SnakeCapacity = GridCells, TurnQueueSize = 2 };
 
 class Snake {
 public:
-    // The grid is shared with the Board that owns both: the snake keeps a pointer to it.
-    Snake(Grid *g) : grid(g), headIdx(0), tailIdx(0), count(0), dir(DirRight), turnCount(0) {}
+    // The grid is shared with the Board that owns both: the snake keeps a reference to it.
+    Snake(Grid &g) : grid(g), headIdx(0), tailIdx(0), count(0), dir(DirRight), turnCount(0) {}
 
     // Lays a snake of "len" cells ending at "head", heading in direction d, on an empty grid.
     void reset(const Cell &head, int len, int d) {
-        grid->clear();
+        grid.clear();
         dir = d;
         turnCount = 0;
         tailIdx = 0;
@@ -28,7 +28,7 @@ public:
         for (int i = 1; i < len; i++) c = c.toward((d + 2) % 4);   // walk back to the tail
         for (int i = 0; i < len; i++) {
             ring[i] = c;
-            grid->mark(c);
+            grid.mark(c);
             c = c.toward(d);
         }
         count = len;
@@ -74,7 +74,7 @@ public:
         }
         Cell h = head().toward(dir);
         if (!grow) {                       // the tail goes first: the head may enter its cell
-            grid->unmark(ring[tailIdx]);
+            grid.unmark(ring[tailIdx]);
             tailIdx++;
             if (tailIdx == SnakeCapacity) tailIdx = 0;
             count--;
@@ -82,12 +82,12 @@ public:
         headIdx++;
         if (headIdx == SnakeCapacity) headIdx = 0;
         ring[headIdx] = h;
-        grid->mark(h);
+        grid.mark(h);
         count++;
     }
 
 private:
-    Grid *grid;
+    Grid &grid;
     std::array<Cell, SnakeCapacity> ring;
     int headIdx;
     int tailIdx;

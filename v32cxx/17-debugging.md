@@ -2,7 +2,7 @@
 
 A C++ cartridge goes through more tools than an assembly one (v32c++, a C compiler, the assembler, `packrom`), and a mistake can be reported by any of them, each in its own voice. This chapter follows the problem down that chain: first the **diagnostics** (what v32c++ says, what the C compiler says, and how to make the second one speak in terms of your C++ lines), then **reading the generated C** (`-vv`, `-vvv`), then the **debug maps** and v32sim used as a source-level debugger on C++ carts (breakpoints on functions and `file:line`, backtraces, locals, objects, watchpoints, profiles), then the **CPU errors** a C++ program can raise, and finally a catalogue of **common bugs** with their symptoms.
 
-You need chapters [3](03-hello-world.md) and [4](04-the-build-pipeline.md) (building a cartridge), and chapters [6](06-classes-and-objects.md) and [7](07-inheritance-and-virtual.md) for the class examples. The programs are in [`examples/ch17-debugging/`](examples/ch17-debugging/). Everything was run with v32cxx 20261129-dev, v32cc, v32as, v32opt and v32sim 20261128-dev and the StandardBios (`$BIOS` is the path of its `StandardBios.v32`); every session is real output, trimmed where said. Programs were tested in v32sim, not on the official emulator. For the hardware side of a crash see the CPU error table in the [reference](../asmref.md#cpu-error-codes) and chapter 15 of the [assembly series](../v32as/15-debugging.md#cpu-errors).
+You need chapters [3](03-hello-world.md) and [4](04-the-build-pipeline.md) (building a cartridge), and chapters [6](06-classes-and-objects.md) and [7](07-inheritance-and-virtual.md) for the class examples. The programs are in [`examples/ch17-debugging/`](examples/ch17-debugging/). Everything was run with v32cxx 20261129-dev, v32cc 20261129-dev, v32as, v32opt and v32sim 20261128-dev and the StandardBios (`$BIOS` is the path of its `StandardBios.v32`); every session is real output, trimmed where said. For the hardware side of a crash see the CPU error table in the [reference](../asmref.md#cpu-error-codes) and chapter 15 of the [assembly series](../v32as/15-debugging.md#cpu-errors).
 
 ## Contents
 
@@ -57,7 +57,7 @@ semantic error at sem.cpp:15: 'secret' is a private member of class 'Ball' and c
 
 ```sh
 $ v32c++ -o obj/unsup.c unsup.cpp
-unsup.cpp:4: error: static class members are not supported
+unsup.cpp:4: error: static class members are not supported: use a variable or a function at file scope (a namespace groups them, `namespace CounterData { int count; int next(); }`)
 unsup.cpp:8: error: syntax error, unexpected '['
 ---- parse failed for unsup.cpp ----
 ```
@@ -92,15 +92,15 @@ $ v32c++ -o obj/cerr.c cerr.cpp
 $ echo $?
 0
 $ compile obj/cerr.c -o obj/cerr.asm
-obj/cerr.c:85:8: fatal error: "speed" is not a member of type "Ball"
+obj/cerr.c:24:8: fatal error: "speed" is not a member of type "Ball"
 compile: error: compilation terminated
 $ echo $?
 1
 ```
 
-The stock `compile` stops at the **first** error and names a line of the generated *C* (`obj/cerr.c:85`), not of your C++. Two ways to get from there to your source:
+The stock `compile` stops at the **first** error and names a line of the generated *C* (`obj/cerr.c:24`), not of your C++. Two ways to get from there to your source:
 
-1. The **line map** `-g` writes, `obj/cerr.c.debug`, one row `c_path,c_line,cpp_path,cpp_line[,function]` per mapped line. Search for the nearest row at or above 85.
+1. The **line map** `-g` writes, `obj/cerr.c.debug`, one row `c_path,c_line,cpp_path,cpp_line[,function]` per mapped line. Search for the nearest row at or above 24 (`obj/cerr.c,24,cerr.cpp,13`: line 13 of `cerr.cpp`).
 2. **v32cc**, the community C compiler, reads `#line` markers, so with `--line-markers` its messages name your file and line, and it reports every error it finds, not just the first:
 
 ```sh
@@ -119,21 +119,19 @@ Even if you ship with the stock compiler, building with `--compiler=v32cc` while
 
 Errors here are rarer and almost always come from inline `asm` or a missing asset: an instruction the assembler does not know (`obj/asm.asm:997: parser error: invalid start of sentence: Identifier: nop`: Vircon32 has no `nop`) or a `#texture` or `#sound` path that does not exist (reported by `Make.sh` when it converts the assets). Fix the file the message names; line numbers refer to the generated `.asm`.
 
-### The unused-argument flood
+### Unused arguments
 
-The stock compiler warns about every function argument that is not used, and stops after ten warnings. A C++ program meets this constantly: a method that does not touch `this`, a `std::string::reserve(int n)` that does nothing. The warnings are about the generated C, not your logic:
+The stock compiler warns about every function argument that is not used, and stops after ten warnings. The hidden `this` of a method that touches no member no longer counts: v32cxx 20261129-dev starts such a method with a bare `this;` by itself. What is left is a parameter of yours that nothing reads, and the parameters of a few `std::string` methods (`reserve(int n)` does nothing). The warnings are about the generated C, not your logic:
 
 ```sh
 $ ./Make.sh
 ...
-obj/strings.c:264:28: warning: argument "this" is not used
-obj/strings.c:273:28: warning: argument "this" is not used
-obj/strings.c:289:27: warning: argument "this" is not used
-obj/strings.c:289:42: warning: argument "n" is not used
-obj/strings.c:294:34: warning: argument "this" is not used
+obj/strings.c:193:42: warning: argument "n" is not used
 ```
 
-`--silence-unused-args` starts every function that ignores a parameter with a bare `name;`, which the compiler counts as a use, at a cost of a little code per parameter; after it the build is silent. Use it in `v32c++` (the generated `Make.sh` repeats it).
+`--silence-unused-args` starts every function that ignores a parameter with a bare `name;`, which the compiler counts as a use, at a cost of a little code per parameter; after it the build is silent. Use it in `v32c++` (the generated `Make.sh` repeats it). Where there are more than ten, the first ten are all you see, which is why a long list can seem to end abruptly.
+
+A second, harmless warning is `variable "Base_vtable_instance" is not used`: the vtable of a class whose own constructor nothing calls (an abstract base, for instance, because every derived constructor installs its own table). It does not change the program.
 
 ## Reading the generated C
 
@@ -258,20 +256,20 @@ If a hot line is slower than it looks, check the notes: a signed `>>` is a few i
 `-g` makes v32c++ write `<output>.c.debug`, a sparse table mapping lines of the generated C back to your source, modelled on Vircon32's own debug maps. For `shapes.cpp`:
 
 ```text
-obj/shapes.c,203,shapes.cpp,13,Shape__Shape__int_int
-obj/shapes.c,211,shapes.cpp,14,Shape__area__void
-obj/shapes.c,220,shapes.cpp,21,Rect__Rect__int_int_int_int
-obj/shapes.c,229,shapes.cpp,22,Rect__area__void
-obj/shapes.c,231,shapes.cpp,23
-obj/shapes.c,232,shapes.cpp,24
-obj/shapes.c,239,shapes.cpp,30,Square__Square__int_int_int
+obj/shapes.c,69,shapes.cpp,13,Shape__Shape__int_int
+obj/shapes.c,77,shapes.cpp,14,Shape__area__void
+obj/shapes.c,87,shapes.cpp,21,Rect__Rect__int_int_int_int
+obj/shapes.c,96,shapes.cpp,22,Rect__area__void
+obj/shapes.c,98,shapes.cpp,23
+obj/shapes.c,99,shapes.cpp,24
+obj/shapes.c,106,shapes.cpp,30,Square__Square__int_int_int
 ```
 
 The map alone is for you and for tools that read it. To use it from a debugger the C line must reach the assembly and the cartridge, and that depends on the compiler:
 
 | | stock `compile -g` + `assemble -g program` | `v32cc -g` + `v32as -g` (`--compiler=v32cc`) |
 |---|---|---|
-| The source line v32sim shows | a line of the generated **C** (`shapes.c:229`) | a line of your **C++** (`shapes.cpp:24`) |
+| The source line v32sim shows | a line of the generated **C** (`shapes.c:96`) | a line of your **C++** (`shapes.cpp:24`) |
 | `break FUNCTION` | yes, by C name (`Rect__area__void`) | yes |
 | `break FILE:LINE` | the `.c` file | your `.cpp` file |
 | `bt`, `finish`, `next`, `until` | yes | yes |
@@ -342,17 +340,17 @@ print/x [[this]]
 finish
 quit
 $ v32sim -B $BIOS --fast -q -L src --source bin/shapes.v32 < sessions/cxx-break.cmd
-[break] 0x200000EC (shapes.cpp:24 in Rect__area__void)
-[breakpoint] triggered on 0x200000EC (shapes.cpp:24 in Rect__area__void)
+[break] 0x200000EE (shapes.cpp:24 in Rect__area__void)
+[breakpoint] triggered on 0x200000EE (shapes.cpp:24 in Rect__area__void)
 #0  Rect__area__void (shapes.cpp:24)
-#1  total__Shape_ptr_ptr_int (shapes.cpp:36)  [0x20000139]
-#2  main (shapes.cpp:50)  [0x2000018F]
+#1  total__Shape_ptr_ptr_int (shapes.cpp:36)  [0x2000013B]
+#2  main (shapes.cpp:50)  [0x20000191]
 #3  ?? [0x20000004]
 #4  ?? [0x10000008]
 grandTotal = 0    (int, @0x00000001)
 Shape_vtable_instance = {Shape__area__void = 0x200000AB <Shape__area__void>}    (struct:Shape_VTable:1{Shape__area__void:ptr@0}, @0x00000002)
-Rect_vtable_instance = {Shape__area__void = 0x200000DD <Rect__area__void>}    (struct:Rect_VTable:1{Shape__area__void:ptr@0}, @0x00000003)
-Square_vtable_instance = {Shape__area__void = 0x200000DD <Rect__area__void>}    (struct:Square_VTable:1{Shape__area__void:ptr@0}, @0x00000004)
+Rect_vtable_instance = {Shape__area__void = 0x200000DF <Rect__area__void>}    (struct:Rect_VTable:1{Shape__area__void:ptr@0}, @0x00000003)
+Square_vtable_instance = {Shape__area__void = 0x200000DF <Rect__area__void>}    (struct:Square_VTable:1{Shape__area__void:ptr@0}, @0x00000004)
 this = 0x003FFFE9    (ptr, BP+2)
 result = 12    (int, BP-1)
 __v32_ret_tmp0 = 0    (int, BP-2)
@@ -366,7 +364,7 @@ __v32_ret_tmp0 = 0    (int, BP-2)
      27	
      28	class Square : public Rect {
      29	public:
-#1  total__Shape_ptr_ptr_int (shapes.cpp:36)  [0x20000139]
+#1  total__Shape_ptr_ptr_int (shapes.cpp:36)  [0x2000013B]
 36	        int a = list[i]->area();
 i = 0    (int, BP-2)
 #0  Rect__area__void (shapes.cpp:24)
@@ -410,14 +408,14 @@ continue
 print/d grandTotal
 quit
 $ v32sim -B $BIOS --fast -q -L src --source bin/shapes.v32 < sessions/by-function.cmd
-[breakpoint] triggered on 0x200000DD (shapes.cpp:22 in Rect__area__void)
+[breakpoint] triggered on 0x200000DF (shapes.cpp:22 in Rect__area__void)
 [next] shapes.cpp:23 in Rect__area__void:         int result = w * h;
 [next] shapes.cpp:24 in Rect__area__void:         return result;
 result(0x003FFFD3)/d: 12
-[breakpoint] triggered on 0x200000DD (shapes.cpp:22 in Rect__area__void)
+[breakpoint] triggered on 0x200000DF (shapes.cpp:22 in Rect__area__void)
 #0  Rect__area__void (shapes.cpp:22)
-#1  total__Shape_ptr_ptr_int (shapes.cpp:36)  [0x20000139]
-#2  main (shapes.cpp:50)  [0x2000018F]
+#1  total__Shape_ptr_ptr_int (shapes.cpp:36)  [0x2000013B]
+#2  main (shapes.cpp:50)  [0x20000191]
 #3  ?? [0x20000004]
 #4  ?? [0x10000008]
 Watchpoint set: [grandTotal] != 0x00000000
@@ -436,20 +434,20 @@ With the stock compiler (built by hand as above) the same program can be debugge
 
 ```sh
 $ v32sim -B $BIOS --fast -q -L src --source bin/shapes.v32 < sessions/stock-break.cmd
-[breakpoint] triggered on 0x200003A7 (shapes.c:229 in Rect__area__void)
-#0  Rect__area__void (shapes.c:229)
-#1  total__Shape_ptr_ptr_int (shapes.c:253)  [0x2000040E]
-#2  main (shapes.c:271)  [0x20000469]
+[breakpoint] triggered on 0x20000113 (shapes.c:96 in Rect__area__void)
+#0  Rect__area__void (shapes.c:96)
+#1  total__Shape_ptr_ptr_int (shapes.c:120)  [0x2000017A]
+#2  main (shapes.c:138)  [0x200001D5]
 #3  ?? [0x20000004]
 #4  ?? [0x10000008]
 [ERROR] no local variable information is loaded (NAME.vbin.vars: v32cc -g or v32lua -g, then v32as -g)
-[next] shapes.c:231 in Rect__area__void:     int result = (this->w * this->h);
-[next] shapes.c:233 in Rect__area__void:         int __v32_ret_tmp0 = result;
-[finish] running until Rect__area__void (shapes.c:233) returns
-[finish] shapes.c:253 in total__Shape_ptr_ptr_int:         (sum += a);
+[next] shapes.c:98 in Rect__area__void:     int result = (this->w * this->h);
+[next] shapes.c:100 in Rect__area__void:         int __v32_ret_tmp0 = result;
+[finish] running until Rect__area__void (shapes.c:100) returns
+[finish] shapes.c:120 in total__Shape_ptr_ptr_int:         (sum += a);
 ```
 
-Functions, backtraces and stepping work; the lines are the generated `obj/shapes.c`, and there are no locals. Line 229 is `shapes.cpp:22` in the `.c.debug` map above (`obj/shapes.c,229,shapes.cpp,22,Rect__area__void`), and line 231 is `shapes.cpp:23`. `list` shows the C, which is the code that actually runs. For a hard bug, rebuild with v32cc; it takes one command.
+Functions, backtraces and stepping work; the lines are the generated `obj/shapes.c`, and there are no locals. Line 96 is `shapes.cpp:22` in the `.c.debug` map above (`obj/shapes.c,96,shapes.cpp,22,Rect__area__void`), and line 98 is `shapes.cpp:23`. `list` shows the C, which is the code that actually runs. For a hard bug, rebuild with v32cc; it takes one command.
 
 ### Where the time goes
 
@@ -505,7 +503,7 @@ void main() {
 
 ```sh
 $ v32sim -B $BIOS --fast -q -r -x --max-frames=300 bin/nullcall.v32 </dev/null; echo "exit status $?"
-[v32sim] system error 0 at IP=0x20000368
+[v32sim] system error 0 at IP=0x200000D2
 exit status 3
 ```
 
@@ -514,25 +512,25 @@ Error 0 is a read from an invalid address. In a session, v32sim stops at the sta
 ```sh
 $ v32sim -B $BIOS --fast -q bin/nullcall.v32 < error-screen.cmd
 R0: 0x00000000
-R1: 0x20000369
+R1: 0x200000D3
 R3: 0xFFFFFFFF
 [breakpoint] triggered on 0x10000002
 [screenshot] wrote obj/error-screen.png
 ```
 
-![the BIOS error screen: INVALID MEMORY READ, instruction pointer 0x20000369, immediate value 0xFFFFFFFF](images/ch17-null-read.png)
+![the BIOS error screen: INVALID MEMORY READ, instruction pointer 0x200000D3, immediate value 0xFFFFFFFF](images/ch17-null-read.png)
 
 The **immediate value 0xFFFFFFFF** is the address the program tried to read: `-1`, the SDK's `NULL`. Where in the source? Break on the failing instruction (`IP` in the `system error` line) and ask ([`where.cmd`](examples/ch17-debugging/bugs/where.cmd), cartridge built with the stock debug chain):
 
 ```sh
 $ v32sim -B $BIOS --fast -q -L src --source bin/nullcall.v32 < where.cmd
-[breakpoint] triggered on 0x20000368 (nullcall.c:104 in main)
-#0  main (nullcall.c:104)
+[breakpoint] triggered on 0x200000D2 (nullcall.c:38 in main)
+#0  main (nullcall.c:38)
 #1  ?? [0x20000004]
 #2  ?? [0x10000008]
 ```
 
-and `obj/nullcall.c.debug` has `obj/nullcall.c,104,nullcall.cpp,11`: `nullcall.cpp:11`, the line of `p->area()`. With the v32cc chain the answer is the `.cpp` line directly.
+and `obj/nullcall.c.debug` has `obj/nullcall.c,38,nullcall.cpp,11`: `nullcall.cpp:11`, the line of `p->area()`. With the v32cc chain the answer is the `.cpp` line directly.
 
 > [!IMPORTANT]
 > **Whether a null dereference traps depends on the C compiler.** The stock compiler's `NULL` is -1, an address that is not memory, so the read above is a CPU error. v32cc, used the way v32c++ calls it (`--target-compat=v32cxx`), makes `NULL` **0**, which is a valid RAM word: the same program built with `--compiler=v32cc` reads words from low RAM as if they were a vtable, jumps to whatever it finds, and in this program ends in an `HLT` at address 0 with no error screen at all. (`v32cc --help`: `--target-compat=<v32cxx|stock>`, "NULL == 0" versus "v32cc's own defaults".) Test for null yourself where it matters, and do not take the absence of a crash as a proof.
@@ -550,7 +548,7 @@ A table first, details after. Each has a program under [`bugs/`](examples/ch17-d
 | `OUT OF MEMORY` or the program halts early | heap exhausted | `oom.cpp`; `--alloc` and `--heap-words`, chapter [8](08-memory.md#allocators) |
 | Frames drop below 60 | the frame's 250,000 cycles overrun | `--frame-stats`; `--yield-points` ([18](18-advanced-features.md#performance)) |
 | Strange virtual behaviour | the vtable word is wrong (object overwritten, a pointer cast to the wrong class) | `x` on the object's address: the first word |
-| 5 warnings, then silence | the unused-argument limit | `--silence-unused-args` |
+| ten warnings, then silence | the unused-argument limit | `--silence-unused-args` |
 | `syntax error ... INT_KW`, `<` | a template or a missing header class | [chapter 16](16-containers-strings-and-generics.md#generics-without-templates) |
 
 ### A reference that died

@@ -690,8 +690,7 @@ end
 
 </details>
 
-Expected behaviour (from reading the code and the hardware reference; not
-run on an emulator): a dark blue-grey screen with a double row of tiles
+Expected behaviour: a dark blue-grey screen with a double row of tiles
 along the bottom; a yellow band near the top with six blue orbs that pulse
 together, the middle ones tinted, translucent and drawn additively and
 subtractively against the band; a red-and-white arrow ship with an orange

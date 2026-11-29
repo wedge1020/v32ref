@@ -56,8 +56,8 @@ The directives are lines of your source that start with `#` but are not C: `v32c
 #title    "Build demo"
 #titleopt "Build demo (optimized)"
 #version  1.0
-#texture  ShipTexture "assets/ship.png"
-#sound    BeepSound   "assets/beep.wav"
+#texture  ShipTexture "../assets/ship.png"
+#sound    BeepSound   "../assets/beep.wav"
 
 ```
 
@@ -98,10 +98,10 @@ The comments name the directive each line came from. `obj/mainOpt.xml` is the sa
 
 `packrom` reads every path in the XML **relative to the XML itself**, so by default `v32c++` writes bare file names and expects the `.vbin`, `.vtex` and `.vsnd` files beside the XML. The default is therefore that all of them live in `obj/` (the folder of `-o`), which is where `Make.sh` writes them. Two rules cover the rest:
 
-- **A `#texture` or `#sound` path is used exactly as you wrote it by `Make.sh`, relative to the folder where `Make.sh` runs**, not to the source file. In the example, `Make.sh` lives in `ch04-build/` and the PNG in `ch04-build/assets/`, so the directive says `"assets/ship.png"` even though it is in `src/main.cpp`. Writing `"../assets/ship.png"` (relative to the source) builds fine until the conversion step: `png2vircon: error: cannot open input file "../assets/ship.png"`.
+- **A `#texture` or `#sound` path is relative to the source file that names it**, as an `#include "x.hpp"` is. In the example the source is `src/main.cpp` and the PNG is in `ch04-build/assets/`, so the directive says `"../assets/ship.png"`. v32c++ rewrites the path for the build script, which runs in the project folder: the script's line is `png2vircon assets/ship.png -o obj/ship.vtex`. (A source in the folder of `Make.sh`, like the programs of chapter 3, needs no `../`: the two folders are the same.) A path that does not lead to a file fails at the conversion step: `png2vircon: error: cannot open input file "src/assets/ship.png"` (the path as the script sees it).
 - **Two assets with the same file name** (`textures/ship.png` and `textures/extra/ship.png`) cannot both be `ship.vtex` in one folder: the first keeps it, and the later one keeps just enough of its directories to differ (`extra/ship.vtex`, expected in `obj/extra/`).
 
-`--xml-preserve-paths` instead keeps each path as written in the XML (`textures/ship.vtex`) and writes the XML into the source's folder; use it if you keep converted assets next to the sources. Everything in this series uses the default.
+`--xml-preserve-paths` instead keeps each path as written in the XML (`textures/ship.vtex`) and writes the XML into the source's folder (or its parent, as for the scripts); use it if you keep converted assets next to the sources. Everything in this series uses the default.
 
 ## Generated build scripts
 
@@ -220,7 +220,7 @@ If `v32opt` is on your `PATH`, the script builds a second cartridge, `bin/mainOp
 
 | | plain | optimized |
 |---|---|---|
-| `main.v32`, stock `compile` | 35792 bytes | 32228 bytes |
+| `main.v32`, stock `compile` | 33144 bytes | 32180 bytes |
 | `main.v32`, `v32cc` | 32516 bytes | 32084 bytes |
 
 (Most of each cartridge is the texture, which the optimizer cannot touch; the programs are a few KB.) The optimized build is the one to ship once it has passed the same tests as the plain one; keep the plain one for debugging, since the optimizer rewrites the code you would step through. [Chapter 18](18-advanced-features.md#performance) comes back to performance.
@@ -237,28 +237,19 @@ If `v32opt` is on your `PATH`, the script builds a second cartridge, `bin/mainOp
 The default is the official `compile`, and the output of `v32c++` is checked against it. `--compiler=CMD` changes what the script calls:
 
 ```sh
-v32c++ --compiler=v32cc --assembler=v32as -o obj/main.c src/main.cpp src/ship.cpp && ./Make.sh
+v32c++ --compiler=v32cc -o obj/main.c src/main.cpp src/ship.cpp && ./Make.sh
 ```
 
-| | stock (default) | `--compiler=v32cc --assembler=v32as` |
+| | stock (default) | `--compiler=v32cc` |
 |---|---|---|
 | C compiler step | `compile obj/main.c -o obj/main.asm` | `v32cc -S --target-compat=v32cxx obj/main.c -o obj/main.asm` |
 | assembler step | `assemble obj/main.asm -o obj/main.vbin` | `v32as -B -c obj/main.asm -o obj/main.vbin` |
-| `main.v32` of the example | 35792 bytes | 32516 bytes |
+| `main.v32` of the example | 33144 bytes | 32516 bytes |
 
 A name that starts with `v32cc` is run with `-S --target-compat=v32cxx` (and with `-g` as well when you transpile with `-g`); `--compiler-style=stock|v32cc` forces the style for another name. The same goes for `--assembler=CMD` and `--assembler-style=stock|v32as`: a name that starts with `v32as` is driven with `-B -c`. The environment variables `V32CXX_COMPILER` and `V32CXX_ASSEMBLER` set your defaults.
 
-> [!IMPORTANT]
-> `--compiler=v32cc` **alone is not enough**: `v32cc` writes assembly that uses `v32as` extensions (local labels such as `.return:`), which the official `assemble` rejects. The build stops at the assembler:
->
-> ```text
-> obj/main.asm:15: lexer error: character '.' is not a valid identifier start
-> assemble: error: assembly terminated
->
-> BUILD FAILED
-> ```
->
-> Give `--assembler=v32as` too, as above. (The v32cxx README does not say that the two go together.)
+> [!NOTE]
+> `--compiler=v32cc` **implies the assembler `v32as`**: `v32cc` writes assembly that uses `v32as` extensions (local labels such as `.return:`), which the official `assemble` rejects, so the generated script calls `v32as -B -c` for you (you can see `need_tool v32as` in it). Name another assembler with `--assembler=CMD` or `$V32CXX_ASSEMBLER` and you are on your own: the build then stops at the assembler with `lexer error: character '.' is not a valid identifier start`. (Older versions of v32cxx needed `--assembler=v32as` as well.)
 
 Why choose `v32cc`? It is a more complete C compiler and produced the smaller cartridge here, and with `-g` the whole chain can carry the C++ file and line to the debugger (chapter [17](17-debugging.md#debugging-with-v32sim)). Why not? The official tools are the reference: if a program misbehaves, build it with the stock chain first. The behaviour of the example was identical in both builds (the sprite sat at the same place after the same input).
 
@@ -303,7 +294,7 @@ ch04-build/
 └── bin/               main.v32, mainOpt.v32
 ```
 
-The script went into `ch04-build/`, not `src/`, because the source is in a `src/` folder and the parent gets an `obj/` through `-o obj/main.c`. That makes every path in it short and relative to the project root (`obj/main.c`, `assets/ship.png`), which is also why the `#texture` paths are written as they are. Cleaning is `rm -rf bin obj Make.sh Make.bat`.
+The script went into `ch04-build/`, not `src/`, because the source is in a `src/` folder and the parent gets an `obj/` through `-o obj/main.c`. That makes every path in it short and relative to the project root (`obj/main.c`, `assets/ship.png`); the `#texture` paths in `src/main.cpp` are written relative to `src/`, hence the `../`. Cleaning is `rm -rf bin obj Make.sh Make.bat`.
 
 ### Several source files
 
@@ -486,10 +477,10 @@ A class with a `virtual` function became a struct with a pointer to a table (`st
 
 | Mistake | What you see | Fix |
 |---|---|---|
-| A texture path relative to the source, not to `Make.sh` | `png2vircon: error: cannot open input file "../assets/ship.png"` | Write it relative to the folder of `Make.sh` ([path rules](#the-path-rules)) |
-| `--compiler=v32cc` without `--assembler=v32as` | `lexer error: character '.' is not a valid identifier start` | Give both ([above](#choosing-the-c-compiler)) |
+| A texture path that is not relative to the source file | `png2vircon: error: cannot open input file "src/assets/ship.png"` | Write it relative to the source file that names it ([path rules](#the-path-rules)) |
+| `--compiler=v32cc` with another assembler | `lexer error: character '.' is not a valid identifier start` | Leave the assembler alone: `v32as` is implied ([above](#choosing-the-c-compiler)) |
 | A `.cpp` file left off the command line | `function '...' has been declared but not fully defined` from `compile` | Name every `.cpp`; keep the list in your Makefile |
-| A method that touches no member | `obj/main.c:95:31: warning: argument "this" is not used` from `compile` | Make it a free function, use a member, or transpile with `--silence-unused-args` (starts each such function with a bare `name;` the compiler counts as a use, at the cost of a little code per parameter). Only the first ten are reported |
+| A parameter of yours that nothing reads | `obj/main.c:95:31: warning: argument "n" is not used` from `compile` | Use it, or transpile with `--silence-unused-args` (starts each such function with a bare `name;` the compiler counts as a use, at the cost of a little code per parameter). Only the first ten are reported |
 | Same name for two directives | `the cart hint name 'Beep' is already used ...` | Rename one |
 | Running `./Make.sh` after transpiling a different program | builds the wrong cartridge | One program per folder, or re-run `v32c++` first |
 | A hand-written `Make.sh` | `warning: Make.sh exists and was not generated by v32c++; leaving it alone` | Add `--no-build-scripts` |
@@ -498,7 +489,7 @@ A class with a `virtual` function became a struct with a pointer to a table (`st
 | Includes `"x.h"` of a file of your own | `fatal error: cannot open include file "x.h"` from the C compiler | `.h` goes to the C compiler; use `.hpp` for your headers |
 
 > [!NOTE]
-> The warning about unused `this` is the one you will meet most: it is the Vircon32 compiler's `argument "this" is not used`, raised for every method that touches no member, and it stops counting at ten. The example is written so that its build prints no warnings at all: its region helper is a free function for exactly this reason.
+> The warning about unused arguments is the Vircon32 compiler's `argument "n" is not used`, raised for every parameter a function never reads, and it stops counting at ten. The hidden `this` of a method that touches no member used to be the one you met most; v32cxx 20261129-dev silences it by itself (the method starts with a bare `this;`), so only parameters of your own can still trigger it. The example's build prints no warnings at all.
 
 Next: chapter [5, C++ on Vircon32](05-cpp-on-vircon32.md), the language as v32cxx gives it.
 

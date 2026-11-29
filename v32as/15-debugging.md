@@ -14,7 +14,7 @@ cartridge), and chapter [6](06-preprocessor-and-macros.md) for the macro example
 are in [`examples/ch15-debugging/`](examples/ch15-debugging/). Everything was run with v32as
 `20261128-dev` and v32sim `20261128-dev`, with the StandardBios (`$BIOS` below is the path of
 its `StandardBios.v32`); the sessions are real output, trimmed with `head` or `...` where
-said. Programs were tested in v32sim, not on the official emulator.
+said.
 
 ## Contents
 

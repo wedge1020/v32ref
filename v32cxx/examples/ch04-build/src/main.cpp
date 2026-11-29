@@ -4,8 +4,8 @@
 #title    "Build demo"
 #titleopt "Build demo (optimized)"
 #version  1.0
-#texture  ShipTexture "assets/ship.png"
-#sound    BeepSound   "assets/beep.wav"
+#texture  ShipTexture "../assets/ship.png"
+#sound    BeepSound   "../assets/beep.wav"
 
 #include "ship.hpp"
 #include "time.h"

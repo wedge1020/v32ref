@@ -10,12 +10,12 @@ enum StepResult { StepMoved, StepAte, StepDied, StepWon };
 class Board {
 public:
     Grid  grid;
-    Snake snake;       // declared after grid: it is built second and takes the grid's address
+    Snake snake;       // declared after grid: it is built second and keeps a reference to the grid
     Cell  food;
     int   score;
     int   eaten;
 
-    Board() : grid(), snake(&grid), food(), score(0), eaten(0) {}
+    Board() : grid(), snake(grid), food(), score(0), eaten(0) {}
 
     void start(Random &random) {
         snake.reset(Cell(8, 8), 4, DirRight);

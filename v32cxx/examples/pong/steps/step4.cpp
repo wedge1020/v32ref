@@ -1,6 +1,6 @@
 // step4.cpp: paddles hit the ball: angles and speed-up.
 //
-//   v32c++ --silence-unused-args -o obj/step4.c step4.cpp && ./Make.sh
+//   v32c++ -o obj/step4.c step4.cpp && ./Make.sh
 
 #title "Pong, step 4"
 #version 1.0

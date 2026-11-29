@@ -14,9 +14,7 @@ public:
     float x;
     float y;
 
-    // One constructor with default arguments (not two overloads): v32c++ converts an int
-    // argument to float for a function with a single signature, but not when the name is
-    // overloaded, so Vec2(3, 4) and Vec2() both work.
+    // One constructor with default arguments, so Vec2(3, 4) and Vec2() both work.
     Vec2(float px = 0.0, float py = 0.0) : x(px), y(py) {}
 
     Vec2 operator+(const Vec2 &o) const { return Vec2(x + o.x, y + o.y); }

@@ -18,10 +18,9 @@ The finished game is [`examples/scroller/`](examples/scroller/) and every step b
 program in [`examples/scroller/steps/`](examples/scroller/steps/).
 
 > [!NOTE]
-> Everything here was built with v32cxx `20261128-dev` (no warnings from v32c++ or from the stock
-> `compile`; it also builds with `--compiler=v32cc`), run in v32sim `20261128-dev` with scripted input,
-> and measured there. The screenshots and every number come from those runs. It was not run on the
-> official emulator.
+> Everything here was built with v32cxx `20261129-dev` (no warnings from v32c++, and from the stock
+> `compile` only the harmless `variable "Layer_vtable_instance" is not used`, the vtable of the abstract `Layer`; it also builds with `--compiler=v32cc`), run in v32sim `20261128-dev` with scripted input,
+> and measured there. The screenshots and every number come from those runs.
 
 ## Contents
 
@@ -156,17 +155,14 @@ The code uses the shared game library of [`examples/lib/`](examples/lib/) (`Vec2
 `Text`, `Gamepad`, `Sound`, `Music`, `Scene`, `Game`); it is included whole with
 `#include "../lib/gamelib.hpp"`.
 
-**What v32cxx made us write differently.** The subset of C++ it accepts ([chapter 5](05-cpp-on-vircon32.md#what-is-not-there))
-shaped some details. They are collected here so that they do not look arbitrary later:
+**What the compilers made us write differently.** The subset of C++ that v32cxx accepts ([chapter 5](05-cpp-on-vircon32.md#what-is-not-there)) and the C compilers behind it
+shaped a few details. They are collected here so that they do not look arbitrary later (version 20261128 needed more of them: a `place()` helper instead of `Entity::spawn(x, y)`, enum constants for array sizes and only one constructor per overloaded float function; 20261129 does not):
 
 | Where | What | Instead |
 |---|---|---|
-| array sizes | `const int N = 24;` is not accepted as an array size | an enum constant (`enum PoolSizes { ShotCount = 24 }`) or a `#define` |
 | global initializers | v32cc will not take a `const int` variable in a global initializer (the stock compiler does) | a `#define` for the map width |
 | data tables | v32cc rejects `sizeof(table) / sizeof(table[0])` in a global initializer | a sentinel entry (a wave with `x` of -1) ends the table |
-| derived classes | `Entity::spawn(x, y)`, a qualified call to a base class's method, is rejected | the shared part is a non-virtual function, `place()`, that both call |
 | classes | no `static` members, nested classes or class-scope enums | file-scope enums and functions |
-| overloading | an *overloaded* name does not convert `int` arguments to `float` parameters | one function with default arguments (the library's `Vec2` does this) |
 
 ## Memory: a level is one allocation
 
@@ -401,9 +397,10 @@ v32c++ --silence-unused-args -o obj/scroller.c scroller.cpp && ./Make.sh
 v32sim -B StandardBios.v32 bin/scroller.v32
 ```
 
-`--silence-unused-args` is the library's requirement (an empty virtual function such as `enter() {}`
-would otherwise draw an "argument is not used" warning from the C compiler for its `this`); it is kept
-in the generated `Make.sh`. The `--screenshot-at` option of v32sim captures the next steps' pictures.
+`--silence-unused-args` is for the parameters of the game's own functions that do not read their argument
+(a virtual `onHit(int damage) {}` that does nothing, a `draw(const Camera &cam)` that ignores the camera), which the stock
+compiler warns about, "argument is not used". The empty `enter() {}` of the library needs no flag any more: v32c++
+silences the unused `this` by itself. The flag is kept in the generated `Make.sh`. The `--screenshot-at` option of v32sim captures the next steps' pictures.
 
 ## Step 2: terrain from a tile map
 
@@ -539,6 +536,8 @@ The changes to `World` are small: a `TileMap` and a `TileLayer` as members, the 
 and `start()` pointing the map at the level's rows and taking the scroll speed from it. `update()` stops
 the camera at the end of the map.
 
+A note on the notation. From here on, a change to a file that is already shown is written as a **diff** against the previous step. A line that starts with `+` is **added** in this step, a line that starts with `-` is **removed** (or replaced by the `+` lines next to it), and a line that starts with a space is unchanged context, there to show where the change goes. A line such as `@@ -10,6 +10,8 @@` only says where in the file the piece is (line 10, six lines before and eight after); you can skip it. Apply the `+` and `-` lines by hand, or open the file of the step in `steps/`, which already has them.
+
 ```diff
 @@ -10,6 +10,8 @@
      const Gamepad *pad = 0;
@@ -608,8 +607,13 @@ public:
     Entity() : world(0), alive(false), pos(), vel(), halfW(8.0), halfH(8.0), sprite() {}
     virtual ~Entity() {}
 
-    // Brings a pool slot to life at a position.  Each class resets its own state here.
-    virtual void spawn(float x, float y) { place(x, y); }
+    // Brings a pool slot to life at a position.  Each class resets its own state in its spawn(),
+    // after the shared part: Entity::spawn(x, y).
+    virtual void spawn(float x, float y) {
+        pos = Vec2(x, y);
+        vel = Vec2(0.0, 0.0);
+        alive = true;
+    }
     virtual void update() = 0;
     virtual void draw(const Camera &cam) {
         if (!cam.sees(pos.x, halfW + 4.0)) return;        // never ask the GPU for what is not seen
@@ -618,14 +622,6 @@ public:
         sprite.draw();
     }
     virtual void onHit(int damage) {}                    // something shot or touched it
-
-    // The part of spawning every class shares.  (A derived spawn() calls this one: v32c++ does
-    // not accept the qualified call Entity::spawn(x, y) to a base class's method.)
-    void place(float x, float y) {
-        pos = Vec2(x, y);
-        vel = Vec2(0.0, 0.0);
-        alive = true;
-    }
 
     void kill() { alive = false; }
 
@@ -754,7 +750,7 @@ Ship::Ship() : flame(RegShip0, 3, 4), cooldown(0), invulnerable(0) {
 }
 
 void Ship::spawn(float x, float y) {
-    place(x, y);
+    Entity::spawn(x, y);
     cooldown = 0;
 }
 
@@ -791,7 +787,7 @@ Shot::Shot() {
 }
 
 void Shot::spawn(float x, float y) {
-    place(x, y);
+    Entity::spawn(x, y);
     vel.x = 7.0;
 }
 
@@ -951,7 +947,7 @@ void Enemy::onHit(int damage) {
 
 ```cpp
 void Drone::spawn(float x, float y) {
-    place(x, y);
+    Entity::spawn(x, y);
     hp = 2;
     flash = 0;
     sprite.tint = color_white;
@@ -996,7 +992,7 @@ because each starts at a phase taken from its x. A tank follows the ground (it a
 the ground is in its column) and, when it is on screen and the ship is far enough to the left, fires at
 it: `(ship.pos - pos).normalized()` is a `Vec2` expression, the value type working as it should, and
 `enemyFire()` turns that direction into a bullet's velocity. Two details about how a subclass uses its
-base: `place(x, y)` is the shared part of every `spawn()` (see the table of v32cxx rules above), and
+base: `Entity::spawn(x, y)` is the shared part of every `spawn()`: a qualified call to the base class's method, which is a direct, non-virtual call, and
 `tick()` is the per-frame work *every* enemy does, called first by each kind's `update()`.
 
 **Levels as data.** A wave says: when the right edge of the screen is within 60 pixels of world x, launch

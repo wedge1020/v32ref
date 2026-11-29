@@ -2,6 +2,6 @@
 continue
 break 0x10000002
 continue
-print/d ram:0x3
+print/d ram:0x0
 screenshot obj/bios-fail.png
 quit

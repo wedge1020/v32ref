@@ -7,9 +7,8 @@
 #include "video.h"
 #include "vec2.hpp"
 
-// A solid rectangle (fillBox takes a Rect; the names differ because v32c++ does not convert
-// int arguments to float when a function name is overloaded) with its top-left corner at (x, y).  The color is 0xAABBGGRR, so a color
-// with alpha below 255 gives a translucent panel.  Costs about w * h * 1.15 GPU pixels.
+// A solid rectangle with its top-left corner at (x, y) (fillBox takes a Rect).  The color is
+// 0xAABBGGRR, so a color with alpha below 255 gives a translucent panel.  Costs about w * h * 1.15 GPU pixels.
 void fillRect(float x, float y, float w, float h, int color) {
     select_texture(-1);
     select_region(256);

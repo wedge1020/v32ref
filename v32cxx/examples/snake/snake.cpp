@@ -1,7 +1,7 @@
 // snake.cpp: Snake in C++ for Vircon32 (v32cxx).  Title, play and game over scenes on top of
 // the library in ../lib; the rules are in board.hpp, the best score in highscore.hpp.
 //
-//   v32c++ --silence-unused-args -o obj/snake.c snake.cpp && ./Make.sh
+//   v32c++ -o obj/snake.c snake.cpp && ./Make.sh
 
 #title "Snake (v32cxx)"
 #version 1.0

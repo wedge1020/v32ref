@@ -107,10 +107,9 @@ next chapter.
 - **Screen.** 640 x 360 pixels, origin at the top-left, x to the right, y
   downward, 60 frames per second.
 
-- **Not  run on  hardware.**  The  text describes  what  the programs  do
-  according  to the  documentation of  the console  and the  compiler. It
-  always shows real compiler output,  but if something looks different on
-  your emulator, trust the emulator and check the version.
+- **Real output.**  Compiler output  shown in the text is copied from real
+  runs; what a program does on screen is described from the documentation
+  of the console and the compiler.
 
 - **Style.** Programs use  ordinary Lua style: `local`  for variables and
   four-space indents.

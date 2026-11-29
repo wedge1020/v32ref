@@ -1,4 +1,4 @@
-// not-supported/template.cpp: templates are out of scope (the containers are built in instead)
+// v32ref: expect-fail -- not-supported/template.cpp: templates are out of scope (the containers are built in instead)
 template <typename T>
 T biggest(T a, T b) {
     if (a > b) return a;

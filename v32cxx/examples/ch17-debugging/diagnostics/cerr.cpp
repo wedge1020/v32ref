@@ -1,4 +1,4 @@
-// cerr.cpp: mistakes only the C compiler catches (meant to fail)
+// v32ref: expect-fail -- cerr.cpp: mistakes only the C compiler catches (meant to fail)
 #include "video.h"
 
 class Ball {

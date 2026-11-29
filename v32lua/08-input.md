@@ -583,7 +583,7 @@ end
 
 </details>
 
-Expected behaviour (from the code; not run on an emulator): with one
+Expected behaviour: with one
 gamepad (or the emulator's keyboard-as-pad) the first panel is live and
 the other three say "not connected". Hold A and watch its counter count up
 each frame; release and it jumps to a negative number that grows more

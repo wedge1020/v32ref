@@ -16,8 +16,7 @@ must build with the stock tools, the loop that is too slow. You need chapters
 [15](15-debugging.md) for the debugger sessions. All the programs are in
 [`examples/ch16-advanced/`](examples/ch16-advanced/), one folder per section. Everything was run with
 v32as, v32asld and v32opt `20261128-dev` and v32sim `20261128-dev` with the StandardBios (`$BIOS` is
-the path of its `StandardBios.v32`); the output you see is real, trimmed where said. Programs were
-tested in v32sim, not on the official emulator.
+the path of its `StandardBios.v32`); the output you see is real, trimmed where said.
 
 ## Contents
 
@@ -814,7 +813,7 @@ which since that version runs `continue` as well.)
 The same convention is v32lua's: a Lua program can contain assembly, see
 [chapter 16 of the v32lua series](../v32lua/16-advanced-features.md#inline-assembly), and the optimizer
 treats the two compilers differently (`v32opt --abi` and `-L lua`). The assembly functions of this
-section were tested in v32sim with C, not with Lua.
+section were tested with C, not with Lua.
 
 > [!NOTE]
 > v32cc does not create folders (`obj/` is made by the Makefile). Without `--asm-objects` the compiler's

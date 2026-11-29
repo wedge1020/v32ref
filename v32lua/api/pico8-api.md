@@ -405,7 +405,7 @@ modelled on zepto8), 8 effects (slide, vibrato, drop, fade in/out, fast and
 slow arpeggio) and custom instruments. It is an **approximation**: the SFX
 editor's filter switches (noiz, buzz, detune, reverb, dampen) are ignored,
 a slide does not carry across patterns, and it has not been compared with
-PICO-8 by ear.
+PICO-8 closely.
 
 Music is **not pre-rendered**: `music(n)` is sequenced at run time,
 pattern by pattern, on SPU channels 0-3 (one per PICO-8 music channel),

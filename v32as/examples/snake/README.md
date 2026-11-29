@@ -19,4 +19,4 @@ v32sim -B StandardBios.v32 bin/snake.v32
 
 D-pad steers, START begins. The best score is kept on the memory card: give v32sim one
 with `-M card.bin` (make a blank one with `python3 ../ch14-data/make_card.py card.bin`).
-Tested in v32sim, with scripted input (`--input`), not on the official emulator.
+Run in v32sim with scripted input (`--input`).

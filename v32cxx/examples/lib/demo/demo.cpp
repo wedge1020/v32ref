@@ -1,7 +1,7 @@
 // demo.cpp: a tour of the game library: a Game running two Scenes that use Sprite,
 // SpriteSheet, Animation, Gamepad, Text, fillRect, Sound and Music.
 //
-//   v32c++ --silence-unused-args -o obj/demo.c demo.cpp && ./Make.sh
+//   v32c++ -o obj/demo.c demo.cpp && ./Make.sh
 //
 // Title: Start begins.  Play: d-pad moves the ship, A plays a blip (random pitch),
 // B starts/stops the music, Start goes back to the title.

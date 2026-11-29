@@ -27,7 +27,7 @@ public:
     Countdown clock;
     Sprite    brush;
 
-    SteerScene() : snake(&grid), clock(10) {
+    SteerScene() : snake(grid), clock(10) {
         brush = Sprite(sheet, RegBody);
         snake.reset(Cell(8, 8), 4, DirRight);
     }

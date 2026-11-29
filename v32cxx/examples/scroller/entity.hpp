@@ -18,8 +18,13 @@ public:
     Entity() : world(0), alive(false), pos(), vel(), halfW(8.0), halfH(8.0), sprite() {}
     virtual ~Entity() {}
 
-    // Brings a pool slot to life at a position.  Each class resets its own state here.
-    virtual void spawn(float x, float y) { place(x, y); }
+    // Brings a pool slot to life at a position.  Each class resets its own state in its spawn(),
+    // after the shared part: Entity::spawn(x, y).
+    virtual void spawn(float x, float y) {
+        pos = Vec2(x, y);
+        vel = Vec2(0.0, 0.0);
+        alive = true;
+    }
     virtual void update() = 0;
     virtual void draw(const Camera &cam) {
         if (!cam.sees(pos.x, halfW + 4.0)) return;        // never ask the GPU for what is not seen
@@ -28,14 +33,6 @@ public:
         sprite.draw();
     }
     virtual void onHit(int damage) {}                    // something shot or touched it
-
-    // The part of spawning every class shares.  (A derived spawn() calls this one: v32c++ does
-    // not accept the qualified call Entity::spawn(x, y) to a base class's method.)
-    void place(float x, float y) {
-        pos = Vec2(x, y);
-        vel = Vec2(0.0, 0.0);
-        alive = true;
-    }
 
     void kill() { alive = false; }
 

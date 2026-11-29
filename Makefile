@@ -2,8 +2,8 @@
 #
 #   make            the same as make help
 #   make check      check every relative link and #anchor in the markdown files (needs python3)
-#   make examples   build every v32as example with its generated Make.sh (needs v32as, packrom,
-#                   png2vircon and wav2vircon on the PATH; v32opt is used when present)
+#   make examples   build every v32as, v32cxx and v32lua example with its generated Make.sh (needs v32as,
+#                   v32c++, v32lua, the official compile/assemble/packrom/png2vircon/wav2vircon on the PATH)
 #   make clean      remove the examples' build products (what make examples and Make.sh write)
 #   make version    stamp v32ref's own version (VERSION) where it is quoted and report the tool
 #                   versions the documents describe (TOOLVERSIONS); VERSION=YYYYMMDD-status (or V=)
@@ -43,6 +43,25 @@ ARCHIVE   = ../$(PROJ)-project-$(ARCHDATE).zip
 # `; v32ref: expect-fail` is meant to fail to assemble (a diagnostics demo) and is skipped; so is a file that
 # another .asm of its folder %includes by name (scroller/game.asm holds _main but is part of scroller.asm). A folder with a Makefile of its
 # own (a chapter that teaches one) is built with that Makefile instead.
+#
+# v32cxx examples: every .cpp/.c under v32cxx/examples with a main() is built `v32c++ -o obj/NAME.c NAME.cpp
+# && ./Make.sh` (`v32c` for a .c file; `--alloc=arena|gc` when its first lines name it). A file whose first line
+# has `// v32ref: expect-fail` is a diagnostics demo meant to fail and is skipped; so is a master with `//@file`
+# on its first line (the scroller's steps/src, expanded by make_steps.py). Folders with a Makefile of their own are
+# built with it; the multi-file programs of chapter 18 and ch04-build/portable have explicit rules below.
+# v32lua examples: every .lua with a `--#title` is built `v32lua -o obj/NAME.asm NAME.lua && ./Make.sh`.
+CXX_ROOT    = v32cxx/examples
+LUA_ROOT    = v32lua/examples
+CXX_MAKE    = $(patsubst %/Makefile,%,$(shell find $(CXX_ROOT) -name Makefile 2>/dev/null | sort))
+LUA_MAKE    = $(patsubst %/Makefile,%,$(shell find $(LUA_ROOT) -name Makefile 2>/dev/null | sort))
+CXX_SPECIAL = $(CXX_ROOT)/ch18-advanced/c/libmain.c $(CXX_ROOT)/ch18-advanced/mixlib/main.cpp \
+              $(CXX_ROOT)/ch04-build/portable/portable.cpp
+EXAMPLE_CXX = $(filter-out $(CXX_SPECIAL) $(addsuffix /%,$(CXX_MAKE)),$(shell find $(CXX_ROOT) \( -name '*.cpp' -o -name '*.c' \) \
+                ! -path '$(CXX_ROOT)/lib/*' ! -path '*/obj/*' 2>/dev/null \
+                | xargs grep -lE '^[[:space:]]*(int|void)[[:space:]]+main[[:space:]]*[()]' 2>/dev/null \
+                | while read f; do head -1 $$f | grep -qE 'v32ref: expect-fail|^//@file' && continue; echo $$f; done | sort))
+EXAMPLE_LUA = $(filter-out $(addsuffix /%,$(LUA_MAKE)),$(shell find $(LUA_ROOT) -name '*.lua' ! -path '*/obj/*' 2>/dev/null \
+                | xargs grep -l '^--\#title' 2>/dev/null | sort))
 MAKE_DIRS   = $(patsubst %/Makefile,%,$(shell find v32as/examples -name Makefile 2>/dev/null | sort))
 EXAMPLE_ASM = $(filter-out $(addsuffix /%,$(MAKE_DIRS)),$(shell find v32as/examples -name '*.asm' \
                 ! -path 'v32as/examples/lib/*' ! -path '*/obj/*' ! -name '*Pre.asm' ! -name '*Opt.asm' 2>/dev/null \
@@ -71,7 +90,28 @@ examples:
 	      $(if $(OPT),,NO_OPT=1) bash ./Make.sh >/dev/null ) || { echo "FAILED: $$src"; exit 1; }; \
 	done; \
 	for d in $(MAKE_DIRS); do echo "== $$d (make)"; $(MAKE) -s -C $$d >/dev/null || { echo "FAILED: $$d"; exit 1; }; done; \
-	echo "all examples built: $(words $(EXAMPLE_ASM)) programs, $(words $(MAKE_DIRS)) Makefile folders"
+	for src in $(EXAMPLE_CXX); do \
+	    dir=$$(dirname $$src); file=$$(basename $$src); name=$${file%.*}; echo "== $$src"; \
+	    tool=v32c++; case $$file in *.c) tool=v32c;; esac; \
+	    alloc=$$(head -3 $$src | grep -o -- '--alloc=[a-z]*' | head -1); \
+	    ( cd $$dir && mkdir -p obj bin && $$tool $$alloc -o obj/$$name.c $$file && \
+	      $(if $(OPT),,NO_OPT=1) bash ./Make.sh >/dev/null ) || { echo "FAILED: $$src"; exit 1; }; \
+	done; \
+	echo "== v32cxx special: ch18 libmain, mixlib, ch04 portable"; \
+	( cd $(CXX_ROOT)/ch18-advanced/c && mkdir -p obj bin && v32c -o obj/libmain.c libmain.c lib/clamp.c lib/lerp.c lib/square.c && \
+	  $(if $(OPT),,NO_OPT=1) bash ./Make.sh >/dev/null ) || { echo "FAILED: ch18 libmain"; exit 1; }; \
+	( cd $(CXX_ROOT)/ch18-advanced/mixlib && mkdir -p obj bin && v32c++ --mklib obj/vecmath.v32a src/clamp.cpp src/square.cpp src/lerp.cpp && \
+	  v32c++ -o obj/main.c main.cpp obj/vecmath.v32a && $(if $(OPT),,NO_OPT=1) bash ./Make.sh >/dev/null ) || { echo "FAILED: ch18 mixlib"; exit 1; }; \
+	( cd $(CXX_ROOT)/ch04-build/portable && mkdir -p obj && v32c++ --target=standard -o obj/portable.c portable.cpp ) || { echo "FAILED: ch04 portable"; exit 1; }; \
+	for d in $(CXX_MAKE); do echo "== $$d (make)"; $(MAKE) -s -C $$d >/dev/null || { echo "FAILED: $$d"; exit 1; }; done; \
+	lib=$${V32LUA_INCLUDE:-$$(dirname $$(readlink -f $$(command -v v32lua)))/../lib}; \
+	for src in $(EXAMPLE_LUA); do \
+	    dir=$$(dirname $$src); file=$$(basename $$src); name=$${file%.lua}; echo "== $$src"; \
+	    ( cd $$dir && mkdir -p obj bin && export V32LUA_INCLUDE=$$lib && v32lua -o obj/$$name.asm $$file && \
+	      $(if $(OPT),,NO_OPT=1) bash ./Make.sh >/dev/null ) || { echo "FAILED: $$src"; exit 1; }; \
+	done; \
+	for d in $(LUA_MAKE); do echo "== $$d (make)"; $(MAKE) -s -C $$d >/dev/null || { echo "FAILED: $$d"; exit 1; }; done; \
+	echo "all examples built: v32as $(words $(EXAMPLE_ASM)) programs, $(words $(MAKE_DIRS)) Makefile folders; v32cxx $(words $(EXAMPLE_CXX)) programs + 3 special + $(words $(CXX_MAKE)) Makefile folders; v32lua $(words $(EXAMPLE_LUA)) programs + $(words $(LUA_MAKE)) Makefile folders"
 
 clean:
 	@for d in $(MAKE_DIRS); do $(MAKE) -s -C $$d clean >/dev/null 2>&1 || true; done
@@ -80,6 +120,9 @@ clean:
 	    -o -name '*.v32ob' -o -name '*.debug' -o -name '*.sym' -o -name '*.vars' -o -name '*.d' \
 	    -o -name '*Pre.asm' -o -name '*Opt.asm' -o -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
 	@find v32as/examples -type f -name '*.xml' -exec sh -c 'for f; do [ -f "$${f%.xml}.asm" ] && rm -f "$$f"; done; true' sh {} +
+	@for d in $(CXX_MAKE) $(LUA_MAKE); do $(MAKE) -s -C $$d clean >/dev/null 2>&1 || true; done
+	@find $(CXX_ROOT) $(LUA_ROOT) \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +
+	@find $(CXX_ROOT) $(LUA_ROOT) -type f \( -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
 	@find . -name '__pycache__' -type d -prune -exec rm -rf {} +
 
 version:

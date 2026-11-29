@@ -18,9 +18,9 @@ piece is recalled where it is used. The finished game is [`examples/pong/pong.cp
 in [`examples/pong/steps/`](examples/pong/steps/).
 
 > [!NOTE]
-> Everything below was built with v32cxx `20261128-dev` (the series describes 20261129-dev), compiled by the stock
+> Everything below was built with v32cxx `20261129-dev`, compiled by the stock
 > `compile`, packed with the official `packrom`, and run in v32sim with scripted input on both gamepads. The
-> screenshots, cycle counts and sound traces come from those runs. It was not run on the official emulator.
+> screenshots, cycle counts and sound traces come from those runs.
 
 ## Contents
 
@@ -46,7 +46,7 @@ step:
 
 ```sh
 $ cd v32cxx/examples/pong/steps
-$ v32c++ --silence-unused-args -o obj/step1.c step1.cpp
+$ v32c++ -o obj/step1.c step1.cpp
 $ ./Make.sh
 $ v32sim -B StandardBios.v32 bin/step1.v32
 ```
@@ -54,8 +54,10 @@ $ v32sim -B StandardBios.v32 bin/step1.v32
 `v32c++` writes `obj/step1.c` and, beside the source, `Make.sh` and `Make.bat`; running `Make.sh` compiles, assembles,
 converts the assets and packs `bin/step1.v32` (and `bin/step1Opt.v32` when `v32opt` is installed): see
 [chapter 4](04-the-build-pipeline.md#generated-build-scripts). Cleaning is `rm -rf bin obj`.
-`--silence-unused-args` is the one flag the game library asks for: a method that touches no member, such as an empty
-`virtual void enter() {}`, would otherwise get an unused `this` parameter that the C compiler warns about.
+The library needs no flag: a method that touches no member, such as an empty `virtual void enter() {}`, used to draw an
+unused-`this` warning from the C compiler, and v32cxx 20261129-dev silences that by itself. From step 6 on the paddles have
+`steer(const Ball &ball)` functions that do not read `ball` (the human paddle steers by the pad), and the compiler warns
+about that parameter; those builds add `--silence-unused-args`.
 
 ## The design
 
@@ -735,7 +737,7 @@ part, at about 137,000 pixels a frame (6.6 % of its budget): rectangles are draw
 in v32sim's per-region report that region (-1:256) is about 64 % of the pixels drawn in a whole match. Both numbers
 leave a lot of headroom for the next version of the game.
 
-What the C++ turns into is worth seeing once. `--silence-unused-args` aside, the generated C (`obj/pong.c`) holds a
+What the C++ turns into is worth seeing once. The generated C (`obj/pong.c`) holds a
 struct of function pointers per class that has virtual functions, a pointer to it as the first word of every object,
 and a direct call to a function whose name encodes the class and the argument types for everything else:
 

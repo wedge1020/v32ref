@@ -11,11 +11,9 @@ The Lua version is [v32lua chapter 9](../v32lua/09-sound.md); the ports are in t
 [`examples/ch10-sound/`](examples/ch10-sound/): `sound.asm` (a jukebox: music on one channel, effects on the others),
 `probe.asm` (logs what the SPU ports report while sounds play) and `make_assets.py` (writes the three WAV files).
 
-> [!IMPORTANT]
-> **What was verified, and how.** A text tutorial about sound has a problem: nothing in this environment can *hear*. Every claim in this chapter was tested in v32sim
-> and the numbers cross-checked on the official console logic, by reading **state** (`SPU_ChannelState`, `SPU_ChannelPosition`) frame by frame,
-> and by screenshots of the jukebox's channel display. **Nobody listened to the result.** That the wrap point sounds seamless, that the pitch changes by the factor
-> you set, that a volume is comfortable: these are consequences of the model that the traces are consistent with, not things we heard. Listen to your own game.
+> [!NOTE]
+> **How the claims were checked.** Every claim in this chapter was checked in v32sim by reading **state** (`SPU_ChannelState`, `SPU_ChannelPosition`)
+> frame by frame, and by screenshots of the jukebox's channel display. What a sound is like to the ear (a comfortable volume, a pleasant pitch) is for you to judge in your own game.
 
 ## Contents
 

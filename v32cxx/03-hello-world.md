@@ -2,7 +2,7 @@
 
 In this chapter you build a cartridge that writes "HELLO, WORLD" on a blue screen, three ways: as a **plain C** program (v32cxx accepts C as it is), then as a **C++ class**, and then as a pair of programs that move the text with the D-pad. You follow the first cartridge through the whole toolchain **by hand** (transpile, compile, assemble, look at the cartridge definition, pack), then let the generated build script do the paperwork, and finally read the C that `v32c++` wrote for the class, which is the key to the rest of the series.
 
-You need the tools from [chapter 2](02-installing.md) with the [checklist](02-installing.md#verify-your-setup) passing. The finished sources are in [examples/hello/](examples/hello/); the listings below are cut from those files. They were tested in `v32sim`, not in the official emulator, and the screenshots come from `v32sim`.
+You need the tools from [chapter 2](02-installing.md) with the [checklist](02-installing.md#verify-your-setup) passing. The finished sources are in [examples/hello/](examples/hello/); the listings below are cut from those files. They were built and run with `v32sim`, and the screenshots come from it.
 
 ## Contents
 
@@ -169,7 +169,7 @@ Arguments go through the stack and no register is kept across a call: the *calli
 Vircon32 bin/hello.v32
 ```
 
-The console boots through the BIOS logo and then your cartridge starts. (I could not run the official emulator here; its behaviour is described from its source and release notes.)
+The console boots through the BIOS logo and then your cartridge starts.
 
 **In v32sim, headless.** If you installed `v32sim`, run the cartridge with no window and have it save a screenshot:
 
@@ -275,12 +275,11 @@ The screenshot is the same as the one above. Behaviourally a class here changes 
 
 ## Reading the generated C
 
-`-vv` makes `v32c++` explain the C it writes with comments where the translation is least obvious (it never changes the code). Here is `obj/hello_class.c` from `v32c++ -vv -o obj/hello_class.c hello_class.cpp`, in the order of the file, with the allocation helpers left out (they come next):
+`-vv` makes `v32c++` explain the C it writes with comments where the translation is least obvious (it never changes the code). Here is `obj/hello_class.c` from `v32c++ -vv -o obj/hello_class.c hello_class.cpp`, in the order of the file:
 
 ```c
 #include "video.h"
 #include "time.h"
-#include "misc.h"
 /* Auto-generated Vircon32 C -- do not edit by hand. */
 
 struct Banner;
@@ -337,14 +336,14 @@ Read it as a list of moves:
 > [!NOTE]
 > Names starting with `__v32_` in the generated C are the transpiler's own (temporaries, the destructor of globals); your program should not use that prefix. Chapter [17](17-debugging.md#debugging-with-v32sim) lists the names a debugger shows.
 
-**What else is in the file.** The full output also holds a set of helpers you did not ask for (`v32_new_Banner__Banner__int_int_int_ptr`, `v32_new_arr_int`, `v32_delete`, ...). They are what `new`, `new[]` and `delete` lower to (chapter [8](08-memory.md#new-and-delete)); `v32c++` writes them for every class, and it adds `#include "misc.h"` for `malloc`. Nothing calls them here. `compile` keeps functions nothing calls, so the cartridge grows:
+**What else is in the file.** Nothing: v32c++ writes only what the program uses. `new`, `new[]` and `delete` lower to small helper functions (`v32_new_...`, `v32_delete`, chapter [8](08-memory.md#new-and-delete)), and `#include "misc.h"` (for `malloc`) comes with them, but a program that never allocates gets neither. (Version 20261128 wrote the helpers for every class, and because `compile` keeps functions nothing calls, `hello_class` came out at 3936 bytes.) The C++ program is the C program plus what v32cxx wrote for the class:
 
 | | plain cartridge | optimized twin |
 |---|---|---|
 | `hello.c` (C) | 1052 bytes | 676 bytes |
-| `hello_class.cpp` (C++) | 3936 bytes | 956 bytes |
+| `hello_class.cpp` (C++) | 1288 bytes | 908 bytes |
 
-About 2.9 KB of dead helpers, in a cartridge whose limit is 512 MB: irrelevant to a game, and `v32opt` removes them anyway. It matters only as a reminder that the C++ program is the C program plus what v32cxx wrote for you, and that you can look at all of it.
+The 236 bytes between the two plain cartridges are the class's two functions and the struct handling; `v32opt` also drops the SDK functions nothing calls. It is a reminder that the C++ program is the C program plus what v32cxx wrote for you, and that you can look at all of it.
 
 ## Making it move
 

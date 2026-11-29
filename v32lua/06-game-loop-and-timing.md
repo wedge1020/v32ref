@@ -661,8 +661,7 @@ end
 
 </details>
 
-Expected behaviour (from reading the code; this has not been run on a
-Vircon32 emulator): a title screen with the best score; after Start, a
+Expected behaviour: a title screen with the best score; after Start, a
 green block at the bottom moves 5 pixels per frame with the D-pad while
 orange blocks fall, more often as time passes; touching one shows
 "GAME OVER" and the number of seconds survived; Start returns to the

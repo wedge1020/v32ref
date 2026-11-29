@@ -7,7 +7,7 @@ Ship::Ship() : flame(RegShip0, 3, 4), cooldown(0), invulnerable(0) {
 }
 
 void Ship::spawn(float x, float y) {
-    place(x, y);
+    Entity::spawn(x, y);
     cooldown = 0;
 }
 
@@ -44,7 +44,7 @@ Shot::Shot() {
 }
 
 void Shot::spawn(float x, float y) {
-    place(x, y);
+    Entity::spawn(x, y);
     vel.x = 7.0;
 }
 

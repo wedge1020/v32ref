@@ -1,4 +1,4 @@
-// nat2.cpp: by-value use of a native type (meant to fail)
+// v32ref: expect-fail -- nat2.cpp: by-value use of a native type (meant to fail)
 #include "memcard.h"
 native game_signature;
 game_signature sig;                 // by value: not allowed

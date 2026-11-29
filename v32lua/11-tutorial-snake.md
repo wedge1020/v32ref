@@ -16,8 +16,6 @@ model first; this chapter assumes `game_loop()` and `rectfill()`.
 
 > [!NOTE]
 > Everything below was checked by compiling with v32lua `20261128-dev`.
-> It is described, not run: expected behaviour comes from the v32lua docs
-> and the Vircon32 specification.
 
 ## Contents
 

@@ -2,7 +2,7 @@
 
 The previous chapters used v32cxx the way most programs will: C++ classes, the SDK, one source file, the stock compiler. This chapter covers everything around that: plain **C** input and how C and C++ meet, **several files** and **libraries**, **inline assembly**, **`native` types** for the C headers' structs, **`--yield-points`** for long computations, building a **BIOS** instead of a cartridge, **keyboard and mouse** support (v32io), the **v32cc** backend, and what the C++ constructs cost.
 
-You need chapters [3](03-hello-world.md) and [4](04-the-build-pipeline.md) (building) and [17](17-debugging.md) (reading the diagnostics and the generated C). The programs are in [`examples/ch18-advanced/`](examples/ch18-advanced/). Everything was run with v32cxx 20261129-dev, v32cc, v32as, v32opt and v32sim 20261128-dev, the official DevTools v26.11.05 and the StandardBios (`$BIOS` is the path of its `StandardBios.v32`). The programs were tested in v32sim, not on the official emulator.
+You need chapters [3](03-hello-world.md) and [4](04-the-build-pipeline.md) (building) and [17](17-debugging.md) (reading the diagnostics and the generated C). The programs are in [`examples/ch18-advanced/`](examples/ch18-advanced/). Everything was run with v32cxx 20261129-dev, v32cc 20261129-dev, v32as, v32opt and v32sim 20261128-dev, the official DevTools v26.11.05 and the StandardBios (`$BIOS` is the path of its `StandardBios.v32`).
 
 ## Contents
 
@@ -194,8 +194,8 @@ Each member lists what it defines (`d`) and refers to (`r`); `lerp.cpp` refers t
 
 The same works for C, with `v32c --mklib` and `.c` members: [`c/lib/`](examples/ch18-advanced/c/lib/) and [`c/libmain.c`](examples/ch18-advanced/c/libmain.c) build to the same screen.
 
-> [!IMPORTANT]
-> In **C++** a prototype of a function nothing defines is an error in the C compiler (`function 'sqi__int' has been declared but not fully defined`), so a shared header that declares all three functions breaks a program that only uses two, even though the unused member is not linked. In C such a prototype is dropped. Give each C++ member its own small header, as `mixlib/src/` does, or include only what you use. Also use `.hpp` headers for your own declarations: a `.h` include is passed through to the generated C as text, where the C compiler looks for it beside `obj/`, and does not find it.
+> [!NOTE]
+> A prototype of a function that nothing defines and nothing calls is dropped from the generated C, in C++ as in C, so a shared header that declares all three functions works for a program that uses only two (an unused member is not linked). In version 20261128 the C++ case was an error in the C compiler (`function 'sqi__int' has been declared but not fully defined`), which is why `mixlib/src/` gives each member its own small header; that layout is still tidy. A function that *is* called and has no definition is still an error. Use `.hpp` headers for your own declarations: a `.h` include is passed through to the generated C as text, where the C compiler looks for it beside `obj/`, and does not find it.
 
 ## Inline assembly
 
@@ -282,7 +282,7 @@ The rules, each visible above:
 - Only **plain variables** can be named. In a method, copy what you need into a local first (`int t = total;`), because `{this->total}` is not valid; copy the result back afterwards. v32c++ does not rewrite inside the literals.
 - Only **statement-level** asm exists: no `int x = asm(...)`, and GCC's *extended* asm (`asm("..." : "=r"(x) : "r"(y))`) is rejected with a message pointing at `{param}`.
 - Vircon32 has its own instruction set: there is no `nop`, so `asm("nop")` transpiles and then fails in the assembler (`invalid start of sentence: Identifier: nop`); `asm volatile("mov R1, R1")` does nothing, legally. Asm written for another CPU (RISC-V `wfi`) is passed on and means nothing here.
-- The compiler counts `{a}` as no use of `a`, so v32c++ (with `--silence-unused-args`) writes the bare `a;` you can see in the generated C:
+- The stock compiler does not warn about parameters that only the asm body reads, so `asm.cpp` builds without any flag. With `--silence-unused-args` v32c++ would add the bare `a;` and `b;` that you can see in this generated C, because the flag does not look inside the literals:
 
 ```c
 int addAsm__int_int(int a, int b)
@@ -442,20 +442,20 @@ void main() {
 }
 ```
 
-Two details matter. `yield` itself has to be marked `no_yield` (or every check would call itself), and the name in the generated C is the **mangled** one: a C++ function `yield()` is `yield__void` in the C that the inserted checks are compiled into, so pass `--yield-func=yield__void` (without it the C compiler says `identifier "yield" has not been declared`). Build the plain program and the one with checks, and let v32sim describe the frames:
+Two details matter. `yield` itself has to be marked `no_yield` (or every check would call itself), and `--yield-func=` takes the name you wrote in the source (`yield`; the mangled name in the generated C, `yield__void`, is accepted too). Build the plain program and the one with checks, and let v32sim describe the frames:
 
 ```sh
-$ v32c++ --silence-unused-args -o obj/plain.c yield.cpp && ./Make.sh | tail -n 1
+$ v32c++ -o obj/plain.c yield.cpp && ./Make.sh | tail -n 1
 BUILD SUCCESSFUL
-$ v32c++ --silence-unused-args --yield-points=200000 --yield-func=yield__void -o obj/yield.c yield.cpp && ./Make.sh | tail -n 1
+$ v32c++ --yield-points=200000 --yield-func=yield -o obj/yield.c yield.cpp && ./Make.sh | tail -n 1
 BUILD SUCCESSFUL
 $ for c in plain yield; do echo "== $c"; v32sim -B $BIOS --fast -q -r -x --max-frames=700 --frame-stats=obj/$c.csv --frame-stats-skip=250 bin/$c.v32 </dev/null 2>&1 | grep 'cpu: \|cpu.cycles'; done
 == plain
 [frame-stats] cpu: mean 5.56%  p95 1.03%  max 100.00%  frames at 100%: 20
-[frame-stats] cpu.cycles            13906.40    2582    2582  250000  250000      6257878
+[frame-stats] cpu.cycles            13906.38    2582    2582  250000  250000      6257872
 == yield
 [frame-stats] cpu: mean 8.74%  p95 80.54%  max 80.55%  frames at 100%: 0
-[frame-stats] cpu.cycles            21844.87    2684  201345  201365  201370      9830190
+[frame-stats] cpu.cycles            21844.85    2684  201345  201365  201370      9830184
 ```
 
 The plain program has **20 frames at 100%** in a row; the screen shows nothing new for a third of a second. With checks, no frame passes 80.55% (200,000 plus what one check's granularity leaves), and 43 frames show progress (`counted to 4492`, as in the screenshot below). The price is the checks: the whole run costs 9.83 million cycles instead of 6.26 million (this loop is nothing but function entries and loop bodies, the worst case), and the job takes 43 frames instead of 20. Use it when a long job must keep the screen alive and you cannot restructure it into a state machine of your own; N should be well below 250,000 so that a check has room to land before the frame ends, and well above the work of one iteration.
@@ -480,7 +480,7 @@ The BIOS is a program too: `-b` transpiles one (the XML's `<rom>` gets `type="bi
 #include "video.h"
 #include "time.h"
 
-int errorSeen = 0;                          // RAM word 3: the SDK allocator keeps words 0-2
+int errorSeen = 0;                          // RAM word 0: nothing is allocated, so it is the first global
 
 void error_handler() {
     errorSeen = 1;
@@ -519,7 +519,7 @@ $ v32sim -B bin/mybios.v32 --fast -q -r -x --max-frames=100 --screenshot-at=10,6
 [screenshot] frame 60: wrote obj/cart-60.png
 exit status 2
 $ v32sim -B bin/mybios.v32 --fast -q -r -x --max-frames=100 bin/fail.v32 </dev/null; echo "exit status $?"
-[v32sim] system error 6 at IP=0x20000357
+[v32sim] system error 6 at IP=0x200000C1
 exit status 3
 ```
 
@@ -531,18 +531,18 @@ $ cat fail.cmd
 continue
 break 0x10000002
 continue
-print/d ram:0x3
+print/d ram:0x0
 screenshot obj/bios-fail.png
 quit
 $ v32sim -B bin/mybios.v32 --fast -q --source bin/fail.v32 < fail.cmd
 [breakpoint] triggered on 0x10000002
-0x00000003/d: 1
+0x00000000/d: 1
 [screenshot] wrote obj/bios-fail.png
 ```
 
 ![the BIOS error screen, a solid red](images/ch18-bios-fail.png)
 
-`errorSeen` lives at RAM word 3: the SDK allocator that every program links keeps words 0 to 2. The red screen is the BIOS's `error_handler()`, the **1** is the flag it set. The BIOS and the assembly-series BIOS of chapter 16 are interchangeable from v32sim's point of view; see the [assembly series](../v32as/16-advanced-features.md#bios-builds).
+`errorSeen` lives at RAM word 0: the BIOS program allocates nothing, so its first global is the first word of RAM (a program that links the SDK allocator finds that at words 0 to 2). The red screen is the BIOS's `error_handler()`, the **1** is the flag it set. The BIOS and the assembly-series BIOS of chapter 16 are interchangeable from v32sim's point of view; see the [assembly series](../v32as/16-advanced-features.md#bios-builds).
 
 ## Keyboard and mouse: v32io
 
@@ -588,10 +588,10 @@ void main() {
 
 Three rules show in it. The device is an ordinary global object with its gamepad port (`SecondGamepadPort` is "Gamepad 2"). `probe()` must be called **once on every frame**, before `end_frame()`: the console updates gamepads only between frames, and a keyboard reports at most one key event per frame, so a frame without a probe can lose a key. And `read()` returns the typed character (shift and caps lock applied) or a key code below 32, which `glyph()` turns into something you can draw (0 for keys with no character). Use `read()` for text, `is_down()` for held game controls, and `next_event()` when both press and release matter.
 
-The `v32::` headers are C++ source inlined into your program, found through `-I` (the directory that holds `v32/`) unless v32cxx is installed:
+The `v32::` headers are C++ source inlined into your program, found beside the `v32c++` binary (an installed copy or a build tree; `-I` names another folder that holds `v32/`):
 
 ```sh
-$ v32c++ -I path/to/v32cxx --silence-unused-args -o obj/typing.c typing.cpp
+$ v32c++ --silence-unused-args -o obj/typing.c typing.cpp
 $ ./Make.sh | tail -n 1
 BUILD SUCCESSFUL
 ```
@@ -626,11 +626,11 @@ The stock `compile` is the default, but `--compiler=v32cc` makes the generated `
 Build with either in the same way, and compare: `Make.sh` is the only difference.
 
 ```sh
-$ v32c++ --compiler=v32cc --assembler=v32as -o obj/perf.c perf.cpp && ./Make.sh | tail -n 1
+$ v32c++ --compiler=v32cc -o obj/perf.c perf.cpp && ./Make.sh | tail -n 1
 BUILD SUCCESSFUL
 ```
 
-**Give both options together.** With `--compiler=v32cc` alone the generated `Make.sh` still calls the stock `assemble`, which rejects v32cc's assembly (`obj/main.asm:12: lexer error: character '.' is not a valid identifier start`); `--assembler=v32as` makes it call `v32as -B -c`, which reads it (and is what carries the debug information). `--compiler-style=stock|v32cc` forces how the command is called when its name does not say, and `V32CXX_COMPILER` in the environment sets the default.
+**One option is enough.** `--compiler=v32cc` implies the assembler: the generated `Make.sh` calls `v32as -B -c` (which reads v32cc's assembly, and is what carries the debug information); the official `assemble` rejects it (`obj/main.asm:12: lexer error: character '.' is not a valid identifier start`), so name another assembler only if you know it reads the output. `--compiler-style=stock|v32cc` forces how the command is called when its name does not say, and `V32CXX_COMPILER` in the environment sets the default.
 
 ## Performance
 

@@ -12,7 +12,7 @@ You need [chapter 9](09-game-loop-and-scenes.md) (the frame loop and `Scene`). T
 [v32as chapter 8](../v32as/08-graphics.md) and the [assembly reference](../asmref.md#gpu-textures-and-regions); here
 it is shown through C++ classes. The programs are in [`examples/ch10-graphics/`](examples/ch10-graphics/); their
 assets (`assets/sheet.png`) are made by `make_assets.py`. Build each with
-`v32c++ --silence-unused-args -o obj/NAME.c NAME.cpp && ./Make.sh`.
+`v32c++ -o obj/NAME.c NAME.cpp && ./Make.sh`.
 
 ## Contents
 
@@ -460,6 +460,70 @@ public:
 };
 ```
 
+The output below is the output of the whole of [`sprites.cpp`](examples/ch10-graphics/sprites.cpp), listed here in full so that nothing in it is unseen:
+
+<details>
+<summary>The whole program: <code>sprites.cpp</code></summary>
+
+```cpp
+// sprites.cpp: the draw modes of Sprite: plain, zoomed, stretched, rotated, rotozoomed,
+// tinted, and additive blending.
+
+#title "Ch 10: drawing"
+#version 1.0
+#texture Sheet "assets/sheet.png"
+
+#include "../lib/gamelib.hpp"
+
+SpriteSheet sheet(Sheet);
+
+enum Regions { Ship, Glow, Block, Gem };
+
+class DrawScene : public Scene {
+public:
+    Text t;
+    float spin;
+    DrawScene() : t(), spin(0.0) {}
+
+    void update() { spin += 0.03; if (spin > 6.2832) spin -= 6.2832; }
+
+    void draw() {
+        Sprite s(sheet, Ship);
+
+        s.pos = Vec2(60, 80);   s.draw();                         // plain
+        s.pos = Vec2(160, 80);  s.setScale(2.0); s.draw();        // zoomed
+        s.pos = Vec2(260, 80);  s.scaleX = 2.0; s.scaleY = 0.6; s.draw();   // stretched
+        s.setScale(1.0);
+        s.pos = Vec2(360, 80);  s.angle = 1.5708; s.draw();       // a quarter turn: points right
+        s.pos = Vec2(460, 80);  s.angle = spin; s.setScale(1.5); s.draw();    // rotozoomed
+        t.draw(30, 130, "plain  x2  stretch  90 deg  spinning");
+
+        Sprite b(sheet, Block);
+        b.pos = Vec2(60, 220);   b.tint = color_red;    b.draw();
+        b.pos = Vec2(110, 220);  b.tint = color_green;  b.draw();
+        b.pos = Vec2(160, 220);  b.tint = 0x80FFFFFF;   b.draw();   // half transparent
+        t.draw(30, 250, "tints");
+
+        fillRect(300, 190, 280, 80, color_darkgray);
+        Sprite g(sheet, Glow);
+        g.pos = Vec2(340, 230);  g.draw();                        // alpha blending: a soft spot
+        g.pos = Vec2(420, 230);  g.blend = blending_add; g.draw();
+        g.pos = Vec2(500, 230);  g.blend = blending_add; g.tint = color_orange; g.draw();
+        t.draw(300, 280, "alpha  add  add+orange");
+    }
+};
+
+void main() {
+    sheet.defineCentered(Ship, 0, 0, 32, 32);
+    sheet.defineCentered(Glow, 32, 0, 32, 32);
+    sheet.defineCentered(Block, 64, 0, 32, 32);
+    Game game;
+    game.run(new DrawScene());
+}
+```
+
+</details>
+
 ![Text: scales, colors, alignment, a padded score](images/ch10-text.png)
 
 The font has lower-case letters, the digits, punctuation and box-drawing characters ([BIOS font](../asmref.md#bios-font)). The cost is
@@ -486,8 +550,7 @@ void fillRect(float x, float y, float w, float h, int color) {
 
 An alpha below 255 in the color gives a translucent panel (`0x80FF0000` is half-transparent blue). The cost is a zoomed
 draw: a 100 x 100 rectangle spends 11,500 pixels. `fillBox` and `frameBox` are the same with a `Rect`; the outline is
-four thin rectangles. (They have different names from `fillRect` on purpose: v32c++ does not convert `int` arguments to
-`float` when the function name is overloaded, and screen coordinates are usually ints. See the
+four thin rectangles. (They have different names from `fillRect` for simplicity: the library keeps one signature per name. See the
 [library README](examples/lib/README.md#conventions-and-things-to-know).)
 
 ## The pixel budget
@@ -514,6 +577,63 @@ Two programs show the two ways to hit a limit. `pixels.cpp` draws big translucen
     }
 };
 ```
+
+The output below is the output of the whole of [`pixels.cpp`](examples/ch10-graphics/pixels.cpp), listed here in full so that nothing in it is unseen:
+
+<details>
+<summary>The whole program: <code>pixels.cpp</code></summary>
+
+```cpp
+// pixels.cpp: running out of GPU pixels, not CPU cycles.  Up / Down change how many big
+// (5x zoomed, 160 x 160) translucent blocks are drawn each frame.  The GPU's budget is
+// 2,073,600 pixels; the HUD is drawn last, so it is the first thing to disappear.
+
+#title "Ch 10: running out of pixels"
+#version 1.0
+#texture Sheet "assets/sheet.png"
+
+#include "../lib/gamelib.hpp"
+
+SpriteSheet sheet(Sheet);
+
+class PixelScene : public Scene {
+public:
+    Text t;
+    Sprite block;
+    int count;
+
+    PixelScene() : t(), count(0) {
+        block = Sprite(sheet, 2);
+        block.setScale(5.0);
+        block.tint = 0x30FFFFFF;
+    }
+
+    void update() {
+        if (game->pad1.repeated(BtnUp, 15, 6))   count += 5;
+        if (game->pad1.repeated(BtnDown, 15, 6) && count > 0) count -= 5;
+    }
+
+    void draw() {
+        for (int i = 0; i < count; i++) {
+            block.pos = Vec2(80 + (i % 6) * 96, 80 + ((i / 6) % 3) * 100);
+            block.draw();
+        }
+        fillRect(0, 0, 330, 24, 0xFF000000);
+        t.draw(8, 2, "BLOCKS");
+        t.number(80, 2, count);
+        t.draw(140, 2, "PIXELS");
+        t.number(220, 2, count * 29440 + 115200);
+    }
+};
+
+void main() {
+    sheet.defineCentered(2, 64, 0, 32, 32);
+    Game game;
+    game.run(new PixelScene());
+}
+```
+
+</details>
 
 ![25 blocks and the HUD; then more blocks than the budget: the HUD has vanished](images/ch10-pixels.png)
 

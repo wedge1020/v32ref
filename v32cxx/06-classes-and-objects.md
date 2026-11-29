@@ -9,7 +9,7 @@ checked against `-vv`, and every cost is a cycle count measured in v32sim.
 
 You need [chapter 5](05-cpp-on-vircon32.md) (references, overloading, the cost of a call). The programs are in
 [`examples/ch06-classes/`](examples/ch06-classes/); build them as in chapter 5, with
-`v32c++ --silence-unused-args -o obj/NAME.c NAME.cpp && ./Make.sh`.
+`v32c++ -o obj/NAME.c NAME.cpp && ./Make.sh` (`copying.cpp` has parameters that nothing reads: add `--silence-unused-args` to it).
 
 ## Contents
 
@@ -191,8 +191,6 @@ main ends
   dtor global
 ```
 
-![the output of raii.cpp](images/ch06-raii.png)
-
 Read the log against the source:
 
 - the **file-scope** object `global` is constructed first, at the very top of `main`, before the line "main starts";
@@ -354,7 +352,14 @@ state that suit this exactly.
 put it back tints everything drawn afterwards. `Tint` ([`draw.hpp`](examples/ch06-classes/draw.hpp)) is the
 whole idiom in six lines:
 
-{{R ch06-classes/draw.hpp|^// the GPU's multiply colour|^};}
+```cpp
+// the GPU's multiply colour is global state: this class sets it and always puts it back
+class Tint {
+public:
+    Tint(int color) { set_multiply_color(color); }
+    ~Tint()         { set_multiply_color(color_white); }
+};
+```
 
 and its use in `vec2_demo.cpp`:
 
@@ -369,9 +374,22 @@ The first `print_at` is yellow; the second, after the closing brace, is white ag
 at the top of the picture in [the next section](#value-types-and-operators)).
 
 **Measurement** is the other. `CycleMeter` ([`cycles.hpp`](examples/ch06-classes/cycles.hpp)) reads the console's cycle counter
-when it is built and stores the difference when it is destroyed; every benchmark in this book uses it:
+when it is built and stores the difference when it is destroyed; every benchmark in this tutorial uses it:
 
-{{R ch06-classes/cycles.hpp|^class CycleMeter|^};}
+```cpp
+class CycleMeter {
+public:
+    CycleMeter(int &result) : out(result), start(get_cycle_counter()) { }
+
+    ~CycleMeter() {
+        out = get_cycle_counter() - start;
+    }
+
+private:
+    int &out;
+    int start;
+};
+```
 
 Note the **reference member** `int &out`, bound in the initializer list: the destructor writes the answer into the caller's variable.
 The same pattern fits a texture selection, a gamepad selection, an open memory-card session, a channel
@@ -380,20 +398,18 @@ reservation: the SDK's "select X, do Y" two-step state is what RAII was made for
 
 ## Copying
 
-One thing differs from C++ in a way that matters for exactly the classes RAII uses. **v32cxx has no real copy
-constructor semantics**: an object is copied as raw memory (its words), except where you write the copy explicitly.
-The program `copying.cpp` counts which forms call what:
+A class object is copied the way C++ copies it **when the class declares a copy constructor**: `T c = a;`, a class passed **by value** and `return local;` all call it. A class without one is copied as raw memory (its words), which is exactly right for a value type. The program `copying.cpp` counts which forms call what; its `main` is:
 
 ```cpp
 int main() {
     {
         Counted a(1);                       // ctor
         Counted b(a);                       // direct initialization: the copy constructor runs
-        Counted c = a;                      // copy initialization: raw word copy (no call)
+        Counted c = a;                      // copy initialization: the copy constructor runs
         c = a;                              // assignment: operator= runs
-        by_value(a);                        // the argument is copied raw
+        by_value(a);                        // the argument is copied into a temporary: the copy constructor runs
         by_reference(a);                    // nothing is copied
-        Counted d = make(5);                // the result is copied raw, the local is destroyed
+        Counted d = make(5);                // make() copies its local into the result; d takes it
         report("inside the block:");
     }
     report("after the block:");
@@ -405,27 +421,22 @@ int main() {
 ```text
 inside the block:
    constructors:      2
-   copy constructors: 1
+   copy constructors: 4
    assignments:       1
    destructors:       1
 after the block:
    constructors:      2
-   copy constructors: 1
+   copy constructors: 4
    assignments:       1
-   destructors:       5
+   destructors:       6
 ```
 
-- `Counted b(a);` (direct initialization) runs the copy constructor;
-- `Counted c = a;`, passing by value, and returning by value copy the words and **do not** run it (copy count stays 1);
+- `Counted b(a);` and `Counted c = a;` run the copy constructor (count 1 and 2);
+- passing `a` by value runs it into a temporary (3), and `return t;` in `make()` runs it into the returned value (4); `Counted d = make(5)` then just takes the returned object;
 - `c = a;` runs your `operator=`;
-- and every object, copies included, has its destructor run when it goes out of scope: 5 destructors against 3
-  constructor-style calls. The extra ones are for the raw copies.
+- every object has its destructor run when it goes out of scope, the temporary of the by-value call included: `make`'s local `t` (1 inside the block), then `d`, the temporary, `c`, `b` and `a` when the block ends (6 in all). The constructors that count are the two `Counted(int)` calls (`a` and `t`).
 
-The rule that follows: **a class with a destructor that releases something must not be copied by value.** Pass it by
-reference or pointer, keep it in one place, and give the "copy" a name when you need one (`clone()`). Plain value types
-(`Vec2`, `Fixed`, a `Score` struct) have nothing to release, so raw copying is exactly right for them, and that is what makes them
-cheap to use. This is also why `std::string` keeps its characters inside the object, and `std::vector` refuses to be
-copied: both would otherwise share one buffer.
+(In version 20261128 a copy that was not a direct initialization copied raw words and never ran the copy constructor, which left 5 destructors against 1 copy constructor.) With a copy constructor that does the right thing (a deep copy, a reference count), copying a class that owns something is safe, and it costs what you would expect: a call per copy, and a temporary per by-value argument. Without one, the rule stands: **a class with a destructor that releases something must not be copied by value.** Pass it by reference or pointer, keep it in one place, and give the "copy" a name when you need one (`clone()`). Plain value types (`Vec2`, `Fixed`, a `Score` struct) have nothing to release, so raw copying is exactly right for them, and that is what makes them cheap to use. This is also why `std::string` keeps its characters inside the object, and `std::vector` refuses to be copied: both would otherwise share one buffer.
 
 ## Value types and operators
 
@@ -589,6 +600,96 @@ and at the call site:
 `operator+` builds a local `Vec2` with the constructor (one call), copies it into the result (a word-for-word copy), and returns. So `a + b` costs
 a call to the operator, a call to the constructor and two word copies. `bench6.cpp` measures it:
 
+The output below is the output of the whole of [`bench6.cpp`](examples/ch06-classes/bench6.cpp), listed here in full so that nothing in it is unseen:
+
+<details>
+<summary>The whole program: <code>bench6.cpp</code></summary>
+
+```cpp
+// bench6.cpp: what Vec2 and its operators cost in CPU cycles, against the same maths by hand
+#title "bench6"
+#include "../ch05-language/show.hpp"
+#include "cycles.hpp"
+#include "vec2.hpp"
+#include "fixed.hpp"
+
+enum Count { N = 100 };
+
+int sink;
+float fsink;
+int base_cycles;
+Vec2 gv;
+
+// the same arithmetic as free functions on plain floats
+float add_x(float ax, float bx)          { return ax + bx; }
+void  add_into(float &ax, float &ay, float bx, float by) { ax += bx; ay += by; }
+
+// a method that touches no member, and one that touches two
+class Probe {
+public:
+    int a;
+    int b;
+    int nothing() { return 7; }
+    int sum() { return a + b; }
+};
+
+int plain_sum(Probe *p) { return p->a + p->b; }
+
+#define BENCH(label, work)                                          \
+    {                                                               \
+        int used;                                                   \
+        end_frame();                                                \
+        {                                                           \
+            CycleMeter meter(used);                                 \
+            for (int i = 0; i < N; i++) { work; }                   \
+        }                                                           \
+        int per = used / N - base_cycles;                           \
+        show::add(label, per);                                      \
+    }
+
+int main() {
+    Vec2 a(1.0f, 2.0f);
+    Vec2 b(0.5f, 0.25f);
+    Vec2 c;
+    float ax = 1.0f, ay = 2.0f, bx = 0.5f, by = 0.25f;
+    Fixed fa(3), fb(2), fc;
+    float xa = 3.0f, xb = 2.0f, xc = 0.0f;
+    Probe probe;
+    probe.a = 3;
+    probe.b = 4;
+
+    int used;
+    end_frame();
+    {
+        CycleMeter meter(used);
+        for (int i = 0; i < N; i++) { }
+    }
+    base_cycles = used / N;
+    show::add("empty loop iteration (subtracted): ", base_cycles);
+
+    BENCH("by hand: cx = ax + bx; cy = ay + by:  ", { fsink = ax + bx; fsink = ay + by; })
+    BENCH("add_into(ax, ay, bx, by):             ", add_into(ax, ay, bx, by))
+    BENCH("c = a + b           (operator+):      ", c = a + b)
+    BENCH("a += b              (operator+=):     ", a += b)
+    BENCH("c = a * 2.0f        (operator*):      ", c = a * 2.0f)
+        BENCH("Vec2 v(1, 2)        (constructor):    ", { Vec2 v(1.0f, 2.0f); gv = v; })
+    BENCH("Vec2 v;             (default ctor):   ", { Vec2 v; gv = v; })
+    BENCH("fsink = a.dot(b):                     ", fsink = a.dot(b))
+    BENCH("probe.nothing()     (no member):      ", sink = probe.nothing())
+    BENCH("probe.sum()         (two members):    ", sink = probe.sum())
+    BENCH("plain_sum(&probe)   (free function):  ", sink = plain_sum(&probe))
+    BENCH("float:  xc = xa * xb:                 ", xc = xa * xb)
+    BENCH("Fixed:  fc = fa * fb:                 ", fc = fa * fb)
+    BENCH("float:  xc = xa + xb:                 ", xc = xa + xb)
+    BENCH("Fixed:  fc = fa + fb:                 ", fc = fa + fb)
+    BENCH("Fixed:  fc += fa:                     ", fc += fa)
+    show::forever();
+    return 0;
+}
+```
+
+</details>
+
 ```text
 empty loop iteration (subtracted): 8
 by hand: cx = ax + bx; cy = ay + by:  8
@@ -608,8 +709,6 @@ float:  xc = xa + xb:                 4
 Fixed:  fc = fa + fb:                 40
 Fixed:  fc += fa:                     26
 ```
-
-![the output of bench6.cpp](images/ch06-bench.png)
 
 Reading the table (cycles per operation, empty loop subtracted):
 
@@ -768,7 +867,7 @@ Declaring a temporary vector in an inner loop is not free the way it is on a des
 ## Static members
 
 C++ puts per-class data and functions in `static` members. **v32cxx does not support `static` class members**
-(`static class members are not supported`: README, "Known limitations"), so the question becomes what to write instead. There are
+(the error says `static class members are not supported: use a variable or a function at file scope`, and suggests a namespace; the README lists it under "Known limitations"), so the question becomes what to write instead. There are
 four ordinary replacements, and `statics.cpp` uses them all:
 
 ```cpp
@@ -860,7 +959,7 @@ public functions it needs, or declare it a `friend`.
 - Constructors and destructors are plain functions called for you: at declaration, and at **every** scope exit (brace, `return`, `break`,
   `continue`, `goto`). File-scope objects are built at the top of `main` and destroyed only if `main` returns.
 - Use RAII for state that must be put back: GPU colour, texture selection, measurement, reservations.
-- Raw copies do not run your copy constructor: do not copy objects that own something. Value types are exactly the ones that may be copied.
+- Copies run your copy constructor when you declare one (`T c = a;`, by-value arguments, `return local;`); without one they are raw word copies, so do not copy objects that own something unless you wrote the copy. Value types are exactly the ones that may be copied.
 - Operators are calls with hidden result pointers: 5 to 6 times the cost of plain float arithmetic; compound forms are cheaper; great
   per entity, wrong per pixel. `float` is faster than a software `Fixed`.
 - There are no `static` members: use a namespace, enum constants, free functions and function-local statics.

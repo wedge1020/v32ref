@@ -3,7 +3,7 @@
 Companion to [chapter 5, C++ on Vircon32](../../05-cpp-on-vircon32.md). Tested in v32sim.
 
 ```sh
-$ v32c++ --silence-unused-args -o obj/refs.c refs.cpp && ./Make.sh      # bin/refs.v32
+$ v32c++ -o obj/refs.c refs.cpp && ./Make.sh      # bin/refs.v32
 $ v32c -o obj/cstyle.c cstyle.c && ./Make.sh                            # C input
 ```
 
@@ -18,5 +18,5 @@ $ v32c -o obj/cstyle.c cstyle.c && ./Make.sh                            # C inpu
 | `mixed.cpp` | C and C++ in one program |
 | `not-supported/*.cpp` | programs v32cxx refuses (templates, exceptions, ...) or warns about; they are meant **not** to build |
 
-`--silence-unused-args` is needed by the programs that use `std::string` or methods that touch no member; the flag is
-remembered in the generated `Make.sh`. Clean with `rm -rf bin obj Make.sh Make.bat`.
+`--silence-unused-args` is needed only by the programs that use `std::string` (its `reserve(n)` ignores `n`) or that have a
+parameter of their own that nothing reads; the flag is remembered in the generated `Make.sh`. Clean with `rm -rf bin obj Make.sh Make.bat`.

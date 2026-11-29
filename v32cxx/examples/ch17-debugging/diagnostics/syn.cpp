@@ -1,4 +1,4 @@
-// syn.cpp: a missing semicolon (meant to fail)
+// v32ref: expect-fail -- syn.cpp: a missing semicolon (meant to fail)
 #include "video.h"
 
 class Ball {

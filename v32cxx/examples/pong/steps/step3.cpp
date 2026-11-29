@@ -1,6 +1,6 @@
 // step3.cpp: a ball that bounces off the walls.
 //
-//   v32c++ --silence-unused-args -o obj/step3.c step3.cpp && ./Make.sh
+//   v32c++ -o obj/step3.c step3.cpp && ./Make.sh
 
 #title "Pong, step 3"
 #version 1.0

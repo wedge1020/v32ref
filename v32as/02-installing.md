@@ -78,7 +78,7 @@ Typical install locations, which the community tools also look for, are `/usr/lo
 **Running a cartridge.** Start the emulator, choose *Cartridge, Load cartridge...* (Ctrl+L), then *Console, Power ON* (Ctrl+P). Passing the cartridge on the command line (`Vircon32 game.v32`) loads it and turns the console on. By default only gamepad 1 is configured, on the keyboard: the arrow keys are the D-pad, Z and X are B and A, A and S are Y and X, Q and W are L and R, and Return is Start. (These come from the emulator's built-in help text in the source; I could not run the emulator here.)
 
 > [!NOTE]
-> Chapter [3](03-hello-world.md#run-it) says how to run the first cartridge both in the official emulator and, as an alternative that needs no window, in `v32sim`. Everything in this series was run in `v32sim`, not in the official emulator.
+> Chapter [3](03-hello-world.md#run-it) says how to run the first cartridge both in the official emulator and, as an alternative that needs no window, in `v32sim`.
 
 ## Step 2: v32as
 

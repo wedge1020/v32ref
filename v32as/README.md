@@ -135,11 +135,10 @@ next chapter.
   comment that says what it takes, returns and changes; chapter 4
   explains the [register convention](04-assembly-essentials.md#a-register-convention)
   all the examples follow.
-- **Tested in v32sim.** Every example program was assembled with v32as,
+- **Built and run.** Every example program was assembled with v32as,
   packed with the official `packrom`, and run in the
   [v32sim](https://github.com/wedge1020/v32sim) simulator with scripted
-  gamepad input; the screenshots come from those runs. If something looks
-  different on your emulator, trust the emulator and check the versions.
+  gamepad input; the screenshots come from those runs.
 
 ## The tools at a glance
 

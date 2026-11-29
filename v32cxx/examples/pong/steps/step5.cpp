@@ -1,6 +1,6 @@
 // step5.cpp: a score, states, and a title and game over scene.
 //
-//   v32c++ --silence-unused-args -o obj/step5.c step5.cpp && ./Make.sh
+//   v32c++ -o obj/step5.c step5.cpp && ./Make.sh
 
 #title "Pong, step 5"
 #version 1.0
