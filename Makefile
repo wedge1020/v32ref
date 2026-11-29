@@ -2,8 +2,8 @@
 #
 #   make            the same as make help
 #   make check      check every relative link and #anchor in the markdown files (needs python3)
-#   make examples   build every v32as, v32cxx and v32lua example with its generated Make.sh (needs v32as,
-#                   v32c++, v32lua, the official compile/assemble/packrom/png2vircon/wav2vircon on the PATH)
+#   make examples   build every v32as, v32cc, v32cxx and v32lua example with its generated Make.sh (needs v32as,
+#                   v32cc, v32c++, v32lua, the official compile/assemble/packrom/png2vircon/wav2vircon on the PATH)
 #   make clean      remove the examples' build products (what make examples and Make.sh write)
 #   make version    stamp v32ref's own version (VERSION) where it is quoted and report the tool
 #                   versions the documents describe (TOOLVERSIONS); VERSION=YYYYMMDD-status (or V=)
@@ -49,8 +49,13 @@ ARCHIVE   = ../$(PROJ)-project-$(ARCHDATE).zip
 # has `// v32ref: expect-fail` is a diagnostics demo meant to fail and is skipped; so is a master with `//@file`
 # on its first line (the scroller's steps/src, expanded by make_steps.py). Folders with a Makefile of their own are
 # built with it; the multi-file programs of chapter 18 and ch04-build/portable have explicit rules below.
+# v32cc examples: every .c under v32cc/examples with a main() is built `v32cc NAME.c -o obj/NAME.asm --rom-xml obj/NAME.xml
+# && ./Make.sh`. A file whose first line has `// v32ref: expect-fail` is a diagnostics demo meant to fail and is skipped;
+# folders with a Makefile of their own are built with it (and their sources are not built one by one).
 # v32lua examples: every .lua with a `--#title` is built `v32lua -o obj/NAME.asm NAME.lua && ./Make.sh`.
 CXX_ROOT    = v32cxx/examples
+CC_ROOT     = v32cc/examples
+CC_MAKE     = $(patsubst %/Makefile,%,$(shell find $(CC_ROOT) -name Makefile ! -path '*/obj/*' 2>/dev/null | sort))
 LUA_ROOT    = v32lua/examples
 CXX_MAKE    = $(patsubst %/Makefile,%,$(shell find $(CXX_ROOT) -name Makefile 2>/dev/null | sort))
 LUA_MAKE    = $(patsubst %/Makefile,%,$(shell find $(LUA_ROOT) -name Makefile 2>/dev/null | sort))
@@ -60,6 +65,9 @@ EXAMPLE_CXX = $(filter-out $(CXX_SPECIAL) $(addsuffix /%,$(CXX_MAKE)),$(shell fi
                 ! -path '$(CXX_ROOT)/lib/*' ! -path '*/obj/*' 2>/dev/null \
                 | xargs grep -lE '^[[:space:]]*(int|void)[[:space:]]+main[[:space:]]*[()]' 2>/dev/null \
                 | while read f; do head -1 $$f | grep -qE 'v32ref: expect-fail|^//@file' && continue; echo $$f; done | sort))
+EXAMPLE_CC  = $(filter-out $(addsuffix /%,$(CC_MAKE)),$(shell find $(CC_ROOT) -name '*.c' ! -path '*/obj/*' 2>/dev/null \
+                | xargs grep -lE '^[[:space:]]*(int|void)[[:space:]]+main[[:space:]]*[()]' 2>/dev/null \
+                | while read f; do head -1 $$f | grep -q 'v32ref: expect-fail' && continue; echo $$f; done | sort))
 EXAMPLE_LUA = $(filter-out $(addsuffix /%,$(LUA_MAKE)),$(shell find $(LUA_ROOT) -name '*.lua' ! -path '*/obj/*' 2>/dev/null \
                 | xargs grep -l '^--\#title' 2>/dev/null | sort))
 MAKE_DIRS   = $(patsubst %/Makefile,%,$(shell find v32as/examples -name Makefile 2>/dev/null | sort))
@@ -104,6 +112,12 @@ examples:
 	  v32c++ -o obj/main.c main.cpp obj/vecmath.v32a && $(if $(OPT),,NO_OPT=1) bash ./Make.sh >/dev/null ) || { echo "FAILED: ch18 mixlib"; exit 1; }; \
 	( cd $(CXX_ROOT)/ch04-build/portable && mkdir -p obj && v32c++ --target=standard -o obj/portable.c portable.cpp ) || { echo "FAILED: ch04 portable"; exit 1; }; \
 	for d in $(CXX_MAKE); do echo "== $$d (make)"; $(MAKE) -s -C $$d >/dev/null || { echo "FAILED: $$d"; exit 1; }; done; \
+	for src in $(EXAMPLE_CC); do \
+	    dir=$$(dirname $$src); name=$$(basename $$src .c); echo "== $$src"; \
+	    ( cd $$dir && v32cc $$name.c -o obj/$$name.asm --rom-xml obj/$$name.xml >/dev/null && \
+	      $(if $(OPT),,NO_OPT=1) bash ./Make.sh >/dev/null ) || { echo "FAILED: $$src"; exit 1; }; \
+	done; \
+	for d in $(CC_MAKE); do echo "== $$d (make)"; $(MAKE) -s -C $$d >/dev/null || { echo "FAILED: $$d"; exit 1; }; done; \
 	lib=$${V32LUA_INCLUDE:-$$(dirname $$(readlink -f $$(command -v v32lua)))/../lib}; \
 	for src in $(EXAMPLE_LUA); do \
 	    dir=$$(dirname $$src); file=$$(basename $$src); name=$${file%.lua}; echo "== $$src"; \
@@ -111,7 +125,7 @@ examples:
 	      $(if $(OPT),,NO_OPT=1) bash ./Make.sh >/dev/null ) || { echo "FAILED: $$src"; exit 1; }; \
 	done; \
 	for d in $(LUA_MAKE); do echo "== $$d (make)"; $(MAKE) -s -C $$d >/dev/null || { echo "FAILED: $$d"; exit 1; }; done; \
-	echo "all examples built: v32as $(words $(EXAMPLE_ASM)) programs, $(words $(MAKE_DIRS)) Makefile folders; v32cxx $(words $(EXAMPLE_CXX)) programs + 3 special + $(words $(CXX_MAKE)) Makefile folders; v32lua $(words $(EXAMPLE_LUA)) programs + $(words $(LUA_MAKE)) Makefile folders"
+	echo "all examples built: v32as $(words $(EXAMPLE_ASM)) programs, $(words $(MAKE_DIRS)) Makefile folders; v32cc $(words $(EXAMPLE_CC)) programs + $(words $(CC_MAKE)) Makefile folders; v32cxx $(words $(EXAMPLE_CXX)) programs + 3 special + $(words $(CXX_MAKE)) Makefile folders; v32lua $(words $(EXAMPLE_LUA)) programs + $(words $(LUA_MAKE)) Makefile folders"
 
 clean:
 	@for d in $(MAKE_DIRS); do $(MAKE) -s -C $$d clean >/dev/null 2>&1 || true; done
@@ -120,9 +134,9 @@ clean:
 	    -o -name '*.v32ob' -o -name '*.debug' -o -name '*.sym' -o -name '*.vars' -o -name '*.d' \
 	    -o -name '*Pre.asm' -o -name '*Opt.asm' -o -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
 	@find v32as/examples -type f -name '*.xml' -exec sh -c 'for f; do [ -f "$${f%.xml}.asm" ] && rm -f "$$f"; done; true' sh {} +
-	@for d in $(CXX_MAKE) $(LUA_MAKE); do $(MAKE) -s -C $$d clean >/dev/null 2>&1 || true; done
-	@find $(CXX_ROOT) $(LUA_ROOT) \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +
-	@find $(CXX_ROOT) $(LUA_ROOT) -type f \( -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
+	@for d in $(CC_MAKE) $(CXX_MAKE) $(LUA_MAKE); do $(MAKE) -s -C $$d clean >/dev/null 2>&1 || true; done
+	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +
+	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) -type f \( -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
 	@find . -name '__pycache__' -type d -prune -exec rm -rf {} +
 
 version:

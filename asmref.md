@@ -355,8 +355,9 @@ _text:
 ```
 
 Build: `assemble  hello.asm` (or `v32as hello.asm`)  writes `hello.vbin`;
-pack it with `packrom` (a cartridge with no textures or sounds needs just
-the program) and run the `.v32` file in an emulator, or in [v32sim].
+pack it with `packrom` (a cartridge with no textures or sounds has only the
+program, but its ROM definition must still hold the `<textures>` and
+`<sounds>` elements, empty) and run the `.v32` file in an emulator, or in [v32sim].
 
 ## CPU Error Codes
 

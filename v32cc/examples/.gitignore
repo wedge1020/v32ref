@@ -1,0 +1,20 @@
+# Build products of the v32cc examples (Make.sh / Make.bat regenerate them).
+# The sources (.c, .h), make_assets.py and the generated assets (.png, .wav, .bin) are kept.
+*.vbin
+*.vtex
+*.vsnd
+*.v32
+*.xml
+*.debug
+*.sym
+*.d
+*Opt.asm
+Make.sh
+Make.bat
+bin/
+obj/
+*.asm.debug
+*.asm.sym
+*.vars
+*.v32o
+*.v32a

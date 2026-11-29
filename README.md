@@ -29,8 +29,9 @@ tutorial are in the series' `examples/` folders, complete and buildable.
 | look up an instruction, a port, a register or a file format | the [assembly language reference](asmref.md) |
 | write games in assembly, and understand the machine from the bottom up | the [v32as series](v32as/README.md) |
 | write games in Lua (or port PICO-8 / TIC-80 carts) | the [v32lua series](v32lua/README.md) |
+| write games in plain C, or build stock-compiler projects with a better C compiler | the [v32cc series](v32cc/README.md) (in progress) |
 | write games in C++ (or C), with classes, `virtual` and RAII on a 32-bit word machine | the [v32cxx series](v32cxx/README.md) |
-| optimise, or debug | the v32as series ([debugging](v32as/15-debugging.md), [advanced features](v32as/16-advanced-features.md)) and the debugging chapters of the v32cxx series; guides for v32cc, v32opt and v32sim are planned |
+| optimise, or debug | the v32as series ([debugging](v32as/15-debugging.md), [advanced features](v32as/16-advanced-features.md)) and the debugging chapters of the v32cxx series; guides for v32opt and v32sim are planned, and the v32cc series will have its own |
 
 The series are independent: each starts from installing its tools. They
 share the reference, and they build the same three games (Pong, Snake and a
@@ -70,7 +71,7 @@ The tutorials link into it rather than repeating it.
 | [v32as/](v32as/README.md) | [v32as], the assembler | Making games in Vircon32 assembly: obtaining and installing the tools, a first cartridge built by hand and then automatically, just enough assembly, the build pipeline (generated ROM XML and build scripts), the preprocessor and macro libraries, the game loop and timing, graphics (textures, regions, drawing, text), gamepad input, sound, three complete games (Pong, Snake, a scroller), data and tilemaps, the memory card, debugging with v32sim, and advanced features (objects and linking, `--standard`, self-patching code, mixing with compiler output) |
 | [v32lua/](v32lua/README.md) | [v32lua], the Lua compiler | Making games in Lua: installing, the build pipeline and its hints, Lua as it works on this machine, the game loop, graphics, input, sound, the same three games, memory and arenas, tilemaps and saves, libraries, advanced features, and the native, PICO-8 and TIC-80 API references |
 | [v32cxx/](v32cxx/README.md) | [v32cxx], the C++ to C transpiler | Making games in C++ (and C): installing, the build pipeline and its directives, the language as v32cxx gives it, classes and RAII, inheritance and `virtual`, memory and allocators, the game loop and scenes, graphics, input, sound, the same three games, containers and strings, debugging, and advanced features (mixing C and C++, libraries, inline assembly, native types, v32io, the v32cc backend) |
-| v32cc/ | [v32cc], the C compiler | planned |
+| [v32cc/](v32cc/README.md) | [v32cc], the C compiler | Making games in C (in progress: chapters 1 to 6 written): obtaining and installing, a first cartridge by hand and then automatically, the build pipeline (cartridge hints, generated ROM XML and build scripts), C on the word machine, the game loop; planned: graphics, input, sound, the same three games, data and the memory card, multi-file projects, the C library, replacing the stock `compile`, debugging, optimization |
 | v32opt/ | [v32opt], the assembly optimizer | planned |
 | v32sim/ | [v32sim], the debugger and simulator | planned |
 
@@ -149,7 +150,8 @@ images/          the reference's figures (from the specification documents)
 v32as/           the v32as tutorial series and its examples/
 v32lua/          the v32lua tutorial series, API references and examples/
 v32cxx/          the v32cxx tutorial series and its examples/
-v32cc/ v32opt/   (planned series; the folders are empty)
+v32cc/           the v32cc tutorial series (in progress) and its examples/
+v32opt/          (planned series; the folders are empty)
 v32sim/
 tools/           checklinks.py: checks every relative link and #anchor
 Makefile         version, archive, check
