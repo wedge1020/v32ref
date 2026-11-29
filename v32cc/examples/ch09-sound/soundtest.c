@@ -14,6 +14,7 @@
 #include "video.h"
 #include "time.h"
 #include "input.h"
+#include "../ch08-input/pad.h"      // the Pad snapshot of chapter 8
 #include "audio.h"
 #include "string.h"
 #include "sfx.h"
@@ -53,45 +54,40 @@ void draw_tenths( int x, int y, char* label, float value )
     print_at( x, y, line );
 }
 
-// "pressed now, or held for 20 frames or more and then every 4th frame": a repeat for the pitch keys
-int repeat( int button )
-{
-    return button == 1 || ( button > 20 && button % 4 == 0 );
-}
-
 // the pad: change the settings, start and stop sounds
 void update( void )
 {
-    select_gamepad( 0 );
+    Pad pad;
+    pad_read( &pad, 0 );
 
-    if( gamepad_up() == 1 )    picked = ( picked + SOUND_COUNT - 1 ) % SOUND_COUNT;
-    if( gamepad_down() == 1 )  picked = ( picked + 1 ) % SOUND_COUNT;
-    if( repeat( gamepad_left() ) )   speed -= 0.1;
-    if( repeat( gamepad_right() ) )  speed += 0.1;
-    if( repeat( gamepad_button_l() ) ) volume -= 0.1;
-    if( repeat( gamepad_button_r() ) ) volume += 0.1;
+    if( pad_pressed( &pad, PAD_UP ) )    picked = ( picked + SOUND_COUNT - 1 ) % SOUND_COUNT;
+    if( pad_pressed( &pad, PAD_DOWN ) )  picked = ( picked + 1 ) % SOUND_COUNT;
+    if( pad_repeat( &pad, PAD_LEFT, 20, 4 ) )   speed -= 0.1;
+    if( pad_repeat( &pad, PAD_RIGHT, 20, 4 ) )  speed += 0.1;
+    if( pad_repeat( &pad, PAD_L, 20, 4 ) ) volume -= 0.1;
+    if( pad_repeat( &pad, PAD_R, 20, 4 ) ) volume += 0.1;
     if( speed < 0.1 )   speed = 0.1;
     if( speed > 4.0 )   speed = 4.0;
     if( volume < 0.0 )  volume = 0.0;
     if( volume > 4.0 )  volume = 4.0;
 
-    if( gamepad_button_start() == 1 )
+    if( pad_pressed( &pad, PAD_START ) )
     {
         speed = 1.0;
         volume = 0.5;
     }
 
-    if( gamepad_button_y() == 1 )
+    if( pad_pressed( &pad, PAD_Y ) )
     {
         looping[ picked ] = !looping[ picked ];
         select_sound( picked );
         set_sound_loop( looping[ picked ] );
     }
 
-    if( gamepad_button_b() == 1 )
+    if( pad_pressed( &pad, PAD_B ) )
         stop_all_channels();
 
-    if( gamepad_button_x() == 1 )
+    if( pad_pressed( &pad, PAD_X ) )
     {
         if( all_paused )
             resume_all_channels();
@@ -100,7 +96,7 @@ void update( void )
         all_paused = !all_paused;
     }
 
-    if( gamepad_button_a() == 1 )
+    if( pad_pressed( &pad, PAD_A ) )
     {
         int c = free_channel();
         if( c >= 0 )

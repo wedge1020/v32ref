@@ -9,6 +9,7 @@
 #include "video.h"
 #include "time.h"
 #include "input.h"
+#include "../ch08-input/pad.h"
 #include "audio.h"
 #include "string.h"
 #include "sfx.h"
@@ -40,30 +41,20 @@ void change_scene( enum Scene next )
 
 void update( void )
 {
-    select_gamepad( 0 );
+    Pad pad;
+    pad_read( &pad, 0 );
 
-    if( gamepad_button_start() == 1 )
+    if( pad_pressed( &pad, PAD_START ) )
         change_scene( scene == SCENE_TITLE ? SCENE_PLAY : SCENE_TITLE );
 
     if( scene == SCENE_PLAY )
     {
-        if( gamepad_button_a() == 1 )  sfx_play( FX_JUMP );
-        if( gamepad_button_b() == 1 )  sfx_play( FX_EXPLODE );
-        if( gamepad_button_x() == 1 )  sfx_play( FX_BLIP );
+        if( pad_pressed( &pad, PAD_A ) )  sfx_play( FX_JUMP );
+        if( pad_pressed( &pad, PAD_B ) )  sfx_play( FX_EXPLODE );
+        if( pad_pressed( &pad, PAD_X ) )  sfx_play( FX_BLIP );
     }
 
     music_update();
-}
-
-// a bar for a value from 0.0 to 1.0, 200 pixels wide
-void draw_bar( int x, int y, float value )
-{
-    int width = ( int )( value * 200.0 );
-    draw_rectangle( x, y, x + 199, y + 9 );
-    if( width > 0 )
-    {
-        select_region( 0 );
-    }
 }
 
 void draw( void )
