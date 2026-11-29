@@ -1,0 +1,4 @@
+# the demo: computer against computer. UP on the title wraps round to DEMO, START begins.
+0 connect 0 1
+300 tap 0 up
+310 tap 0 start

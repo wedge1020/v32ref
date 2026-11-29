@@ -1,0 +1,7 @@
+# step 1: player 1 holds UP for 40 frames, player 2 holds DOWN for 20 frames
+0 connect 0 1
+0 connect 1 1
+260 press 0 up
+260 press 1 down
+280 release 1 down
+300 release 0 up

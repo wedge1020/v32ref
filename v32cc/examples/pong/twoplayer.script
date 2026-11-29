@@ -1,0 +1,13 @@
+# two players: DOWN moves the menu to 2 PLAYERS, START begins. Player 1 holds UP and player 2 holds DOWN
+# for a while (player 2 scores: the ball goes past the left paddle); later player 1's START pauses
+# and player 2's START resumes.
+0 connect 0 1
+0 connect 1 1
+300 tap 0 down
+310 tap 0 start
+400 press 0 up
+400 press 1 down
+470 release 0 up
+470 release 1 down
+880 tap 0 start
+940 tap 1 start

@@ -1,0 +1,3 @@
+# one player: the first menu choice is 1 PLAYER, START begins. The human stands still, so the computer scores.
+0 connect 0 1
+300 tap 0 start
