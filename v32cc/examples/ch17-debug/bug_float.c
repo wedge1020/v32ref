@@ -29,8 +29,8 @@ int main( void )
     say_int(   "(int)-1.5:             ", (int)minus_one_and_a_half );
     say_float( "floor( -1.5 ):         ", floor( minus_one_and_a_half ) );
 
-    // lerp( 0, 10, 0.5 ) should be 5.0
-    say_float( "lerp( 0, 10, 0.5 ):    ", lerp( 0, 10, 0.5 ) );
+    // lerp( 0, 10, 0.25 ) should be 2.5
+    say_float( "lerp( 0, 10, 0.25 ):   ", lerp( 0, 10, 0.25 ) );
 
     say_forever();
     return 0;

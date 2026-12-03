@@ -179,7 +179,7 @@ So: `-O1` at the compiler (hints only, **the generated code is the same at every
 
 (`v32sim -r --fast --max-frames=20 --screenshot-at=5 bin/bench.v32`. The numbers are cycles between two readings of the cycle counter; the "empty" row, the cost of the two readings themselves, is 8 cycles plain and 2 optimized.)
 
-The `-g` caveat of [chapter 17](17-debugging.md#-g-and-the-debug-files) applies: a build with `-g` makes `Make.sh` ask for a debug file of the twin that `v32opt` does not write, so debug with `NO_OPT=1`.
+A build with `-g` also makes the twin (from v32cc 20261203-dev; older versions stopped, see [chapter 17](17-debugging.md#-g-and-the-debug-files)), but debug the plain build with `NO_OPT=1`: the optimizer moves code and keeps variables in registers.
 
 ## When not to trust the optimizer
 
@@ -457,7 +457,7 @@ Written as a pointer or as an index the loops cost the **same** at `-O0` (16 ins
 - **Counting on the optimizer for a global accumulator.** Use a local.
 - **`asm` that changes BP or SP.** The function is no longer optimized, and the next function's frame is wrong.
 - **Shipping only the twin.** Test both. When they differ, the plain build is the specification.
-- **Debugging the twin.** Debug with `NO_OPT=1`.
+- **Debugging the twin.** Debug the plain build (`NO_OPT=1`): the twin's variables live in registers and its lines are merged.
 - **`--yield-points` in a game.** It costs four instructions a loop pass, to give a scheduler a chance that no one is there to take.
 
 ## Quick reference

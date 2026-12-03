@@ -177,10 +177,10 @@ Put `compile` (v32cc) ahead of the stock one on the `PATH` and run the project's
 
 ```sh
 $ v32cc --stock-mode -Wall game.c -o obj/game.asm
-game.c:8:15: warning: static function '__v32_dyninit' is defined but not used [-Wunused-function]
+$
 ```
 
-The warning comes from the start-up code v32cc generates for the run-time initializer on line 8 (`int x = SPEED * 100;`), not from a mistake in your program, and is harmless; the next step removes that initializer. You could stay at step 1 indefinitely: the stock dialect is fully supported.
+Nothing is printed. The run-time initializer on line 8 (`int x = SPEED * 100;`) makes v32cc generate a start-up function of its own, `__v32_dyninit`, which the link calls before `main`. Before v32cc 20261203-dev, `-Wall` reported that function as `warning: static function '__v32_dyninit' is defined but not used [-Wunused-function]`: harmless, and not a mistake in your program; if you see it, update the compiler. Step 2 removes the initializer in any case. You could stay at step 1 indefinitely: the stock dialect is fully supported.
 
 ### Step 2: switch to C mode
 
