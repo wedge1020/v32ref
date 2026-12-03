@@ -1,0 +1,60 @@
+; scroller.asm: Starfall, a side-scrolling shooter for Vircon32, written with v32as
+;@ 9
+;   The same game as the C++, C and Lua scrollers of v32ref (the rules and numbers are in
+;   starfall.md): a title screen, two sectors, a pause, and a YOU WIN / GAME OVER screen.
+;   D-pad flies the ship, A fires (hold it), START begins and pauses.
+;   Assemble with -DSHOW_STATS to print the CPU cycles and GPU pixels used so far this frame.
+;@ end
+;@ 1-8
+;   Step @STEP@ of the tutorial: the program as it stands after that step.
+;   The finished game and the rules it follows are in starfall.md.
+;@ end
+;
+; Tutorial: chapter 13 of the v32as series (13-tutorial-scroller.md).
+%include "@LIB@/hw.inc"
+%include <v32as.inc>
+%title   "Starfall"
+%version 1.0
+%texture TEX_SHEET    "@ASSETS@/sheet.png"
+%texture TEX_BACKDROP "@ASSETS@/backdrop.png"
+%sound   SND_THEME    "@ASSETS@/theme.wav"    ;@8
+%sound   SND_SHOOT    "@ASSETS@/shoot.wav"    ;@8
+%sound   SND_BOOM     "@ASSETS@/boom.wav"     ;@8
+%sound   SND_HURT     "@ASSETS@/hurt.wav"     ;@8
+%sound   SND_CLEAR    "@ASSETS@/clear.wav"    ;@8
+;@ 3
+
+; ---------------------------------------------------------------------------
+; The program starts here, so jump over the data. A tile map is a binary file (see
+; make_assets.py): little-endian words, row-major, one per tile, no header. 0 is empty
+; and 1, 2, 3 are the region numbers of the grass, dirt and rock tiles.
+; ---------------------------------------------------------------------------
+    jmp   _main
+
+_terrain1:
+    datafile "@ASSETS@/terrain1.bin"
+;@ end
+_terrain2:                          ;@6
+    datafile "@ASSETS@/terrain2.bin"  ;@6
+
+%include "defs.inc"
+
+%include "game.asm"
+
+%include "video.asm"
+
+%include "screens.asm"
+
+%include "ship.asm"
+
+%include "shots.asm"
+
+%include "enemies.asm"
+
+%include "collide.asm"
+
+%include "sound.asm"
+
+%include "hud.asm"
+
+%include "data.asm"

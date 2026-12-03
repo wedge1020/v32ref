@@ -1,18 +1,22 @@
---#title "Scroller"
+--#title "Starfall"
 --#version "1.0"
 --#gc arena
---#texture SPRITES  "assets/sprites.png"
+--#texture SHEET    "assets/sheet.png"
 --#texture BACKDROP "assets/backdrop.png"
---#tilemap TERRAIN  "assets/level.csv"
---#sound MUSIC "assets/music.wav"
---#sound SND_SHOOT "assets/shoot.wav"
---#sound SND_BOOM  "assets/boom.wav"
---#sound SND_HURT  "assets/hurt.wav"
---#sound SND_CLEAR "assets/clear.wav"
+--#tilemap TERRAIN1 "assets/terrain1.csv"
+--#tilemap TERRAIN2 "assets/terrain2.csv"
+--#sound THEME     "assets/theme.wav"
+--#sound SHOOT_FX  "assets/shoot.wav"
+--#sound BOOM_FX   "assets/boom.wav"
+--#sound HURT_FX   "assets/hurt.wav"
+--#sound CLEAR_FX  "assets/clear.wav"
+--#include "assets/layout.lua"
 
--- A small horizontal shooter for Vircon32, written with v32lua.
--- D-pad moves the ship, A fires (hold for autofire), START begins.
--- Hold L to see the heap use (arena.used()) on screen.
+-- Starfall: a side-scrolling shooter for Vircon32, written with v32lua.
+-- D-pad flies the ship, A fires (hold it), START begins and pauses.
+--
+-- It is the same game as the C++, C and assembly scrollers of this
+-- repository: the rules and numbers are in ../../../starfall.md.
 --
 -- Compile with --gc arena (the hint above does it).  While developing,
 -- add --gc-check on the command line to catch arena mistakes.
@@ -23,509 +27,808 @@
 SCREEN_W = 640
 SCREEN_H = 360
 
--- terrain tile map: 9 rows x 100 columns of 40 x 40 pixel tiles
+-- the maps: 9 rows x 100 columns of 40 x 40 pixel tiles
 TILE     = 40
 MAP_ROWS = 9
 MAP_COLS = 100
-VIEW_COLS = 16                    -- 640 / 40 columns fit on screen
-LEVEL_LEN = (MAP_COLS - VIEW_COLS - 1) * TILE   -- camera x at the end
+MAP_W    = MAP_COLS * TILE        -- 4000 pixels
+END_X    = MAP_W - SCREEN_W       -- the camera stops here: 3360
 
-NUM_LEVELS = 2
+-- how many of each thing can exist at once
+SHOT_COUNT  = 24
+DRONE_COUNT = 12
+TANK_COUNT  = 6
+ESHOT_COUNT = 12
+BLAST_COUNT = 12
 
--- GPU regions in the SPRITES texture (see SPRITE_REGIONS below)
-REG_GRASS  = 1                    -- 1..3 are the terrain tiles; the tile
-REG_SHIP   = 4                    -- ids in level.csv are these numbers
-REG_DRONE  = 7
-REG_TANK   = 9
-REG_BULLET = 11
--- GPU regions in the BACKDROP texture
-REG_FAR    = 1
-REG_MID    = 2
-
--- region tables: groups of five numbers  id, x, y, width, height
-SPRITE_REGIONS = {
-     1,   0,   0, 40, 40,         -- grass-topped ground
-     2,  40,   0, 40, 40,         -- dirt
-     3,  80,   0, 40, 40,         -- rock (ceiling)
-     4,   0,  40, 40, 24,         -- ship, 3 frames
-     5,  40,  40, 40, 24,
-     6,  80,  40, 40, 24,
-     7,   0,  64, 28, 28,         -- drone, 2 frames
-     8,  28,  64, 28, 28,
-     9,   0,  96, 40, 32,         -- tank, 2 frames
-    10,  40,  96, 40, 32,
-    11,  60,  64, 12,  4,         -- bullet
-}
-BACKDROP_REGIONS = {
-     1,   0,   0, 640, 360,       -- far layer: stars
-     2,   0, 360, 640, 120,       -- near layer: mountains
-}
-
-SHIP_SPEED   = 4
-SHIP_W       = 36                 -- hit box (a little smaller than the art)
-SHIP_H       = 16
-FIRE_DELAY   = 8                  -- frames between shots
-BULLET_SPEED = 12
-START_LIVES  = 3
-INVULN_TIME  = 120
-
--- pool sizes
-MAX_BULLETS = 8
-MAX_ENEMIES = 10
-
--- enemy kinds, as indexes into these arrays
 KIND_DRONE = 1
 KIND_TANK  = 2
-E_W   = { 28, 40 }
-E_H   = { 28, 32 }
-E_HP  = { 1, 3 }
-E_PTS = { 100, 300 }
-E_REG = { REG_DRONE, REG_TANK }
 
--- level phases and results
-PHASE_PLAY  = 0
-PHASE_CLEAR = 1
-PHASE_DEAD  = 2
-RUNNING = 0
-CLEARED = 1
-FAILED  = 2
+-- the screens, and the phases of a level
+STATE_TITLE = 1
+STATE_PLAY  = 2
+STATE_END   = 3
+
+PHASE_PLAYING = 1
+PHASE_CLEARED = 2
+PHASE_LOST    = 3
+
+-- the camera speed of each level, in pixels per frame
+LEVEL_SCROLL = { 1.5, 2.0 }
 
 ------------------------------------------------------------------------
--- Game state: all of it is allocated here, once
+-- State.  Numbers and booleans only, so none of it can point into an arena
 ------------------------------------------------------------------------
-tick     = 0                      -- frames since the level started
-camera_x = 0                      -- world x of the left edge of the screen
-scroll   = 2                      -- camera speed, pixels per frame
-phase    = PHASE_PLAY
-phase_t  = 0
-spawn_i  = 1                      -- next unspawned entry of the level table
-spawn_n  = 0                      -- how many numbers the level table holds
+frame    = 0                      -- frames since the program started
+camera   = 0                      -- world x of the left edge of the screen
+scroll   = 1.5                    -- camera speed
+level_no = 1
+phase    = PHASE_PLAYING
+timer    = 0                      -- frames until a cleared or lost level ends
+next_wave = 1                     -- the next wave of the level to launch
+score    = 0
+lives    = 3
+won      = false                  -- how the game ended
 
-score  = 0
-lives  = START_LIVES
-ship_x = 60                       -- the ship lives in SCREEN coordinates
-ship_y = 168
-fire_cd = 0
-invuln  = 0
+-- the ship: one of it, so plain variables.  Its x and y are WORLD coordinates
+ship_x     = 100
+ship_y     = 180
+ship_alive = true
+ship_cool  = 0                    -- frames until it may fire again
+ship_prot  = 0                    -- frames of protection left
+ship_anim  = 0                    -- engine flame animation, 0..11
 
--- (the arrays are filled with starting values in init(), below)
--- bullet pool: parallel arrays, a slot is free when b_on[i] is false
-b_on = {}
-b_x  = {}                         -- bullets live in WORLD coordinates
-b_y  = {}
--- enemy pool
-e_on    = {}
-e_x     = {}                      -- WORLD coordinates
-e_y     = {}
-e_y0    = {}                      -- the height an enemy hovers around
-e_kind  = {}
-e_hp    = {}
-e_age   = {}
-e_flash = {}                      -- frames left of the "I was hit" tint
+-- the pad, read once per frame by read_pad()
+pad_dx      = 0
+pad_dy      = 0
+pad_fire    = false
+pad_a_press = false
+pad_start   = false
+
+-- the pools: arrays of records, allocated once in init()
+shots  = {}
+drones = {}
+tanks  = {}
+eshots = {}
+blasts = {}
+
+------------------------------------------------------------------------
+-- Setup (runs once, before main): regions and pools.  Everything made
+-- here lives for the whole run, outside any arena.
+------------------------------------------------------------------------
+-- Define GPU regions of the selected texture from a list of groups of
+-- seven numbers: id, x, y, width, height, hotspot x, hotspot y.
+function define_regions(list)
+    for i = 1, #list, 7 do
+        local x = list[i + 1]
+        local y = list[i + 2]
+        ioports.gpu.region = list[i]
+        ioports.gpu.minX = x
+        ioports.gpu.minY = y
+        ioports.gpu.maxX = x + list[i + 3] - 1
+        ioports.gpu.maxY = y + list[i + 4] - 1
+        ioports.gpu.hotX = x + list[i + 5]      -- a point of the texture
+        ioports.gpu.hotY = y + list[i + 6]
+    end
+end
+
+function make_pools()
+    for i = 1, SHOT_COUNT do
+        shots[i] = { on = false, x = 0, y = 0 }
+    end
+    for i = 1, DRONE_COUNT do
+        drones[i] = { on = false, x = 0, y = 0, base_y = 0, phase = 0,
+                      hp = 0, flash = 0, anim = 0 }
+    end
+    for i = 1, TANK_COUNT do
+        tanks[i] = { on = false, x = 0, y = 0, hp = 0, flash = 0,
+                     anim = 0, reload = 0 }
+    end
+    for i = 1, ESHOT_COUNT do
+        eshots[i] = { on = false, x = 0, y = 0, vx = 0, vy = 0 }
+    end
+    for i = 1, BLAST_COUNT do
+        blasts[i] = { on = false, x = 0, y = 0, t = 0 }
+    end
+end
+
+function init()
+    ioports.gpu.texture = SHEET
+    define_regions(SHEET_REGIONS)
+    ioports.gpu.texture = BACKDROP
+    define_regions(BACKDROP_REGIONS)
+    make_pools()
+end
 
 ------------------------------------------------------------------------
 -- Helpers
 ------------------------------------------------------------------------
-function print_centered(y, text)
-    print((SCREEN_W - #text * 10) / 2, y, text)   -- BIOS font: 10 px wide
+-- The first free record of a pool, or nil when it is full.
+function acquire(pool)
+    for i = 1, #pool do
+        local e = pool[i]
+        if not e.on then return e end
+    end
+    return nil
 end
 
-function overlap(ax, ay, aw, ah, bx, by, bw, bh)
-    return ax < bx + bw and bx < ax + aw
-       and ay < by + bh and by < ay + ah
-end
-
--- Define GPU regions of the currently selected texture from a list of
--- groups of five numbers: id, x, y, width, height.
-function define_regions(list)
-    for i = 1, #list, 5 do
-        ioports.gpu.region = list[i]
-        ioports.gpu.minX = list[i + 1]
-        ioports.gpu.minY = list[i + 2]
-        ioports.gpu.maxX = list[i + 1] + list[i + 3] - 1
-        ioports.gpu.maxY = list[i + 2] + list[i + 4] - 1
-        ioports.gpu.hotX = list[i + 1]         -- hotspot = top-left corner
-        ioports.gpu.hotY = list[i + 2]
+function clear_pool(pool)
+    for i = 1, #pool do
+        local e = pool[i]
+        e.on = false
+        if e.anim ~= nil then e.anim = 0 end
     end
 end
 
--- Is the terrain solid at world position (wx, wy)?
-function solid(wx, wy)
-    local t = tilemap.get(TERRAIN, math.floor(wx / TILE), math.floor(wy / TILE))
+-- Do two boxes, given by center and half sizes, overlap?
+function touches(ax, ay, aw, ah, bx, by, bw, bh)
+    return math.abs(ax - bx) < aw + bw and math.abs(ay - by) < ah + bh
+end
+
+-- Is something centered at world x, "half" pixels wide on each side, on
+-- the screen?
+function sees(x, half)
+    return x + half > camera and x - half < camera + SCREEN_W
+end
+
+-- The pad, once per frame: what is held, and what went down this frame.
+function read_pad()
+    pad_dx = 0
+    pad_dy = 0
+    if btn(1, 0) then pad_dx = pad_dx + 1 end
+    if btn(0, 0) then pad_dx = pad_dx - 1 end
+    if btn(3, 0) then pad_dy = pad_dy + 1 end
+    if btn(2, 0) then pad_dy = pad_dy - 1 end
+    pad_fire    = btn(5, 0)
+    pad_a_press = btnp(5, 0)
+    pad_start   = btnp(4, 0)
+end
+
+-- The end of every frame of every screen.
+function end_frame()
+    frame = frame + 1
+    system.wait()
+end
+
+------------------------------------------------------------------------
+-- The terrain: two tile maps, found by name at compile time
+------------------------------------------------------------------------
+-- The tile at a column and row of the current level's map: a region
+-- number (1 grass, 2 dirt, 3 rock), 0 for empty, nil outside the map.
+function tile_at(col, row)
+    if level_no == 1 then
+        return tilemap.get(TERRAIN1, col, row)
+    end
+    return tilemap.get(TERRAIN2, col, row)
+end
+
+-- Is the world point (x, y) inside a solid tile?
+function solid(x, y)
+    local t = tile_at(math.floor(x / TILE), math.floor(y / TILE))
     return t ~= nil and t ~= 0
 end
 
--- First free slot of a pool, or 0 when it is full
-function free_slot(on, count)
-    for i = 1, count do
-        if not on[i] then return i end
+-- The y of the top of the ground in a column: the first grass tile from
+-- the top, or the bottom of the map when the column has no grass.
+function ground_top(col)
+    for row = 0, MAP_ROWS - 1 do
+        if tile_at(col, row) == REG_GRASS then
+            return row * TILE
+        end
     end
-    return 0
+    return MAP_ROWS * TILE
 end
 
 ------------------------------------------------------------------------
--- Level data.  This is the part that lives in the per-level arena.
+-- Level data
 ------------------------------------------------------------------------
-function add_spawn(lv, x, y, kind)
-    local n = #lv
-    lv[n + 1] = x
-    lv[n + 2] = y
-    lv[n + 3] = kind
+-- A wave: "when the right edge of the screen (plus 60) reaches x, launch
+-- count enemies of this kind, the first at x and the others gap pixels
+-- further right, at height y".  A tank ignores y: it stands on the ground.
+function wave(x, kind, count, y, gap)
+    return { x = x, kind = kind, count = count, y = y, gap = gap }
 end
 
--- A level is a flat table of triples  x, y, kind  sorted by x: "when the
--- camera reaches x - 640 (the enemy is just off the right edge), create
--- an enemy of this kind at height y".
-function build_level(n)
-    local lv = {}
-    local x = 500
-    local count = 0
-    while x < LEVEL_LEN - 100 do
-        count = count + 1
-        x = x + math.random(160, 260) - 30 * n
-        if count % 5 == 0 then
-            add_spawn(lv, x, math.random(60, 200), KIND_TANK)
-        elseif count % 3 == 0 then
-            -- a line of four drones
-            local y = math.random(50, 220)
-            for k = 0, 3 do
-                add_spawn(lv, x + k * 50, y, KIND_DRONE)
-            end
-            x = x + 150
+-- The waves of level 1, sorted by x.  The table and every record in it
+-- are made when this function is called.
+function level1_waves()
+    return {
+        wave( 700, KIND_DRONE, 4, 150,  50),
+        wave(1000, KIND_DRONE, 3, 120,  60),
+        wave(1150, KIND_TANK,  1,   0,   0),
+        wave(1400, KIND_DRONE, 5, 180,  45),
+        wave(1700, KIND_TANK,  1,   0,   0),
+        wave(1800, KIND_DRONE, 4, 130,  55),
+        wave(2050, KIND_DRONE, 4, 200,  55),
+        wave(2250, KIND_TANK,  2,   0, 140),
+        wave(2600, KIND_DRONE, 6, 150,  40),
+        wave(2900, KIND_TANK,  1,   0,   0),
+        wave(3050, KIND_DRONE, 5, 120,  45),
+        wave(3200, KIND_DRONE, 5, 200,  45),
+        wave(3400, KIND_TANK,  2,   0, 160),
+    }
+end
+
+-- The waves of level 2.
+function level2_waves()
+    return {
+        wave( 700, KIND_DRONE, 5, 140,  40),
+        wave( 900, KIND_TANK,  2,   0, 120),
+        wave(1100, KIND_DRONE, 6, 190,  35),
+        wave(1350, KIND_DRONE, 6, 120,  35),
+        wave(1500, KIND_TANK,  2,   0, 100),
+        wave(1800, KIND_DRONE, 7, 160,  35),
+        wave(2000, KIND_TANK,  3,   0, 100),
+        wave(2300, KIND_DRONE, 6, 130,  40),
+        wave(2300, KIND_DRONE, 6, 200,  40),
+        wave(2700, KIND_TANK,  3,   0, 110),
+        wave(2900, KIND_DRONE, 8, 160,  30),
+        wave(3150, KIND_DRONE, 6, 120,  35),
+        wave(3300, KIND_DRONE, 6, 210,  35),
+        wave(3450, KIND_TANK,  3,   0, 120),
+    }
+end
+
+-- Level n's waves, built now: they belong to whatever arena is open.
+function build_waves(n)
+    if n == 1 then return level1_waves() end
+    return level2_waves()
+end
+
+------------------------------------------------------------------------
+-- Spawning
+------------------------------------------------------------------------
+function fire_shot(x, y)
+    local s = acquire(shots)
+    if s == nil then return end                -- no free slot: no shot
+    s.on = true
+    s.x = x
+    s.y = y
+end
+
+-- A shot of a tank, flying from (x, y) with velocity (vx, vy).
+function enemy_fire(x, y, vx, vy)
+    local s = acquire(eshots)
+    if s == nil then return end
+    s.on = true
+    s.x = x
+    s.y = y
+    s.vx = vx
+    s.vy = vy
+end
+
+function explode(x, y)
+    local b = acquire(blasts)
+    if b ~= nil then
+        b.on = true
+        b.x = x
+        b.y = y
+        b.t = 0
+    end
+    sfx.play(BOOM_FX, nil, 0.6)
+end
+
+function spawn_drone(x, y)
+    local d = acquire(drones)
+    if d == nil then return false end
+    d.on = true
+    d.x = x
+    d.y = y
+    d.base_y = y
+    d.phase = x * 0.02                         -- neighbours are out of step
+    d.hp = 2
+    d.flash = 0
+    return true
+end
+
+function spawn_tank(x)
+    local t = acquire(tanks)
+    if t == nil then return false end
+    t.on = true
+    t.x = x
+    t.y = 0                                    -- the first update sets it
+    t.hp = 5
+    t.flash = 0
+    t.reload = 60
+    return true
+end
+
+-- Launch the enemies of a wave.  When a pool is full the rest is skipped.
+function launch(w)
+    for i = 0, w.count - 1 do
+        local x = w.x + i * w.gap
+        if w.kind == KIND_TANK then
+            if not spawn_tank(x) then return end
         else
-            add_spawn(lv, x, math.random(50, 220), KIND_DRONE)
-        end
-    end
-    return lv
-end
-
-------------------------------------------------------------------------
--- Pools: bullets and enemies
-------------------------------------------------------------------------
-function fire_bullet()
-    local i = free_slot(b_on, MAX_BULLETS)
-    if i == 0 then return end                  -- pool is full: no shot
-    b_on[i] = true
-    b_x[i]  = camera_x + ship_x + 36
-    b_y[i]  = ship_y + 10
-    sfx.play(SND_SHOOT)
-end
-
-function spawn_enemy(x, y, kind)
-    local i = free_slot(e_on, MAX_ENEMIES)
-    if i == 0 then return end                  -- pool is full: skip it
-    e_on[i]    = true
-    e_x[i]     = x
-    e_y[i]     = y
-    e_y0[i]    = y
-    e_kind[i]  = kind
-    e_hp[i]    = E_HP[kind]
-    e_age[i]   = 0
-    e_flash[i] = 0
-end
-
-function spawn_from_level(level)
-    while spawn_i <= spawn_n and level[spawn_i] <= camera_x + SCREEN_W + 40 do
-        spawn_enemy(level[spawn_i], level[spawn_i + 1], level[spawn_i + 2])
-        spawn_i = spawn_i + 3
-    end
-end
-
-function update_bullets()
-    for i = 1, MAX_BULLETS do
-        if b_on[i] then
-            b_x[i] = b_x[i] + BULLET_SPEED
-            if b_x[i] - camera_x > SCREEN_W or solid(b_x[i] + 12, b_y[i]) then
-                b_on[i] = false
-            end
+            if not spawn_drone(x, w.y) then return end
         end
     end
 end
 
-function update_enemies()
-    for i = 1, MAX_ENEMIES do
-        if e_on[i] then
-            e_age[i] = e_age[i] + 1
-            if e_flash[i] > 0 then e_flash[i] = e_flash[i] - 1 end
-            if e_kind[i] == KIND_DRONE then
-                e_x[i] = e_x[i] - 1.5
-                e_y[i] = e_y0[i] + math.sin(e_age[i] * 0.06) * 40
-            else
-                e_x[i] = e_x[i] - 0.5
-            end
-            if e_x[i] + E_W[e_kind[i]] < camera_x - 20 then
-                e_on[i] = false                -- left the screen for good
-            end
-        end
-    end
-end
-
-function kill_enemy(i)
-    e_on[i] = false
-    score = score + E_PTS[e_kind[i]]
-    sfx.play(SND_BOOM)
-end
-
-function collide_bullets_with_enemies()
-    for b = 1, MAX_BULLETS do
-        if b_on[b] then
-            for i = 1, MAX_ENEMIES do
-                if e_on[i] and overlap(b_x[b], b_y[b], 12, 4,
-                                       e_x[i], e_y[i],
-                                       E_W[e_kind[i]], E_H[e_kind[i]]) then
-                    b_on[b] = false
-                    e_hp[i] = e_hp[i] - 1
-                    e_flash[i] = 6
-                    if e_hp[i] <= 0 then kill_enemy(i) end
-                    break                      -- this bullet is used up
-                end
-            end
-        end
+-- Launch every wave that is due: several can be, in one frame.
+function spawn_waves(waves)
+    while next_wave <= #waves
+          and camera + SCREEN_W + 60 >= waves[next_wave].x do
+        launch(waves[next_wave])
+        next_wave = next_wave + 1
     end
 end
 
 ------------------------------------------------------------------------
 -- The ship
 ------------------------------------------------------------------------
-function hurt_ship()
-    if invuln > 0 then return end
-    lives = lives - 1
-    invuln = INVULN_TIME
-    sfx.play(SND_HURT)
-    ship_x = 60
-    ship_y = 168
+-- Put the ship at its start position, protected for two seconds.
+function spawn_ship()
+    ship_x = camera + 100
+    ship_y = 180
+    ship_alive = true
+    ship_cool = 0
+    ship_prot = 120
 end
 
 function update_ship()
-    if btn(0, 0) then ship_x = ship_x - SHIP_SPEED end
-    if btn(1, 0) then ship_x = ship_x + SHIP_SPEED end
-    if btn(2, 0) then ship_y = ship_y - SHIP_SPEED end
-    if btn(3, 0) then ship_y = ship_y + SHIP_SPEED end
-    ship_x = math.max(0, math.min(SCREEN_W - 40, ship_x))
-    ship_y = math.max(0, math.min(SCREEN_H - 24, ship_y))
+    -- the ship rides the camera, and moves on top of it
+    ship_x = ship_x + scroll + pad_dx * 3
+    ship_y = ship_y + pad_dy * 3
+    ship_x = math.max(camera + 24, math.min(camera + SCREEN_W - 24, ship_x))
+    ship_y = math.max(20, math.min(340, ship_y))
 
-    if fire_cd > 0 then fire_cd = fire_cd - 1 end
-    if btn(5, 0) and fire_cd == 0 then
-        fire_bullet()
-        fire_cd = FIRE_DELAY
-    end
-    if invuln > 0 then invuln = invuln - 1 end
+    ship_anim = ship_anim + 1
+    if ship_anim >= 12 then ship_anim = 0 end
 
-    -- hit box, in world coordinates
-    local hx = camera_x + ship_x + 2
-    local hy = ship_y + 4
-    if solid(hx, hy) or solid(hx + SHIP_W, hy)
-       or solid(hx, hy + SHIP_H) or solid(hx + SHIP_W, hy + SHIP_H) then
-        hurt_ship()
+    if ship_cool > 0 then ship_cool = ship_cool - 1 end
+    if pad_fire and ship_cool == 0 then
+        fire_shot(ship_x + 24, ship_y)
+        ship_cool = 7
+        sfx.play(SHOOT_FX, nil, 0.35)
     end
-    for i = 1, MAX_ENEMIES do
-        if e_on[i] and overlap(hx, hy, SHIP_W, SHIP_H,
-                               e_x[i], e_y[i],
-                               E_W[e_kind[i]], E_H[e_kind[i]]) then
-            hurt_ship()
+    if ship_prot > 0 then ship_prot = ship_prot - 1 end
+end
+
+-- Is any of five points around the ship inside the ground?
+function ship_in_terrain()
+    return solid(ship_x + 18, ship_y)
+        or solid(ship_x - 18, ship_y - 8)
+        or solid(ship_x - 18, ship_y + 8)
+        or solid(ship_x, ship_y + 11)
+        or solid(ship_x, ship_y - 11)
+end
+
+function ship_hit()
+    if not ship_alive or ship_prot > 0 then return end
+    explode(ship_x, ship_y)
+    sfx.play(HURT_FX, nil, 0.8)
+    lives = lives - 1
+    if lives <= 0 then
+        ship_alive = false
+        phase = PHASE_LOST
+        timer = 150
+        return
+    end
+    spawn_ship()                               -- back to the start, protected
+end
+
+------------------------------------------------------------------------
+-- Updating the things that move
+------------------------------------------------------------------------
+function update_shots()
+    for i = 1, SHOT_COUNT do
+        local s = shots[i]
+        if s.on then
+            s.x = s.x + 7 + scroll             -- faster than the camera
+            if s.x > camera + SCREEN_W + 20 or solid(s.x, s.y) then
+                s.on = false
+            end
         end
     end
+end
+
+function update_drones()
+    for i = 1, DRONE_COUNT do
+        local d = drones[i]
+        if d.on then
+            if d.flash > 0 then d.flash = d.flash - 1 end
+            d.phase = d.phase + 0.07
+            d.x = d.x - 1.2
+            d.y = d.base_y + 32 * math.sin(d.phase)
+            d.anim = d.anim + 1
+            if d.anim >= 24 then d.anim = 0 end
+            if d.x < camera - 40 then d.on = false end
+        end
+    end
+end
+
+function update_tanks()
+    for i = 1, TANK_COUNT do
+        local t = tanks[i]
+        if t.on then
+            if t.flash > 0 then t.flash = t.flash - 1 end
+            t.x = t.x - 0.4
+            -- the y of a tank comes from the map, every frame
+            t.y = ground_top(math.floor(t.x / TILE)) - 15
+            t.anim = t.anim + 1
+            if t.anim >= 20 then t.anim = 0 end
+            if t.reload > 0 then t.reload = t.reload - 1 end
+            if t.reload == 0 and ship_alive and t.x - ship_x > 100
+               and t.x > camera and t.x < camera + SCREEN_W then
+                -- aim: a vector to the ship, made 2.5 pixels long
+                local dx = ship_x - t.x
+                local dy = ship_y - t.y
+                local len = math.sqrt(dx * dx + dy * dy)
+                enemy_fire(t.x, t.y - 14, dx / len * 2.5, dy / len * 2.5)
+                t.reload = 100
+            end
+            if t.x < camera - 60 then t.on = false end
+        end
+    end
+end
+
+function update_eshots()
+    for i = 1, ESHOT_COUNT do
+        local s = eshots[i]
+        if s.on then
+            s.x = s.x + s.vx
+            s.y = s.y + s.vy
+            if not sees(s.x, 8) or s.y < 0 or s.y > SCREEN_H
+               or solid(s.x, s.y) then
+                s.on = false
+            end
+        end
+    end
+end
+
+function update_blasts()
+    for i = 1, BLAST_COUNT do
+        local b = blasts[i]
+        if b.on then
+            b.t = b.t + 1
+            if b.t >= 20 then b.on = false end
+        end
+    end
+end
+
+------------------------------------------------------------------------
+-- Collisions
+------------------------------------------------------------------------
+-- An enemy takes damage; at 0 hit points it dies and scores.
+function hit_enemy(e, damage, points)
+    e.hp = e.hp - damage
+    e.flash = 4
+    if e.hp <= 0 then
+        e.on = false
+        explode(e.x, e.y)
+        score = score + points
+    end
+end
+
+-- Every shot against every enemy of a pool (half sizes hw, hh).  A shot
+-- hits at most one enemy, and is used up.
+function shots_versus(pool, hw, hh, points)
+    for i = 1, SHOT_COUNT do
+        local s = shots[i]
+        if s.on then
+            for j = 1, #pool do
+                local e = pool[j]
+                if e.on and touches(s.x, s.y, 6, 2, e.x, e.y, hw, hh) then
+                    hit_enemy(e, 1, points)
+                    s.on = false
+                    break
+                end
+            end
+        end
+    end
+end
+
+-- The ship against the enemies of a pool: the first one it touches takes
+-- 5 damage (so it dies) and the ship is hit.
+function ship_versus(pool, hw, hh, points)
+    for j = 1, #pool do
+        local e = pool[j]
+        if e.on and touches(ship_x, ship_y, 18, 9, e.x, e.y, hw, hh) then
+            hit_enemy(e, 5, points)
+            ship_hit()
+            return
+        end
+    end
+end
+
+function ship_versus_eshots()
+    for j = 1, ESHOT_COUNT do
+        local s = eshots[j]
+        if s.on and touches(ship_x, ship_y, 18, 9, s.x, s.y, 4, 4) then
+            s.on = false
+            ship_hit()
+            return
+        end
+    end
+end
+
+function collide()
+    if ship_alive and ship_in_terrain() then ship_hit() end
+    shots_versus(drones, 13, 12, 100)
+    shots_versus(tanks, 19, 15, 250)
+    if ship_alive then
+        ship_versus(drones, 13, 12, 100)
+        ship_versus(tanks, 19, 15, 250)
+        ship_versus_eshots()
+    end
+end
+
+------------------------------------------------------------------------
+-- One frame of a level (the update half)
+------------------------------------------------------------------------
+-- Moves everything one frame.  The level's waves come in as a parameter.
+function update_level(waves)
+    if phase ~= PHASE_PLAYING and timer > 0 then timer = timer - 1 end
+    if camera < END_X then
+        camera = camera + scroll
+    else
+        camera = END_X
+        if phase == PHASE_PLAYING then         -- the end of the map: cleared
+            phase = PHASE_CLEARED
+            timer = 180
+            sfx.play(CLEAR_FX, nil, 0.7)
+        end
+    end
+    spawn_waves(waves)
+    if ship_alive then update_ship() end
+    update_tanks()
+    update_drones()
+    update_shots()
+    update_eshots()
+    update_blasts()
+    collide()
+end
+
+-- Is the level over (cleared, or the last life lost, and the timer is out)?
+function level_over()
+    return phase ~= PHASE_PLAYING and timer <= 0
+end
+
+-- Begin a level: the camera, the ship and empty pools.
+function start_level(n)
+    level_no = n
+    camera = 0
+    scroll = LEVEL_SCROLL[n]
+    next_wave = 1
+    phase = PHASE_PLAYING
+    timer = 0
+    clear_pool(shots)
+    clear_pool(drones)
+    clear_pool(tanks)
+    clear_pool(eshots)
+    clear_pool(blasts)
+    ship_anim = 0
+    spawn_ship()
 end
 
 ------------------------------------------------------------------------
 -- Drawing
 ------------------------------------------------------------------------
--- One parallax layer: the region is as wide as the screen, so it is drawn
--- twice, side by side, shifted left by (camera * factor) modulo its width.
-function draw_layer(region, y, cam, factor)
-    local o = math.floor(cam * factor) % SCREEN_W
-    spr(region, -o, y)
-    spr(region, SCREEN_W - o, y)
+-- One parallax layer: 640 pixels wide, so it is drawn at -offset and,
+-- when that leaves a gap on the right, a second time after the first.
+function draw_layer(region, top, cam, factor)
+    local offset = math.floor(cam * factor) % SCREEN_W
+    spr(region, -offset, top)
+    if offset > 0 then spr(region, SCREEN_W - offset, top) end
 end
 
-function draw_background(cam)
+function draw_backdrop(cam)
     ioports.gpu.texture = BACKDROP
-    draw_layer(REG_FAR, 0, cam, 0.25)          -- far: slow
-    draw_layer(REG_MID, 240, cam, 0.5)         -- near: faster
-    ioports.gpu.texture = SPRITES
+    draw_layer(REG_STARS, 0, cam, 0.1)
+    draw_layer(REG_MOUNTAINS, 220, cam, 0.35)
 end
 
-function draw_terrain()
-    -- whole tiles, plus one extra column: the pixel remainder of the
-    -- camera shifts the whole block to the left
-    local col = math.floor(camera_x / TILE)
-    local off = camera_x % TILE
-    tilemap.render(TERRAIN, col, 0, VIEW_COLS + 1, MAP_ROWS,
-                   -off, 0, TILE, TILE, 0)
+-- Only the columns on screen: 17 of them when the camera is part-way
+-- through a tile, fewer at the end of the map (see the chapter).
+function draw_ground()
+    ioports.gpu.texture = SHEET
+    local cam = math.floor(camera)
+    local first = cam // TILE
+    local count = math.min(17, MAP_COLS - first)
+    if level_no == 1 then
+        tilemap.render(TERRAIN1, first, 0, count, MAP_ROWS,
+                       -(cam % TILE), 0, TILE, TILE, 0)
+    else
+        tilemap.render(TERRAIN2, first, 0, count, MAP_ROWS,
+                       -(cam % TILE), 0, TILE, TILE, 0)
+    end
 end
 
-function draw_entities()
-    for i = 1, MAX_ENEMIES do
-        if e_on[i] then
-            local k = e_kind[i]
-            local frame = math.floor((tick + i * 3) / 8) % 2
-            if e_flash[i] > 0 then
-                spr(E_REG[k] + frame, e_x[i] - camera_x, e_y[i],
-                    nil, nil, nil, 0xFF8080FF)     -- tinted red
+function draw_tanks()
+    for i = 1, TANK_COUNT do
+        local t = tanks[i]
+        if t.on and sees(t.x, 23) then
+            local region = REG_TANK + t.anim // 10
+            if t.flash > 0 then
+                spr(region, t.x - camera, t.y, nil, nil, nil, 0xFF6060FF)
             else
-                spr(E_REG[k] + frame, e_x[i] - camera_x, e_y[i])
+                spr(region, t.x - camera, t.y)
             end
         end
     end
-    for i = 1, MAX_BULLETS do
-        if b_on[i] then spr(REG_BULLET, b_x[i] - camera_x, b_y[i]) end
-    end
-    -- blink while invulnerable
-    if invuln == 0 or math.floor(invuln / 4) % 2 == 0 then
-        spr(REG_SHIP + math.floor(tick / 4) % 3, ship_x, ship_y)
-    end
 end
 
-function draw_hud()
-    ioports.gpu.multiply = 0xFFFFFFFF          -- undo the tint, for the text
-    print(8, 4, "SCORE " .. score)             -- a new string every frame!
-    for i = 1, lives do
-        spr(REG_SHIP, SCREEN_W - 8 - i * 24, 8, 0.5, 0.5)
-    end
-    -- progress bar along the top
-    rectfill(0, 0, SCREEN_W * camera_x / LEVEL_LEN, 2, 0xFF60C0FF)
-    if btn(9, 0) then
-        print(8, 28, "HEAP " .. arena.used() .. " WORDS")
-    end
-end
-
-------------------------------------------------------------------------
--- One frame of a level
-------------------------------------------------------------------------
-function step_level(level, banner)
-    tick = tick + 1
-
-    if phase == PHASE_PLAY then
-        camera_x = camera_x + scroll
-        spawn_from_level(level)
-        update_ship()
-        update_bullets()
-        update_enemies()
-        collide_bullets_with_enemies()
-        if lives <= 0 then
-            phase = PHASE_DEAD
-            phase_t = 0
-            music.stop(0)
-        elseif camera_x >= LEVEL_LEN then
-            phase = PHASE_CLEAR
-            phase_t = 0
-            sfx.play(SND_CLEAR)
+function draw_drones()
+    for i = 1, DRONE_COUNT do
+        local d = drones[i]
+        if d.on and sees(d.x, 17) then
+            local region = REG_DRONE + d.anim // 12
+            if d.flash > 0 then
+                spr(region, d.x - camera, d.y, nil, nil, nil, 0xFF6060FF)
+            else
+                spr(region, d.x - camera, d.y)
+            end
         end
-    else
-        phase_t = phase_t + 1
     end
+end
 
-    ioports.gpu.clear(0xFF000000)
-    draw_background(camera_x)
-    draw_terrain()
-    draw_entities()
-    draw_hud()
-
-    if tick < 90 then print_centered(150, banner) end
-    if phase == PHASE_CLEAR then print_centered(150, "LEVEL CLEAR") end
-    if phase == PHASE_DEAD then print_centered(150, "GAME OVER") end
-
-    if phase ~= PHASE_PLAY and phase_t >= 120 then
-        if phase == PHASE_CLEAR then return CLEARED end
-        return FAILED
+function draw_shots()
+    for i = 1, SHOT_COUNT do
+        local s = shots[i]
+        if s.on and sees(s.x, 10) then spr(REG_SHOT, s.x - camera, s.y) end
     end
-    return RUNNING
+    for i = 1, ESHOT_COUNT do
+        local s = eshots[i]
+        if s.on and sees(s.x, 8) then
+            spr(REG_ENEMY_SHOT, s.x - camera, s.y)
+        end
+    end
+end
+
+function draw_blasts()
+    for i = 1, BLAST_COUNT do
+        local b = blasts[i]
+        if b.on and sees(b.x, 12) then
+            spr(REG_BOOM + b.t // 4, b.x - camera, b.y)
+        end
+    end
+end
+
+function draw_ship()
+    if not ship_alive then return end
+    -- while protected it blinks: shown for 4 frames, hidden for 4
+    if ship_prot == 0 or (ship_prot // 4) % 2 == 0 then
+        spr(REG_SHIP + ship_anim // 4, ship_x - camera, ship_y)
+    end
+end
+
+-- Text in the BIOS font.  print() draws white (or whatever tint is set),
+-- at scale 1; the title screens use big yellow letters, drawn glyph by
+-- glyph: in the BIOS texture (-1) the region number IS the character.
+function print_centered(s, y)
+    ioports.gpu.multiply = 0xFFFFFFFF
+    print((SCREEN_W - #s * 10) // 2, y, s)
+end
+
+function draw_big(s, y, scale)
+    local x = (SCREEN_W - #s * 10 * scale) // 2
+    ioports.gpu.texture = -1
+    for i = 1, #s do
+        spr(string.byte(s, i), x + (i - 1) * 10 * scale, y,
+            scale, scale, nil, 0xFF00FFFF)     -- yellow, 0xAABBGGRR
+    end
+    ioports.gpu.multiply = 0xFFFFFFFF
+end
+
+function draw_hud(name)
+    ioports.gpu.multiply = 0xFFFFFFFF
+    print(10, 6, "SCORE")
+    print(70, 6, string.format("%06d", score)) -- a new string every frame!
+    ioports.gpu.texture = SHEET
+    for i = 0, lives - 1 do
+        spr(REG_LIFE, 300 + 26 * i, 16)
+    end
+    ioports.gpu.multiply = 0xFFFFFFFF
+    print(SCREEN_W - 10 - #name * 10, 6, name)
+end
+
+-- The layers back to front, then the things, then the HUD.
+function draw_level(name)
+    draw_backdrop(camera)
+    draw_ground()
+    draw_tanks()
+    draw_drones()
+    draw_shots()
+    draw_blasts()
+    draw_ship()
+    draw_hud(name)
 end
 
 ------------------------------------------------------------------------
--- Level and game flow
+-- The screens.  Each one runs its own frame loop and returns the next one
 ------------------------------------------------------------------------
-function reset_level(n)
-    tick = 0
-    camera_x = 0
-    scroll = n + 1
-    phase = PHASE_PLAY
-    phase_t = 0
-    spawn_i = 1
-    ship_x = 60
-    ship_y = 168
-    invuln = 0
-    fire_cd = 0
-    for i = 1, MAX_BULLETS do b_on[i] = false end
-    for i = 1, MAX_ENEMIES do e_on[i] = false end
-end
-
--- Runs one level to its end.  Everything this function allocates (the
--- level table, the banner text) is freed by the caller's arena.release.
-function run_level(n)
-    reset_level(n)
-    local level  = build_level(n)
-    spawn_n = #level
-    local banner = "LEVEL " .. n
-    local result = RUNNING
-    while result == RUNNING do
-        local fm = arena.mark()                -- a second, per-frame arena
-        result = step_level(level, banner)
-        arena.release(fm)                      -- frees the HUD strings
-        system.wait()
-    end
-    return result
-end
-
-function title_screen()
+function run_title()
     local cam = 0
-    while not btnp(4, 0) do
-        cam = cam + 1
+    local go = false
+    while not go do
+        read_pad()
+        cam = cam + 1                          -- the backdrop drifts
+        go = pad_start or pad_a_press
         ioports.gpu.clear(0xFF000000)
-        draw_background(cam)
-        print_centered(110, "S C R O L L E R")
-        print_centered(190, "PRESS START")
-        system.wait()
+        draw_backdrop(cam)
+        draw_big("STARFALL", 110, 4)
+        print_centered("D-PAD: FLY    A: FIRE    START: PAUSE", 200)
+        if (frame // 30) % 2 == 0 then print_centered("PRESS START", 260) end
+        end_frame()
     end
-    math.randomseed(system.frames())
+    return STATE_PLAY
 end
 
-function play_game()
-    score = 0
-    lives = START_LIVES
-    music.play(MUSIC, 0, true)                 -- channel 0, looping
-    for n = 1, NUM_LEVELS do
-        local m = arena.mark()                 -- level starts: open an arena
-        local result = run_level(n)
-        arena.release(m)                       -- level ends: free it all
-        if result == FAILED then
-            music.stop(0)
-            return
+-- One level, from its first frame to its end.  Returns how it ended
+-- (PHASE_CLEARED or PHASE_LOST).  What this function allocates (the
+-- waves, the name) is freed by the caller's arena.release.
+function play_level(n)
+    start_level(n)
+    local waves = build_waves(n)
+    local name = "SECTOR " .. n
+    local paused = false
+    music.play(THEME, 0, true, 0.7)            -- from the start, looping
+    local over = false
+    while not over do
+        local fm = arena.mark()                -- the frame's own arena
+        read_pad()
+        if pad_start then
+            paused = not paused
+            if paused then music.pause(0) else music.resume(0) end
         end
+        if not paused then
+            update_level(waves)
+            over = level_over()
+        end
+        ioports.gpu.clear(0xFF000000)
+        draw_level(name)
+        arena.release(fm)                      -- frees the score string
+        end_frame()
     end
     music.stop(0)
+    return phase
 end
 
--- Runs once, before main(): define the regions and allocate the pools.
--- Everything made here lives for the whole run, outside any arena.
-function init()
-    ioports.gpu.texture = SPRITES
-    define_regions(SPRITE_REGIONS)
-    ioports.gpu.texture = BACKDROP
-    define_regions(BACKDROP_REGIONS)
-    ioports.gpu.texture = SPRITES
+-- The game: level 1, then level 2, with score and lives carried over.
+function run_game()
+    score = 0
+    lives = 3
+    local result = PHASE_PLAYING
+    for n = 1, 2 do
+        local m = arena.mark()                 -- the level starts: open an arena
+        result = play_level(n)
+        arena.release(m)                       -- the level ends: free it all
+        if result == PHASE_LOST then break end
+    end
+    won = (result == PHASE_CLEARED)
+    return STATE_END
+end
 
-    for i = 1, MAX_BULLETS do
-        b_on[i] = false
-        b_x[i]  = 0
-        b_y[i]  = 0
+function run_end()
+    local m = arena.mark()
+    local digits = string.format("%06d", score)
+    local headline = "GAME OVER"
+    if won then headline = "YOU WIN" end
+    local go = false
+    while not go do
+        read_pad()
+        go = pad_start
+        ioports.gpu.clear(0xFF000000)
+        draw_big(headline, 110, 3)
+        print_centered("SCORE", 190)
+        print(290, 215, digits)
+        print_centered("PRESS START", 280)
+        end_frame()
     end
-    for i = 1, MAX_ENEMIES do
-        e_on[i]    = false
-        e_x[i]     = 0
-        e_y[i]     = 0
-        e_y0[i]    = 0
-        e_kind[i]  = 1
-        e_hp[i]    = 0
-        e_age[i]   = 0
-        e_flash[i] = 0
-    end
+    arena.release(m)
+    return STATE_TITLE
 end
 
 function main()
+    local state = STATE_TITLE
     while true do
-        title_screen()
-        play_game()
-        system.wait()              -- one idle frame between games
+        if state == STATE_TITLE then
+            state = run_title()
+        elseif state == STATE_PLAY then
+            state = run_game()
+        else
+            state = run_end()
+        end
     end
 end

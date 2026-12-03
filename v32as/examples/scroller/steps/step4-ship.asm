@@ -1,78 +1,77 @@
-; step4-ship.asm: a side-scrolling shooter for Vircon32, written with v32as
-;   Step 4: the ship (d-pad), terrain collisions, a hit box and lives.
+; scroller.asm: Starfall, a side-scrolling shooter for Vircon32, written with v32as
+;   Step 4 of the tutorial: the program as it stands after that step.
+;   The finished game and the rules it follows are in starfall.md.
 ;
 ; Tutorial: chapter 13 of the v32as series (13-tutorial-scroller.md).
 %include "../../lib/hw.inc"
 %include <v32as.inc>
-%title   "Scroller"
+%title   "Starfall"
 %version 1.0
-%texture TEX_SPRITES  "../assets/sprites.png"
+%texture TEX_SHEET    "../assets/sheet.png"
 %texture TEX_BACKDROP "../assets/backdrop.png"
 
 ; ---------------------------------------------------------------------------
-; The program starts here, so jump over the data. The tile map is a binary file
-; (see make_assets.py): little-endian words, row-major, one per tile, no header.
-; Its size is not in the file, so we say it here, beside the label.
+; The program starts here, so jump over the data. A tile map is a binary file (see
+; make_assets.py): little-endian words, row-major, one per tile, no header. 0 is empty
+; and 1, 2, 3 are the region numbers of the grass, dirt and rock tiles.
 ; ---------------------------------------------------------------------------
     jmp   _main
 
-%define TERRAIN_W       100         ; tiles per row
-%define TERRAIN_H       9           ; rows
-_terrain:
-    datafile "../assets/level.bin"
+_terrain1:
+    datafile "../assets/terrain1.bin"
 
+; defs.inc: constants, the RAM map, the record layouts and a few macros of Starfall
 ; ---------------------------------------------------------------------------
-; Regions: a region number belongs to a texture. The terrain tile numbers in
-; level.bin ARE the region numbers 1..3 of the sprite texture.
+; The numbers are the ones of starfall.md (the page every series of v32ref builds
+; its scroller to); the comments say where a number comes from.
 ; ---------------------------------------------------------------------------
-%define REG_GRASS       1           ; 1..3: the terrain tiles (grass, dirt, rock)
-%define REG_SHIP        4           ; 4..6: three animation frames
-%define REG_DRONE       7           ; 7..8
-%define REG_TANK        9           ; 9..10
-%define REG_BULLET      11
-%define REG_FAR         1           ; backdrop texture: the stars
-%define REG_MID         2           ; backdrop texture: the mountains
-%assign LAYER_MAX_X     SCREEN_W - 1    ; a layer region spans the texture's columns 0 .. 639
+%include "../assets/layout.inc"        ; REG_* : the region numbers, generated with the pictures
 
-; ---------------------------------------------------------------------------
-; The world. The tile map is 100 x 9 tiles of 40 x 40 pixels; the camera can
-; go as far right as the last position where 17 columns still fit.
-; ---------------------------------------------------------------------------
 %define TILE            40
-%define VIEW_COLS       16          ; 640 / 40 columns fill the screen
-%assign TERRAIN_PIXELS_H TERRAIN_H * TILE
-%assign LEVEL_LEN       (TERRAIN_W - VIEW_COLS - 1) * TILE     ; 3320
-%define SHIP_SPEED      4
-%define SHIP_W          36          ; hit box: a little smaller than the art
-%define SHIP_H          16
-%assign SHIP_MAX_X      SCREEN_W - 40
-%assign SHIP_MAX_Y      SCREEN_H - 24
-%define START_LIVES     3
-%define INVULN_TIME     120         ; frames
+%define MAP_COLS        100
+%define MAP_ROWS        9
+%define END_X           3360.0      ; the camera stops here: 100 columns * 40 - 640 (a float)
+
+; Timings, in frames
+%define PROTECT_TIME    120
+%define CLEAR_TIME      180
+%define LOST_TIME       150
+
+; States of the game, and phases of a level
+%define PHASE_PLAYING   0
+%define PHASE_CLEARED   1
+%define PHASE_LOST      2
 
 ; ---------------------------------------------------------------------------
-; RAM map (word addresses; RAM is cleared to 0 at power-on). The first block
-; lives as long as the game; the LEVEL block (from LEVEL_RAM to LEVEL_RAM_END)
-; is everything that must start fresh with each level: _reset_level clears it
-; in one go.
+; RAM map (word addresses; RAM is cleared to 0 at power-on). First what lives as
+; long as the program, then the LEVEL block, which is everything a level owns:
+; _start_level clears it in one go. Pools are laid out by hand, after the scalars.
 ; ---------------------------------------------------------------------------
-%define VAR_LIVES       0x03
+%define VAR_LIVES       0x04
 %define LEVEL_RAM       0x10        ; ---- the level block starts here
-%define VAR_CAMERA      0x10        ; world x of the screen's left edge
-%define VAR_SCROLL      0x11        ; camera speed, pixels per frame
-%define VAR_TICK        0x14        ; frames since the level started
-%define VAR_SHIP_X      0x15        ; the ship lives in SCREEN coordinates
-%define VAR_SHIP_Y      0x16
-%define VAR_INVULN      0x17        ; frames of invulnerability left
-%assign LEVEL_RAM_END   0x18
+%define VAR_CAMERA      0x10        ; float: world x of the screen's left edge
+%define VAR_SCROLL      0x11        ; float: camera speed
+%define VAR_PHASE       0x12
+%define VAR_TIMER       0x13        ; frames until the end of a cleared or lost level
+%define VAR_MAP         0x15        ; address of the current tile map
+%define VAR_SHIP_X      0x18        ; float, world coordinates
+%define VAR_SHIP_Y      0x19        ; float
+%define VAR_SHIP_ALIVE  0x1A
+%define VAR_SHIP_CD     0x1B        ; frames until the gun is ready
+%define VAR_SHIP_PROT   0x1C        ; frames of protection left
+%define VAR_SHIP_ANIM   0x1D        ; flame frame counter
+%assign LEVEL_RAM_END   VAR_SHIP_ANIM + 1
 %assign LEVEL_RAM_LEN   LEVEL_RAM_END - LEVEL_RAM
 
-%define PIXEL_BUDGET    2073600     ; 9 screens: GPU_RemainingPixels at the start of a frame
+; SFX sound, volume: play a sound effect (a float volume, 1.0 = as recorded). Preserves all registers.
+; (Until step 8 there is no sound: the macro of the same name assembles to nothing.)
+%macro SFX 2
+%endmacro
 
-; ---------------------------------------------------------------------------
+; game.asm: the main loop and the level flow
 _main:
     call  _init
-    call  _new_game                 ; (the final game starts at the title screen instead)
+    call  _play_enter               ; start the level: clear its RAM block, set its variables
 _frame:
     call  _play_update
     call  _play_draw
@@ -80,76 +79,83 @@ _frame:
     jmp   _frame
 
 ; ---------------------------------------------------------------------------
-; _new_game: start a game
+; The play state. Entering it starts the level VAR_LEVEL with the score and the lives
+; in VAR_SCORE and VAR_LIVES: they live outside the level block, so they carry over.
 ; ---------------------------------------------------------------------------
-_new_game:
-    push  R0
-    mov   R0, START_LIVES
-    mov   [VAR_LIVES], R0
-    pop   R0
-    call  _reset_level
-    ret
-
-; ---------------------------------------------------------------------------
-; _reset_level: start the level from the beginning. All of the level's state
-; is the RAM block LEVEL_RAM .. LEVEL_RAM_END, so clearing it is one SETS (a
-; hardware memset: CR words of the value SR starting at DR); then the few values
-; that are not 0 are put back. There is no heap to free and nothing to forget.
-; ---------------------------------------------------------------------------
-_reset_level:
-    PUSHALL R0, CR, SR, DR
+; _play_enter: start the level. All of the level's state is the RAM block
+; LEVEL_RAM .. LEVEL_RAM_END, so clearing it is one SETS (a hardware memset: CR words of
+; the value SR starting at DR); then the few values that are not 0 are put back.
+_play_enter:
+    PUSHALL R0, R1, CR, SR, DR
     mov   DR, LEVEL_RAM
     mov   SR, 0
     mov   CR, LEVEL_RAM_LEN
     sets
-    mov   R0, 2
+    mov   R0, _terrain1
+    mov   [VAR_MAP], R0
+    mov   R0, 1.5
     mov   [VAR_SCROLL], R0
-    mov   R0, 60
-    mov   [VAR_SHIP_X], R0
-    mov   R0, 168
-    mov   [VAR_SHIP_Y], R0
-    POPALL R0, CR, SR, DR
+    call  _ship_spawn_start
+    POPALL R0, R1, CR, SR, DR
     ret
 
-; ---------------------------------------------------------------------------
-; _play_update: one frame of game logic
-; ---------------------------------------------------------------------------
+; _play_update: one frame of the level (until step 9 there is nothing else)
 _play_update:
+    call  _world_update
+    ret
+
+; _world_update: the part of a frame that only runs when the game is not paused
+_world_update:
     PUSHALL R0, R1
-    mov   R0, [VAR_TICK]
-    iadd  R0, 1
-    mov   [VAR_TICK], R0
-    mov   R0, [VAR_CAMERA]          ; advance the camera, but not past the end
+    mov   R0, [VAR_PHASE]
+    ine   R0, PHASE_PLAYING
+    jf    R0, .camera                 ; playing: no timer
+    mov   R0, [VAR_TIMER]             ; cleared or lost: the timer counts down to 0
+    jf    R0, .camera
+    isub  R0, 1
+    mov   [VAR_TIMER], R0
+.camera:
+    mov   R0, [VAR_CAMERA]
     mov   R1, R0
-    ige   R1, LEVEL_LEN
-    jt    R1, .no_scroll
+    flt   R1, END_X
+    jf    R1, .at_end
     mov   R1, [VAR_SCROLL]
-    iadd  R0, R1
+    fadd  R0, R1
     mov   [VAR_CAMERA], R0
-.no_scroll:
-    call  _update_ship
-    call  _collide_ship
+    jmp   .things
+.at_end:
+    mov   R0, END_X
+    mov   [VAR_CAMERA], R0            ; the camera stops at the end of the map ...
+    mov   R0, [VAR_PHASE]
+    jt    R0, .things
+    mov   R0, PHASE_CLEARED           ; ... the first time, that clears the level
+    mov   [VAR_PHASE], R0
+    mov   R0, CLEAR_TIME
+    mov   [VAR_TIMER], R0
+    SFX   SND_CLEAR, 0.7
+.things:
+    call  _ship_update
+    call  _collide
     POPALL R0, R1
     ret
 
-; ---------------------------------------------------------------------------
-; _play_draw: one frame of drawing, back to front
-; ---------------------------------------------------------------------------
+; _play_draw: back to front. The stars are opaque and cover the screen, so no clear is needed.
 _play_draw:
     call  _draw_background
-    call  _draw_terrain
-    call  _draw_ship
-    call  _draw_debug
+    call  _draw_ground
+    call  _ship_draw
     ret
 
+; video.asm: regions, the parallax backdrop, the ground and the tile map lookups
 ; ---------------------------------------------------------------------------
-; _define_regions: define regions of the SELECTED texture from a table. R0 = the
-; table: groups of five words (id, x, y, width, height), ended by an id of 0.
-; The table says width and height, like an artist; the GPU wants the inclusive
-; corner (x + width - 1). The hotspot is the top-left corner. Preserves all.
+; _define_regions: define the regions of the SELECTED texture from a table. R0 = the
+; table: groups of seven words (id, x, y, width, height, hotspot x, hotspot y), ended by
+; an id of 0. The table says width and height, like an artist; the GPU wants the
+; inclusive corner (x + width - 1) and a hotspot in TEXTURE coordinates (the corner
+; plus the table's offset). Preserves all registers.
 ; ---------------------------------------------------------------------------
 _define_regions:
-    PUSHALL R0, R1, R2, R3
+    PUSHALL R0, R1, R2, R3, R4
 .next:
     mov   R1, [R0]                  ; id: 0 ends the table
     jf    R1, .done
@@ -158,8 +164,6 @@ _define_regions:
     mov   R3, [R0+2]                ; y
     out   GPU_RegionMinX, R2
     out   GPU_RegionMinY, R3
-    out   GPU_RegionHotspotX, R2    ; hotspot = top-left corner (texture coordinates)
-    out   GPU_RegionHotspotY, R3
     mov   R1, [R0+3]
     iadd  R1, R2
     isub  R1, 1                     ; max x = x + width - 1
@@ -168,126 +172,92 @@ _define_regions:
     iadd  R1, R3
     isub  R1, 1                     ; max y = y + height - 1
     out   GPU_RegionMaxY, R1
-    iadd  R0, 5
+    mov   R4, [R0+5]
+    iadd  R2, R4
+    out   GPU_RegionHotspotX, R2    ; hotspot = corner + offset
+    mov   R4, [R0+6]
+    iadd  R3, R4
+    out   GPU_RegionHotspotY, R3
+    iadd  R0, 7
     jmp   .next
 .done:
-    POPALL R0, R1, R2, R3
+    POPALL R0, R1, R2, R3, R4
     ret
 
-; _init: define every region of both textures. Preserves all registers.
+; _init: define every region of both textures; gamepad 0 is the only one we read.
 _init:
     push  R0
-    SELECT_TEXTURE TEX_SPRITES
-    mov   R0, _sprite_regions
+    SELECT_TEXTURE TEX_SHEET
+    mov   R0, _sheet_regions
     call  _define_regions
     SELECT_TEXTURE TEX_BACKDROP
     mov   R0, _backdrop_regions
     call  _define_regions
-    SELECT_TEXTURE TEX_SPRITES
+    SELECT_PAD 0
     pop   R0
     ret
 
-%ifdef SLICED_LAYERS
 ; ---------------------------------------------------------------------------
-; _draw_layer (the -DSLICED_LAYERS version): the same, but paying only for the visible
-; pixels. The layer is drawn as two pieces, and the region is redefined for each: columns
-; o .. 639 at x = 0, then columns 0 .. o-1 at x = 640 - o. R0 = region, R1 = y,
-; R2 = divisor. Preserves all registers.
-; ---------------------------------------------------------------------------
-_draw_layer:
-    PUSHALL R0, R3, R4
-    out   GPU_SelectedRegion, R0
-    mov   R3, [VAR_CAMERA]
-    idiv  R3, R2
-    imod  R3, SCREEN_W              ; R3 = o, how far this layer has slid
-    out   GPU_RegionMinX, R3        ; piece 1: columns o .. 639, at x = 0
-    out   GPU_RegionHotspotX, R3    ; (the hotspot follows the left edge)
-    DRAW  0, R1
-    jf    R3, .restore              ; o = 0: piece 1 was the whole layer
-    mov   R4, R3
-    isub  R4, 1
-    out   GPU_RegionMaxX, R4        ; piece 2: columns 0 .. o-1, at x = 640 - o
-    mov   R0, 0
-    out   GPU_RegionMinX, R0
-    out   GPU_RegionHotspotX, R0
-    mov   R4, SCREEN_W
-    isub  R4, R3
-    DRAW  R4, R1
-.restore:
-    mov   R0, 0                     ; put the whole region back for the next frame
-    out   GPU_RegionMinX, R0
-    out   GPU_RegionHotspotX, R0
-    mov   R0, LAYER_MAX_X
-    out   GPU_RegionMaxX, R0
-    POPALL R0, R3, R4
-    ret
-%else
-; ---------------------------------------------------------------------------
-; _draw_layer: one parallax layer. R0 = region, R1 = y, R2 = divisor: the layer moves
-; 1/divisor as fast as the camera. The region is as wide as the screen, so it is drawn
-; twice, side by side, shifted left by (camera / divisor) mod 640. Preserves all registers.
+; _draw_layer: one parallax layer. R0 = region, R1 = y (integer), R2 = factor (float):
+; the layer moves that fraction of the camera's speed. It is 640 wide and repeats: drawn
+; at -offset and, when offset > 0, again at 640 - offset, where
+; offset = (int)(camera * factor) mod 640. Preserves all registers.
 ; ---------------------------------------------------------------------------
 _draw_layer:
     PUSHALL R3, R4
     out   GPU_SelectedRegion, R0
     mov   R3, [VAR_CAMERA]
-    idiv  R3, R2
+    fmul  R3, R2
+    cfi   R3                        ; the truncation of (int)(camera * factor)
     imod  R3, SCREEN_W              ; R3 = how far this layer has slid
     mov   R4, R3
-    NEG   R4                        ; the first copy at x = -offset ...
-    DRAW  R4, R1
-    iadd  R4, SCREEN_W              ; ... the second one screen to its right
-    DRAW  R4, R1
+    NEG   R4
+    DRAW  R4, R1                    ; the picture, shifted left
+    jf    R3, .done
+    iadd  R4, SCREEN_W
+    DRAW  R4, R1                    ; its repeat fills the gap on the right
+.done:
     POPALL R3, R4
     ret
-%endif
 
-; _draw_background: far layer (stars) at 1/4 speed, near layer (mountains) at 1/2.
-; Leaves the sprite texture selected. Preserves all registers.
+; _draw_background: the stars (top y = 0, 0.1 of the camera), then the mountains
+; (top y = 220, 0.35). Leaves the sheet texture selected. Preserves all registers.
 _draw_background:
     PUSHALL R0, R1, R2
     SELECT_TEXTURE TEX_BACKDROP
-    mov   R0, REG_FAR
+    mov   R0, REG_STARS
     mov   R1, 0
-    mov   R2, 4
+    mov   R2, 0.1
     call  _draw_layer
-    mov   R0, REG_MID
-    mov   R1, 240                   ; 120 pixels tall: it sits on the bottom edge
-    mov   R2, 2
+    mov   R0, REG_MOUNTAINS
+    mov   R1, 220
+    mov   R2, 0.35
     call  _draw_layer
-    SELECT_TEXTURE TEX_SPRITES
+    SELECT_TEXTURE TEX_SHEET
     POPALL R0, R1, R2
     ret
 
 ; ---------------------------------------------------------------------------
-; _draw_terrain: draw the part of the tile map the camera sees. 17 columns: 16
-; fill the screen, and when the camera is part-way through a tile one more fills
-; the gap on the right. A column is walked top to bottom by adding the map's
-; width to a pointer. Culling in action: tiles outside the screen are never
-; drawn, and an empty tile (0) costs no GPU command at all.
-; Assemble with -DDRAW_ALL_TILES to draw the whole map every frame instead.
-; Preserves all registers.
+; _draw_ground: the tiles of the columns on screen: first = camera / 40, and 17 columns
+; (16 fill the screen, the last fills the gap when the camera is part-way through a tile),
+; never past the last column. A column is walked top to bottom by adding the map's width
+; to a pointer; an empty tile (0) costs no GPU command. Preserves all registers.
 ; ---------------------------------------------------------------------------
-_draw_terrain:
+_draw_ground:
     PUSHALL R0, R1, R2, R3, R4, R5, R6
-    mov   R0, [VAR_CAMERA]
+    mov   R6, [VAR_CAMERA]
+    cfi   R6                        ; R6 = camera in whole pixels
+    mov   R0, R6
+    idiv  R0, TILE                  ; R0 = first column
     mov   R1, R0
-    idiv  R0, TILE                  ; R0 = first visible column
-    imod  R1, TILE
-    NEG   R1                        ; R1 = screen x of that column (0 or a little less)
-    mov   R2, VIEW_COLS
-    iadd  R2, 1                     ; R2 = columns still to draw
-%ifdef DRAW_ALL_TILES
-    mov   R0, 0                     ; the experiment: every column of the map
-    mov   R1, [VAR_CAMERA]
-    NEG   R1
-    mov   R2, TERRAIN_W
-%endif
-    mov   R3, _terrain
+    imul  R1, TILE
+    isub  R1, R6                    ; R1 = screen x of that column (0 or a little less)
+    mov   R2, 17                    ; R2 = columns still to draw
+    mov   R3, [VAR_MAP]
     iadd  R3, R0                    ; R3 = address of row 0 of that column
 .column:
     mov   R4, R0
-    ige   R4, TERRAIN_W
+    ige   R4, MAP_COLS
     jt    R4, .done                 ; never read past the right edge of the map
     mov   R4, R3                    ; R4 walks down the column
     mov   R5, 0                     ; R5 = screen y
@@ -299,12 +269,12 @@ _draw_terrain:
     out   GPU_DrawingPointY, R5
     out   GPU_Command, GPUCommand_DrawRegion
 .empty:
-    iadd  R4, TERRAIN_W             ; the next row: one map width further on
+    iadd  R4, MAP_COLS              ; the next row: one map width further on
     iadd  R5, TILE
     mov   R6, R5
-    ilt   R6, TERRAIN_PIXELS_H
+    ilt   R6, 360
     jt    R6, .tile
-    iadd  R1, TILE                  ; the next column
+    iadd  R1, TILE
     iadd  R0, 1
     iadd  R3, 1
     isub  R2, 1
@@ -314,229 +284,266 @@ _draw_terrain:
     ret
 
 ; ---------------------------------------------------------------------------
-; _solid: the tile at a WORLD position. R0 = x, R1 = y (pixels) -> R0 = the tile
-; number, 0 when the cell is empty or outside the map. Preserves all but R0.
+; _tile_at: R0 = column, R1 = row (integers) -> R0 = the tile number, 0 for an empty
+; cell and for anything outside the map. Preserves all but R0.
 ; ---------------------------------------------------------------------------
-_solid:
-    PUSHALL R1, R2
+_tile_at:
+    push  R1
+    push  R2
     mov   R2, R0
-    ilt   R2, 0
-    jt    R2, .none                 ; (negative positions first: division
-    mov   R2, R1                    ;  truncates toward zero)
     ilt   R2, 0
     jt    R2, .none
-    idiv  R0, TILE                  ; pixel -> column
-    idiv  R1, TILE                  ; pixel -> row
     mov   R2, R0
-    ige   R2, TERRAIN_W
+    ige   R2, MAP_COLS
     jt    R2, .none
     mov   R2, R1
-    ige   R2, TERRAIN_H
+    ilt   R2, 0
     jt    R2, .none
-    imul  R1, TERRAIN_W             ; index = row * width + column
+    mov   R2, R1
+    ige   R2, MAP_ROWS
+    jt    R2, .none
+    imul  R1, MAP_COLS              ; index = row * width + column
     iadd  R1, R0
-    mov   R2, _terrain
+    mov   R2, [VAR_MAP]
     iadd  R1, R2
     mov   R0, [R1]                  ; the ROM is readable: this is the lookup
     jmp   .finish
 .none:
     mov   R0, 0
 .finish:
-    POPALL R1, R2
+    pop   R2
+    pop   R1
     ret
 
 ; ---------------------------------------------------------------------------
-; _box_solid: is any corner of a box over solid terrain? R0 = x, R1 = y (world,
-; top-left), R2 = width, R3 = height -> R0 = 1 or 0. Preserves all but R0.
-; (Four corners are enough while the box is not bigger than a tile.)
+; _solid_at: the tile at a WORLD position. R0 = x, R1 = y (floats) -> R0 = the tile
+; number, 0 when empty or outside the map. The cell is (int)x / 40 and (int)y / 40: the
+; conversion and the division both truncate toward zero, as in the C++ build.
+; Preserves all but R0.
 ; ---------------------------------------------------------------------------
-_box_solid:
-    PUSHALL R1, R4, R5, R6, R7
-    mov   R4, R0
-    mov   R5, R1
-    mov   R6, R2
-    mov   R7, R3
-    mov   R0, R4                    ; top-left
-    mov   R1, R5
-    call  _solid
+_solid_at:
+    push  R1
+    cfi   R0
+    idiv  R0, TILE
+    cfi   R1
+    idiv  R1, TILE
+    call  _tile_at
+    pop   R1
+    ret
+
+; _to_screen: R0 = world x (float) -> R0 = screen x as an integer. Preserves all but R0.
+_to_screen:
+    push  R1
+    mov   R1, [VAR_CAMERA]
+    fsub  R0, R1
+    cfi   R0
+    pop   R1
+    ret
+
+; ship.asm: the player's ship
+; ---------------------------------------------------------------------------
+; The ship lives in WORLD coordinates, as floats: VAR_SHIP_X and VAR_SHIP_Y are the
+; center of the sprite. It rides the camera: every frame it moves by the scroll speed
+; plus the d-pad, and is then kept inside the screen.
+; ---------------------------------------------------------------------------
+
+; _ship_spawn: R0 = x, R1 = y (floats): the ship appears there, alive, with its gun
+; ready and protected for 120 frames. Preserves all registers.
+_ship_spawn:
+    push  R2
+    mov   [VAR_SHIP_X], R0
+    mov   [VAR_SHIP_Y], R1
+    mov   R2, 1
+    mov   [VAR_SHIP_ALIVE], R2
+    mov   R2, 0
+    mov   [VAR_SHIP_CD], R2
+    mov   R2, PROTECT_TIME
+    mov   [VAR_SHIP_PROT], R2
+    pop   R2
+    ret
+
+; _ship_spawn_start: the starting place, 100 pixels in from the camera, at height 180.
+_ship_spawn_start:
+    PUSHALL R0, R1
+    mov   R0, [VAR_CAMERA]
+    fadd  R0, 100.0
+    mov   R1, 180.0
+    call  _ship_spawn
+    POPALL R0, R1
+    ret
+
+; ---------------------------------------------------------------------------
+; _ship_update: move, keep inside the screen, animate the flame, fire, count down the
+; protection. Preserves all registers.
+; ---------------------------------------------------------------------------
+_ship_update:
+    PUSHALL R0, R1, R2, R3, R4
+    mov   R0, [VAR_SHIP_ALIVE]
+    jf    R0, .done
+    HELD  R0, INP_GamepadRight      ; dx = right - left: -1, 0 or 1
+    HELD  R1, INP_GamepadLeft
+    isub  R0, R1
+    cif   R0
+    fmul  R0, 3.0                   ; the ship's own speed: 3 pixels a frame
+    mov   R1, [VAR_SCROLL]
+    fadd  R1, R0                    ; scroll + dx * 3
+    mov   R2, [VAR_SHIP_X]
+    fadd  R2, R1
+    HELD  R0, INP_GamepadDown       ; dy = down - up (y grows downwards)
+    HELD  R1, INP_GamepadUp
+    isub  R0, R1
+    cif   R0
+    fmul  R0, 3.0
+    mov   R3, [VAR_SHIP_Y]
+    fadd  R3, R0
+    mov   R4, [VAR_CAMERA]          ; keep it on the screen: x in [camera + 24, camera + 616]
+    fadd  R4, 24.0
+    fmax  R2, R4
+    mov   R4, [VAR_CAMERA]
+    fadd  R4, 640.0
+    fsub  R4, 24.0
+    fmin  R2, R4
+    fmax  R3, 20.0                  ; and y in [20, 340]
+    fmin  R3, 340.0
+    mov   [VAR_SHIP_X], R2
+    mov   [VAR_SHIP_Y], R3
+    mov   R0, [VAR_SHIP_ANIM]       ; the flame: 3 frames of 4 ticks, looping
+    iadd  R0, 1
+    mov   R1, R0
+    ige   R1, 12
+    jf    R1, .anim_ok
+    mov   R0, 0
+.anim_ok:
+    mov   [VAR_SHIP_ANIM], R0
+.protect:
+    mov   R0, [VAR_SHIP_PROT]
+    jf    R0, .done
+    isub  R0, 1
+    mov   [VAR_SHIP_PROT], R0
+.done:
+    POPALL R0, R1, R2, R3, R4
+    ret
+
+; ---------------------------------------------------------------------------
+; _ship_draw: three flame frames of 4 ticks. While protected the ship is drawn only when
+; (protection / 4) is even: it blinks. Preserves all registers.
+; ---------------------------------------------------------------------------
+_ship_draw:
+    PUSHALL R0, R1, R2
+    mov   R0, [VAR_SHIP_ALIVE]
+    jf    R0, .done
+    mov   R0, [VAR_SHIP_PROT]
+    idiv  R0, 4
+    and   R0, 1
+    jt    R0, .done                 ; an odd group of 4 frames: hidden (0 is always shown)
+    mov   R0, [VAR_SHIP_ANIM]
+    idiv  R0, 4
+    iadd  R0, REG_SHIP0
+    out   GPU_SelectedRegion, R0
+    mov   R0, [VAR_SHIP_X]
+    call  _to_screen
+    mov   R1, [VAR_SHIP_Y]
+    cfi   R1
+    DRAW  R0, R1
+.done:
+    POPALL R0, R1, R2
+    ret
+
+; collide.asm: hit boxes, damage, and what happens to the ship
+; ---------------------------------------------------------------------------
+; Two boxes (a center and a half-size each) overlap when |dx| < half_w_a + half_w_b and
+; |dy| < half_h_a + half_h_b. Half-sizes: ship 18 x 9, shot 6 x 2, enemy shot 4 x 4, and the
+; kind descriptors for drones (13 x 12) and tanks (19 x 15).
+; ---------------------------------------------------------------------------
+
+; _collide: the collisions of a frame, in the order of starfall.md
+_collide:
+    PUSHALL R0, R10
+    mov   R0, [VAR_SHIP_ALIVE]
+    jf    R0, .shots
+    call  _ship_in_terrain
+    jf    R0, .shots
+    call  _ship_hit
+.shots:
+.done:
+    POPALL R0, R10
+    ret
+
+; _ship_in_terrain: is any of five points of the ship over a solid tile? (x+18, y), (x-18, y-8),
+; (x-18, y+8), (x, y+11), (x, y-11) -> R0 = 1 or 0. Preserves all but R0.
+_ship_in_terrain:
+    PUSHALL R1, R2, R3
+    mov   R2, [VAR_SHIP_X]
+    mov   R3, [VAR_SHIP_Y]
+    mov   R0, R2
+    fadd  R0, 18.0
+    mov   R1, R3
+    call  _solid_at
     jt    R0, .hit
-    mov   R0, R4                    ; top-right
-    iadd  R0, R6
-    mov   R1, R5
-    call  _solid
+    mov   R0, R2
+    fsub  R0, 18.0
+    mov   R1, R3
+    fsub  R1, 8.0
+    call  _solid_at
     jt    R0, .hit
-    mov   R0, R4                    ; bottom-left
-    mov   R1, R5
-    iadd  R1, R7
-    call  _solid
+    mov   R0, R2
+    fsub  R0, 18.0
+    mov   R1, R3
+    fadd  R1, 8.0
+    call  _solid_at
     jt    R0, .hit
-    mov   R0, R4                    ; bottom-right
-    iadd  R0, R6
-    mov   R1, R5
-    iadd  R1, R7
-    call  _solid
+    mov   R0, R2
+    mov   R1, R3
+    fadd  R1, 11.0
+    call  _solid_at
+    jt    R0, .hit
+    mov   R0, R2
+    mov   R1, R3
+    fsub  R1, 11.0
+    call  _solid_at
     jt    R0, .hit
     mov   R0, 0
     jmp   .finish
 .hit:
     mov   R0, 1
 .finish:
-    POPALL R1, R4, R5, R6, R7
+    POPALL R1, R2, R3
     ret
 
 ; ---------------------------------------------------------------------------
-; _update_ship: read the d-pad, clamp to the screen, count down the invulnerability
-; and the gun, fire. Preserves all registers.
+; _ship_hit: nothing happens if the ship is protected or gone. Otherwise: an explosion at
+; the ship, the hurt sound, one life less. With none left the ship is gone and the level
+; is lost (the end screen follows after 150 frames); otherwise the ship starts again
+; 100 pixels in from the camera, protected. Preserves all registers.
 ; ---------------------------------------------------------------------------
-_update_ship:
-    PUSHALL R0, R1, R2
-    SELECT_PAD 0
-    mov   R1, [VAR_SHIP_X]
-    mov   R2, [VAR_SHIP_Y]
-    HELD  R0, INP_GamepadLeft       ; HELD gives 0 or 1: times the speed, it is a step
-    imul  R0, SHIP_SPEED
-    isub  R1, R0
-    HELD  R0, INP_GamepadRight
-    imul  R0, SHIP_SPEED
-    iadd  R1, R0
-    HELD  R0, INP_GamepadUp
-    imul  R0, SHIP_SPEED
-    isub  R2, R0
-    HELD  R0, INP_GamepadDown
-    imul  R0, SHIP_SPEED
-    iadd  R2, R0
-    CLAMP R1, 0, SHIP_MAX_X         ; the usual clamp: imax then imin
-    CLAMP R2, 0, SHIP_MAX_Y
-    mov   [VAR_SHIP_X], R1
-    mov   [VAR_SHIP_Y], R2
-
-    mov   R0, [VAR_INVULN]
-    jf    R0, .no_invuln
-    isub  R0, 1
-    mov   [VAR_INVULN], R0
-.no_invuln:
-    POPALL R0, R1, R2
-    ret
-
-; ---------------------------------------------------------------------------
-; _collide_ship: the ship against the terrain and (from step 6) the enemies. The hit
-; box is in WORLD coordinates: screen position + camera. It is smaller than the 40 x 24
-; sprite (36 x 16, inset 2 and 4): a shooter that kills you on a corner pixel feels unfair.
-; ---------------------------------------------------------------------------
-_collide_ship:
-    PUSHALL R0, R1, R2, R3
-    mov   R0, [VAR_CAMERA]
-    mov   R1, [VAR_SHIP_X]
-    iadd  R0, R1
-    iadd  R0, 2                     ; hit box x
-    mov   R1, [VAR_SHIP_Y]
-    iadd  R1, 4                     ; hit box y
-    mov   R2, SHIP_W
-    mov   R3, SHIP_H
-    call  _box_solid
-    jf    R0, .enemies
-    call  _hurt_ship
-.enemies:
-    POPALL R0, R1, R2, R3
-    ret
-
-; _hurt_ship: lose a life, unless blinking; start again from the ship's start position
-_hurt_ship:
-    push  R0
-    mov   R0, [VAR_INVULN]
-    jt    R0, .done                 ; invulnerable: nothing happens
+_ship_hit:
+    PUSHALL R0, R1
+    mov   R0, [VAR_SHIP_ALIVE]
+    jf    R0, .done
+    mov   R0, [VAR_SHIP_PROT]
+    jt    R0, .done
+    SFX   SND_HURT, 0.8
     mov   R0, [VAR_LIVES]
     isub  R0, 1
     mov   [VAR_LIVES], R0
-    mov   R0, INVULN_TIME
-    mov   [VAR_INVULN], R0
-    mov   R0, 60
-    mov   [VAR_SHIP_X], R0
-    mov   R0, 168
-    mov   [VAR_SHIP_Y], R0
+    igt   R0, 0
+    jt    R0, .respawn
+    mov   R0, 0
+    mov   [VAR_SHIP_ALIVE], R0
+    mov   R0, PHASE_LOST
+    mov   [VAR_PHASE], R0
+    mov   R0, LOST_TIME
+    mov   [VAR_TIMER], R0
+    jmp   .done
+.respawn:
+    call  _ship_spawn_start
 .done:
-    pop   R0
+    POPALL R0, R1
     ret
 
+; data.asm: the tables in ROM (regions, kinds, levels, strings)
 ; ---------------------------------------------------------------------------
-; _draw_ship: the animated ship; blinks while invulnerable. Preserves all registers.
-; Animation is "a different region every few frames": the three frames are regions
-; 4, 5, 6, so frame = REG_SHIP + (tick / 4) mod 3.
+; The region tables are generated with the pictures: groups of seven words
+; id, x, y, width, height, hotspot x, hotspot y, ended by an id of 0.
 ; ---------------------------------------------------------------------------
-_draw_ship:
-    PUSHALL R0, R1, R2
-    mov   R0, [VAR_INVULN]
-    idiv  R0, 4
-    and   R0, 1
-    mov   R1, [VAR_INVULN]
-    jf    R1, .show                 ; not invulnerable: always visible
-    jt    R0, .done                 ; blink: hidden on every other group of 4 frames
-.show:
-    mov   R0, [VAR_TICK]
-    idiv  R0, 4
-    imod  R0, 3
-    iadd  R0, REG_SHIP
-    out   GPU_SelectedRegion, R0
-    mov   R1, [VAR_SHIP_X]
-    mov   R2, [VAR_SHIP_Y]
-    DRAW  R1, R2
-.done:
-    POPALL R0, R1, R2
-    ret
-
-; ---------------------------------------------------------------------------
-; _draw_debug: while L is held, print how much of this frame's budget has been used so
-; far: CPU cycles (of 250000) and GPU pixels (of 2073600). Preserves all registers.
-; ---------------------------------------------------------------------------
-_draw_debug:
-    PUSHALL R0, R1, R2, R3, R4
-    SELECT_PAD 0
-    HELD  R0, INP_GamepadButtonL
-    jf    R0, .done
-    in    R3, TIM_CycleCounter      ; read both first: printing costs cycles and pixels too
-    in    R4, GPU_RemainingPixels
-    isub  R4, PIXEL_BUDGET
-    NEG   R4                        ; pixels spent = budget - remaining
-    mov   R0, 8
-    mov   R1, 336
-    mov   R2, _str_cycles
-    call  _print_string
-    mov   R2, R3
-    call  _print_int
-    mov   R0, 200
-    mov   R2, _str_pixels
-    call  _print_string
-    mov   R2, R4
-    call  _print_int
-.done:
-    POPALL R0, R1, R2, R3, R4
-    ret
-
-; ---------------------------------------------------------------------------
-; Region tables: groups of five words  id, x, y, width, height; an id of 0 ends a table.
-; Adding a sprite is adding one line. Keep them in step with make_assets.py.
-; ---------------------------------------------------------------------------
-_sprite_regions:
-    integer  1,   0,   0, 40, 40       ; grass-topped ground
-    integer  2,  40,   0, 40, 40       ; dirt
-    integer  3,  80,   0, 40, 40       ; rock (ceiling)
-    integer  4,   0,  40, 40, 24       ; ship, 3 frames
-    integer  5,  40,  40, 40, 24
-    integer  6,  80,  40, 40, 24
-    integer  7,   0,  64, 28, 28       ; drone, 2 frames
-    integer  8,  28,  64, 28, 28
-    integer  9,   0,  96, 40, 32       ; tank, 2 frames
-    integer 10,  40,  96, 40, 32
-    integer 11,  60,  64, 12,  4       ; bullet
-    integer  0                         ; end of table
-
-_backdrop_regions:
-    integer  1,   0,   0, 640, 360     ; far layer: stars
-    integer  2,   0, 360, 640, 120     ; near layer: mountains
-    integer  0
-
-_str_cycles:    string "CYC "
-_str_pixels:    string "PIX "
-
-; The shared routines come last: the CPU starts at the first word of the program.
-%include "../../lib/text.asm"
+%include "../assets/regions.inc"

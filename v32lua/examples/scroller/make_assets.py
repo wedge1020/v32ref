@@ -1,228 +1,315 @@
 #!/usr/bin/env python3
-"""Generate every asset of scroller.lua.  Pillow + standard library only.
+"""Generate every asset of the v32lua scroller ("Starfall").  Python 3 standard library only.
 
     python3 make_assets.py
 
+This is the picture-and-sound half of the C++ scroller's make_assets.py, unchanged, so that
+sheet.png, backdrop.png and the five WAV files come out byte for byte the same as in the
+v32cxx and v32cc builds (see ../../../starfall.md: every Starfall is meant to look and sound
+alike).  What differs is how the program learns about them: Lua has no header files, so the
+region numbers go to a Lua file and the maps to CSV files.
+
 Writes into assets/:
-    sprites.png   ship, enemies, bullet and the three terrain tiles
-    backdrop.png  the two parallax layers (far stars, near mountains)
-    level.csv     the terrain tile map (9 rows x 100 columns)
-    music.wav     a 1.6 second chiptune loop
-    shoot.wav, boom.wav, hurt.wav, clear.wav   sound effects
-
-All sounds are 16-bit stereo at 44100 Hz, which is what wav2vircon wants.
-The random generator is seeded, so the files are identical on every run.
-The layout of sprites.png (which rectangle is which region) is repeated
-in scroller.lua, in the SPRITE_REGIONS table: keep the two in step.
+    sheet.png     256 x 256: terrain tiles, ship, enemies, shots, explosion
+    backdrop.png  640 x 500: the two parallax layers (stars, mountains)
+    layout.lua    Lua: the region numbers of both pictures (REG_*) and the region rectangles
+                  (SHEET_REGIONS, BACKDROP_REGIONS), generated here so the pictures and the
+                  code cannot drift apart.  scroller.lua includes it with --#include
+    terrain1.csv, terrain2.csv   the two tile maps, 9 rows of 100 comma-separated tile ids for
+                  --#tilemap: 0 empty, 1 grass, 2 dirt, 3 rock.  A tile id is the number of the
+                  region of sheet.png that draws it
+    theme.wav, shoot.wav, boom.wav, hurt.wav, clear.wav   (16-bit stereo, 44100 Hz)
+Every random generator is seeded: the files are identical on every run.
 """
-import math
-import os
-import random
-import struct
-import wave
-
-from PIL import Image, ImageDraw
+import math, os, random, struct, wave, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 RATE = 44100
 
-
 def out(name):
     os.makedirs(ASSETS, exist_ok=True)
     return os.path.join(ASSETS, name)
 
+# ------------------------------------------------------------ tiny painter
+class Canvas:
+    """An RGBA picture with just enough drawing to make the sprites.
+    Rectangle and ellipse corners are inclusive, as in most paint programs."""
 
-# ---------------------------------------------------------------- sprites
-def make_sprites():
-    im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+        self.px = [(0, 0, 0, 0)] * (w * h)
 
-    # Terrain tiles, 40 x 40 (regions 1, 2, 3)
-    d.rectangle((0, 0, 39, 39), fill=(120, 80, 50, 255))            # grass top
-    d.rectangle((0, 0, 39, 9), fill=(70, 170, 80, 255))
-    d.line((0, 10, 39, 10), fill=(40, 110, 50, 255))
-    d.rectangle((40, 0, 79, 39), fill=(110, 72, 46, 255))           # dirt
+    def point(self, x, y, c):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.px[y * self.w + x] = c
+
+    def rect(self, x0, y0, x1, y1, fill, outline=None):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                edge = x in (x0, x1) or y in (y0, y1)
+                self.point(x, y, outline if (outline and edge) else fill)
+
+    def line(self, x0, y0, x1, y1, c):
+        dx, dy = abs(x1 - x0), -abs(y1 - y0)
+        sx = 1 if x0 < x1 else -1
+        sy = 1 if y0 < y1 else -1
+        err = dx + dy
+        while True:
+            self.point(x0, y0, c)
+            if x0 == x1 and y0 == y1:
+                return
+            e2 = 2 * err
+            if e2 >= dy:
+                err += dy
+                x0 += sx
+            if e2 <= dx:
+                err += dx
+                y0 += sy
+
+    def polygon(self, pts, fill, outline=None):
+        ys = [p[1] for p in pts]
+        for y in range(min(ys), max(ys) + 1):
+            sy = y + 0.5
+            xs = []
+            for i in range(len(pts)):
+                (ax, ay), (bx, by) = pts[i], pts[(i + 1) % len(pts)]
+                if (ay <= sy < by) or (by <= sy < ay):
+                    xs.append(ax + (sy - ay) * (bx - ax) / (by - ay))
+            xs.sort()
+            for i in range(0, len(xs) - 1, 2):
+                for x in range(math.ceil(xs[i] - 0.5), math.floor(xs[i + 1] - 0.5) + 1):
+                    self.point(x, y, fill)
+        if outline:
+            for i in range(len(pts)):
+                a, b = pts[i], pts[(i + 1) % len(pts)]
+                self.line(a[0], a[1], b[0], b[1], outline)
+
+    def _inside(self, x, y, x0, y0, x1, y1, shrink=0):
+        cx, cy = (x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2
+        rx, ry = (x1 - x0 + 1) / 2 - shrink, (y1 - y0 + 1) / 2 - shrink
+        if rx <= 0 or ry <= 0:
+            return False
+        return ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1
+
+    def ellipse(self, x0, y0, x1, y1, fill, outline=None):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                if self._inside(x, y, x0, y0, x1, y1):
+                    inner = self._inside(x, y, x0, y0, x1, y1, shrink=1)
+                    self.point(x, y, outline if (outline and not inner) else fill)
+
+    def rounded(self, x0, y0, x1, y1, radius, fill, outline=None):
+        def inside(x, y, r):
+            cx = min(max(x + 0.5, x0 + r), x1 + 1 - r)
+            cy = min(max(y + 0.5, y0 + r), y1 + 1 - r)
+            return (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                if inside(x, y, radius):
+                    edge = not inside(x, y, radius - 1) or x in (x0, x1) or y in (y0, y1)
+                    self.point(x, y, outline if (outline and edge) else fill)
+
+    def save(self, path):
+        raw = bytearray()
+        for y in range(self.h):
+            raw.append(0)                               # filter type: none
+            for x in range(self.w):
+                raw += bytes(self.px[y * self.w + x])
+
+        def chunk(tag, data):
+            body = tag + data
+            return (struct.pack(">I", len(data)) + body
+                    + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF))
+        png = (b"\x89PNG\r\n\x1a\n"
+               + chunk(b"IHDR", struct.pack(">IIBBBBB", self.w, self.h, 8, 6, 0, 0, 0))
+               + chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+               + chunk(b"IEND", b""))
+        with open(path, "wb") as f:
+            f.write(png)
+
+
+
+# ---------------------------------------------------------------- sheet
+# (name, x, y, w, h, hotspot): "c" = center, "tl" = top-left.  Region numbers follow the order.
+SHEET = [
+    ("Grass", 0, 0, 40, 40, "tl"), ("Dirt", 40, 0, 40, 40, "tl"), ("Rock", 80, 0, 40, 40, "tl"),
+    ("Ship0", 0, 40, 40, 24, "c"), ("Ship1", 40, 40, 40, 24, "c"), ("Ship2", 80, 40, 40, 24, "c"),
+    ("Drone0", 0, 64, 28, 28, "c"), ("Drone1", 28, 64, 28, 28, "c"),
+    ("Tank0", 0, 96, 40, 32, "c"), ("Tank1", 40, 96, 40, 32, "c"),
+    ("Shot", 128, 40, 12, 4, "c"), ("EnemyShot", 128, 48, 8, 8, "c"),
+    ("Boom0", 0, 128, 32, 32, "c"), ("Boom1", 32, 128, 32, 32, "c"), ("Boom2", 64, 128, 32, 32, "c"),
+    ("Boom3", 96, 128, 32, 32, "c"), ("Boom4", 128, 128, 32, 32, "c"),
+    ("Life", 160, 40, 20, 12, "c"),
+]
+BACKDROP = [("Stars", 0, 0, 640, 360, "tl"), ("Mountains", 0, 360, 640, 140, "tl")]
+
+def hot(r):
+    return (r[3] // 2, r[4] // 2) if r[5] == "c" else (0, 0)
+
+def make_sheet():
+    im = Canvas(256, 256)
+    im.rect(0, 0, 39, 39, (120, 80, 50, 255)); im.rect(0, 0, 39, 9, (70, 170, 80, 255))
+    im.line(0, 10, 39, 10, (40, 110, 50, 255))
+    im.rect(40, 0, 79, 39, (110, 72, 46, 255))
     for (x, y) in ((50, 8), (66, 22), (48, 30), (70, 5)):
-        d.rectangle((x, y, x + 3, y + 2), fill=(85, 55, 35, 255))
-    d.rectangle((80, 0, 119, 39), fill=(90, 90, 110, 255))          # rock
-    d.polygon([(80, 30), (100, 39), (119, 30), (119, 39), (80, 39)],
-              fill=(60, 60, 80, 255))
+        im.rect(x, y, x + 3, y + 2, (85, 55, 35, 255))
+    im.rect(80, 0, 119, 39, (90, 90, 110, 255))
+    im.polygon([(80, 30), (100, 39), (119, 30), (119, 39), (80, 39)], (60, 60, 80, 255))
     for (x, y) in ((88, 6), (104, 16), (92, 24)):
-        d.rectangle((x, y, x + 5, y + 3), fill=(120, 120, 140, 255))
-
-    # Player ship, 3 animation frames of 40 x 24 (regions 4, 5, 6).
-    # Only the flame changes from frame to frame.
+        im.rect(x, y, x + 5, y + 3, (120, 120, 140, 255))
     flames = [(255, 230, 80, 255), (255, 150, 40, 255), (255, 90, 30, 255)]
-    lengths = [6, 9, 4]
-    for f in range(3):
+    for f, ln in enumerate((6, 9, 4)):
         ox, oy = f * 40, 40
-        d.polygon([(ox + 8, oy + 12), (ox + 2, oy + 3), (ox + 12, oy + 3),
-                   (ox + 22, oy + 5), (ox + 38, oy + 12), (ox + 22, oy + 19),
-                   (ox + 12, oy + 21), (ox + 2, oy + 21)],
-                  fill=(190, 200, 225, 255), outline=(60, 70, 110, 255))
-        d.ellipse((ox + 22, oy + 8, ox + 32, oy + 15), fill=(60, 180, 240, 255))
-        d.polygon([(ox + 8, oy + 8), (ox + 8 - lengths[f], oy + 12),
-                   (ox + 8, oy + 16)], fill=flames[f])
-
-    # Drone, 2 frames of 28 x 28 (regions 7, 8): a saucer with a blinking light
+        im.polygon([(ox+8, oy+12), (ox+2, oy+3), (ox+12, oy+3), (ox+22, oy+5), (ox+38, oy+12),
+                    (ox+22, oy+19), (ox+12, oy+21), (ox+2, oy+21)], (190, 200, 225, 255), (60, 70, 110, 255))
+        im.ellipse(ox+22, oy+8, ox+32, oy+15, (60, 180, 240, 255))
+        im.polygon([(ox+8, oy+8), (ox+8-ln, oy+12), (ox+8, oy+16)], flames[f])
     for f in range(2):
         ox, oy = f * 28, 64
-        d.ellipse((ox + 2, oy + 8, ox + 25, oy + 24), fill=(200, 60, 80, 255),
-                  outline=(90, 20, 40, 255))
-        d.ellipse((ox + 8, oy + 2, ox + 19, oy + 14), fill=(120, 200, 230, 255),
-                  outline=(40, 80, 110, 255))
+        im.ellipse(ox+2, oy+8, ox+25, oy+24, (200, 60, 80, 255), (90, 20, 40, 255))
+        im.ellipse(ox+8, oy+2, ox+19, oy+14, (120, 200, 230, 255), (40, 80, 110, 255))
         light = (255, 255, 120, 255) if f == 0 else (120, 60, 20, 255)
         for lx in (7, 13, 19):
-            d.rectangle((ox + lx, oy + 17, ox + lx + 1, oy + 18), fill=light)
-
-    # Bullet, 12 x 4 (region 11)
-    d.rectangle((60, 64, 71, 67), fill=(255, 240, 120, 255))
-    d.rectangle((66, 65, 71, 66), fill=(255, 255, 255, 255))
-
-    # Tank, 2 frames of 40 x 32 (regions 9, 10): tougher, slower
+            im.rect(ox+lx, oy+17, ox+lx+1, oy+18, light)
     for f in range(2):
         ox, oy = f * 40, 96
-        d.rounded_rectangle((ox + 2, oy + 6, ox + 37, oy + 28), radius=6,
-                            fill=(120, 130, 70, 255), outline=(50, 60, 30, 255))
-        d.rectangle((ox + 14, oy + 1, ox + 26, oy + 8), fill=(150, 160, 90, 255),
-                    outline=(50, 60, 30, 255))
-        d.rectangle((ox + 0, oy + 15, ox + 8, oy + 18), fill=(80, 85, 50, 255))
-        wheel = 0 if f == 0 else 2
+        im.rounded(ox+2, oy+6, ox+37, oy+28, 6, (120, 130, 70, 255), (50, 60, 30, 255))
+        im.rect(ox+14, oy+1, ox+26, oy+8, (150, 160, 90, 255), (50, 60, 30, 255))
+        im.rect(ox+0, oy+15, ox+8, oy+18, (80, 85, 50, 255))
         for wx in (8, 18, 28):
-            d.ellipse((ox + wx, oy + 22 + wheel // 2, ox + wx + 6, oy + 29),
-                      fill=(40, 40, 40, 255))
-    im.save(out("sprites.png"))
+            im.ellipse(ox+wx, oy+22+f, ox+wx+6, oy+29, (40, 40, 40, 255))
+    im.rect(128, 40, 139, 43, (255, 240, 120, 255)); im.rect(134, 41, 139, 42, (255, 255, 255, 255))
+    im.ellipse(128, 48, 135, 55, (255, 90, 90, 255), (255, 220, 200, 255))
+    for i in range(5):                                   # explosion: grows, then fades
+        ox = i * 32; r = (6, 11, 15, 15, 12)[i]
+        col = [(255, 240, 150, 255), (255, 190, 60, 255), (255, 120, 40, 255),
+               (200, 70, 30, 255), (110, 50, 40, 200)][i]
+        im.ellipse(ox+16-r, 144-r, ox+15+r, 143+r, col)
+        if i < 4:
+            im.ellipse(ox+16-r//2, 144-r//2, ox+15+r//2, 143+r//2, (255, 255, 220, 255))
+    im.polygon([(162, 46), (160, 41), (166, 41), (172, 43), (179, 46), (172, 49), (166, 51), (160, 51)],
+               (190, 200, 225, 255), (60, 70, 110, 255))
+    im.save(out("sheet.png"))
 
-
-# --------------------------------------------------------------- backdrop
 def make_backdrop():
     rng = random.Random(1)
-    im = Image.new("RGBA", (640, 480), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-
-    # far layer, region 1: (0,0)-(639,359), a vertical gradient with stars
+    im = Canvas(640, 500)
     for y in range(360):
         t = y / 359
-        d.line((0, y, 639, y), fill=(int(8 + 20 * t), int(8 + 14 * t),
-                                     int(30 + 40 * t), 255))
-    # a faint planet, kept away from the left and right edges so the layer
-    # still tiles seamlessly
-    d.ellipse((380, 60, 470, 150), fill=(60, 50, 110, 255))
-    d.ellipse((392, 72, 440, 120), fill=(80, 70, 140, 255))
+        im.line(0, y, 639, y, (int(8 + 20*t), int(8 + 14*t), int(30 + 40*t), 255))
+    im.ellipse(380, 60, 470, 150, (60, 50, 110, 255)); im.ellipse(392, 72, 440, 120, (80, 70, 140, 255))
     for _ in range(110):
         x, y = rng.randrange(640), rng.randrange(360)
         v = rng.choice((120, 170, 220, 255))
-        d.point((x, y), fill=(v, v, min(255, v + 20), 255))
-        if rng.random() < 0.08:
-            d.point(((x + 1) % 640, y), fill=(v, v, v, 255))
-
-    # near layer, region 2: (0,360)-(639,479), transparent sky, mountains.
-    # Whole numbers of sine cycles across 640 pixels make it tile seamlessly.
-    for x in range(640):
-        h = (50 + 24 * math.sin(2 * math.pi * 2 * x / 640)
-             + 14 * math.sin(2 * math.pi * 5 * x / 640 + 1.0)
-             + 6 * math.sin(2 * math.pi * 11 * x / 640 + 2.0))
-        top = 360 + 120 - int(h)
-        d.line((x, top, x, 479), fill=(40, 34, 70, 255))
+        im.point(x, y, (v, v, min(255, v + 20), 255))
+    for x in range(640):                                  # whole sine cycles: tiles seamlessly
+        h = (50 + 24*math.sin(2*math.pi*2*x/640) + 14*math.sin(2*math.pi*5*x/640 + 1.0)
+             + 6*math.sin(2*math.pi*11*x/640 + 2.0))
+        top = 360 + 140 - int(h)
+        im.line(x, top, x, 499, (40, 34, 70, 255))
     im.save(out("backdrop.png"))
 
+def snake(name):
+    """CamelCase to UPPER_SNAKE: EnemyShot -> ENEMY_SHOT."""
+    return "".join(("_" + c if c.isupper() and i else c) for i, c in enumerate(name)).upper()
+
+def write_layout():
+    L = ["-- layout.lua: GENERATED by make_assets.py.  Region numbers and region rectangles of",
+         "-- sheet.png and backdrop.png.  Do not edit; change make_assets.py.", ""]
+    for table in (SHEET, BACKDROP):
+        for i, r in enumerate(table):
+            name = r[0]
+            if name[-1].isdigit():                     # an animation: only its first frame is named
+                if name[-1] != "0":
+                    continue
+                frames = sum(1 for q in table if q[0][:-1] == name[:-1] and q[0][-1].isdigit())
+                L.append(("REG_%s = %d" % (snake(name[:-1]), i + 1)).ljust(22) + "-- first of %d frames" % frames)
+            else:
+                L.append("REG_%s = %d" % (snake(name), i + 1))
+        L.append("")
+    for name, table in (("SHEET_REGIONS", SHEET), ("BACKDROP_REGIONS", BACKDROP)):
+        L.append("-- %s: groups of seven numbers: region, x, y, width, height, hotspot x, hotspot y" % name)
+        L.append("-- (the hotspot is relative to the region's top-left corner)")
+        L.append("%s = {" % name)
+        for i, r in enumerate(table):
+            hx, hy = hot(r)
+            L.append("    %2d, %3d, %3d, %3d, %3d, %2d, %2d,   -- %s" % (i + 1, r[1], r[2], r[3], r[4], hx, hy, r[0]))
+        L += ["}", ""]
+    open(out("layout.lua"), "w").write("\n".join(L))
 
 # ---------------------------------------------------------------- terrain
-def make_level():
-    """9 rows x 100 columns.  Tile ids are GPU region numbers in
-    sprites.png: 0 empty, 1 grass top, 2 dirt, 3 rock (ceiling)."""
-    rng = random.Random(7)
-    rows, cols = 9, 100
-    grid = [[0] * cols for _ in range(rows)]
-    ground = 1
-    ceiling = 0
+def make_terrain(seed, cols=100, rows=9, wild=0.35):
+    rng = random.Random(seed)
+    grid = [["."] * cols for _ in range(rows)]
+    ground, ceiling = 1, 0
     for c in range(cols):
-        if c > 4 and rng.random() < 0.35:
+        if c > 4 and rng.random() < wild:
             ground = max(1, min(3, ground + rng.choice((-1, 1))))
         if c > 12 and rng.random() < 0.12:
             ceiling = max(0, min(2, ceiling + rng.choice((-1, 1))))
-        if c < 10 or c > cols - 25:        # calm start; flat ground at the end
+        if c < 10 or c > cols - 22:
             ceiling = 0
         for r in range(rows - ground, rows):
-            grid[r][c] = 1 if r == rows - ground else 2
+            grid[r][c] = "=" if r == rows - ground else "#"
         for r in range(ceiling):
-            grid[r][c] = 3
-    with open(out("level.csv"), "w") as f:
-        for row in grid:
-            f.write(",".join(str(v) for v in row) + "\n")
+            grid[r][c] = "R"
+    return ["".join(row) for row in grid]
 
+TILE_ID = {".": 0, "=": 1, "#": 2, "R": 3}      # the region number that draws each tile
+
+def write_terrain():
+    """terrain1.csv and terrain2.csv, one per level: the rows of make_terrain() as tile ids."""
+    for n, (seed, wild) in enumerate(((7, 0.35), (21, 0.5)), 1):
+        rows = make_terrain(seed, wild=wild)
+        text = "".join(",".join(str(TILE_ID[ch]) for ch in row) + "\n" for row in rows)
+        open(out("terrain%d.csv" % n), "w").write(text)
 
 # ----------------------------------------------------------------- sounds
 def write_wav(name, samples):
     with wave.open(out(name), "wb") as w:
-        w.setnchannels(2)
-        w.setsampwidth(2)
-        w.setframerate(RATE)
-        frames = bytearray()
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(RATE)
+        fr = bytearray()
         for s in samples:
             v = int(max(-1.0, min(1.0, s)) * 32767)
-            frames += struct.pack("<hh", v, v)
-        w.writeframes(bytes(frames))
+            fr += struct.pack("<hh", v, v)
+        w.writeframes(bytes(fr))
 
+def square(p, duty=0.5):
+    return 1.0 if (p % 1.0) < duty else -1.0
 
-def square(phase):
-    return 1.0 if (phase % 1.0) < 0.5 else -1.0
-
-
-def blip(f0, f1, seconds, volume=0.4):
-    n = int(RATE * seconds)
-    ph, out_ = 0.0, []
+def blip(f0, f1, secs, vol=0.4):
+    n = int(RATE * secs); ph = 0.0; o = []
     for i in range(n):
-        t = i / n
-        ph += (f0 + (f1 - f0) * t) / RATE
-        out_.append(square(ph) * volume * (1 - t))
-    return out_
+        t = i / n; ph += (f0 + (f1 - f0) * t) / RATE
+        o.append(square(ph) * vol * (1 - t))
+    return o
 
-
-def noise(seconds, volume=0.5, decay=2.0):
-    rng = random.Random(3)
-    n = int(RATE * seconds)
-    out_, held = [], 0.0
+def noise(secs, vol=0.5, decay=2.0):
+    rng = random.Random(3); n = int(RATE * secs); o = []; held = 0.0
     for i in range(n):
-        if i % 6 == 0:                      # a little low-pass: hold samples
-            held = rng.uniform(-1, 1)
-        out_.append(held * volume * (1 - i / n) ** decay)
-    return out_
-
+        if i % 6 == 0: held = rng.uniform(-1, 1)
+        o.append(held * vol * (1 - i / n) ** decay)
+    return o
 
 def make_sounds():
     write_wav("shoot.wav", blip(1400, 400, 0.09, 0.3))
     write_wav("boom.wav", noise(0.35))
     write_wav("hurt.wav", blip(300, 60, 0.5, 0.5))
-    # level clear: three rising notes
-    clear = []
-    for f in (523, 659, 784):
-        clear += blip(f, f, 0.16, 0.35)
-    write_wav("clear.wav", clear)
-
-    # Music: an 8-note bass riff with a lead on top, 0.2 s per note.
-    # Every note decays to silence, so the loop point is click-free.
-    bass = [110, 110, 165, 110, 131, 131, 196, 131]
-    lead = [440, 0, 523, 440, 494, 0, 587, 494]
-    note = int(RATE * 0.2)
-    music = []
-    pb = pl = 0.0
-    for b, l in zip(bass, lead):
-        for i in range(note):
-            env = (1 - i / note) ** 1.5
-            pb += b / RATE
-            s = 0.28 * square(pb) * env
-            if l:
-                pl += l / RATE
-                s += 0.12 * square(pl) * env
-            music.append(s)
-    write_wav("music.wav", music)
-
+    c = []
+    for f in (523, 659, 784): c += blip(f, f, 0.16, 0.35)
+    write_wav("clear.wav", c)
+    # theme: D minor, 16 steps of 0.15 s (2.4 s loop): bass on the beat, arpeggio on top.
+    bass = [73, 73, 73, 73, 87, 87, 87, 87, 98, 98, 98, 98, 87, 87, 82, 82]
+    arp = [293, 349, 440, 349, 349, 440, 523, 440, 392, 466, 587, 466, 349, 440, 392, 330]
+    step = int(RATE * 0.15); m = []; pb = pa = 0.0
+    for b, a in zip(bass, arp):
+        for i in range(step):
+            env = (1 - i / step) ** 1.3
+            pb += b / RATE; pa += a / RATE
+            m.append(0.30 * square(pb, 0.4) * (0.6 + 0.4 * env) + 0.11 * square(pa, 0.25) * env)
+    write_wav("theme.wav", m)
 
 if __name__ == "__main__":
-    make_sprites()
-    make_backdrop()
-    make_level()
-    make_sounds()
+    make_sheet(); make_backdrop(); write_layout(); write_terrain(); make_sounds()
     print("assets written to", ASSETS)

@@ -1,62 +1,77 @@
-; step1-regions.asm: a side-scrolling shooter for Vircon32, written with v32as
-;   Step 1: two textures, and the regions of both defined from a table.
+; scroller.asm: Starfall, a side-scrolling shooter for Vircon32, written with v32as
+;   Step 1 of the tutorial: the program as it stands after that step.
+;   The finished game and the rules it follows are in starfall.md.
 ;
 ; Tutorial: chapter 13 of the v32as series (13-tutorial-scroller.md).
 %include "../../lib/hw.inc"
 %include <v32as.inc>
-%title   "Scroller"
+%title   "Starfall"
 %version 1.0
-%texture TEX_SPRITES  "../assets/sprites.png"
+%texture TEX_SHEET    "../assets/sheet.png"
 %texture TEX_BACKDROP "../assets/backdrop.png"
 
+; defs.inc: constants, the RAM map, the record layouts and a few macros of Starfall
 ; ---------------------------------------------------------------------------
-; Regions: a region number belongs to a texture. The terrain tile numbers in
-; level.bin ARE the region numbers 1..3 of the sprite texture.
+; The numbers are the ones of starfall.md (the page every series of v32ref builds
+; its scroller to); the comments say where a number comes from.
 ; ---------------------------------------------------------------------------
-%define REG_GRASS       1           ; 1..3: the terrain tiles (grass, dirt, rock)
-%define REG_SHIP        4           ; 4..6: three animation frames
-%define REG_DRONE       7           ; 7..8
-%define REG_TANK        9           ; 9..10
-%define REG_BULLET      11
-%define REG_FAR         1           ; backdrop texture: the stars
-%define REG_MID         2           ; backdrop texture: the mountains
-%assign LAYER_MAX_X     SCREEN_W - 1    ; a layer region spans the texture's columns 0 .. 639
+%include "../assets/layout.inc"        ; REG_* : the region numbers, generated with the pictures
 
 ; ---------------------------------------------------------------------------
+; RAM map (word addresses; RAM is cleared to 0 at power-on). First what lives as
+; long as the program, then the LEVEL block, which is everything a level owns:
+; _start_level clears it in one go. Pools are laid out by hand, after the scalars.
+; ---------------------------------------------------------------------------
+%define LEVEL_RAM       0x10        ; ---- the level block starts here
+
+; SFX sound, volume: play a sound effect (a float volume, 1.0 = as recorded). Preserves all registers.
+; (Until step 8 there is no sound: the macro of the same name assembles to nothing.)
+%macro SFX 2
+%endmacro
+
+; game.asm: the main loop and the level flow
 _main:
     call  _init
 _frame:
     CLEAR COLOR_BLACK
     call  _draw_scene
-    wait                            ; one frame is over: start the next
+    wait
     jmp   _frame
 
 ; _draw_scene: a few sprites standing still, to prove the regions are right
 _draw_scene:
     SELECT_TEXTURE TEX_BACKDROP
-    SELECT_REGION REG_FAR
+    SELECT_REGION REG_STARS
     DRAW  0, 0
-    SELECT_REGION REG_MID
-    DRAW  0, 240
-    SELECT_TEXTURE TEX_SPRITES
-    SELECT_REGION REG_SHIP
+    SELECT_REGION REG_MOUNTAINS
+    DRAW  0, 220
+    SELECT_TEXTURE TEX_SHEET
+    SELECT_REGION REG_SHIP0
     DRAW  100, 150
-    SELECT_REGION REG_DRONE
+    SELECT_REGION REG_DRONE0
     DRAW  400, 120
-    SELECT_REGION REG_TANK
+    SELECT_REGION REG_TANK0
     DRAW  480, 200
-    SELECT_REGION REG_BULLET
+    SELECT_REGION REG_SHOT
     DRAW  200, 160
+    SELECT_REGION REG_ENEMYSHOT
+    DRAW  300, 100
+    SELECT_REGION REG_BOOM2
+    DRAW  520, 80
+    SELECT_REGION REG_LIFE
+    DRAW  100, 40
     ret
 
+; video.asm: regions, the parallax backdrop, the ground and the tile map lookups
 ; ---------------------------------------------------------------------------
-; _define_regions: define regions of the SELECTED texture from a table. R0 = the
-; table: groups of five words (id, x, y, width, height), ended by an id of 0.
-; The table says width and height, like an artist; the GPU wants the inclusive
-; corner (x + width - 1). The hotspot is the top-left corner. Preserves all.
+; _define_regions: define the regions of the SELECTED texture from a table. R0 = the
+; table: groups of seven words (id, x, y, width, height, hotspot x, hotspot y), ended by
+; an id of 0. The table says width and height, like an artist; the GPU wants the
+; inclusive corner (x + width - 1) and a hotspot in TEXTURE coordinates (the corner
+; plus the table's offset). Preserves all registers.
 ; ---------------------------------------------------------------------------
 _define_regions:
-    PUSHALL R0, R1, R2, R3
+    PUSHALL R0, R1, R2, R3, R4
 .next:
     mov   R1, [R0]                  ; id: 0 ends the table
     jf    R1, .done
@@ -65,8 +80,6 @@ _define_regions:
     mov   R3, [R0+2]                ; y
     out   GPU_RegionMinX, R2
     out   GPU_RegionMinY, R3
-    out   GPU_RegionHotspotX, R2    ; hotspot = top-left corner (texture coordinates)
-    out   GPU_RegionHotspotY, R3
     mov   R1, [R0+3]
     iadd  R1, R2
     isub  R1, 1                     ; max x = x + width - 1
@@ -75,44 +88,34 @@ _define_regions:
     iadd  R1, R3
     isub  R1, 1                     ; max y = y + height - 1
     out   GPU_RegionMaxY, R1
-    iadd  R0, 5
+    mov   R4, [R0+5]
+    iadd  R2, R4
+    out   GPU_RegionHotspotX, R2    ; hotspot = corner + offset
+    mov   R4, [R0+6]
+    iadd  R3, R4
+    out   GPU_RegionHotspotY, R3
+    iadd  R0, 7
     jmp   .next
 .done:
-    POPALL R0, R1, R2, R3
+    POPALL R0, R1, R2, R3, R4
     ret
 
-; _init: define every region of both textures. Preserves all registers.
+; _init: define every region of both textures; gamepad 0 is the only one we read.
 _init:
     push  R0
-    SELECT_TEXTURE TEX_SPRITES
-    mov   R0, _sprite_regions
+    SELECT_TEXTURE TEX_SHEET
+    mov   R0, _sheet_regions
     call  _define_regions
     SELECT_TEXTURE TEX_BACKDROP
     mov   R0, _backdrop_regions
     call  _define_regions
-    SELECT_TEXTURE TEX_SPRITES
+    SELECT_PAD 0
     pop   R0
     ret
 
+; data.asm: the tables in ROM (regions, kinds, levels, strings)
 ; ---------------------------------------------------------------------------
-; Region tables: groups of five words  id, x, y, width, height; an id of 0 ends a table.
-; Adding a sprite is adding one line. Keep them in step with make_assets.py.
+; The region tables are generated with the pictures: groups of seven words
+; id, x, y, width, height, hotspot x, hotspot y, ended by an id of 0.
 ; ---------------------------------------------------------------------------
-_sprite_regions:
-    integer  1,   0,   0, 40, 40       ; grass-topped ground
-    integer  2,  40,   0, 40, 40       ; dirt
-    integer  3,  80,   0, 40, 40       ; rock (ceiling)
-    integer  4,   0,  40, 40, 24       ; ship, 3 frames
-    integer  5,  40,  40, 40, 24
-    integer  6,  80,  40, 40, 24
-    integer  7,   0,  64, 28, 28       ; drone, 2 frames
-    integer  8,  28,  64, 28, 28
-    integer  9,   0,  96, 40, 32       ; tank, 2 frames
-    integer 10,  40,  96, 40, 32
-    integer 11,  60,  64, 12,  4       ; bullet
-    integer  0                         ; end of table
-
-_backdrop_regions:
-    integer  1,   0,   0, 640, 360     ; far layer: stars
-    integer  2,   0, 360, 640, 120     ; near layer: mountains
-    integer  0
+%include "../assets/regions.inc"

@@ -844,7 +844,7 @@ v32orun --heap -a obj/game.asm obj/game.vbin             # headless, no BIOS
 ```
 
 (`-r` runs without stopping, `-q` is quiet, `--max-frames` ends the run; all
-three forms were run on the scroller's cartridge. `--heap` with no `=FILE`
+three forms were run on a scroller cartridge. `--heap` with no `=FILE`
 also worked here, finding `obj/scroller.asm` from `bin/scroller.v32`. The
 frame numbers differ: `v32sim` counts the BIOS's frames too, so the first
 frame of the cartridge is about F250 with StandardBios, while `v32orun`
@@ -860,8 +860,9 @@ HEAP PEAK used=790 ptr=0x... frame=263
 HEAP END ptr=0x... used=780 peak=790 free=56 blocks=3 frame=263
 ```
 
-Real output of the scroller (`examples/scroller`, no input) at the end of a
-420-frame run:
+Real output of an earlier, simpler version of the scroller example (before
+it became Starfall, so the numbers differ from a run of the current program)
+at the end of a 420-frame run:
 
 ```text
 HEAP END ptr=0x0000031F used=531 peak=531 free=73 blocks=11 frame=420 floor=0x00000000 pin=0x00000000 depth=0 stack=-

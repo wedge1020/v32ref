@@ -58,7 +58,7 @@ projects, and the rest go deeper.
 | 10 | [Sound](10-sound.md) | The SPU model, preparing sounds, effects, music and looping, channels, volume and speed |
 | 11 | [Tutorial: Pong](11-tutorial-pong.md) | A complete Pong for one or two players, step by step |
 | 12 | [Tutorial: Snake](12-tutorial-snake.md) | A complete Snake with a ring buffer and a high score on the memory card |
-| 13 | [Tutorial: a scroller](13-tutorial-scroller.md) | A side-scrolling shooter with parallax, a tile map, pools of bullets and enemies, music and levels |
+| 13 | [Tutorial: a scroller](13-tutorial-scroller.md) | Starfall: a side-scrolling shooter (the same game as the other series) with parallax, a tile map, float positions, pools, tanks that aim, a state machine, music and two sectors |
 | 14 | [Data, tilemaps and saves](14-data-tilemaps-and-saves.md) | Tables in ROM, binary files with `datafile`, generated tables, tilemaps, copying to RAM, the memory card |
 | 15 | [Debugging](15-debugging.md) | Reading diagnostics, listings, the interactive mode, debug files, v32sim, CPU errors, common bugs |
 | 16 | [Advanced features](16-advanced-features.md) | Objects and the linker, `--standard`, self-patching code, the optimizer, mixing with compiler output, performance |

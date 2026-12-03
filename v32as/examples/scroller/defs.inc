@@ -1,130 +1,154 @@
-; defs.inc: constants, the RAM map and a few macros of the scroller
+; defs.inc: constants, the RAM map, the record layouts and a few macros of Starfall
 ; ---------------------------------------------------------------------------
-; Regions: a region number belongs to a texture. The terrain tile numbers in
-; level.bin ARE the region numbers 1..3 of the sprite texture.
+; The numbers are the ones of starfall.md (the page every series of v32ref builds
+; its scroller to); the comments say where a number comes from.
 ; ---------------------------------------------------------------------------
-%define REG_GRASS       1           ; 1..3: the terrain tiles (grass, dirt, rock)
-%define REG_SHIP        4           ; 4..6: three animation frames
-%define REG_DRONE       7           ; 7..8
-%define REG_TANK        9           ; 9..10
-%define REG_BULLET      11
-%define REG_FAR         1           ; backdrop texture: the stars
-%define REG_MID         2           ; backdrop texture: the mountains
-%assign LAYER_MAX_X     SCREEN_W - 1    ; a layer region spans the texture's columns 0 .. 639
+%include "assets/layout.inc"        ; REG_* : the region numbers, generated with the pictures
 
-; ---------------------------------------------------------------------------
-; The world. The tile map is 100 x 9 tiles of 40 x 40 pixels; the camera can
-; go as far right as the last position where 17 columns still fit.
-; ---------------------------------------------------------------------------
 %define TILE            40
-%define VIEW_COLS       16          ; 640 / 40 columns fill the screen
-%assign TERRAIN_PIXELS_H TERRAIN_H * TILE
-%assign LEVEL_LEN       (TERRAIN_W - VIEW_COLS - 1) * TILE     ; 3320
-%define SHIP_SPEED      4
-%define SHIP_W          36          ; hit box: a little smaller than the art
-%define SHIP_H          16
-%assign SHIP_MAX_X      SCREEN_W - 40
-%assign SHIP_MAX_Y      SCREEN_H - 24
-%define START_LIVES     3
-%define INVULN_TIME     120         ; frames
-%define FIRE_DELAY      8           ; frames between shots
-%define BULLET_SPEED    12
-%define BULLET_W        12
-%define BULLET_H        4
-%define MAX_BULLETS     8
-%define MAX_ENEMIES     10
-%define FLASH_COLOR     0xFF8080FF  ; multiply colour of a hit enemy (0xAABBGGRR)
-%assign SPAWN_AHEAD     SCREEN_W + 40   ; enemies appear this far right of the camera
-%assign LIFE_X0         SCREEN_W - 32   ; x of the first little ship in the HUD
+%define MAP_COLS        100
+%define MAP_ROWS        9
+%define END_X           3360.0      ; the camera stops here: 100 columns * 40 - 640 (a float)
 %define NUM_LEVELS      2
+%define START_LIVES     3
 
-; ---------------------------------------------------------------------------
-; Enemy kinds. A kind is an index (what a level table says) and a descriptor
-; in ROM (what an enemy points at): see _kinds in the data section.
-; ---------------------------------------------------------------------------
+; Pool sizes (how many of each thing can exist at once)
+%define MAX_SHOTS       24
+%define MAX_DRONES      12
+%define MAX_TANKS       6
+%define MAX_ESHOTS      12
+%define MAX_BLASTS      12
+
+; Timings, in frames
+%define FIRE_DELAY      7
+%define PROTECT_TIME    120
+%define FLASH_TIME      4
+%define BLAST_LIFE      20          ; 5 frames of 4 ticks
+%define CLEAR_TIME      180
+%define LOST_TIME       150
+%define DRONE_TICKS     12          ; frames per animation frame
+%define TANK_TICKS      10
+%assign DRONE_ANIM_LEN  2 * DRONE_TICKS     ; 2 frames
+%assign TANK_ANIM_LEN   2 * TANK_TICKS
+%define FLASH_COLOR     0xFF6060FF  ; multiply colour of a hit enemy (0xAABBGGRR)
+
+; Kinds (what a wave table says)
 %define KIND_DRONE      0
 %define KIND_TANK       1
-%define K_W             0           ; descriptor fields, word offsets
-%define K_H             1
+
+; Kind descriptors, in ROM: what differs between a drone and a tank. Word offsets.
+%define K_HALFW         0           ; float
+%define K_HALFH         1           ; float
 %define K_HP            2
-%define K_PTS           3
-%define K_REG           4           ; first of two animation regions
-%define K_VX            5           ; x speed, 8.8 fixed point (-384 = -1.5 pixels/frame)
-%define K_AMP           6           ; amplitude in pixels of the sine wave in y (0: none)
+%define K_POINTS        3
+%define K_REGION        4           ; first of the two animation regions
+%define K_TICKS         5           ; frames per animation frame
+%define K_LEAVE         6           ; float: it dies this far left of the camera
+%define K_POOL          7           ; the first record of the kind's pool ...
+%define K_POOL_END      8           ; ... and the end of it
 
-; An enemy is a record of E_SIZE words; E_* are word offsets inside it.
+; Level descriptors, in ROM (generated into assets/levels.inc)
+%define LV_NAME         0           ; address of the name string
+%define LV_MAP          1           ; address of the tile map
+%define LV_SCROLL       2           ; float: camera speed
+%define LV_WAVES        3           ; address of the wave table
+%define WAVE_SIZE       5           ; x, kind, count, y, gap
+
+; Records. An enemy (drone or tank) is E_SIZE words and the fields are E_* offsets.
 %define E_ON            0           ; 0 = free slot
-%define E_X             1           ; world x, 8.8 fixed point
-%define E_Y             2           ; world y, pixels
-%define E_Y0            3           ; the height a drone weaves around
-%define E_KIND          4           ; ADDRESS of the kind's descriptor
-%define E_HP            5
-%define E_AGE           6           ; frames since it appeared
-%define E_FLASH         7           ; frames left of the red flash
+%define E_X             1           ; floats: the center, in world pixels
+%define E_Y             2
+%define E_HP            3
+%define E_FLASH         4           ; frames of red tint left
+%define E_ANIM          5           ; frame counter of the animation
+%define E_A             6           ; drone: the height it weaves around; tank: reload counter
+%define E_B             7           ; drone: the phase of its sine
 %define E_SIZE          8
+%define ES_ON           0           ; an enemy shot: ES_X, ES_Y, and its velocity
+%define ES_X            1
+%define ES_Y            2
+%define ES_VX           3
+%define ES_VY           4
+%define ES_SIZE         5
+%define BL_ON           0           ; an explosion
+%define BL_X            1
+%define BL_Y            2
+%define BL_AGE          3
+%define BL_SIZE         4
 
-; ---------------------------------------------------------------------------
-; RAM map (word addresses; RAM is cleared to 0 at power-on). The first block
-; lives as long as the game; the LEVEL block (from LEVEL_RAM to LEVEL_RAM_END)
-; is everything that must start fresh with each level: _reset_level clears it
-; in one go.
-; ---------------------------------------------------------------------------
-%define VAR_STATE       0x00        ; STATE_TITLE or STATE_PLAY
-%define VAR_LEVEL       0x01        ; current level, from 0
-%define VAR_SCORE       0x02
-%define VAR_LIVES       0x03
-%define VAR_SFX_CHAN    0x04        ; which of the channels 1..15 plays the next effect
-%define LEVEL_RAM       0x10        ; ---- the level block starts here
-%define VAR_CAMERA      0x10        ; world x of the screen's left edge
-%define VAR_SCROLL      0x11        ; camera speed, pixels per frame
-%define VAR_PHASE       0x12        ; PHASE_PLAY, PHASE_CLEAR or PHASE_DEAD
-%define VAR_PHASE_T     0x13        ; frames spent in the end phases
-%define VAR_TICK        0x14        ; frames since the level started
-%define VAR_SHIP_X      0x15        ; the ship lives in SCREEN coordinates
-%define VAR_SHIP_Y      0x16
-%define VAR_INVULN      0x17        ; frames of invulnerability left
-%define VAR_FIRE_CD     0x18        ; frames until the ship may fire again
-%define VAR_SPAWN_PTR   0x19        ; ADDRESS of the next unspawned entry of the level table
-; Bullet pool: a structure of arrays. Bullet i is  BUL_ON[i], BUL_X[i], BUL_Y[i].
-%assign BUL_ON          0x20
-%assign BUL_X           BUL_ON + MAX_BULLETS    ; world x
-%assign BUL_Y           BUL_X + MAX_BULLETS     ; world y
-%assign BUL_END         BUL_Y + MAX_BULLETS
-; Enemy pool: an array of records. Enemy i starts at ENEMIES + i * E_SIZE.
-%assign ENEMIES         BUL_END
-%assign ENEMIES_END     ENEMIES + MAX_ENEMIES * E_SIZE
-%assign LEVEL_RAM_END   ENEMIES_END
-%assign LEVEL_RAM_LEN   LEVEL_RAM_END - LEVEL_RAM
-
+; States of the game, and phases of a level
+%define STATE_NONE      -1
 %define STATE_TITLE     0
 %define STATE_PLAY      1
-%define PHASE_PLAY      0
-%define PHASE_CLEAR     1
-%define PHASE_DEAD      2
-%define END_PHASE_TIME  120         ; frames the end messages stay up
+%define STATE_END       2
+%define STATE_SIZE      4           ; a row of the state table: enter, leave, update, draw
+%define ST_ENTER        0
+%define ST_LEAVE        1
+%define ST_UPDATE       2
+%define ST_DRAW         3
+%define PHASE_PLAYING   0
+%define PHASE_CLEARED   1
+%define PHASE_LOST      2
 
-%define PIXEL_BUDGET    2073600     ; 9 screens: GPU_RemainingPixels at the start of a frame
+; ---------------------------------------------------------------------------
+; RAM map (word addresses; RAM is cleared to 0 at power-on). First what lives as
+; long as the program, then the LEVEL block, which is everything a level owns:
+; _start_level clears it in one go. Pools are laid out by hand, after the scalars.
+; ---------------------------------------------------------------------------
+%define VAR_STATE       0x00        ; the current STATE_*
+%define VAR_PENDING     0x01        ; the state to switch to at the start of the next frame, or STATE_NONE
+%define VAR_FRAME       0x02        ; frames since the program started
+%define VAR_SCORE       0x03
+%define VAR_LIVES       0x04
+%define VAR_LEVEL       0x05        ; the current level, from 0
+%define VAR_WON         0x06        ; for the end screen: 1 = YOU WIN, 0 = GAME OVER
+%define LEVEL_RAM       0x10        ; ---- the level block starts here
+%define VAR_CAMERA      0x10        ; float: world x of the screen's left edge
+%define VAR_SCROLL      0x11        ; float: camera speed
+%define VAR_PHASE       0x12
+%define VAR_TIMER       0x13        ; frames until the end of a cleared or lost level
+%define VAR_PAUSED      0x14
+%define VAR_MAP         0x15        ; address of the current tile map
+%define VAR_LEVELPTR    0x16        ; address of the current level descriptor
+%define VAR_WAVEPTR     0x17        ; address of the next wave that has not been launched
+%define VAR_SHIP_X      0x18        ; float, world coordinates
+%define VAR_SHIP_Y      0x19        ; float
+%define VAR_SHIP_ALIVE  0x1A
+%define VAR_SHIP_CD     0x1B        ; frames until the gun is ready
+%define VAR_SHIP_PROT   0x1C        ; frames of protection left
+%define VAR_SHIP_ANIM   0x1D        ; flame frame counter
+; Shots: a structure of arrays. Shot i is SHOT_ON[i], SHOT_X[i], SHOT_Y[i].
+%assign SHOT_ON         0x20
+%assign SHOT_X          SHOT_ON + MAX_SHOTS
+%assign SHOT_Y          SHOT_X + MAX_SHOTS
+; The enemies: arrays of records. Tanks first, then drones (the order they are updated and drawn in).
+%assign TANKS           SHOT_Y + MAX_SHOTS
+%assign TANKS_END       TANKS + MAX_TANKS * E_SIZE
+%assign DRONES          TANKS_END
+%assign DRONES_END      DRONES + MAX_DRONES * E_SIZE
+%assign ESHOTS          DRONES_END
+%assign ESHOTS_END      ESHOTS + MAX_ESHOTS * ES_SIZE
+%assign BLASTS          ESHOTS_END
+%assign BLASTS_END      BLASTS + MAX_BLASTS * BL_SIZE
+%assign LEVEL_RAM_END   BLASTS_END
+%assign LEVEL_RAM_LEN   LEVEL_RAM_END - LEVEL_RAM
 
-; CENTER_TEXT y, label: print a string centred on the screen (uses the stack, no register)
-%macro CENTER_TEXT 2
-    PUSHALL R1, R2
+; CENTER_TEXT y, string, scale, colour: draw a string centred on the screen
+%macro CENTER_TEXT 4
+    PUSHALL R0, R1, R2, R3, R4
     mov   R1, %1
     mov   R2, %2
-    call  _print_centered
-    POPALL R1, R2
+    mov   R3, %3
+    mov   R4, %4
+    call  _draw_text_centered
+    POPALL R0, R1, R2, R3, R4
 %endmacro
 
-; DRAW_ZOOMED x, y: draw the selected region at the current scale (registers only)
-%macro DRAW_ZOOMED 2
-    out   GPU_DrawingPointX, %1
-    out   GPU_DrawingPointY, %2
-    out   GPU_Command, GPUCommand_DrawRegionZoomed
-%endmacro
-
-; SFX sound: play a sound effect (the empty version keeps the earlier steps silent)
-%macro SFX 1
-    push  R0
+; SFX sound, volume: play a sound effect (a float volume, 1.0 = as recorded). Preserves all registers.
+%macro SFX 2
+    PUSHALL R0, R1
     mov   R0, %1
+    mov   R1, %2
     call  _play_sfx
-    pop   R0
+    POPALL R0, R1
 %endmacro

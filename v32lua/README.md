@@ -44,7 +44,7 @@ projects, and the rest go deeper.
 | 9 | [Sound](09-sound.md) | `--#sound`, preparing WAV files, music and effects, channels, loops, the raw SPU |
 | 10 | [Tutorial: Pong](10-tutorial-pong.md) | A complete two-player Pong |
 | 11 | [Tutorial: Snake](11-tutorial-snake.md) | A complete Snake |
-| 12 | [Tutorial: a scroller](12-tutorial-scroller.md) | A simple scrolling game |
+| 12 | [Tutorial: a scroller](12-tutorial-scroller.md) | Starfall, a side-scrolling shooter: camera, parallax, tile maps, pools, enemies that aim, music, screens and arenas |
 | 13 | [Memory and arenas](13-memory-and-arenas.md) | The heap model, the bump allocator, `--gc arena`, mark and release patterns, `--gc-check` |
 | 14 | [Tilemaps and saves](14-tilemaps-and-saves.md) | `--#tilemap` and `tilemap.*`, the memory card and `memcard.*` |
 | 15 | [Libraries and project structure](15-libraries-and-structure.md) | `--#include`, the `lib/*.lua` library, multi-file projects, metatable and object patterns |

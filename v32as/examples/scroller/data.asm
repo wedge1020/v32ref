@@ -1,55 +1,53 @@
-; data.asm: the tables in ROM (regions, enemy kinds, level tables, strings)
+; data.asm: the tables in ROM (regions, kinds, levels, strings)
 ; ---------------------------------------------------------------------------
-; Region tables: groups of five words  id, x, y, width, height; an id of 0 ends a table.
-; Adding a sprite is adding one line. Keep them in step with make_assets.py.
+; The region tables are generated with the pictures: groups of seven words
+; id, x, y, width, height, hotspot x, hotspot y, ended by an id of 0.
 ; ---------------------------------------------------------------------------
-_sprite_regions:
-    integer  1,   0,   0, 40, 40       ; grass-topped ground
-    integer  2,  40,   0, 40, 40       ; dirt
-    integer  3,  80,   0, 40, 40       ; rock (ceiling)
-    integer  4,   0,  40, 40, 24       ; ship, 3 frames
-    integer  5,  40,  40, 40, 24
-    integer  6,  80,  40, 40, 24
-    integer  7,   0,  64, 28, 28       ; drone, 2 frames
-    integer  8,  28,  64, 28, 28
-    integer  9,   0,  96, 40, 32       ; tank, 2 frames
-    integer 10,  40,  96, 40, 32
-    integer 11,  60,  64, 12,  4       ; bullet
-    integer  0                         ; end of table
-
-_backdrop_regions:
-    integer  1,   0,   0, 640, 360     ; far layer: stars
-    integer  2,   0, 360, 640, 120     ; near layer: mountains
-    integer  0
+%include "assets/regions.inc"
 
 ; ---------------------------------------------------------------------------
-; Enemy kinds: one descriptor each, with the fields K_W .. K_AMP.
+; Kind descriptors: half-size of the hit box (floats), hit points, score, first
+; animation region, frames per animation frame, how far left of the camera it dies,
+; and where its pool is in RAM.
 ; ---------------------------------------------------------------------------
 _kind_drone:
-    integer 28, 28, 1, 100, REG_DRONE, -384, 40     ; 1 hit, 100 points, 1.5 px/frame left, weaves
+    float   13.0, 12.0
+    integer 2, 100, REG_DRONE0, DRONE_TICKS
+    float   40.0
+    integer DRONES, DRONES_END
 _kind_tank:
-    integer 40, 32, 3, 300, REG_TANK, -128, 0       ; 3 hits, 300 points, 0.5 px/frame left, straight
-_kinds:
-    pointer _kind_drone, _kind_tank                 ; indexed by KIND_DRONE, KIND_TANK
+    float   19.0, 15.0
+    integer 5, 250, REG_TANK0, TANK_TICKS
+    float   60.0
+    integer TANKS, TANKS_END
 
 ; ---------------------------------------------------------------------------
-; Level tables, written by make_assets.py: SPAWN x, y, kind, sorted by x, then SPAWN_END.
+; The levels: waves and descriptors, written by make_assets.py. WAVE is a macro
+; that emits five words; the level descriptors point at them.
 ; ---------------------------------------------------------------------------
-%macro SPAWN 3
-    integer %1, %2, %3
+%macro WAVE 5
+    integer %1, %2, %3, %4, %5
 %endmacro
-%macro SPAWN_END 0
-    integer -1
+%macro WAVE_END 0
+    integer -1, 0, 0, 0, 0
 %endmacro
 %include "assets/levels.inc"
-_levels:
-    pointer _level1, _level2           ; indexed by the level number, from 0
 
-_str_title:     string "S C R O L L E R"
+; ---------------------------------------------------------------------------
+; The state table: a row of four routine addresses per state
+; ---------------------------------------------------------------------------
+_states:
+    pointer _title_enter, _nothing, _title_update, _title_draw
+    pointer _play_enter,  _play_leave, _play_update, _play_draw
+    pointer _end_enter,   _nothing, _end_update,  _end_draw
+
+_str_title:     string "STARFALL"
+_str_help:      string "D-PAD: FLY    A: FIRE    START: PAUSE"
 _str_press:     string "PRESS START"
-_str_level:     string "LEVEL "
-_str_clear:     string "LEVEL CLEAR"
+_str_win:       string "YOU WIN"
 _str_over:      string "GAME OVER"
-_str_score:     string "SCORE "
-_str_cycles:    string "CYC "
-_str_pixels:    string "PIX "
+_str_score:     string "SCORE"
+%ifdef SHOW_STATS
+_str_cycles:    string "CYCLES"
+_str_pixels:    string "PIXELS"
+%endif

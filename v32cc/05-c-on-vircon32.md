@@ -666,7 +666,7 @@ v32cc reports likely mistakes as **warnings**, each with a **kind**, which is th
 
 | Option | Effect |
 |---|---|
-| `-Wall` (or `-Wextra`) | switch on four lint kinds that are off by default: `unused-variable`, `unused-function`, `uninitialized`, `missing-return` |
+| `-Wall` (or `-Wextra`) | switch on five lint kinds that are off by default: `unused-variable`, `unused-function`, `uninitialized`, `missing-return`, `tag-as-type` |
 | `-Wkind` / `-Wno-kind` | switch one kind on or off, for example `-Wint-conversion`, `-Wno-long-long` |
 | `-w` | silence every warning |
 | `--warn-error` | make every warning an error (also `-Werror`) |

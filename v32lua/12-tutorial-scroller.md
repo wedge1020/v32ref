@@ -1,303 +1,328 @@
 # Tutorial: a side-scrolling shooter
 
-This is the third and largest game: a small horizontal shooter in the
-spirit of the classics. A ship flies over scrolling terrain, with two
-layers of parallax background, and shoots enemies that arrive from a
-level table. It has sprite animation, a pool of bullets, a tile map for
-the ground, a looping music track, sound effects, and two levels whose
-data is allocated and freed with **arenas**.
+This is the third and largest game: *Starfall*, a small horizontal shooter.
+A ship flies over scrolling terrain in front of two parallax layers, and
+shoots drones that weave through the air and tanks that stand on the
+ground and shoot back. It has a camera, tile maps, object pools, music and
+sound effects, a title screen, a pause, two levels and an end screen, and
+its level data is allocated and freed with **arenas**.
 
-What it adds to [Pong](10-tutorial-pong.md) and
-[Snake](11-tutorial-snake.md): the idea of a *world* larger than the
-screen with a *camera*; several textures; **object pools**; tile maps;
-music; and a proper answer to the no-garbage-collector problem. The
-finished game is
-[`examples/scroller/scroller.lua`](examples/scroller/scroller.lua).
+![The title screen](images/ch12-title.png)
+
+**It is the same game in every series.** The scroller tutorials of this
+repository (here, [C++](../v32cxx/15-tutorial-scroller.md),
+[C](../v32cc/12-tutorial-scroller.md) and
+[assembly](../v32as/13-tutorial-scroller.md)) are written in the style
+each language suggests, but they build one game, and [starfall.md](../starfall.md)
+is the agreement they are held to: the screens, the speeds, hit points,
+hit boxes, pool sizes, the two wave tables, the sound volumes. When this
+chapter says "the spec", it means that page. The art and the sounds are
+the *same files* as in the C++ build: `make_assets.py` here is the C++ one
+with the writers for Lua, and the PNG and WAV files it writes are byte for
+byte identical to the C++ ones (checked with `cmp`).
+
+What is specific to v32lua is *how*: the ship and the screens are plain
+variables and functions, the enemies live in **pools of records allocated
+once**, the tile maps are `--#tilemap` CSV files, and the program is
+written with `main()` so that a level's data can live in local variables
+and in an **arena**. The finished game is
+[`examples/scroller/scroller.lua`](examples/scroller/scroller.lua); every
+step below is a complete program in
+[`examples/scroller/steps/`](examples/scroller/steps/). Read
+[Pong](10-tutorial-pong.md) and [Snake](11-tutorial-snake.md) first; the
+allocation question in
+[Snake step 7](11-tutorial-snake.md#step-7-score-speed-and-the-allocation-question)
+is the one this chapter answers.
 
 > [!NOTE]
-> Everything below was checked by compiling with v32lua `20261128-dev`
-> (also with `--gc-check`).
+> Everything below was built with v32lua `20261128-dev` (every step and
+> the finished game compile without warnings, also with `--gc-check`) and
+> run in v32sim `20261129-dev` with scripted input: the screenshots and
+> the measurements come from those runs. The sound was not listened to;
+> what is said about it comes from the code and from the SPU activity
+> that v32sim counts.
 
 ## Contents
 
 - [The plan](#the-plan)
 - [Step 1: two textures, and regions from a table](#step-1-two-textures-and-regions-from-a-table)
 - [Step 2: a camera and parallax layers](#step-2-a-camera-and-parallax-layers)
-- [Step 3: terrain from a tile map](#step-3-terrain-from-a-tile-map)
+- [Step 3: terrain from tile maps](#step-3-terrain-from-tile-maps)
 - [Step 4: the ship](#step-4-the-ship)
-- [Step 5: bullets, and why they live in a pool](#step-5-bullets-and-why-they-live-in-a-pool)
-- [Step 6: enemies, a level table and collisions](#step-6-enemies-a-level-table-and-collisions)
-- [Step 7: music and sound effects](#step-7-music-and-sound-effects)
-- [Step 8: levels, and a heap you can reset](#step-8-levels-and-a-heap-you-can-reset)
+- [Step 5: shots, and why they live in a pool](#step-5-shots-and-why-they-live-in-a-pool)
+- [Step 6: drones, waves and collisions](#step-6-drones-waves-and-collisions)
+- [Step 7: tanks, and why their y comes from the map](#step-7-tanks-and-why-their-y-comes-from-the-map)
+- [Step 8: sound effects and music](#step-8-sound-effects-and-music)
+- [Step 9: screens, levels, and a heap you can reset](#step-9-screens-levels-and-a-heap-you-can-reset)
+- [Checking it against the spec](#checking-it-against-the-spec)
 - [The complete listing](#the-complete-listing)
 - [Build it](#build-it)
 - [Ideas to extend](#ideas-to-extend)
 
 ## The plan
 
-**Coordinates.** The level is wider than the screen: `LEVEL_LEN` is
-3,320 pixels, the screen shows 640 of them. Two coordinate systems:
+**Coordinates.** The map is 100 columns of 40 pixels, 4,000 pixels wide
+and 360 high; the screen shows 640 of them. Everything that exists has a
+**world** position. The **camera** is the world x of the screen's left
+edge, and grows by the level's scroll speed every frame (1.5 in level 1,
+2.0 in level 2) until it reaches `END_X = 4000 - 640 = 3360`:
 
 ```text
- world x:   0                                        camera_x          camera_x+640            LEVEL_LEN
-            |-----------------------------------------[=== screen ===]-------------------------|
- screen x:                                             0              640
-
-            screen_x = world_x - camera_x
+ world x:   0                                  camera      camera+640      4000
+            |--------------------------------[=== screen ===]-----------------|
+            screen_x = world_x - camera
 ```
 
-* **World coordinates** are where things *are*: enemies, bullets, the
-  tile map, the level table. Nothing about them depends on what is
-  visible.
-* **`camera_x`** is the world position of the screen's left edge. It
-  grows by `scroll` pixels every frame (2 or 3), so the world moves past
-  the player.
-* **Screen coordinates** are what the GPU wants. Only the *drawing*
-  code converts: `spr(region, world_x - camera_x, y)`. The ship is the
-  exception: the player moves it on the screen, so it is stored in
-  screen coordinates, and converted when it must meet the world (for
-  collisions and for bullet spawn points).
-
-Vertical scrolling is not needed here, so world `y` equals screen `y`.
+Only the *drawing* converts, with one subtraction. The ship lives in world
+coordinates too: every frame it adds the camera's speed to its own
+movement, so it rides along, and the player moves it *on top of* the
+scrolling. There is no vertical scrolling, so a world y is a screen y.
+Positions of things are their **centers**, and every sprite's hotspot is
+its center, so `spr(region, x, y)` puts the middle of the picture at
+`(x, y)`.
 
 **Files.**
 
 | File | What it is |
 |---|---|
-| `assets/sprites.png` | 128 x 128: terrain tiles, ship, drone, tank, bullet |
-| `assets/backdrop.png` | 640 x 480: the two parallax layers |
-| `assets/level.csv` | the terrain tile map, 9 rows by 100 columns |
-| `assets/music.wav`, `shoot.wav`, `boom.wav`, `hurt.wav`, `clear.wav` | the sound |
-| `make_assets.py` | regenerates all of the above (Pillow + standard library) |
+| `assets/sheet.png` | 256 x 256: terrain tiles, ship, drone, tank, shots, explosion frames, life icon |
+| `assets/backdrop.png` | 640 x 500: the stars and the mountains |
+| `assets/layout.lua` | *generated*: the region numbers (`REG_SHIP`, ...) and the region rectangles |
+| `assets/terrain1.csv`, `terrain2.csv` | *generated*: the two tile maps, 9 rows of 100 tile ids |
+| `assets/theme.wav`, `shoot.wav`, `boom.wav`, `hurt.wav`, `clear.wav` | the sound |
+| `make_assets.py` | regenerates all of the above (Python 3 standard library only) |
+| `scroller.lua` | the game |
+| `steps/src/scroller.lua`, `steps/make_steps.py`, `steps/step1` ... `step8` | the steps (see [Build it](#build-it)) |
 
-The game's flow, which will make sense by step 8:
-
-```mermaid
-flowchart TD
-    A["main: loop forever"] --> B["title_screen"]
-    B -->|"START"| C["play_game"]
-    C --> D["for each level: arena.mark"]
-    D --> E["run_level: build the level, then one step_level per frame"]
-    E --> F["arena.release: the level's data is gone"]
-    F -->|"cleared, more levels"| D
-    F -->|"game over or finished"| A
-```
-
-and a level has three phases:
+**The shape of the program.** Three screens, each a function with its own
+frame loop that returns the next one, and a level inside the play screen
+that is a short sequence of phases:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Play
-    Play --> Clear: camera reaches the end
-    Play --> Dead: out of lives
-    Clear --> [*]: after 2 seconds
-    Dead --> [*]: after 2 seconds
+    [*] --> Title
+    Title --> Play: START or A
+    Play --> Play: level 1 cleared, level 2 starts
+    Play --> End: level 2 cleared (YOU WIN), or the last life lost (GAME OVER)
+    End --> Title: START
 ```
+
+```mermaid
+stateDiagram-v2
+    [*] --> Playing
+    Playing --> Cleared: the camera reaches the end of the map
+    Playing --> Lost: the last life is lost
+    Cleared --> [*]: after 180 frames
+    Lost --> [*]: after 150 frames
+```
+
+and one frame of a level is always the same sequence (the spec's "order of
+play"): read the pad; if START was pressed toggle the pause; move the camera;
+launch the waves that are due; update the ship, tanks, drones, shots, enemy
+shots and explosions; collide; clear the screen and draw back to front.
+
+**Records, not parallel arrays.** Snake and the first version of this
+chapter kept each field of a pool in an array of its own (`b_x`, `b_y`,
+...). Here each pool is an array of small tables, one per slot:
+`drones[i].x`. That reads much better, and it costs nothing extra at run
+time: reading a field such as `d.x` compiles to an inlined hash probe of
+about twenty instructions, about what an array index `t[i]` costs. What
+matters is that the tables are made **once**, in `init()`, and from then
+on only numbers and booleans are written into them.
 
 ## Step 1: two textures, and regions from a table
 
-Two PNG files, two `--#texture` hints:
+Two PNG files, two `--#texture` hints (and, from the next step on, more
+hints for what the program needs):
 
 ```lua
---#title "Scroller"
---#texture SPRITES  "assets/sprites.png"
---#texture BACKDROP "assets/backdrop.png"
+--#title "Starfall"
+--#version "1.0"
+--#texture SHEET    "../../assets/sheet.png"
+--#texture BACKDROP "../../assets/backdrop.png"
+--#include "../../assets/layout.lua"
 ```
 
-`SPRITES` becomes 0 and `BACKDROP` 1. A point that matters for the rest
-of the chapter: **region numbers belong to a texture**. `ioports.gpu.texture`
-selects the texture that region definitions *and* `spr()` calls refer
-to. Region 1 of `SPRITES` is the grass tile; region 1 of `BACKDROP` is
-the star field. Switching texture is one port write, but you must do it
-before the draws that need it.
+`SHEET` becomes texture 0 and `BACKDROP` texture 1. **Region numbers belong
+to a texture**: region 1 of `SHEET` is the grass tile, region 1 of
+`BACKDROP` is the star field. `ioports.gpu.texture` selects the texture
+that region definitions *and* `spr()` calls refer to.
 
-The art is generated by `make_assets.py`. It is all `ImageDraw`
-primitives, nothing remarkable, and every number that matters to the Lua
-code (the rectangle of each sprite) appears again on the Lua side:
+The rectangles of the regions are generated by `make_assets.py` next to the
+pictures, into `assets/layout.lua`, which the program takes in with
+`--#include` (see [chapter 15](15-libraries-and-structure.md)). The pictures
+and the numbers cannot drift apart:
 
 ```lua
--- region tables: groups of five numbers  id, x, y, width, height
-SPRITE_REGIONS = {
-     1,   0,   0, 40, 40,         -- grass-topped ground
-     2,  40,   0, 40, 40,         -- dirt
-     3,  80,   0, 40, 40,         -- rock (ceiling)
-     4,   0,  40, 40, 24,         -- ship, 3 frames
-     5,  40,  40, 40, 24,
-     6,  80,  40, 40, 24,
-     7,   0,  64, 28, 28,         -- drone, 2 frames
-     8,  28,  64, 28, 28,
-     9,   0,  96, 40, 32,         -- tank, 2 frames
-    10,  40,  96, 40, 32,
-    11,  60,  64, 12,  4,         -- bullet
-}
-BACKDROP_REGIONS = {
-     1,   0,   0, 640, 360,       -- far layer: stars
-     2,   0, 360, 640, 120,       -- near layer: mountains
+REG_GRASS = 1
+REG_DIRT = 2
+REG_ROCK = 3
+REG_SHIP = 4          -- first of 3 frames
+REG_DRONE = 7         -- first of 2 frames
+REG_TANK = 9          -- first of 2 frames
+REG_SHOT = 11
+REG_ENEMY_SHOT = 12
+REG_BOOM = 13         -- first of 5 frames
+REG_LIFE = 18
+
+REG_STARS = 1
+REG_MOUNTAINS = 2
+```
+
+```lua
+-- SHEET_REGIONS: groups of seven numbers: region, x, y, width, height, hotspot x, hotspot y
+-- (the hotspot is relative to the region's top-left corner)
+SHEET_REGIONS = {
+     1,   0,   0,  40,  40,  0,  0,   -- Grass
+     2,  40,   0,  40,  40,  0,  0,   -- Dirt
+     3,  80,   0,  40,  40,  0,  0,   -- Rock
+    ...
 }
 ```
 
-Snake defined its regions with a loop over a regular grid. These are
-irregular, so the rectangles are *data*, and one function walks them:
+Each group of seven numbers is a region: number, x, y, width, height and
+the **hotspot**, given relative to the region's corner. The terrain tiles
+have their hotspot at the top-left corner (so a tile is drawn *from* its
+corner) and every sprite has it in the middle. One function walks a table:
 
 ```lua
--- Define GPU regions of the currently selected texture from a list of
--- groups of five numbers: id, x, y, width, height.
+-- Define GPU regions of the selected texture from a list of groups of
+-- seven numbers: id, x, y, width, height, hotspot x, hotspot y.
 function define_regions(list)
-    for i = 1, #list, 5 do
+    for i = 1, #list, 7 do
+        local x = list[i + 1]
+        local y = list[i + 2]
         ioports.gpu.region = list[i]
-        ioports.gpu.minX = list[i + 1]
-        ioports.gpu.minY = list[i + 2]
-        ioports.gpu.maxX = list[i + 1] + list[i + 3] - 1
-        ioports.gpu.maxY = list[i + 2] + list[i + 4] - 1
-        ioports.gpu.hotX = list[i + 1]         -- hotspot = top-left corner
-        ioports.gpu.hotY = list[i + 2]
+        ioports.gpu.minX = x
+        ioports.gpu.minY = y
+        ioports.gpu.maxX = x + list[i + 3] - 1
+        ioports.gpu.maxY = y + list[i + 4] - 1
+        ioports.gpu.hotX = x + list[i + 5]      -- a point of the texture
+        ioports.gpu.hotY = y + list[i + 6]
     end
 end
 ```
 
-The table stores *width and height*, which is how you think about a
-sprite, and the loop turns them into the inclusive `maxX`/`maxY` corners
-the GPU wants (`x + width - 1`). Adding a sprite later is adding one
-line to a table. Readable names for the region numbers:
-
-```lua
-REG_GRASS  = 1                    -- 1..3 are the terrain tiles; the tile
-REG_SHIP   = 4                    -- ids in level.csv are these numbers
-REG_DRONE  = 7
-REG_TANK   = 9
-REG_BULLET = 11
-REG_FAR    = 1
-REG_MID    = 2
-```
-
-and `init()` defines both sets, switching texture between them:
+The GPU wants the hotspot as a point *of the texture*, not relative to the
+region, so the loop adds `x` and `y`. (Writing `minX` also sets the
+hotspot to the same point; the hotspot is written afterwards, so it wins.)
 
 ```lua
 function init()
-    ioports.gpu.texture = SPRITES
-    define_regions(SPRITE_REGIONS)
+    ioports.gpu.texture = SHEET
+    define_regions(SHEET_REGIONS)
     ioports.gpu.texture = BACKDROP
     define_regions(BACKDROP_REGIONS)
-    ioports.gpu.texture = SPRITES
 end
 ```
 
-(The step-1 program is that plus a `game_loop()` that draws a few
-sprites; the final `init()` also allocates the pools of steps 5 and 6.)
+`init()` runs once, before the first frame. The step-1 program is that
+plus a `game_loop()` that draws a few sprites:
 
 ```lua
 function game_loop()
     ioports.gpu.clear(0xFF000000)
     ioports.gpu.texture = BACKDROP
-    spr(REG_FAR, 0, 0)
-    spr(REG_MID, 0, 240)
-    ioports.gpu.texture = SPRITES
+    spr(REG_STARS, 0, 0)
+    spr(REG_MOUNTAINS, 0, 220)
+    ioports.gpu.texture = SHEET
     spr(REG_SHIP, 100, 150)
     spr(REG_DRONE, 400, 120)
     spr(REG_TANK, 480, 200)
-    spr(REG_BULLET, 200, 160)
+    spr(REG_SHOT, 200, 160)
 end
 ```
 
-**You should now see** a starry sky with a purple moon, a mountain range
-along the bottom, and a ship, a drone, a tank and a bullet standing in
-the air, none of them moving.
+> [!NOTE]
+> The v32lua API text says `spr(region, x, y)` draws at the "top-left" of
+> the region. What really happens is that the region's **hotspot** lands
+> on `(x, y)`: with top-left hotspots (the old way, and the terrain tiles)
+> the two readings agree, with centered ones they do not.
+
+**You should now see** a starry sky with a purple moon, mountains along the
+bottom and, standing still in the air, a ship, a tank, a drone and a shot.
 
 ## Step 2: a camera and parallax layers
 
-Parallax is the illusion of depth you get when far things move more
-slowly than near things. We have two layers: the stars at a quarter of
-the camera's speed, the mountains at half, and the terrain and sprites at
-full speed (they are drawn with the camera's own position).
+Parallax is the illusion of depth you get when far things move more slowly
+than near things. The stars move at **0.1** of the camera's speed and the
+mountains at **0.35**; the ground and everything on it move with the
+camera itself.
 
-Each layer is an image exactly as wide as the screen, drawn **twice**,
-side by side, so that as it slides left, the second copy fills in from
-the right. When the first copy has fully left the screen, the offset
-wraps back to 0 and the picture is identical, so the loop is invisible.
-(That is why `make_assets.py` is careful to make both layers *tile*:
-the mountains are built from sine waves with a whole number of cycles
-across the 640 pixels, and the planet is kept away from the edges.)
-
-```text
- offset o = (camera_x * factor) mod 640
-
-   screen:  |<----- 640 ----->|
-            [ copy A, shifted -o ][ copy B starts at 640 - o ]
-   A is drawn at x = -o, and B at x = 640 - o: together they cover
-   the whole screen for every o in 0..639
-```
+Each layer is a 640-pixel picture that repeats. With
+`offset = floor(camera * factor) % 640` it is drawn at `-offset` and, when
+that leaves a gap at the right (`offset > 0`), once more at `640 - offset`;
+the pair always covers the screen, and when the offset wraps from 639 to 0
+the picture is the same, so the loop is invisible. (That is why
+`make_assets.py` makes both layers tile: the mountains are sine waves with
+a whole number of cycles across 640 pixels.)
 
 ```lua
--- One parallax layer: the region is as wide as the screen, so it is drawn
--- twice, side by side, shifted left by (camera * factor) modulo its width.
-function draw_layer(region, y, cam, factor)
-    local o = math.floor(cam * factor) % SCREEN_W
-    spr(region, -o, y)
-    spr(region, SCREEN_W - o, y)
+-- One parallax layer: 640 pixels wide, so it is drawn at -offset and,
+-- when that leaves a gap on the right, a second time after the first.
+function draw_layer(region, top, cam, factor)
+    local offset = math.floor(cam * factor) % SCREEN_W
+    spr(region, -offset, top)
+    if offset > 0 then spr(region, SCREEN_W - offset, top) end
 end
 
-function draw_background(cam)
+function draw_backdrop(cam)
     ioports.gpu.texture = BACKDROP
-    draw_layer(REG_FAR, 0, cam, 0.25)          -- far: slow
-    draw_layer(REG_MID, 240, cam, 0.5)         -- near: faster
-    ioports.gpu.texture = SPRITES
+    draw_layer(REG_STARS, 0, cam, 0.1)
+    draw_layer(REG_MOUNTAINS, 220, cam, 0.35)
 end
 ```
 
-* `math.floor(...)` keeps the offset a whole number of pixels, so the
-  layers do not shimmer. `%` works on floats, as in Lua.
-* Drawing a region partly off-screen is fine: the GPU clips it. It does
-  not make it cheaper, though (see the tip below).
-* `draw_background` leaves `SPRITES` selected, so every later draw is
-  correct without thinking about it.
-* The mountains (region 2) are 120 pixels tall and drawn at `y = 240` so
-  they sit at the bottom of the screen; the sky part is transparent.
+`math.floor` keeps the offset a whole number of pixels, so the layers do not
+shimmer, and `draw_backdrop` leaves `BACKDROP` selected: every draw that
+needs another texture selects it first. The frame is split in two, as in
+the spec: `update_level` moves things, `draw_level` draws them.
 
-The game loop gets a camera:
+```lua
+function update_level()
+    camera = camera + scroll
+end
+
+-- The layers back to front, then the things, then the HUD.
+function draw_level()
+    draw_backdrop(camera)
+end
+```
 
 ```lua
 function game_loop()
-    camera_x = camera_x + scroll
+    update_level()
     ioports.gpu.clear(0xFF000000)
-    draw_background(camera_x)
-    spr(REG_SHIP, 100, 150)
+    draw_level()
 end
 ```
 
-with `camera_x = 0` and `scroll = 2` among the globals.
-
 > [!TIP]
-> GPU time is limited too: roughly nine screens' worth of pixels per
-> frame (see [system quick reference](../asmref.md#system-quick-reference)).
-> The GPU charges a drawn region's full size, limited to the screen, even
-> when part of it is off-screen. Each layer is drawn **twice**: the far
-> layer is 640 x 360 (one screen per copy, two screens) and the near layer
-> is 640 x 120 (a third of a screen per copy, two thirds), so the two
-> layers cost about **2.67 screens**, roughly 30% of the budget, not the
-> 1.25 screens you would get by counting only the visible pixels. There is
-> still room left, but this is the kind of cost that adds up;
-> `ioports.gpu.pixels` tells you how much remains. Measured with v32sim's
-> `--frame-stats` on the finished game's title screen (the same two
-> layers plus a little text): 734,800 pixels a frame, 35.44% of the
-> budget.
+> GPU time is limited: roughly nine screens' worth of pixels per frame (see
+> the [system quick reference](../asmref.md#system-quick-reference)), and
+> the GPU charges a region's full size even when part of it is off screen.
+> The stars are 640 x 360 and the mountains 640 x 140, so a frame in which
+> both are drawn twice costs at most (230,400 + 89,600) x 2 = 640,000
+> pixels, about 31% of the budget. That is a big share for a background:
+> see the measurements in [Checking it against the spec](#checking-it-against-the-spec).
 
-**You should now see** the stars drifting slowly and the mountains
-faster, endlessly, behind a motionless ship.
+**You should now see** the stars drifting slowly and the mountains faster,
+behind a ship that does not move.
 
-## Step 3: terrain from a tile map
+## Step 3: terrain from tile maps
 
-The ground and the cave roof are made of 40 x 40 pixel tiles. Writing
-`spr()` calls for each by hand would be tedious; a **tile map** is a grid
-of numbers, one per cell, that says which tile goes where. v32lua
-embeds a map from a CSV file:
+The ground and the cave roof are made of 40 x 40 pixel tiles. A **tile map**
+is a grid of numbers, one per cell. v32lua embeds one from a CSV file with a
+hint, and Starfall has two, one per level:
 
 ```lua
---#tilemap TERRAIN "assets/level.csv"
+--#tilemap TERRAIN1 "../../assets/terrain1.csv"
+--#tilemap TERRAIN2 "../../assets/terrain2.csv"
 ```
 
-The file format is plain text: one row per line, comma-separated numbers,
-every row the same length (a ragged map is a compile error). Here are
-the first 14 columns of our 9-row map:
+The format is plain text: one row per line, comma-separated numbers, every
+row the same length (a ragged map is a compile error). Here are the first
+14 columns of the 9 rows of the first map:
 
 ```text
 0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -311,787 +336,1230 @@ the first 14 columns of our 9-row map:
 1,1,1,1,1,1,1,1,1,1,2,2,2,2
 ```
 
-A tile number is whatever you decide. `tilemap.render` assumes it is a
-**GPU region number**, so we simply chose it that way: 1 is the grass
-tile, 2 dirt, 3 rock, and 0 means "nothing here". (The same CSV format is
-what Tiled's "Export As... CSV" produces for a layer, so you can author
-maps in [Tiled](https://www.mapeditor.org/) and drop the files in; here
-`make_assets.py` generates a rolling landscape instead, from a seeded
-random walk.)
+A tile number is whatever you decide. `tilemap.render` takes it for a **GPU
+region number**, so that is what we chose: **1 grass, 2 dirt, 3 rock** and 0
+for "nothing here", the same numbers as the regions of `sheet.png`.
+(`make_assets.py` writes them from the same random walk that makes the C++
+maps: the CSV files and the C++ `terrain1.hpp`, `terrain2.hpp` describe the
+same two maps.) The map is part of the program, not of the cartridge: no
+XML entry and no conversion step.
 
-The map is part of the program, not the cartridge's resources: no XML
-entry, no conversion step. `TERRAIN` is a name known to the compiler, not
-a variable, so you cannot store it in a variable or pass it to a
-function.
-
-Drawing it is one call:
+**`TERRAIN1` is a name known to the compiler, not a variable.** You cannot
+keep it in a variable or pass it to a function, so with two maps, every
+access has to *name* the map it means. All of those accesses are in one
+small function, which looks at the level number:
 
 ```lua
-function draw_terrain()
-    -- whole tiles, plus one extra column: the pixel remainder of the
-    -- camera shifts the whole block to the left
-    local col = math.floor(camera_x / TILE)
-    local off = camera_x % TILE
-    tilemap.render(TERRAIN, col, 0, VIEW_COLS + 1, MAP_ROWS,
-                   -off, 0, TILE, TILE, 0)
+-- The tile at a column and row of the current level's map: a region
+-- number (1 grass, 2 dirt, 3 rock), 0 for empty, nil outside the map.
+function tile_at(col, row)
+    if level_no == 1 then
+        return tilemap.get(TERRAIN1, col, row)
+    end
+    return tilemap.get(TERRAIN2, col, row)
+end
+
+-- Is the world point (x, y) inside a solid tile?
+function solid(x, y)
+    local t = tile_at(math.floor(x / TILE), math.floor(y / TILE))
+    return t ~= nil and t ~= 0
 end
 ```
 
-`tilemap.render(MAP, sx, sy, w, h, x, y, tile_w, tile_h [, skip_id])`
-draws a `w` by `h` block of cells starting at cell `(sx, sy)`, at pixel
-`(x, y)`, spacing the cells `tile_w` by `tile_h` pixels apart. Here:
+`tilemap.get(MAP, column, row)` returns the tile there, or `nil` outside the
+map; a tile is solid when it is neither `nil` nor 0. That is all a
+collision with terrain is: divide the pixel position by the tile size and
+ask what is in that cell. The API has no collision helpers beyond `get`.
 
-* `sx` is `col`, the whole tile the camera is in; `sy` is 0.
-* `w` is `VIEW_COLS + 1` = 17 columns: 16 fill the screen, and when the
-  camera is part-way through a tile one more is needed to fill the gap
-  on the right.
-* `x` is `-off`: the leftover pixels of the camera shift the block left,
-  so the scrolling is smooth to the pixel even though the map is made of
-  whole cells. The API itself scrolls only in whole cells (`sx` is a cell
-  index); this offset is the standard trick for smoothing it.
-* `skip_id` is 0, so empty cells draw nothing at all (not even a call).
-* `render` draws each region at its own size; `tile_w`/`tile_h` are only
-  the spacing. Ours are the same 40 pixels.
+Drawing is one call per frame:
+
+```lua
+-- Only the columns on screen: 17 of them when the camera is part-way
+-- through a tile, fewer at the end of the map (see the chapter).
+function draw_ground()
+    ioports.gpu.texture = SHEET
+    local cam = math.floor(camera)
+    local first = cam // TILE
+    local count = math.min(17, MAP_COLS - first)
+    if level_no == 1 then
+        tilemap.render(TERRAIN1, first, 0, count, MAP_ROWS,
+                       -(cam % TILE), 0, TILE, TILE, 0)
+    else
+        tilemap.render(TERRAIN2, first, 0, count, MAP_ROWS,
+                       -(cam % TILE), 0, TILE, TILE, 0)
+    end
+end
+```
+
+`tilemap.render(MAP, sx, sy, w, h, x, y, tile_w, tile_h [, skip])` draws a
+`w` by `h` block of cells starting at cell `(sx, sy)` at pixel `(x, y)`.
+
+* `sx` is `first`, the column of the left edge of the screen, and `w` is 17
+  columns: 16 fill the screen, and when the camera is part-way through a
+  tile one more fills the gap on the right.
+* `x` is `-(cam % TILE)`: the leftover pixels shift the whole block left,
+  so scrolling is smooth to the pixel although the API itself moves in
+  whole cells. The camera is rounded down first (`math.floor`) so that the
+  tiles sit on whole pixels.
+* `skip` is 0, so empty cells draw nothing at all.
 
 > [!WARNING]
-> `render` clamps `sx` so that `sx + w` never goes past the map's right
-> edge. If the camera went further than the map is wide, the clamp would
-> silently shift everything by a tile. We avoid it by construction: the
-> level ends at `LEVEL_LEN = (MAP_COLS - VIEW_COLS - 1) * TILE`, which
-> is exactly the last position where 17 columns still fit. In step 3 the
-> loop stops moving the camera there:
-> `if camera_x < LEVEL_LEN then camera_x = camera_x + scroll end`.
+> `render` clamps `sx` so that `sx + w` never passes the map's right edge.
+> At the end of the map (`camera = 3360`, `first = 84`) 17 columns would not
+> fit, and the clamp would silently shift everything by a tile. So the width
+> is `math.min(17, MAP_COLS - first)`: 16 there.
 
-**You should now see** grassy ground rolling along the bottom, a rocky
-roof in some stretches, in front of the parallax layers, scrolling to the
-end of the map and stopping.
+The level also has an end: `update_level` stops the camera at `END_X`
+(3360). In step 6 that moment becomes "level cleared".
+
+```lua
+function update_level()
+    if camera < END_X then
+        camera = camera + scroll
+    else
+        camera = END_X
+    end
+end
+```
+
+**You should now see** grass-topped ground rolling along the bottom and
+rock roofs in some stretches, in front of the layers, scrolling to the end
+of the map and stopping there.
 
 ## Step 4: the ship
 
-A ship that you steer, animated, that cannot leave the screen and dies
-if it touches the terrain.
+A ship that you steer, that rides the camera, that cannot leave the screen
+and that is hurt by the ground.
+
+The pad is read **once per frame**, into variables, by one function: every
+screen uses it, and `btnp` (the "went down this frame" test) only works if
+it is called every frame, because it remembers the previous state of the
+button between calls.
 
 ```lua
-SHIP_SPEED   = 4
-SHIP_W       = 36                 -- hit box (a little smaller than the art)
-SHIP_H       = 16
+-- The pad, once per frame: what is held, and what went down this frame.
+function read_pad()
+    pad_dx = 0
+    pad_dy = 0
+    if btn(1, 0) then pad_dx = pad_dx + 1 end
+    if btn(0, 0) then pad_dx = pad_dx - 1 end
+    if btn(3, 0) then pad_dy = pad_dy + 1 end
+    if btn(2, 0) then pad_dy = pad_dy - 1 end
+    pad_fire    = btn(5, 0)
+    pad_a_press = btnp(5, 0)
+    pad_start   = btnp(4, 0)
+end
 ```
 
+`btn(id, 0)` is "held" (0 left, 1 right, 2 up, 3 down, 4 START, 5 A, see
+[chapter 8](08-input.md)); `pad_dx` and `pad_dy` are -1, 0 or 1.
+
 ```lua
+-- Put the ship at its start position, protected for two seconds.
+function spawn_ship()
+    ship_x = camera + 100
+    ship_y = 180
+    ship_alive = true
+    ship_cool = 0
+    ship_prot = 120
+end
+
 function update_ship()
-    if btn(0, 0) then ship_x = ship_x - SHIP_SPEED end
-    if btn(1, 0) then ship_x = ship_x + SHIP_SPEED end
-    if btn(2, 0) then ship_y = ship_y - SHIP_SPEED end
-    if btn(3, 0) then ship_y = ship_y + SHIP_SPEED end
-    ship_x = math.max(0, math.min(SCREEN_W - 40, ship_x))
-    ship_y = math.max(0, math.min(SCREEN_H - 24, ship_y))
-    if invuln > 0 then invuln = invuln - 1 end
+    -- the ship rides the camera, and moves on top of it
+    ship_x = ship_x + scroll + pad_dx * 3
+    ship_y = ship_y + pad_dy * 3
+    ship_x = math.max(camera + 24, math.min(camera + SCREEN_W - 24, ship_x))
+    ship_y = math.max(20, math.min(340, ship_y))
 
-    -- hit box, in world coordinates
-    local hx = camera_x + ship_x + 2
-    local hy = ship_y + 4
-    if solid(hx, hy) or solid(hx + SHIP_W, hy)
-       or solid(hx, hy + SHIP_H) or solid(hx + SHIP_W, hy + SHIP_H) then
-        hurt_ship()
-    end
+    ship_anim = ship_anim + 1
+    if ship_anim >= 12 then ship_anim = 0 end
+
+    if ship_prot > 0 then ship_prot = ship_prot - 1 end
 end
 ```
 
-* The ship reads the d-pad with `btn(id, 0)` and is clamped to the
-  screen with `math.max(0, math.min(...))`: the usual clamp idiom.
-* **The hit box is smaller than the art** (36 by 16 inside a 40 by 24
-  sprite). A shooter that kills you when a corner pixel touches something
-  feels unfair; a forgiving box feels right. The box's corners are
-  converted to *world* coordinates (add `camera_x`) because that is what
-  the terrain uses.
-* **Terrain collision is a tile map lookup.** Each of the four corners
-  is turned into a cell and looked up with `tilemap.get`:
-
-  ```lua
-  -- Is the terrain solid at world position (wx, wy)?
-  function solid(wx, wy)
-      local t = tilemap.get(TERRAIN, math.floor(wx / TILE), math.floor(wy / TILE))
-      return t ~= nil and t ~= 0
-  end
-  ```
-
-  `tilemap.get(MAP, column, row)` returns the tile number there, or
-  `nil` for a cell outside the map. A tile is solid when it is neither
-  of those. That is all a tile collision is: divide a pixel position by
-  the tile size, and ask what is in that cell. (The API has no collision
-  helpers beyond `get`; comparing the returned number is up to you.)
-* Hitting something costs a life, gives a couple of seconds of
-  invulnerability (`invuln` counts down in frames) and puts the ship back
-  at its start; `hurt_ship()` does that, and the invulnerability is shown
-  by blinking:
-
-```lua
-function hurt_ship()
-    if invuln > 0 then return end
-    lives = lives - 1
-    invuln = INVULN_TIME
-    sfx.play(SND_HURT)
-    ship_x = 60
-    ship_y = 168
-end
-```
-
-(The `sfx.play` line is added in step 7; in the step-4 program it is not
-there.)
-
-* **Animation** is "pick a different region every few frames". The ship
-  has three frames, regions 4, 5, 6, differing only in the flame:
+* **The ship rides the camera**: `x` grows by `scroll` plus the player's
+  movement (3 pixels a frame), and is clamped to `[camera + 24, camera +
+  616]` and `[20, 340]`: the usual `math.max(low, math.min(high, v))`.
+* **Protection.** A new or respawned ship is protected for 120 frames, and
+  the counter is decremented first, so the ship is shown only while
+  `(ship_prot // 4) % 2 == 0`: it blinks, four frames on and four off, and
+  is always shown once the counter is 0.
+* **Animation** is "pick another region every few frames": the three flame
+  frames are regions 4, 5, 6, `ship_anim` counts 0 to 11 and
+  `ship_anim // 4` is the frame (`//` is floor division).
 
 ```lua
 function draw_ship()
-    -- blink while invulnerable
-    if invuln == 0 or math.floor(invuln / 4) % 2 == 0 then
-        spr(REG_SHIP + math.floor(tick / 4) % 3, ship_x, ship_y)
+    if not ship_alive then return end
+    -- while protected it blinks: shown for 4 frames, hidden for 4
+    if ship_prot == 0 or (ship_prot // 4) % 2 == 0 then
+        spr(REG_SHIP + ship_anim // 4, ship_x - camera, ship_y)
     end
 end
 ```
 
-`tick` counts frames; `math.floor(tick / 4) % 3` runs 0, 1, 2, 0, ...
-advancing every 4 frames (15 animation steps a second). That only works
-because the three frame regions are consecutive numbers, one more reason
-to lay the sheet out carefully. In the final listing `draw_ship` is part
-of `draw_entities`, and `tick` is incremented once per frame in
-`step_level`.
-
-**You should now see** your animated ship flying about over the
-scrolling scene. Fly into the ground and it blinks back to the start
-(a life is lost; there is no display for it yet).
-
-## Step 5: bullets, and why they live in a pool
-
-The ship fires when A is held, at most once every 8 frames. Each bullet
-needs a position and an "in use" flag. The first idea is to create a
-table `{x = ..., y = ...}` for every shot and throw it away when it
-leaves the screen. **Do not do this.** As in
-[Snake](11-tutorial-snake.md#step-7-score-speed-and-the-allocation-question):
-there is no garbage collector, so every discarded table is a permanent
-loss, and a shooter creates hundreds of bullets a minute.
-
-The answer is an **object pool**: allocate a fixed number of bullet
-slots once, at startup, and *reuse* them. A slot is either in use or
-free; "firing" means finding a free slot and filling it in; "destroying"
-means marking it free again. Nothing is ever created or discarded while
-the game runs.
+**Terrain collision uses five points, not a box.** The ship is hit when any
+of the points `(x+18, y)` (the nose), `(x-18, y-8)`, `(x-18, y+8)` (the
+tail), `(x, y+11)` and `(x, y-11)` is inside a solid tile; a forgiving
+shape feels fairer in a shooter than a box that touches with one corner.
+Against enemies it does use a box, 18 by 9 pixels each side of the center.
 
 ```lua
-MAX_BULLETS = 8
+-- Is any of five points around the ship inside the ground?
+function ship_in_terrain()
+    return solid(ship_x + 18, ship_y)
+        or solid(ship_x - 18, ship_y - 8)
+        or solid(ship_x - 18, ship_y + 8)
+        or solid(ship_x, ship_y + 11)
+        or solid(ship_x, ship_y - 11)
+end
 
--- bullet pool: parallel arrays, a slot is free when b_on[i] is false
-b_on = {}
-b_x  = {}                         -- bullets live in WORLD coordinates
-b_y  = {}
+function ship_hit()
+    if not ship_alive or ship_prot > 0 then return end
+    lives = lives - 1
+    if lives <= 0 then
+        ship_alive = false
+        return
+    end
+    spawn_ship()                               -- back to the start, protected
+end
+
+function collide()
+    if ship_alive and ship_in_terrain() then ship_hit() end
+end
 ```
 
-filled once, in `init()`:
+Being hit costs a life and sends the ship back to its start, protected.
+(Explosions, sound and the end of the game are added in later steps;
+nothing shows the lives yet.)
+
+**You should now see** your animated ship flying over the scrolling scene.
+Fly into the ground and it jumps back to the start and blinks.
+
+## Step 5: shots, and why they live in a pool
+
+The ship fires while A is held, at most once every 7 frames. Each shot
+needs a position and an "in use" flag. The first idea is to create a table
+for every shot and throw it away when it leaves the screen. **Do not do
+this.** There is no garbage collector (see
+[Snake step 7](11-tutorial-snake.md#step-7-score-speed-and-the-allocation-question)):
+every discarded table is lost for good, and a shooter makes hundreds of
+shots a minute.
+
+The answer is an **object pool**: make a fixed number of records once, at
+startup, and reuse them. "Firing" is finding a record whose `on` is false
+and filling it in; "destroying" is setting `on` to false. Nothing is made
+or discarded while the game runs.
 
 ```lua
-    for i = 1, MAX_BULLETS do
-        b_on[i] = false
-        b_x[i]  = 0
-        b_y[i]  = 0
+-- the pools: arrays of records, allocated once in init()
+shots  = {}
+```
+
+```lua
+function make_pools()
+    for i = 1, SHOT_COUNT do
+        shots[i] = { on = false, x = 0, y = 0 }
+    end
+end
+```
+
+```lua
+-- The first free record of a pool, or nil when it is full.
+function acquire(pool)
+    for i = 1, #pool do
+        local e = pool[i]
+        if not e.on then return e end
+    end
+    return nil
+end
+
+function fire_shot(x, y)
+    local s = acquire(shots)
+    if s == nil then return end                -- no free slot: no shot
+    s.on = true
+    s.x = x
+    s.y = y
+end
+```
+
+and in `update_ship`, after the movement:
+
+```lua
+    if ship_cool > 0 then ship_cool = ship_cool - 1 end
+    if pad_fire and ship_cool == 0 then
+        fire_shot(ship_x + 24, ship_y)
+        ship_cool = 7
     end
 ```
 
-and used like this:
-
 ```lua
--- First free slot of a pool, or 0 when it is full
-function free_slot(on, count)
-    for i = 1, count do
-        if not on[i] then return i end
-    end
-    return 0
-end
-
-function fire_bullet()
-    local i = free_slot(b_on, MAX_BULLETS)
-    if i == 0 then return end                  -- pool is full: no shot
-    b_on[i] = true
-    b_x[i]  = camera_x + ship_x + 36
-    b_y[i]  = ship_y + 10
-    sfx.play(SND_SHOOT)
-end
-
-function update_bullets()
-    for i = 1, MAX_BULLETS do
-        if b_on[i] then
-            b_x[i] = b_x[i] + BULLET_SPEED
-            if b_x[i] - camera_x > SCREEN_W or solid(b_x[i] + 12, b_y[i]) then
-                b_on[i] = false
+function update_shots()
+    for i = 1, SHOT_COUNT do
+        local s = shots[i]
+        if s.on then
+            s.x = s.x + 7 + scroll             -- faster than the camera
+            if s.x > camera + SCREEN_W + 20 or solid(s.x, s.y) then
+                s.on = false
             end
         end
     end
 end
 ```
 
-and in `update_ship()`, before the hit-box code:
+* **A shot moves `7 + scroll`** pixels a frame, so it outruns the screen,
+  and dies when it passes the right edge (`camera + 640 + 20`) or when its
+  center is in a solid tile.
+* **Why 24 slots?** A shot crosses the screen in about 80 frames and one
+  is fired every 7, so about 12 are alive at once; 24 leaves room, and if
+  the pool *is* full the shot is simply not fired, which is a harmless
+  limit on the fire rate. (The spec fixes the number at 24.)
+* Shots live in **world** coordinates, so they stay where they were fired
+  from while the camera moves. Drawing walks the pool and converts, and
+  does not even ask the GPU for what is off screen:
 
 ```lua
-    if fire_cd > 0 then fire_cd = fire_cd - 1 end
-    if btn(5, 0) and fire_cd == 0 then
-        fire_bullet()
-        fire_cd = FIRE_DELAY
+-- Is something centered at world x, "half" pixels wide on each side, on
+-- the screen?
+function sees(x, half)
+    return x + half > camera and x - half < camera + SCREEN_W
+end
+
+function draw_shots()
+    for i = 1, SHOT_COUNT do
+        local s = shots[i]
+        if s.on and sees(s.x, 10) then spr(REG_SHOT, s.x - camera, s.y) end
     end
+end
 ```
 
-Notes:
+**You should now see** a stream of yellow shots leaving the ship while A is
+held, and disappearing at the right edge or when they hit the ground.
 
-* **Parallel arrays** (`b_on`, `b_x`, `b_y`) rather than one table of
-  little records: the records would need creating, which is exactly what
-  we are avoiding; the arrays hold only numbers and booleans.
-* **How big should the pool be?** Work it out. A bullet is 12 pixels per
-  frame in the world, the camera moves 2 or 3, so it crosses the screen
-  at about 9 or 10 pixels per frame: at most 60 frames of life. One shot
-  every 8 frames means at most about 7 or 8 alive at once. Eight slots
-  are enough, and if the pool *is* ever full the shot is simply not
-  fired, which is a perfectly acceptable limit on the fire rate.
-* The bullet is in **world coordinates**, so it stays where it was
-  fired from as the camera moves; it is removed when its screen
-  position passes the right edge, or when it hits a solid tile.
-* The searches are plain loops over a handful of slots: trivial cost.
-* `btn(5, 0)` is button A. `btn` (not `btnp`) because holding the button
-  is autofire.
+## Step 6: drones, waves and collisions
 
-Drawing walks the pool and converts to screen coordinates:
+The **drone** has 2 hit points, is worth 100 points, and flies left at 1.2
+pixels a frame while weaving up and down on a sine curve:
 
 ```lua
-    for i = 1, MAX_BULLETS do
-        if b_on[i] then spr(REG_BULLET, b_x[i] - camera_x, b_y[i]) end
-    end
-```
-
-**You should now see** a stream of yellow bullets leaving the ship while
-A is held, and disappearing at the right edge of the screen or when they
-hit the terrain.
-
-## Step 6: enemies, a level table and collisions
-
-Two enemy kinds: the **drone** (1 hit, 100 points) weaves up and down
-along a sine curve and drifts left; the **tank** (3 hits, 300 points) is
-bigger and slow. Their differences are stored by kind in small arrays
-rather than in code:
-
-```lua
-KIND_DRONE = 1
-KIND_TANK  = 2
-E_W   = { 28, 40 }
-E_H   = { 28, 32 }
-E_HP  = { 1, 3 }
-E_PTS = { 100, 300 }
-E_REG = { REG_DRONE, REG_TANK }
-```
-
-`E_HP[kind]` is the hit points of that kind, and so on: adding a third
-kind is a new column. Enemies are another pool, with parallel arrays
-(`e_on`, `e_x`, `e_y`, `e_y0`, `e_kind`, `e_hp`, `e_age`, `e_flash`) and
-the same pattern as bullets: `spawn_enemy(x, y, kind)` claims a free
-slot, `update_enemies()` moves the live ones.
-
-```lua
-function update_enemies()
-    for i = 1, MAX_ENEMIES do
-        if e_on[i] then
-            e_age[i] = e_age[i] + 1
-            if e_flash[i] > 0 then e_flash[i] = e_flash[i] - 1 end
-            if e_kind[i] == KIND_DRONE then
-                e_x[i] = e_x[i] - 1.5
-                e_y[i] = e_y0[i] + math.sin(e_age[i] * 0.06) * 40
-            else
-                e_x[i] = e_x[i] - 0.5
-            end
-            if e_x[i] + E_W[e_kind[i]] < camera_x - 20 then
-                e_on[i] = false                -- left the screen for good
-            end
+function update_drones()
+    for i = 1, DRONE_COUNT do
+        local d = drones[i]
+        if d.on then
+            if d.flash > 0 then d.flash = d.flash - 1 end
+            d.phase = d.phase + 0.07
+            d.x = d.x - 1.2
+            d.y = d.base_y + 32 * math.sin(d.phase)
+            d.anim = d.anim + 1
+            if d.anim >= 24 then d.anim = 0 end
+            if d.x < camera - 40 then d.on = false end
         end
     end
 end
 ```
 
-A drone's height is its baseline `e_y0` plus `sin(age * 0.06) * 40`: a
-wave that swings 40 pixels either side of the baseline and repeats about
-every 105 frames. Enemies move
-in *world* coordinates, so their on-screen speed is their own speed plus
-the camera's. One that has gone off the left edge is freed back to the
-pool.
-
-### The level table
-
-*When* does each enemy appear? A **level table**: a list, sorted by
-position, saying "when the camera gets here, create this". We store it as
-a flat table of triples, `x, y, kind, x, y, kind, ...`:
+Its height is the baseline `base_y` plus `32 * sin(phase)`, and `phase`
+grows by 0.07 per frame (a wave about 90 frames long). It starts at
+`x * 0.02`, so drones launched in a line, a few pixels apart, are out of
+step with each other. A drone that has gone past the left edge frees its
+slot.
 
 ```lua
-function add_spawn(lv, x, y, kind)
-    local n = #lv
-    lv[n + 1] = x
-    lv[n + 2] = y
-    lv[n + 3] = kind
+function spawn_drone(x, y)
+    local d = acquire(drones)
+    if d == nil then return false end
+    d.on = true
+    d.x = x
+    d.y = y
+    d.base_y = y
+    d.phase = x * 0.02                         -- neighbours are out of step
+    d.hp = 2
+    d.flash = 0
+    return true
 end
 ```
 
-A level could be written out by hand like this (it is just data):
+### Waves: levels are data
+
+*When* does each enemy appear? A **wave** is `(x, kind, count, y, gap)`:
+when the right edge of the screen plus 60 pixels reaches world `x`, launch
+`count` enemies of that kind, the first at `x` and the others `gap` pixels
+further right, all at height `y`. The waves of a level are a list sorted by
+`x`:
 
 ```lua
-level = { 600, 120, KIND_DRONE,
-          700, 180, KIND_DRONE,
-          900,  90, KIND_TANK }
-```
+-- A wave: "when the right edge of the screen (plus 60) reaches x, launch
+-- count enemies of this kind, the first at x and the others gap pixels
+-- further right, at height y".  A tank ignores y: it stands on the ground.
+function wave(x, kind, count, y, gap)
+    return { x = x, kind = kind, count = count, y = y, gap = gap }
+end
 
-For the tutorial, `build_level(n)` generates a level with a bit of
-arithmetic and `math.random` instead, with more enemies and tighter
-spacing in the second level:
-
-```lua
-function build_level(n)
-    local lv = {}
-    local x = 500
-    local count = 0
-    while x < LEVEL_LEN - 100 do
-        count = count + 1
-        x = x + math.random(160, 260) - 30 * n
-        if count % 5 == 0 then
-            add_spawn(lv, x, math.random(60, 200), KIND_TANK)
-        elseif count % 3 == 0 then
-            -- a line of four drones
-            local y = math.random(50, 220)
-            for k = 0, 3 do
-                add_spawn(lv, x + k * 50, y, KIND_DRONE)
-            end
-            x = x + 150
-        else
-            add_spawn(lv, x, math.random(50, 220), KIND_DRONE)
-        end
-    end
-    return lv
+-- The waves of level 1, sorted by x.  The table and every record in it
+-- are made when this function is called.
+function level1_waves()
+    return {
+        wave( 700, KIND_DRONE, 4, 150,  50),
+        wave(1000, KIND_DRONE, 3, 120,  60),
+        wave(1400, KIND_DRONE, 5, 180,  45),
+        wave(1800, KIND_DRONE, 4, 130,  55),
+        wave(2050, KIND_DRONE, 4, 200,  55),
+        wave(2600, KIND_DRONE, 6, 150,  40),
+        wave(3050, KIND_DRONE, 5, 120,  45),
+        wave(3200, KIND_DRONE, 5, 200,  45),
+    }
 end
 ```
 
-Consuming the table needs one number, a cursor (`spawn_i`) pointing at
-the next entry that has not been spawned; since the table is sorted we
-only ever look at the next one:
+(Step 6 has the drone waves only; the tank waves come with the tanks.)
+Consuming the list needs one number, `next_wave`, the next wave not yet
+launched. Because the list is sorted, only the next one is ever examined;
+several can be due in one frame, so it is a loop:
 
 ```lua
-function spawn_from_level(level)
-    while spawn_i <= spawn_n and level[spawn_i] <= camera_x + SCREEN_W + 40 do
-        spawn_enemy(level[spawn_i], level[spawn_i + 1], level[spawn_i + 2])
-        spawn_i = spawn_i + 3
+-- Launch the enemies of a wave.  When a pool is full the rest is skipped.
+function launch(w)
+    for i = 0, w.count - 1 do
+        local x = w.x + i * w.gap
+        if not spawn_drone(x, w.y) then return end
     end
 end
+
+-- Launch every wave that is due: several can be, in one frame.
+function spawn_waves(waves)
+    while next_wave <= #waves
+          and camera + SCREEN_W + 60 >= waves[next_wave].x do
+        launch(waves[next_wave])
+        next_wave = next_wave + 1
+    end
+end
 ```
 
-An entry is spawned when its `x` is less than 40 pixels beyond the right
-edge of the screen, so the enemy appears just out of sight; `spawn_n` is the table's length, stored once rather than
-asking `#level` every frame. In step 6 the program builds a level in
-`init()` (`level = build_level(1)`; `spawn_n = #level`); step 8 does it
-properly.
+When a pool has no free slot, the rest of the wave is skipped.
 
-### Collisions
+### Hits, flashes, explosions and score
 
-Bullets against enemies: for every live bullet, test every live enemy
-with the same `overlap` function as Pong:
+Every shot is tested against every drone: 24 x 12 = 288 box tests at most,
+each a few comparisons. Boxes overlap when `|dx| < half_w_a + half_w_b` and
+`|dy| < half_h_a + half_h_b`:
 
 ```lua
-function collide_bullets_with_enemies()
-    for b = 1, MAX_BULLETS do
-        if b_on[b] then
-            for i = 1, MAX_ENEMIES do
-                if e_on[i] and overlap(b_x[b], b_y[b], 12, 4,
-                                       e_x[i], e_y[i],
-                                       E_W[e_kind[i]], E_H[e_kind[i]]) then
-                    b_on[b] = false
-                    e_hp[i] = e_hp[i] - 1
-                    e_flash[i] = 6
-                    if e_hp[i] <= 0 then kill_enemy(i) end
-                    break                      -- this bullet is used up
+-- Do two boxes, given by center and half sizes, overlap?
+function touches(ax, ay, aw, ah, bx, by, bw, bh)
+    return math.abs(ax - bx) < aw + bw and math.abs(ay - by) < ah + bh
+end
+
+-- An enemy takes damage; at 0 hit points it dies and scores.
+function hit_enemy(e, damage, points)
+    e.hp = e.hp - damage
+    e.flash = 4
+    if e.hp <= 0 then
+        e.on = false
+        explode(e.x, e.y)
+        score = score + points
+    end
+end
+
+-- Every shot against every enemy of a pool (half sizes hw, hh).  A shot
+-- hits at most one enemy, and is used up.
+function shots_versus(pool, hw, hh, points)
+    for i = 1, SHOT_COUNT do
+        local s = shots[i]
+        if s.on then
+            for j = 1, #pool do
+                local e = pool[j]
+                if e.on and touches(s.x, s.y, 6, 2, e.x, e.y, hw, hh) then
+                    hit_enemy(e, 1, points)
+                    s.on = false
+                    break
                 end
             end
         end
     end
 end
-
-function kill_enemy(i)
-    e_on[i] = false
-    score = score + E_PTS[e_kind[i]]
-    sfx.play(SND_BOOM)
-end
 ```
 
-That is 8 by 10 = 80 tests at most, each a few comparisons; cheap. The
-`break` leaves the inner loop once a bullet has hit something. An enemy
-hit but not killed gets `e_flash = 6`, which makes it draw tinted for six
-frames.
-
-The ship against the enemies is the same test, inside `update_ship()`
-after the terrain test:
+A shot hits **at most one** enemy (the `break`) and is used up. The enemy
+loses a hit point and flashes (`flash = 4`: drawn with a red tint for four
+frames); at 0 it dies at once, with an explosion and its score. The ship
+against an enemy is the same test, the other way round, and the enemy takes
+5 damage so it always dies:
 
 ```lua
-    for i = 1, MAX_ENEMIES do
-        if e_on[i] and overlap(hx, hy, SHIP_W, SHIP_H,
-                               e_x[i], e_y[i],
-                               E_W[e_kind[i]], E_H[e_kind[i]]) then
-            hurt_ship()
-        end
-    end
-```
-
-### Drawing the enemies
-
-```lua
-function draw_entities()
-    for i = 1, MAX_ENEMIES do
-        if e_on[i] then
-            local k = e_kind[i]
-            local frame = math.floor((tick + i * 3) / 8) % 2
-            if e_flash[i] > 0 then
-                spr(E_REG[k] + frame, e_x[i] - camera_x, e_y[i],
-                    nil, nil, nil, 0xFF8080FF)     -- tinted red
-            else
-                spr(E_REG[k] + frame, e_x[i] - camera_x, e_y[i])
-            end
-        end
-    end
-    -- (bullets and the ship follow)
-end
-```
-
-* Two animation frames per enemy, switching every 8 frames. Adding
-  `i * 3` to `tick` gives each slot a different phase, so a line of
-  drones does not blink in unison.
-* The seventh argument of `spr` is a multiply color, here
-  `0xFF8080FF` (alpha FF, blue 80, green 80, red FF in the
-  `0xAABBGGRR` order), tinting the sprite red. The arguments in between
-  (scale x, scale y, angle) are skipped with `nil`.
-* **The multiply color is GPU state that persists.** `spr()` sets it on
-  every call, so the next plain `spr()` is back to normal; but text drawn
-  with `print()` is also multiplied by it. So before the text, the HUD
-  code does `ioports.gpu.multiply = 0xFFFFFFFF`, a literal, which is
-  written as the exact white word:
-
-```lua
-function draw_hud()
-    ioports.gpu.multiply = 0xFFFFFFFF          -- undo the tint, for the text
-    print(8, 4, "SCORE " .. score)             -- a new string every frame!
-    for i = 1, lives do
-        spr(REG_SHIP, SCREEN_W - 8 - i * 24, 8, 0.5, 0.5)
-    end
-end
-```
-
-Lives are shown as little ships: the ship drawn at half scale
-(`spr(region, x, y, 0.5, 0.5)`). (The final `draw_hud` has two more
-pieces: a progress bar along the top edge, a `rectfill` whose width is
-`SCREEN_W * camera_x / LEVEL_LEN`, and the L-button heap read-out of
-step 8.)
-
-Look at the comment on the `print` line. `"SCORE " .. score` builds a new
-string every frame: precisely the pattern the previous chapter warned
-about. Here it is deliberate, and step 8 shows the cure that does not
-involve caching.
-
-**You should now see** enemies sliding in from the right in waves; drones
-weave, tanks need three hits and flash red when hit; shooting them raises
-the score; touching one costs a life, shown by the little ships in the
-corner.
-
-## Step 7: music and sound effects
-
-Five sounds, all generated by `make_assets.py` with the standard `wave`
-module as in the Pong chapter: 16-bit stereo, 44100 Hz. Four are effects
-(`shoot.wav`, `boom.wav`, `hurt.wav`, `clear.wav`) and one is a short
-looping track (`music.wav`): an eight-note bass riff with a lead above
-it, 0.2 seconds per note, 1.6 seconds in all. Every note decays to
-silence, so when the loop restarts there is no click.
-
-```lua
---#sound MUSIC "assets/music.wav"
---#sound SND_SHOOT "assets/shoot.wav"
---#sound SND_BOOM  "assets/boom.wav"
---#sound SND_HURT  "assets/hurt.wav"
---#sound SND_CLEAR "assets/clear.wav"
-```
-
-```lua
-    music.play(MUSIC, 0, true)                 -- channel 0, looping
-```
-
-`music.play(sound, channel, loop)`: the track plays on channel 0 and the
-`true` makes it repeat for as long as the channel is not stopped. The
-effects use `sfx.play(SND_...)`, which takes one of the channels 1 to 15
-in turn, so no effect can ever interrupt the music. The `sfx.play` calls
-are the ones already shown in `fire_bullet`, `kill_enemy` and
-`hurt_ship`. `music.stop(0)` silences the music again.
-
-> [!NOTE]
-> A 1.6-second 16-bit stereo loop at 44100 Hz is about 280 KB. The five
-> WAV files together are about 530 KB: the biggest part of this example
-> by far. Sound is where cartridge size goes. Real games compress the
-> *source* tracks to the format the tools want; see
-> [09-sound.md](09-sound.md).
-
-(In the step-7 program, the music is started from `init()`. In the final
-game it starts when a game begins and stops when it ends.)
-
-**You should now hear** the music looping, a blip for each shot, a noise
-burst for each kill, and a falling tone when the ship is hit.
-
-## Step 8: levels, and a heap you can reset
-
-Look at what the game allocates, and *when*:
-
-* The pools, the region tables, the lookup arrays: once, at startup.
-  They live as long as the game.
-* The **level table** and the "LEVEL 1" banner: once per level, and
-  useless after it. They are different for each level and built from
-  `math.random`, so we could not have allocated them up front.
-* The HUD's `"SCORE " .. score`: every frame.
-
-On the default heap the last two are leaks. v32lua has an answer for the
-*scoped* ones: **arenas**. Compile with `--gc arena` (or, as here, the
-hint `--#gc arena` in the source) and you get three functions:
-
-| Call | Meaning |
-|---|---|
-| `arena.mark()` | note the current top of the heap; returns a number |
-| `arena.release(m)` | free everything allocated since mark `m`, in one step |
-| `arena.used()` | heap words in use right now |
-
-An arena is not a different kind of memory; it is a *promise*: "everything
-I allocate between this `mark` and that `release` is temporary". The
-release just moves the heap's top back, which is why it is fast and
-takes the same time however much was allocated. Marks nest (up to 16 open
-at once), and releasing an outer one closes the inner ones too.
-[13-memory-and-arenas.md](13-memory-and-arenas.md) explains the allocator
-and the patterns in depth; here are the two we use.
-
-**A level arena.** Everything that belongs to a level is allocated
-between a mark and a release:
-
-```lua
-function play_game()
-    score = 0
-    lives = START_LIVES
-    music.play(MUSIC, 0, true)                 -- channel 0, looping
-    for n = 1, NUM_LEVELS do
-        local m = arena.mark()                 -- level starts: open an arena
-        local result = run_level(n)
-        arena.release(m)                       -- level ends: free it all
-        if result == FAILED then
-            music.stop(0)
+-- The ship against the enemies of a pool: the first one it touches takes
+-- 5 damage (so it dies) and the ship is hit.
+function ship_versus(pool, hw, hh, points)
+    for j = 1, #pool do
+        local e = pool[j]
+        if e.on and touches(ship_x, ship_y, 18, 9, e.x, e.y, hw, hh) then
+            hit_enemy(e, 5, points)
+            ship_hit()
             return
         end
     end
-    music.stop(0)
+end
+
+function collide()
+    if ship_alive and ship_in_terrain() then ship_hit() end
+    shots_versus(drones, 13, 12, 100)
+    if ship_alive then
+        ship_versus(drones, 13, 12, 100)
+    end
 end
 ```
 
-**A frame arena** inside it, for the temporary strings of each frame:
+Explosions are one more pool: 5 frames of 4 ticks each, then the slot is
+free.
 
 ```lua
--- Runs one level to its end.  Everything this function allocates (the
--- level table, the banner text) is freed by the caller's arena.release.
-function run_level(n)
-    reset_level(n)
-    local level  = build_level(n)
-    spawn_n = #level
-    local banner = "LEVEL " .. n
-    local result = RUNNING
-    while result == RUNNING do
-        local fm = arena.mark()                -- a second, per-frame arena
-        result = step_level(level, banner)
-        arena.release(fm)                      -- frees the HUD strings
-        system.wait()
+function explode(x, y)
+    local b = acquire(blasts)
+    if b ~= nil then
+        b.on = true
+        b.x = x
+        b.y = y
+        b.t = 0
     end
-    return result
+end
+
+function update_blasts()
+    for i = 1, BLAST_COUNT do
+        local b = blasts[i]
+        if b.on then
+            b.t = b.t + 1
+            if b.t >= 20 then b.on = false end
+        end
+    end
+end
+
+function draw_blasts()
+    for i = 1, BLAST_COUNT do
+        local b = blasts[i]
+        if b.on and sees(b.x, 12) then
+            spr(REG_BOOM + b.t // 4, b.x - camera, b.y)
+        end
+    end
 end
 ```
 
-So the picture is:
+The ship's hit now does what the spec says: an explosion, one life less,
+and with no lives left the ship is gone and the level is **lost**, which
+starts a 150-frame timer. Reaching the end of the map starts a 180-frame
+timer instead (**cleared**), and `update_level` counts either one down:
+
+```lua
+function ship_hit()
+    if not ship_alive or ship_prot > 0 then return end
+    explode(ship_x, ship_y)
+    lives = lives - 1
+    if lives <= 0 then
+        ship_alive = false
+        phase = PHASE_LOST
+        timer = 150
+        return
+    end
+    spawn_ship()                               -- back to the start, protected
+end
+
+-- Moves everything one frame.  The level's waves come in as a parameter.
+function update_level(waves)
+    if phase ~= PHASE_PLAYING and timer > 0 then timer = timer - 1 end
+    if camera < END_X then
+        camera = camera + scroll
+    else
+        camera = END_X
+        if phase == PHASE_PLAYING then         -- the end of the map: cleared
+            phase = PHASE_CLEARED
+            timer = 180
+        end
+    end
+    spawn_waves(waves)
+    if ship_alive then update_ship() end
+    update_drones()
+    update_shots()
+    update_blasts()
+    collide()
+end
+```
+
+### Drawing the enemies, and the HUD
+
+```lua
+function draw_drones()
+    for i = 1, DRONE_COUNT do
+        local d = drones[i]
+        if d.on and sees(d.x, 17) then
+            local region = REG_DRONE + d.anim // 12
+            if d.flash > 0 then
+                spr(region, d.x - camera, d.y, nil, nil, nil, 0xFF6060FF)
+            else
+                spr(region, d.x - camera, d.y)
+            end
+        end
+    end
+end
+```
+
+The sixth argument of `spr` is a multiply color, here `0xFF6060FF` in the
+`0xAABBGGRR` order: a red tint. Three things to know about colors:
+
+* **Always write a color as a literal**, as here. A literal is folded into the
+  exact 32-bit word at compile time. A number in a variable is a float32,
+  which keeps only 24 bits, so `0xFF6060FF` stored in a variable would be
+  rounded to something else.
+* **The multiply color is GPU state.** `spr()` writes it on every call, so
+  the next plain `spr()` is back to normal, but `print()` is multiplied by
+  it too: before drawing text the HUD writes `ioports.gpu.multiply =
+  0xFFFFFFFF`.
+* The enemy is drawn with its center at `(x - camera, y)` and only when it
+  can be seen (`sees(x, half + 4)`).
+
+```lua
+function draw_hud(name)
+    ioports.gpu.multiply = 0xFFFFFFFF
+    print(10, 6, "SCORE")
+    print(70, 6, string.format("%06d", score)) -- a new string every frame!
+    ioports.gpu.texture = SHEET
+    for i = 0, lives - 1 do
+        spr(REG_LIFE, 300 + 26 * i, 16)
+    end
+    ioports.gpu.multiply = 0xFFFFFFFF
+    print(SCREEN_W - 10 - #name * 10, 6, name)
+end
+```
+
+The HUD is white text at scale 1: `SCORE`, the score as six zero-padded digits
+(`string.format("%06d", score)`), a little ship per remaining life, and the
+level name right-aligned to x = 630.
+
+Look at the comment on the `string.format` line. It builds a **new string
+every frame**: seven words of heap (six digits and a terminator, by the
+rule of [chapter 13](13-memory-and-arenas.md#what-allocates-and-what-does-not))
+that nothing ever frees. At 60 frames a second that is about 420 words a
+second, which a 4-million-word heap survives for hours, but it is a leak,
+and step 9 cures it with a frame arena rather than by caching.
+
+**You should now see** drones sliding in from the right in lines and
+weaving, flashing red when hit, exploding when killed; the score counting
+up and the little ships showing your lives.
+
+![Level 1: drones, the HUD and the terrain](images/ch12-sector1.png)
+
+## Step 7: tanks, and why their y comes from the map
+
+The **tank** has 5 hit points, is worth 250, is bigger, and moves left at
+only 0.4 pixels a frame. The wave table has a `y` for every wave, but for a
+tank that number is **ignored**: a tank is not *at* a height, it stands on
+the ground, wherever the ground is.
+
+The ground is not flat. The maps are columns of grass over dirt, one to
+three tiles thick, so the top of the ground in a column is at y = 320, 280
+or 240. A tank that took its height from the wave table would hover in
+the air over some columns and sink into the earth in others; one that
+kept the height it started with would do both as it drove along. The
+height must come **from the map, every frame**:
+
+```lua
+-- The y of the top of the ground in a column: the first grass tile from
+-- the top, or the bottom of the map when the column has no grass.
+function ground_top(col)
+    for row = 0, MAP_ROWS - 1 do
+        if tile_at(col, row) == REG_GRASS then
+            return row * TILE
+        end
+    end
+    return MAP_ROWS * TILE
+end
+```
+
+`ground_top(col)` looks down the column with `tilemap.get` for the first
+**grass** tile (id 1) and returns its top edge. Looking for grass and not
+for "the first tile that is not empty" is deliberate: the rock of the
+cave roof is also a tile, and it must not count as ground. If a column
+has no grass, the answer is the bottom of the map, 360.
 
 ```text
- heap:  [ permanent: pools, tables ... ][ level arena: level table, banner ][ frame arena: "SCORE 400" ]
-                                         ^ m                                 ^ fm
-        arena.release(fm) every frame ---^---------------------------------- frees only the frame's strings
-        arena.release(m) at the level's end ----> frees the level table and banner too
+          tank.x -> column 3         column 4         column 5
+ y=240                                                 ########
+ y=280                      ########  ########  ...    ########
+ y=320   ########   ...     ########  ########         ########
+                          tank center y = ground_top(col) - 15
 ```
 
-The `"SCORE " .. score` that looked like a leak is now harmless: it is
-made after `fm` and gone before the next frame, so the heap returns to
-the same place at the end of every frame. Hold **L** while playing to see
-it: the HUD prints `arena.used()`, which stays steady from frame to frame
-(it can step by a word or two when the score gains a digit, because the
-score text is itself in the frame arena).
-
-### Why the game is written with `main()` here
-
-Until now each game had a `game_loop()` that the compiler calls and
-follows with a `WAIT`. This one is written with `main()` and its own
-`while ... do ... system.wait() end` loops. The reason is arenas:
-a level's data should be held by *local variables* of a function that
-lives for the whole level (`run_level`), not by globals. A `game_loop()`
-returns every frame and would have to keep the level table in a global.
-That is legal, but it is exactly what `--gc-check` flags (see below), and
-what makes arena bugs hard to see. With `main()`, the structure of the
-code *is* the lifetime of the data: `level` and `banner` exist inside
-`run_level`, and `run_level` is inside the mark/release pair.
+A tank's center is 15 pixels above the ground (half its height), and the
+column is the one its center is over (`math.floor(x / 40)`), so when its
+center crosses from one column to the next on a step in the terrain, the
+tank moves up or down by the height of the step in one frame: it *follows*
+the ground in 40-pixel stairs, with no smoothing, and so do all the
+builds of this game.
 
 ```lua
-function title_screen()
-    local cam = 0
-    while not btnp(4, 0) do
-        cam = cam + 1
-        ioports.gpu.clear(0xFF000000)
-        draw_background(cam)
-        print_centered(110, "S C R O L L E R")
-        print_centered(190, "PRESS START")
-        system.wait()
+function spawn_tank(x)
+    local t = acquire(tanks)
+    if t == nil then return false end
+    t.on = true
+    t.x = x
+    t.y = 0                                    -- the first update sets it
+    t.hp = 5
+    t.flash = 0
+    t.reload = 60
+    return true
+end
+
+function update_tanks()
+    for i = 1, TANK_COUNT do
+        local t = tanks[i]
+        if t.on then
+            if t.flash > 0 then t.flash = t.flash - 1 end
+            t.x = t.x - 0.4
+            -- the y of a tank comes from the map, every frame
+            t.y = ground_top(math.floor(t.x / TILE)) - 15
+            t.anim = t.anim + 1
+            if t.anim >= 20 then t.anim = 0 end
+            if t.reload > 0 then t.reload = t.reload - 1 end
+            if t.reload == 0 and ship_alive and t.x - ship_x > 100
+               and t.x > camera and t.x < camera + SCREEN_W then
+                -- aim: a vector to the ship, made 2.5 pixels long
+                local dx = ship_x - t.x
+                local dy = ship_y - t.y
+                local len = math.sqrt(dx * dx + dy * dy)
+                enemy_fire(t.x, t.y - 14, dx / len * 2.5, dy / len * 2.5)
+                t.reload = 100
+            end
+            if t.x < camera - 60 then t.on = false end
+        end
     end
-    math.randomseed(system.frames())
+end
+```
+
+### The tank fires back
+
+`reload` starts at 60 and counts down to 0. At 0, if the ship is alive,
+the tank is **more than 100 pixels in front of the ship** (`t.x - ship_x >
+100`) and on the screen, it fires an **enemy shot** and the reload becomes
+100. The shot is aimed at the ship at the moment of firing: take the
+vector from the tank to the ship, make it 1 long, and make it 2.5 long
+instead:
+
+```text
+ tank (1000, 300), ship (800, 180):  dx = -200, dy = -120
+ len = sqrt(dx*dx + dy*dy) = sqrt(54400) = 233.2
+ velocity = (dx / len * 2.5, dy / len * 2.5) = (-2.14, -1.29)       its length is 2.5
+```
+
+Dividing by `len` is the **normalising**; without it the shot would be
+faster the farther away the ship is. `math.sqrt` is an intrinsic. (A
+tank more than 100 pixels away from the ship never has a zero `len`.)
+The direction is measured from the tank's center, and the shot appears
+14 pixels above it (`t.y - 14`), at the gun.
+
+An enemy shot is a pool of 12, moves in *world* pixels (so on screen it is
+slowed down by the camera), and dies when it leaves the screen, goes
+above 0 or below 360, or enters a solid tile:
+
+```lua
+-- A shot of a tank, flying from (x, y) with velocity (vx, vy).
+function enemy_fire(x, y, vx, vy)
+    local s = acquire(eshots)
+    if s == nil then return end
+    s.on = true
+    s.x = x
+    s.y = y
+    s.vx = vx
+    s.vy = vy
+end
+
+function update_eshots()
+    for i = 1, ESHOT_COUNT do
+        local s = eshots[i]
+        if s.on then
+            s.x = s.x + s.vx
+            s.y = s.y + s.vy
+            if not sees(s.x, 8) or s.y < 0 or s.y > SCREEN_H
+               or solid(s.x, s.y) then
+                s.on = false
+            end
+        end
+    end
+end
+
+function ship_versus_eshots()
+    for j = 1, ESHOT_COUNT do
+        local s = eshots[j]
+        if s.on and touches(ship_x, ship_y, 18, 9, s.x, s.y, 4, 4) then
+            s.on = false
+            ship_hit()
+            return
+        end
+    end
+end
+```
+
+`launch` now tells the two kinds apart, `collide` has the extra lines for
+tanks and enemy shots, and `draw_tanks` is `draw_drones` with another
+region and half size (see the listing):
+
+```lua
+-- Launch the enemies of a wave.  When a pool is full the rest is skipped.
+function launch(w)
+    for i = 0, w.count - 1 do
+        local x = w.x + i * w.gap
+        if w.kind == KIND_TANK then
+            if not spawn_tank(x) then return end
+        else
+            if not spawn_drone(x, w.y) then return end
+        end
+    end
+end
+
+function collide()
+    if ship_alive and ship_in_terrain() then ship_hit() end
+    shots_versus(drones, 13, 12, 100)
+    shots_versus(tanks, 19, 15, 250)
+    if ship_alive then
+        ship_versus(drones, 13, 12, 100)
+        ship_versus(tanks, 19, 15, 250)
+        ship_versus_eshots()
+    end
+end
+```
+
+**You should now see** tanks rolling along the ground, rising and falling
+with the terrain, and firing small red shots at you; shooting a tank
+takes five hits, and touching anything costs a life.
+
+![A tank standing on the ground, and an enemy shot](images/ch12-tank.png)
+
+## Step 8: sound effects and music
+
+Five sounds, all made by `make_assets.py` (16-bit stereo, 44,100 Hz): four
+effects (`shoot.wav` 0.09 s, `boom.wav` 0.35 s, `hurt.wav` 0.5 s,
+`clear.wav` 0.48 s) and a 2.4-second loop (`theme.wav`).
+
+```lua
+--#sound THEME     "../../assets/theme.wav"
+--#sound SHOOT_FX  "../../assets/shoot.wav"
+--#sound BOOM_FX   "../../assets/boom.wav"
+--#sound HURT_FX   "../../assets/hurt.wav"
+--#sound CLEAR_FX  "../../assets/clear.wav"
+```
+
+```lua
+        sfx.play(SHOOT_FX, nil, 0.35)
+```
+
+`sfx.play(sound, channel, volume, speed)`: the channel is `nil`, which takes
+the next of channels 1 to 15 in turn, so an effect never interrupts the
+music, and the volume is the spec's: shoot 0.35, boom 0.6, hurt 0.8, clear
+0.7 (1.0 is "as recorded"). The calls are in `update_ship`, `explode`,
+`ship_hit` and where the level is cleared.
+
+```lua
+    music.play(THEME, 0, true, 0.7)
+```
+
+`music.play(sound, channel, loop, volume)`: channel 0, looping, at 0.7. In
+the step-8 program the music starts from `init()`; in the finished game
+it starts with each level.
+
+> [!NOTE]
+> The spec says an effect takes a *free* channel and is dropped when all
+> are busy. `sfx.play` with no channel instead takes the channels in
+> turn, so with 15 effects playing at once the oldest is cut off. The
+> effects here last at most half a second, so it cannot happen in play.
+
+The five WAV files are 674,064 bytes together, by far the biggest part of
+this example: sound is where cartridge size goes
+([chapter 9](09-sound.md)).
+
+**You should hear** the music looping, a blip for each shot, a noise burst
+for each kill and a falling tone when the ship is hit.
+
+## Step 9: screens, levels, and a heap you can reset
+
+Now the game gets its shape. Look at what it allocates, and *when*:
+
+| What | Made | Lives |
+|---|---|---|
+| the pools, the region tables, the maps' numbers | once, in `init()` and at the top of the file | for ever |
+| the **waves** of a level, and its name `"SECTOR 1"` | when the level starts | until it ends |
+| the HUD's score string | every frame | until the frame ends |
+
+On the default heap, the last two are leaks. v32lua's answer to *scoped*
+data is **arenas**: compile with `--gc arena` (here, the hint `--#gc
+arena`) and `arena.mark()` notes the top of the heap, `arena.release(m)`
+frees everything allocated since the mark in one step, and `arena.used()`
+reports the heap words in use. An arena is not a kind of memory but a
+promise: "what I allocate between this mark and that release is
+temporary". [Chapter 13](13-memory-and-arenas.md) explains the allocator
+and the patterns; this program uses two of them, **one arena per level**
+and **one arena per frame**, nested:
+
+```text
+ heap: [ permanent: pools, tables ][ level arena: waves, name ][ frame arena: "000250" ]
+                                    ^ m                         ^ fm
+       arena.release(fm) every frame --------------------------'  (frees the score string)
+       arena.release(m) when the level ends ---------------------'  (frees the waves too)
+```
+
+```lua
+--#gc arena
+```
+
+The waves of a level are built by a function and so they belong to whatever
+arena is open when it is called:
+
+```lua
+-- The waves of level 2.
+function level2_waves()
+    return {
+        wave( 700, KIND_DRONE, 5, 140,  40),
+        wave( 900, KIND_TANK,  2,   0, 120),
+        wave(1100, KIND_DRONE, 6, 190,  35),
+        wave(1350, KIND_DRONE, 6, 120,  35),
+        wave(1500, KIND_TANK,  2,   0, 100),
+        wave(1800, KIND_DRONE, 7, 160,  35),
+        wave(2000, KIND_TANK,  3,   0, 100),
+        wave(2300, KIND_DRONE, 6, 130,  40),
+        wave(2300, KIND_DRONE, 6, 200,  40),
+        wave(2700, KIND_TANK,  3,   0, 110),
+        wave(2900, KIND_DRONE, 8, 160,  30),
+        wave(3150, KIND_DRONE, 6, 120,  35),
+        wave(3300, KIND_DRONE, 6, 210,  35),
+        wave(3450, KIND_TANK,  3,   0, 120),
+    }
+end
+
+-- Level n's waves, built now: they belong to whatever arena is open.
+function build_waves(n)
+    if n == 1 then return level1_waves() end
+    return level2_waves()
+end
+```
+
+(Every record is a table with five string keys, which by the rule of
+chapter 13 is 5 + 34 words: a level's waves are some 570 words, in
+this program 779 heap words with the name and the rest, measured below.
+A flat list of numbers would be smaller; the arena is what makes the
+readable records affordable.)
+
+### The state machine
+
+Each screen is a function with its own frame loop that returns the next
+screen, and `main` is the state machine:
+
+```lua
+-- The end of every frame of every screen.
+function end_frame()
+    frame = frame + 1
+    system.wait()
 end
 
 function main()
+    local state = STATE_TITLE
     while true do
-        title_screen()
-        play_game()
-        system.wait()              -- one idle frame between games
+        if state == STATE_TITLE then
+            state = run_title()
+        elseif state == STATE_PLAY then
+            state = run_game()
+        else
+            state = run_end()
+        end
     end
 end
 ```
 
-`init()` still runs once before `main()`; it holds the region definitions
-and the pool setup. (The `system.wait()` at the end of `main`'s loop is one idle frame
-between games, not something the compiler needs: since 20261128-dev the
-check for a `WAIT` in `main()` follows the calls to `title_screen()` and
-`play_game()`, which wait, so removing it gives no warning. Through
-20261126-dev it looked only inside `main()` and the line kept the
-warning quiet.)
-
-`step_level(level, banner)` is one frame of a level: it advances the
-camera, runs the updates and collisions, draws, and returns `RUNNING`,
-`CLEARED` or `FAILED`. It is the bodies of steps 2 to 6 put in order:
+`end_frame` is the end of *every* frame of *every* screen. It also counts
+frames: the title's "PRESS START" blinks twice a second with
+`(frame // 30) % 2 == 0`. `main` has no `system.wait()` of its own; since
+`20261128-dev` the compiler's check for a `WAIT` follows the functions
+`main` calls (through `20261126-dev` it looked only inside `main`, and
+a `system.wait()` there kept the warning quiet).
 
 ```lua
-function step_level(level, banner)
-    tick = tick + 1
-
-    if phase == PHASE_PLAY then
-        camera_x = camera_x + scroll
-        spawn_from_level(level)
-        update_ship()
-        update_bullets()
-        update_enemies()
-        collide_bullets_with_enemies()
-        if lives <= 0 then
-            phase = PHASE_DEAD
-            phase_t = 0
-            music.stop(0)
-        elseif camera_x >= LEVEL_LEN then
-            phase = PHASE_CLEAR
-            phase_t = 0
-            sfx.play(SND_CLEAR)
-        end
-    else
-        phase_t = phase_t + 1
+function run_title()
+    local cam = 0
+    local go = false
+    while not go do
+        read_pad()
+        cam = cam + 1                          -- the backdrop drifts
+        go = pad_start or pad_a_press
+        ioports.gpu.clear(0xFF000000)
+        draw_backdrop(cam)
+        draw_big("STARFALL", 110, 4)
+        print_centered("D-PAD: FLY    A: FIRE    START: PAUSE", 200)
+        if (frame // 30) % 2 == 0 then print_centered("PRESS START", 260) end
+        end_frame()
     end
-
-    ioports.gpu.clear(0xFF000000)
-    draw_background(camera_x)
-    draw_terrain()
-    draw_entities()
-    draw_hud()
-
-    if tick < 90 then print_centered(150, banner) end
-    if phase == PHASE_CLEAR then print_centered(150, "LEVEL CLEAR") end
-    if phase == PHASE_DEAD then print_centered(150, "GAME OVER") end
-
-    if phase ~= PHASE_PLAY and phase_t >= 120 then
-        if phase == PHASE_CLEAR then return CLEARED end
-        return FAILED
-    end
-    return RUNNING
+    return STATE_PLAY
 end
 ```
 
-The `banner` comes in as a parameter, which is how a value made in the
-arena is *used* by a function that does not own it. The two phases that
-end the level (cleared or dead) each wait 120 frames so the player can
-read the message; `reset_level(n)` puts the camera, the pools and the
-phase back for the next level (it also sets `scroll = n + 1`, so level 2
-is faster).
+The title screen draws the backdrop with its own camera, drifting at 1
+pixel a frame, then the text. Text has two cases. `print(x, y, value)`
+is the BIOS font at scale 1, in white. The big yellow letters of the
+title are drawn **glyph by glyph**: in the BIOS texture (number -1) the
+region number *is* the character, so `spr(string.byte(s, i), ...)` with
+a scale draws letter `i`:
+
+```lua
+-- Text in the BIOS font.  print() draws white (or whatever tint is set),
+-- at scale 1; the title screens use big yellow letters, drawn glyph by
+-- glyph: in the BIOS texture (-1) the region number IS the character.
+function print_centered(s, y)
+    ioports.gpu.multiply = 0xFFFFFFFF
+    print((SCREEN_W - #s * 10) // 2, y, s)
+end
+
+function draw_big(s, y, scale)
+    local x = (SCREEN_W - #s * 10 * scale) // 2
+    ioports.gpu.texture = -1
+    for i = 1, #s do
+        spr(string.byte(s, i), x + (i - 1) * 10 * scale, y,
+            scale, scale, nil, 0xFF00FFFF)     -- yellow, 0xAABBGGRR
+    end
+    ioports.gpu.multiply = 0xFFFFFFFF
+end
+```
+
+(Yellow is `0xFF00FFFF`, a literal; the multiply color is reset afterwards
+so that the next `print` is white.)
+
+```lua
+-- The game: level 1, then level 2, with score and lives carried over.
+function run_game()
+    score = 0
+    lives = 3
+    local result = PHASE_PLAYING
+    for n = 1, 2 do
+        local m = arena.mark()                 -- the level starts: open an arena
+        result = play_level(n)
+        arena.release(m)                       -- the level ends: free it all
+        if result == PHASE_LOST then break end
+    end
+    won = (result == PHASE_CLEARED)
+    return STATE_END
+end
+
+-- One level, from its first frame to its end.  Returns how it ended
+-- (PHASE_CLEARED or PHASE_LOST).  What this function allocates (the
+-- waves, the name) is freed by the caller's arena.release.
+function play_level(n)
+    start_level(n)
+    local waves = build_waves(n)
+    local name = "SECTOR " .. n
+    local paused = false
+    music.play(THEME, 0, true, 0.7)            -- from the start, looping
+    local over = false
+    while not over do
+        local fm = arena.mark()                -- the frame's own arena
+        read_pad()
+        if pad_start then
+            paused = not paused
+            if paused then music.pause(0) else music.resume(0) end
+        end
+        if not paused then
+            update_level(waves)
+            over = level_over()
+        end
+        ioports.gpu.clear(0xFF000000)
+        draw_level(name)
+        arena.release(fm)                      -- frees the score string
+        end_frame()
+    end
+    music.stop(0)
+    return phase
+end
+```
+
+* `run_game` opens the **level arena** around `play_level` and frees it
+  when the level is over, whether it was cleared or lost. Score and lives
+  are plain globals, so they carry from level 1 to level 2 untouched.
+* `play_level` allocates the waves and the name *inside* that arena, as
+  **locals**, and passes them down as parameters. Each frame has its own
+  mark and release around the part that allocates (the HUD's string).
+* **Pause.** START toggles `paused`; the update is skipped, the drawing is
+  not, so the frozen scene stays on the screen, and the music is paused
+  with `music.pause(0)` and resumed where it was with `music.resume(0)`
+  (which acts only on a paused channel, so it can never restart a
+  channel that is playing). The music is started with each level,
+  from the beginning, and stopped when the level ends; the title and end
+  screens are silent.
+* `play_level` draws one more frame after the level is over (the update
+  said "over", the drawing happens anyway) and returns how it ended:
+  the phase.
+
+```lua
+-- Is the level over (cleared, or the last life lost, and the timer is out)?
+function level_over()
+    return phase ~= PHASE_PLAYING and timer <= 0
+end
+
+-- Begin a level: the camera, the ship and empty pools.
+function start_level(n)
+    level_no = n
+    camera = 0
+    scroll = LEVEL_SCROLL[n]
+    next_wave = 1
+    phase = PHASE_PLAYING
+    timer = 0
+    clear_pool(shots)
+    clear_pool(drones)
+    clear_pool(tanks)
+    clear_pool(eshots)
+    clear_pool(blasts)
+    ship_anim = 0
+    spawn_ship()
+end
+
+function clear_pool(pool)
+    for i = 1, #pool do
+        local e = pool[i]
+        e.on = false
+        if e.anim ~= nil then e.anim = 0 end
+    end
+end
+```
+
+`start_level` puts the camera, the phase, the ship and *all the pools* back
+to the start (the pools are reused from level to level, so they must be
+emptied), and sets the scroll speed from a table.
+
+```lua
+function run_end()
+    local m = arena.mark()
+    local digits = string.format("%06d", score)
+    local headline = "GAME OVER"
+    if won then headline = "YOU WIN" end
+    local go = false
+    while not go do
+        read_pad()
+        go = pad_start
+        ioports.gpu.clear(0xFF000000)
+        draw_big(headline, 110, 3)
+        print_centered("SCORE", 190)
+        print(290, 215, digits)
+        print_centered("PRESS START", 280)
+        end_frame()
+    end
+    arena.release(m)
+    return STATE_TITLE
+end
+```
+
+The end screen has its own tiny arena, for the score string it makes once.
+
+![Level 2, with the score and lives of level 1 carried over](images/ch12-sector2.png)
+
+![The end screen after the last life](images/ch12-game-over.png)
+
+### Why the game is written with `main()`
+
+Until now each game had a `game_loop()` that the compiler calls and follows
+with a `WAIT`. This one is written with `main()` and loops of its own, for
+the sake of the arena: a level's data should be held by **local
+variables** of a function that lives for the whole level (`play_level`),
+inside the mark/release pair, so that *the structure of the code is the
+lifetime of the data*. A `game_loop()` returns every frame and would have to
+keep the waves in a global, which is legal but is exactly what `--gc-check`
+flags.
 
 ### The one rule, and `--gc-check`
 
-The rule of an arena: **after the release, nothing that outlives the
-arena may still refer to a value made inside it.** Stored in a global,
-or in a table that was created before the mark, such a reference would
-point at freed memory, and the next allocation would overwrite it.
-
-Here is a mistake that breaks it:
+After the release, **nothing that outlives the arena may still refer to a
+value made inside it**: a global, a table made before the mark. Here is a
+mistake that breaks it:
 
 ```lua
 -- WRONG: a global outlives the level's arena
-function run_level(n)
-    reset_level(n)
-    current_level = build_level(n)     -- a global now points into the arena
+function play_level(n)
+    start_level(n)
+    current_waves = build_waves(n)     -- a global now points into the arena
     ...
 end
--- after arena.release(m), current_level refers to freed memory
+-- after arena.release(m), current_waves refers to freed memory
 ```
 
-Numbers, booleans and string *literals* are safe (they are not on the
-heap), which is why `score` and `phase` are fine as globals. What is not
-safe is a table or a string you made. To catch violations while you
-develop, compile with `--gc-check`:
-
-```sh
-v32lua --gc-check -o obj/scroller.asm scroller.lua
-```
-
-It makes the program stop with a red screen at the moment of the bad
-store (`ARENA ERROR: A VALUE MADE IN THE OPEN ARENA / WAS STORED IN
-SOMETHING OLDER (--gc-check)`), instead of failing mysteriously much
-later. It slows table stores down a little, so it is for development
-builds. Our game compiles and, by construction, stores only numbers and
-booleans into its long-lived tables.
+Numbers, booleans and string *literals* are safe; a table or a string you
+made is not. That is why the state of the game (`score`, `phase`, `lives`,
+the ship) is numbers and booleans, and why the pools, made once outside any
+arena, only ever have numbers stored into them. To catch violations while
+you develop, compile with `--gc-check`: the program stops with a red
+screen at the moment of the bad store. The finished game and every step
+compile with it, and a run of the checked build through level 1 and into
+level 2 stopped on no error (see below).
 
 > [!NOTE]
-> There is one more subtlety, handled for you: if a table made *before*
-> the mark grows *inside* the arena (a long-lived list gets a new
-> element), its new storage is kept ("pinned") and not freed. Our pools
-> are filled to full size in `init()` and never grow, so it never comes
-> up. See [13-memory-and-arenas.md](13-memory-and-arenas.md).
+> A `local` at the top level of a file is not a stack variable: v32lua
+> promotes it to a global, so it would be exactly the kind of variable the
+> rule is about. The program uses plain global names for its state, and
+> locals only inside functions.
 
-**You should now see** the complete game: a title screen with the
-parallax scene scrolling behind it; START begins level 1 ("LEVEL 1"
-shows for 1.5 seconds); at the end of the terrain "LEVEL CLEAR" and then
-a faster, denser level 2; losing all three lives shows "GAME OVER" and
-returns to the title.
+**You should now see** the whole game: the title screen with the scene
+drifting behind it; START begins level 1 ("SECTOR 1"); at the end of the map
+the clear sound plays and three seconds later a faster, busier level 2 starts
+with your score and lives; START pauses and resumes; `YOU WIN` after level 2
+or `GAME OVER` after the last life, with the score, and START returns to the
+title.
+
+## Checking it against the spec
+
+The finished game was built and run in v32sim `20261129-dev` (cartridge
+built with v32lua `20261128-dev`, `v32sim -r --fast --seed=1 --input=...`).
+What was looked at:
+
+| Spec item | How it was checked |
+|---|---|
+| Title: scrolling backdrop, yellow `STARFALL` scale 4, controls line, blinking `PRESS START` | screenshot at frame 30 (above); the blink is `(frame // 30) % 2` in `run_title` |
+| START or A begins; level 1 with 3 lives, score 0; HUD at the spec positions | screenshots after `START@60-62`: `SCORE 000100`, three ship icons, `SECTOR 1` at the right |
+| Tanks stand on the ground, follow it, fire when more than 100 in front | screenshot at frame 900 (above): tank on the step, enemy shots flying toward the ship |
+| Drones weave, 2 hits; collision kills at once | drones in the screenshots at different heights; score steps of 100 and 250 in the HUD |
+| Hit flash, protection blink, lives lost | lives 3 to 1 across the play-through; blink read from `draw_ship` |
+| Pause freezes everything | frames 1050 and 1060 of a run with `START@1000-1002,START@1100-1102` are byte-identical PNGs; the SPU's playing-channel count drops to 0 at the pause and is back after the resume |
+| Music starts with the level, silent title | v32sim's per-frame SPU counters: nothing plays until the first level frame, then one looping channel |
+| Camera stops, clear sound, level 2 three seconds later with score and lives | screenshots in a run (ship made invulnerable in a scratch copy only): `SECTOR 2` with the carried score, then `YOU WIN` with `006500` |
+| `GAME OVER` with score | screenshot (above), `004300` |
+| End screen layout, START to the title | `YOU WIN` / `GAME OVER` scale 3, `SCORE`, six digits at x = 290, `PRESS START`; the title returns |
+
+**Frame cost** (`--frame-stats`, 3,000 frames of level 1 with A held and
+nothing else, so the ship dies and respawns): the CPU used 24.6% of the
+frame on average, 33.1% at the 95th percentile and 51.7% at most, and
+no frame used all of it. The GPU used 39.4% on average and 41.8% at most,
+no draw was dropped.
+
+**Heap** (`--gc-check` build, `v32sim --heap`, through the end of level 1
+and into level 2): the permanent heap after `init()` is 2,419 words; during
+level 1 the heap is flat at 3,198 words from the first frame to the last
+(the level arena holds 779 words and the frame arena is released every
+frame), the peak of the whole run is 3,331 words, and no `ARENA ERROR`
+appeared.
 
 ## The complete listing
 
 <details>
-<summary>examples/scroller/scroller.lua (final, 531 lines)</summary>
+<summary>examples/scroller/scroller.lua (final, 834 lines)</summary>
 
 ```lua
---#title "Scroller"
+--#title "Starfall"
 --#version "1.0"
 --#gc arena
---#texture SPRITES  "assets/sprites.png"
+--#texture SHEET    "assets/sheet.png"
 --#texture BACKDROP "assets/backdrop.png"
---#tilemap TERRAIN  "assets/level.csv"
---#sound MUSIC "assets/music.wav"
---#sound SND_SHOOT "assets/shoot.wav"
---#sound SND_BOOM  "assets/boom.wav"
---#sound SND_HURT  "assets/hurt.wav"
---#sound SND_CLEAR "assets/clear.wav"
+--#tilemap TERRAIN1 "assets/terrain1.csv"
+--#tilemap TERRAIN2 "assets/terrain2.csv"
+--#sound THEME     "assets/theme.wav"
+--#sound SHOOT_FX  "assets/shoot.wav"
+--#sound BOOM_FX   "assets/boom.wav"
+--#sound HURT_FX   "assets/hurt.wav"
+--#sound CLEAR_FX  "assets/clear.wav"
+--#include "assets/layout.lua"
 
--- A small horizontal shooter for Vircon32, written with v32lua.
--- D-pad moves the ship, A fires (hold for autofire), START begins.
--- Hold L to see the heap use (arena.used()) on screen.
+-- Starfall: a side-scrolling shooter for Vircon32, written with v32lua.
+-- D-pad flies the ship, A fires (hold it), START begins and pauses.
+--
+-- It is the same game as the C++, C and assembly scrollers of this
+-- repository: the rules and numbers are in ../../../starfall.md.
 --
 -- Compile with --gc arena (the hint above does it).  While developing,
 -- add --gc-check on the command line to catch arena mistakes.
@@ -1102,510 +1570,809 @@ returns to the title.
 SCREEN_W = 640
 SCREEN_H = 360
 
--- terrain tile map: 9 rows x 100 columns of 40 x 40 pixel tiles
+-- the maps: 9 rows x 100 columns of 40 x 40 pixel tiles
 TILE     = 40
 MAP_ROWS = 9
 MAP_COLS = 100
-VIEW_COLS = 16                    -- 640 / 40 columns fit on screen
-LEVEL_LEN = (MAP_COLS - VIEW_COLS - 1) * TILE   -- camera x at the end
+MAP_W    = MAP_COLS * TILE        -- 4000 pixels
+END_X    = MAP_W - SCREEN_W       -- the camera stops here: 3360
 
-NUM_LEVELS = 2
+-- how many of each thing can exist at once
+SHOT_COUNT  = 24
+DRONE_COUNT = 12
+TANK_COUNT  = 6
+ESHOT_COUNT = 12
+BLAST_COUNT = 12
 
--- GPU regions in the SPRITES texture (see SPRITE_REGIONS below)
-REG_GRASS  = 1                    -- 1..3 are the terrain tiles; the tile
-REG_SHIP   = 4                    -- ids in level.csv are these numbers
-REG_DRONE  = 7
-REG_TANK   = 9
-REG_BULLET = 11
--- GPU regions in the BACKDROP texture
-REG_FAR    = 1
-REG_MID    = 2
-
--- region tables: groups of five numbers  id, x, y, width, height
-SPRITE_REGIONS = {
-     1,   0,   0, 40, 40,         -- grass-topped ground
-     2,  40,   0, 40, 40,         -- dirt
-     3,  80,   0, 40, 40,         -- rock (ceiling)
-     4,   0,  40, 40, 24,         -- ship, 3 frames
-     5,  40,  40, 40, 24,
-     6,  80,  40, 40, 24,
-     7,   0,  64, 28, 28,         -- drone, 2 frames
-     8,  28,  64, 28, 28,
-     9,   0,  96, 40, 32,         -- tank, 2 frames
-    10,  40,  96, 40, 32,
-    11,  60,  64, 12,  4,         -- bullet
-}
-BACKDROP_REGIONS = {
-     1,   0,   0, 640, 360,       -- far layer: stars
-     2,   0, 360, 640, 120,       -- near layer: mountains
-}
-
-SHIP_SPEED   = 4
-SHIP_W       = 36                 -- hit box (a little smaller than the art)
-SHIP_H       = 16
-FIRE_DELAY   = 8                  -- frames between shots
-BULLET_SPEED = 12
-START_LIVES  = 3
-INVULN_TIME  = 120
-
--- pool sizes
-MAX_BULLETS = 8
-MAX_ENEMIES = 10
-
--- enemy kinds, as indexes into these arrays
 KIND_DRONE = 1
 KIND_TANK  = 2
-E_W   = { 28, 40 }
-E_H   = { 28, 32 }
-E_HP  = { 1, 3 }
-E_PTS = { 100, 300 }
-E_REG = { REG_DRONE, REG_TANK }
 
--- level phases and results
-PHASE_PLAY  = 0
-PHASE_CLEAR = 1
-PHASE_DEAD  = 2
-RUNNING = 0
-CLEARED = 1
-FAILED  = 2
+-- the screens, and the phases of a level
+STATE_TITLE = 1
+STATE_PLAY  = 2
+STATE_END   = 3
+
+PHASE_PLAYING = 1
+PHASE_CLEARED = 2
+PHASE_LOST    = 3
+
+-- the camera speed of each level, in pixels per frame
+LEVEL_SCROLL = { 1.5, 2.0 }
 
 ------------------------------------------------------------------------
--- Game state: all of it is allocated here, once
+-- State.  Numbers and booleans only, so none of it can point into an arena
 ------------------------------------------------------------------------
-tick     = 0                      -- frames since the level started
-camera_x = 0                      -- world x of the left edge of the screen
-scroll   = 2                      -- camera speed, pixels per frame
-phase    = PHASE_PLAY
-phase_t  = 0
-spawn_i  = 1                      -- next unspawned entry of the level table
-spawn_n  = 0                      -- how many numbers the level table holds
+frame    = 0                      -- frames since the program started
+camera   = 0                      -- world x of the left edge of the screen
+scroll   = 1.5                    -- camera speed
+level_no = 1
+phase    = PHASE_PLAYING
+timer    = 0                      -- frames until a cleared or lost level ends
+next_wave = 1                     -- the next wave of the level to launch
+score    = 0
+lives    = 3
+won      = false                  -- how the game ended
 
-score  = 0
-lives  = START_LIVES
-ship_x = 60                       -- the ship lives in SCREEN coordinates
-ship_y = 168
-fire_cd = 0
-invuln  = 0
+-- the ship: one of it, so plain variables.  Its x and y are WORLD coordinates
+ship_x     = 100
+ship_y     = 180
+ship_alive = true
+ship_cool  = 0                    -- frames until it may fire again
+ship_prot  = 0                    -- frames of protection left
+ship_anim  = 0                    -- engine flame animation, 0..11
 
--- (the arrays are filled with starting values in init(), below)
--- bullet pool: parallel arrays, a slot is free when b_on[i] is false
-b_on = {}
-b_x  = {}                         -- bullets live in WORLD coordinates
-b_y  = {}
--- enemy pool
-e_on    = {}
-e_x     = {}                      -- WORLD coordinates
-e_y     = {}
-e_y0    = {}                      -- the height an enemy hovers around
-e_kind  = {}
-e_hp    = {}
-e_age   = {}
-e_flash = {}                      -- frames left of the "I was hit" tint
+-- the pad, read once per frame by read_pad()
+pad_dx      = 0
+pad_dy      = 0
+pad_fire    = false
+pad_a_press = false
+pad_start   = false
+
+-- the pools: arrays of records, allocated once in init()
+shots  = {}
+drones = {}
+tanks  = {}
+eshots = {}
+blasts = {}
+
+------------------------------------------------------------------------
+-- Setup (runs once, before main): regions and pools.  Everything made
+-- here lives for the whole run, outside any arena.
+------------------------------------------------------------------------
+-- Define GPU regions of the selected texture from a list of groups of
+-- seven numbers: id, x, y, width, height, hotspot x, hotspot y.
+function define_regions(list)
+    for i = 1, #list, 7 do
+        local x = list[i + 1]
+        local y = list[i + 2]
+        ioports.gpu.region = list[i]
+        ioports.gpu.minX = x
+        ioports.gpu.minY = y
+        ioports.gpu.maxX = x + list[i + 3] - 1
+        ioports.gpu.maxY = y + list[i + 4] - 1
+        ioports.gpu.hotX = x + list[i + 5]      -- a point of the texture
+        ioports.gpu.hotY = y + list[i + 6]
+    end
+end
+
+function make_pools()
+    for i = 1, SHOT_COUNT do
+        shots[i] = { on = false, x = 0, y = 0 }
+    end
+    for i = 1, DRONE_COUNT do
+        drones[i] = { on = false, x = 0, y = 0, base_y = 0, phase = 0,
+                      hp = 0, flash = 0, anim = 0 }
+    end
+    for i = 1, TANK_COUNT do
+        tanks[i] = { on = false, x = 0, y = 0, hp = 0, flash = 0,
+                     anim = 0, reload = 0 }
+    end
+    for i = 1, ESHOT_COUNT do
+        eshots[i] = { on = false, x = 0, y = 0, vx = 0, vy = 0 }
+    end
+    for i = 1, BLAST_COUNT do
+        blasts[i] = { on = false, x = 0, y = 0, t = 0 }
+    end
+end
+
+function init()
+    ioports.gpu.texture = SHEET
+    define_regions(SHEET_REGIONS)
+    ioports.gpu.texture = BACKDROP
+    define_regions(BACKDROP_REGIONS)
+    make_pools()
+end
 
 ------------------------------------------------------------------------
 -- Helpers
 ------------------------------------------------------------------------
-function print_centered(y, text)
-    print((SCREEN_W - #text * 10) / 2, y, text)   -- BIOS font: 10 px wide
+-- The first free record of a pool, or nil when it is full.
+function acquire(pool)
+    for i = 1, #pool do
+        local e = pool[i]
+        if not e.on then return e end
+    end
+    return nil
 end
 
-function overlap(ax, ay, aw, ah, bx, by, bw, bh)
-    return ax < bx + bw and bx < ax + aw
-       and ay < by + bh and by < ay + ah
-end
-
--- Define GPU regions of the currently selected texture from a list of
--- groups of five numbers: id, x, y, width, height.
-function define_regions(list)
-    for i = 1, #list, 5 do
-        ioports.gpu.region = list[i]
-        ioports.gpu.minX = list[i + 1]
-        ioports.gpu.minY = list[i + 2]
-        ioports.gpu.maxX = list[i + 1] + list[i + 3] - 1
-        ioports.gpu.maxY = list[i + 2] + list[i + 4] - 1
-        ioports.gpu.hotX = list[i + 1]         -- hotspot = top-left corner
-        ioports.gpu.hotY = list[i + 2]
+function clear_pool(pool)
+    for i = 1, #pool do
+        local e = pool[i]
+        e.on = false
+        if e.anim ~= nil then e.anim = 0 end
     end
 end
 
--- Is the terrain solid at world position (wx, wy)?
-function solid(wx, wy)
-    local t = tilemap.get(TERRAIN, math.floor(wx / TILE), math.floor(wy / TILE))
+-- Do two boxes, given by center and half sizes, overlap?
+function touches(ax, ay, aw, ah, bx, by, bw, bh)
+    return math.abs(ax - bx) < aw + bw and math.abs(ay - by) < ah + bh
+end
+
+-- Is something centered at world x, "half" pixels wide on each side, on
+-- the screen?
+function sees(x, half)
+    return x + half > camera and x - half < camera + SCREEN_W
+end
+
+-- The pad, once per frame: what is held, and what went down this frame.
+function read_pad()
+    pad_dx = 0
+    pad_dy = 0
+    if btn(1, 0) then pad_dx = pad_dx + 1 end
+    if btn(0, 0) then pad_dx = pad_dx - 1 end
+    if btn(3, 0) then pad_dy = pad_dy + 1 end
+    if btn(2, 0) then pad_dy = pad_dy - 1 end
+    pad_fire    = btn(5, 0)
+    pad_a_press = btnp(5, 0)
+    pad_start   = btnp(4, 0)
+end
+
+-- The end of every frame of every screen.
+function end_frame()
+    frame = frame + 1
+    system.wait()
+end
+
+------------------------------------------------------------------------
+-- The terrain: two tile maps, found by name at compile time
+------------------------------------------------------------------------
+-- The tile at a column and row of the current level's map: a region
+-- number (1 grass, 2 dirt, 3 rock), 0 for empty, nil outside the map.
+function tile_at(col, row)
+    if level_no == 1 then
+        return tilemap.get(TERRAIN1, col, row)
+    end
+    return tilemap.get(TERRAIN2, col, row)
+end
+
+-- Is the world point (x, y) inside a solid tile?
+function solid(x, y)
+    local t = tile_at(math.floor(x / TILE), math.floor(y / TILE))
     return t ~= nil and t ~= 0
 end
 
--- First free slot of a pool, or 0 when it is full
-function free_slot(on, count)
-    for i = 1, count do
-        if not on[i] then return i end
+-- The y of the top of the ground in a column: the first grass tile from
+-- the top, or the bottom of the map when the column has no grass.
+function ground_top(col)
+    for row = 0, MAP_ROWS - 1 do
+        if tile_at(col, row) == REG_GRASS then
+            return row * TILE
+        end
     end
-    return 0
+    return MAP_ROWS * TILE
 end
 
 ------------------------------------------------------------------------
--- Level data.  This is the part that lives in the per-level arena.
+-- Level data
 ------------------------------------------------------------------------
-function add_spawn(lv, x, y, kind)
-    local n = #lv
-    lv[n + 1] = x
-    lv[n + 2] = y
-    lv[n + 3] = kind
+-- A wave: "when the right edge of the screen (plus 60) reaches x, launch
+-- count enemies of this kind, the first at x and the others gap pixels
+-- further right, at height y".  A tank ignores y: it stands on the ground.
+function wave(x, kind, count, y, gap)
+    return { x = x, kind = kind, count = count, y = y, gap = gap }
 end
 
--- A level is a flat table of triples  x, y, kind  sorted by x: "when the
--- camera reaches x - 640 (the enemy is just off the right edge), create
--- an enemy of this kind at height y".
-function build_level(n)
-    local lv = {}
-    local x = 500
-    local count = 0
-    while x < LEVEL_LEN - 100 do
-        count = count + 1
-        x = x + math.random(160, 260) - 30 * n
-        if count % 5 == 0 then
-            add_spawn(lv, x, math.random(60, 200), KIND_TANK)
-        elseif count % 3 == 0 then
-            -- a line of four drones
-            local y = math.random(50, 220)
-            for k = 0, 3 do
-                add_spawn(lv, x + k * 50, y, KIND_DRONE)
-            end
-            x = x + 150
+-- The waves of level 1, sorted by x.  The table and every record in it
+-- are made when this function is called.
+function level1_waves()
+    return {
+        wave( 700, KIND_DRONE, 4, 150,  50),
+        wave(1000, KIND_DRONE, 3, 120,  60),
+        wave(1150, KIND_TANK,  1,   0,   0),
+        wave(1400, KIND_DRONE, 5, 180,  45),
+        wave(1700, KIND_TANK,  1,   0,   0),
+        wave(1800, KIND_DRONE, 4, 130,  55),
+        wave(2050, KIND_DRONE, 4, 200,  55),
+        wave(2250, KIND_TANK,  2,   0, 140),
+        wave(2600, KIND_DRONE, 6, 150,  40),
+        wave(2900, KIND_TANK,  1,   0,   0),
+        wave(3050, KIND_DRONE, 5, 120,  45),
+        wave(3200, KIND_DRONE, 5, 200,  45),
+        wave(3400, KIND_TANK,  2,   0, 160),
+    }
+end
+
+-- The waves of level 2.
+function level2_waves()
+    return {
+        wave( 700, KIND_DRONE, 5, 140,  40),
+        wave( 900, KIND_TANK,  2,   0, 120),
+        wave(1100, KIND_DRONE, 6, 190,  35),
+        wave(1350, KIND_DRONE, 6, 120,  35),
+        wave(1500, KIND_TANK,  2,   0, 100),
+        wave(1800, KIND_DRONE, 7, 160,  35),
+        wave(2000, KIND_TANK,  3,   0, 100),
+        wave(2300, KIND_DRONE, 6, 130,  40),
+        wave(2300, KIND_DRONE, 6, 200,  40),
+        wave(2700, KIND_TANK,  3,   0, 110),
+        wave(2900, KIND_DRONE, 8, 160,  30),
+        wave(3150, KIND_DRONE, 6, 120,  35),
+        wave(3300, KIND_DRONE, 6, 210,  35),
+        wave(3450, KIND_TANK,  3,   0, 120),
+    }
+end
+
+-- Level n's waves, built now: they belong to whatever arena is open.
+function build_waves(n)
+    if n == 1 then return level1_waves() end
+    return level2_waves()
+end
+
+------------------------------------------------------------------------
+-- Spawning
+------------------------------------------------------------------------
+function fire_shot(x, y)
+    local s = acquire(shots)
+    if s == nil then return end                -- no free slot: no shot
+    s.on = true
+    s.x = x
+    s.y = y
+end
+
+-- A shot of a tank, flying from (x, y) with velocity (vx, vy).
+function enemy_fire(x, y, vx, vy)
+    local s = acquire(eshots)
+    if s == nil then return end
+    s.on = true
+    s.x = x
+    s.y = y
+    s.vx = vx
+    s.vy = vy
+end
+
+function explode(x, y)
+    local b = acquire(blasts)
+    if b ~= nil then
+        b.on = true
+        b.x = x
+        b.y = y
+        b.t = 0
+    end
+    sfx.play(BOOM_FX, nil, 0.6)
+end
+
+function spawn_drone(x, y)
+    local d = acquire(drones)
+    if d == nil then return false end
+    d.on = true
+    d.x = x
+    d.y = y
+    d.base_y = y
+    d.phase = x * 0.02                         -- neighbours are out of step
+    d.hp = 2
+    d.flash = 0
+    return true
+end
+
+function spawn_tank(x)
+    local t = acquire(tanks)
+    if t == nil then return false end
+    t.on = true
+    t.x = x
+    t.y = 0                                    -- the first update sets it
+    t.hp = 5
+    t.flash = 0
+    t.reload = 60
+    return true
+end
+
+-- Launch the enemies of a wave.  When a pool is full the rest is skipped.
+function launch(w)
+    for i = 0, w.count - 1 do
+        local x = w.x + i * w.gap
+        if w.kind == KIND_TANK then
+            if not spawn_tank(x) then return end
         else
-            add_spawn(lv, x, math.random(50, 220), KIND_DRONE)
-        end
-    end
-    return lv
-end
-
-------------------------------------------------------------------------
--- Pools: bullets and enemies
-------------------------------------------------------------------------
-function fire_bullet()
-    local i = free_slot(b_on, MAX_BULLETS)
-    if i == 0 then return end                  -- pool is full: no shot
-    b_on[i] = true
-    b_x[i]  = camera_x + ship_x + 36
-    b_y[i]  = ship_y + 10
-    sfx.play(SND_SHOOT)
-end
-
-function spawn_enemy(x, y, kind)
-    local i = free_slot(e_on, MAX_ENEMIES)
-    if i == 0 then return end                  -- pool is full: skip it
-    e_on[i]    = true
-    e_x[i]     = x
-    e_y[i]     = y
-    e_y0[i]    = y
-    e_kind[i]  = kind
-    e_hp[i]    = E_HP[kind]
-    e_age[i]   = 0
-    e_flash[i] = 0
-end
-
-function spawn_from_level(level)
-    while spawn_i <= spawn_n and level[spawn_i] <= camera_x + SCREEN_W + 40 do
-        spawn_enemy(level[spawn_i], level[spawn_i + 1], level[spawn_i + 2])
-        spawn_i = spawn_i + 3
-    end
-end
-
-function update_bullets()
-    for i = 1, MAX_BULLETS do
-        if b_on[i] then
-            b_x[i] = b_x[i] + BULLET_SPEED
-            if b_x[i] - camera_x > SCREEN_W or solid(b_x[i] + 12, b_y[i]) then
-                b_on[i] = false
-            end
+            if not spawn_drone(x, w.y) then return end
         end
     end
 end
 
-function update_enemies()
-    for i = 1, MAX_ENEMIES do
-        if e_on[i] then
-            e_age[i] = e_age[i] + 1
-            if e_flash[i] > 0 then e_flash[i] = e_flash[i] - 1 end
-            if e_kind[i] == KIND_DRONE then
-                e_x[i] = e_x[i] - 1.5
-                e_y[i] = e_y0[i] + math.sin(e_age[i] * 0.06) * 40
-            else
-                e_x[i] = e_x[i] - 0.5
-            end
-            if e_x[i] + E_W[e_kind[i]] < camera_x - 20 then
-                e_on[i] = false                -- left the screen for good
-            end
-        end
-    end
-end
-
-function kill_enemy(i)
-    e_on[i] = false
-    score = score + E_PTS[e_kind[i]]
-    sfx.play(SND_BOOM)
-end
-
-function collide_bullets_with_enemies()
-    for b = 1, MAX_BULLETS do
-        if b_on[b] then
-            for i = 1, MAX_ENEMIES do
-                if e_on[i] and overlap(b_x[b], b_y[b], 12, 4,
-                                       e_x[i], e_y[i],
-                                       E_W[e_kind[i]], E_H[e_kind[i]]) then
-                    b_on[b] = false
-                    e_hp[i] = e_hp[i] - 1
-                    e_flash[i] = 6
-                    if e_hp[i] <= 0 then kill_enemy(i) end
-                    break                      -- this bullet is used up
-                end
-            end
-        end
+-- Launch every wave that is due: several can be, in one frame.
+function spawn_waves(waves)
+    while next_wave <= #waves
+          and camera + SCREEN_W + 60 >= waves[next_wave].x do
+        launch(waves[next_wave])
+        next_wave = next_wave + 1
     end
 end
 
 ------------------------------------------------------------------------
 -- The ship
 ------------------------------------------------------------------------
-function hurt_ship()
-    if invuln > 0 then return end
-    lives = lives - 1
-    invuln = INVULN_TIME
-    sfx.play(SND_HURT)
-    ship_x = 60
-    ship_y = 168
+-- Put the ship at its start position, protected for two seconds.
+function spawn_ship()
+    ship_x = camera + 100
+    ship_y = 180
+    ship_alive = true
+    ship_cool = 0
+    ship_prot = 120
 end
 
 function update_ship()
-    if btn(0, 0) then ship_x = ship_x - SHIP_SPEED end
-    if btn(1, 0) then ship_x = ship_x + SHIP_SPEED end
-    if btn(2, 0) then ship_y = ship_y - SHIP_SPEED end
-    if btn(3, 0) then ship_y = ship_y + SHIP_SPEED end
-    ship_x = math.max(0, math.min(SCREEN_W - 40, ship_x))
-    ship_y = math.max(0, math.min(SCREEN_H - 24, ship_y))
+    -- the ship rides the camera, and moves on top of it
+    ship_x = ship_x + scroll + pad_dx * 3
+    ship_y = ship_y + pad_dy * 3
+    ship_x = math.max(camera + 24, math.min(camera + SCREEN_W - 24, ship_x))
+    ship_y = math.max(20, math.min(340, ship_y))
 
-    if fire_cd > 0 then fire_cd = fire_cd - 1 end
-    if btn(5, 0) and fire_cd == 0 then
-        fire_bullet()
-        fire_cd = FIRE_DELAY
-    end
-    if invuln > 0 then invuln = invuln - 1 end
+    ship_anim = ship_anim + 1
+    if ship_anim >= 12 then ship_anim = 0 end
 
-    -- hit box, in world coordinates
-    local hx = camera_x + ship_x + 2
-    local hy = ship_y + 4
-    if solid(hx, hy) or solid(hx + SHIP_W, hy)
-       or solid(hx, hy + SHIP_H) or solid(hx + SHIP_W, hy + SHIP_H) then
-        hurt_ship()
+    if ship_cool > 0 then ship_cool = ship_cool - 1 end
+    if pad_fire and ship_cool == 0 then
+        fire_shot(ship_x + 24, ship_y)
+        ship_cool = 7
+        sfx.play(SHOOT_FX, nil, 0.35)
     end
-    for i = 1, MAX_ENEMIES do
-        if e_on[i] and overlap(hx, hy, SHIP_W, SHIP_H,
-                               e_x[i], e_y[i],
-                               E_W[e_kind[i]], E_H[e_kind[i]]) then
-            hurt_ship()
+    if ship_prot > 0 then ship_prot = ship_prot - 1 end
+end
+
+-- Is any of five points around the ship inside the ground?
+function ship_in_terrain()
+    return solid(ship_x + 18, ship_y)
+        or solid(ship_x - 18, ship_y - 8)
+        or solid(ship_x - 18, ship_y + 8)
+        or solid(ship_x, ship_y + 11)
+        or solid(ship_x, ship_y - 11)
+end
+
+function ship_hit()
+    if not ship_alive or ship_prot > 0 then return end
+    explode(ship_x, ship_y)
+    sfx.play(HURT_FX, nil, 0.8)
+    lives = lives - 1
+    if lives <= 0 then
+        ship_alive = false
+        phase = PHASE_LOST
+        timer = 150
+        return
+    end
+    spawn_ship()                               -- back to the start, protected
+end
+
+------------------------------------------------------------------------
+-- Updating the things that move
+------------------------------------------------------------------------
+function update_shots()
+    for i = 1, SHOT_COUNT do
+        local s = shots[i]
+        if s.on then
+            s.x = s.x + 7 + scroll             -- faster than the camera
+            if s.x > camera + SCREEN_W + 20 or solid(s.x, s.y) then
+                s.on = false
+            end
         end
     end
+end
+
+function update_drones()
+    for i = 1, DRONE_COUNT do
+        local d = drones[i]
+        if d.on then
+            if d.flash > 0 then d.flash = d.flash - 1 end
+            d.phase = d.phase + 0.07
+            d.x = d.x - 1.2
+            d.y = d.base_y + 32 * math.sin(d.phase)
+            d.anim = d.anim + 1
+            if d.anim >= 24 then d.anim = 0 end
+            if d.x < camera - 40 then d.on = false end
+        end
+    end
+end
+
+function update_tanks()
+    for i = 1, TANK_COUNT do
+        local t = tanks[i]
+        if t.on then
+            if t.flash > 0 then t.flash = t.flash - 1 end
+            t.x = t.x - 0.4
+            -- the y of a tank comes from the map, every frame
+            t.y = ground_top(math.floor(t.x / TILE)) - 15
+            t.anim = t.anim + 1
+            if t.anim >= 20 then t.anim = 0 end
+            if t.reload > 0 then t.reload = t.reload - 1 end
+            if t.reload == 0 and ship_alive and t.x - ship_x > 100
+               and t.x > camera and t.x < camera + SCREEN_W then
+                -- aim: a vector to the ship, made 2.5 pixels long
+                local dx = ship_x - t.x
+                local dy = ship_y - t.y
+                local len = math.sqrt(dx * dx + dy * dy)
+                enemy_fire(t.x, t.y - 14, dx / len * 2.5, dy / len * 2.5)
+                t.reload = 100
+            end
+            if t.x < camera - 60 then t.on = false end
+        end
+    end
+end
+
+function update_eshots()
+    for i = 1, ESHOT_COUNT do
+        local s = eshots[i]
+        if s.on then
+            s.x = s.x + s.vx
+            s.y = s.y + s.vy
+            if not sees(s.x, 8) or s.y < 0 or s.y > SCREEN_H
+               or solid(s.x, s.y) then
+                s.on = false
+            end
+        end
+    end
+end
+
+function update_blasts()
+    for i = 1, BLAST_COUNT do
+        local b = blasts[i]
+        if b.on then
+            b.t = b.t + 1
+            if b.t >= 20 then b.on = false end
+        end
+    end
+end
+
+------------------------------------------------------------------------
+-- Collisions
+------------------------------------------------------------------------
+-- An enemy takes damage; at 0 hit points it dies and scores.
+function hit_enemy(e, damage, points)
+    e.hp = e.hp - damage
+    e.flash = 4
+    if e.hp <= 0 then
+        e.on = false
+        explode(e.x, e.y)
+        score = score + points
+    end
+end
+
+-- Every shot against every enemy of a pool (half sizes hw, hh).  A shot
+-- hits at most one enemy, and is used up.
+function shots_versus(pool, hw, hh, points)
+    for i = 1, SHOT_COUNT do
+        local s = shots[i]
+        if s.on then
+            for j = 1, #pool do
+                local e = pool[j]
+                if e.on and touches(s.x, s.y, 6, 2, e.x, e.y, hw, hh) then
+                    hit_enemy(e, 1, points)
+                    s.on = false
+                    break
+                end
+            end
+        end
+    end
+end
+
+-- The ship against the enemies of a pool: the first one it touches takes
+-- 5 damage (so it dies) and the ship is hit.
+function ship_versus(pool, hw, hh, points)
+    for j = 1, #pool do
+        local e = pool[j]
+        if e.on and touches(ship_x, ship_y, 18, 9, e.x, e.y, hw, hh) then
+            hit_enemy(e, 5, points)
+            ship_hit()
+            return
+        end
+    end
+end
+
+function ship_versus_eshots()
+    for j = 1, ESHOT_COUNT do
+        local s = eshots[j]
+        if s.on and touches(ship_x, ship_y, 18, 9, s.x, s.y, 4, 4) then
+            s.on = false
+            ship_hit()
+            return
+        end
+    end
+end
+
+function collide()
+    if ship_alive and ship_in_terrain() then ship_hit() end
+    shots_versus(drones, 13, 12, 100)
+    shots_versus(tanks, 19, 15, 250)
+    if ship_alive then
+        ship_versus(drones, 13, 12, 100)
+        ship_versus(tanks, 19, 15, 250)
+        ship_versus_eshots()
+    end
+end
+
+------------------------------------------------------------------------
+-- One frame of a level (the update half)
+------------------------------------------------------------------------
+-- Moves everything one frame.  The level's waves come in as a parameter.
+function update_level(waves)
+    if phase ~= PHASE_PLAYING and timer > 0 then timer = timer - 1 end
+    if camera < END_X then
+        camera = camera + scroll
+    else
+        camera = END_X
+        if phase == PHASE_PLAYING then         -- the end of the map: cleared
+            phase = PHASE_CLEARED
+            timer = 180
+            sfx.play(CLEAR_FX, nil, 0.7)
+        end
+    end
+    spawn_waves(waves)
+    if ship_alive then update_ship() end
+    update_tanks()
+    update_drones()
+    update_shots()
+    update_eshots()
+    update_blasts()
+    collide()
+end
+
+-- Is the level over (cleared, or the last life lost, and the timer is out)?
+function level_over()
+    return phase ~= PHASE_PLAYING and timer <= 0
+end
+
+-- Begin a level: the camera, the ship and empty pools.
+function start_level(n)
+    level_no = n
+    camera = 0
+    scroll = LEVEL_SCROLL[n]
+    next_wave = 1
+    phase = PHASE_PLAYING
+    timer = 0
+    clear_pool(shots)
+    clear_pool(drones)
+    clear_pool(tanks)
+    clear_pool(eshots)
+    clear_pool(blasts)
+    ship_anim = 0
+    spawn_ship()
 end
 
 ------------------------------------------------------------------------
 -- Drawing
 ------------------------------------------------------------------------
--- One parallax layer: the region is as wide as the screen, so it is drawn
--- twice, side by side, shifted left by (camera * factor) modulo its width.
-function draw_layer(region, y, cam, factor)
-    local o = math.floor(cam * factor) % SCREEN_W
-    spr(region, -o, y)
-    spr(region, SCREEN_W - o, y)
+-- One parallax layer: 640 pixels wide, so it is drawn at -offset and,
+-- when that leaves a gap on the right, a second time after the first.
+function draw_layer(region, top, cam, factor)
+    local offset = math.floor(cam * factor) % SCREEN_W
+    spr(region, -offset, top)
+    if offset > 0 then spr(region, SCREEN_W - offset, top) end
 end
 
-function draw_background(cam)
+function draw_backdrop(cam)
     ioports.gpu.texture = BACKDROP
-    draw_layer(REG_FAR, 0, cam, 0.25)          -- far: slow
-    draw_layer(REG_MID, 240, cam, 0.5)         -- near: faster
-    ioports.gpu.texture = SPRITES
+    draw_layer(REG_STARS, 0, cam, 0.1)
+    draw_layer(REG_MOUNTAINS, 220, cam, 0.35)
 end
 
-function draw_terrain()
-    -- whole tiles, plus one extra column: the pixel remainder of the
-    -- camera shifts the whole block to the left
-    local col = math.floor(camera_x / TILE)
-    local off = camera_x % TILE
-    tilemap.render(TERRAIN, col, 0, VIEW_COLS + 1, MAP_ROWS,
-                   -off, 0, TILE, TILE, 0)
+-- Only the columns on screen: 17 of them when the camera is part-way
+-- through a tile, fewer at the end of the map (see the chapter).
+function draw_ground()
+    ioports.gpu.texture = SHEET
+    local cam = math.floor(camera)
+    local first = cam // TILE
+    local count = math.min(17, MAP_COLS - first)
+    if level_no == 1 then
+        tilemap.render(TERRAIN1, first, 0, count, MAP_ROWS,
+                       -(cam % TILE), 0, TILE, TILE, 0)
+    else
+        tilemap.render(TERRAIN2, first, 0, count, MAP_ROWS,
+                       -(cam % TILE), 0, TILE, TILE, 0)
+    end
 end
 
-function draw_entities()
-    for i = 1, MAX_ENEMIES do
-        if e_on[i] then
-            local k = e_kind[i]
-            local frame = math.floor((tick + i * 3) / 8) % 2
-            if e_flash[i] > 0 then
-                spr(E_REG[k] + frame, e_x[i] - camera_x, e_y[i],
-                    nil, nil, nil, 0xFF8080FF)     -- tinted red
+function draw_tanks()
+    for i = 1, TANK_COUNT do
+        local t = tanks[i]
+        if t.on and sees(t.x, 23) then
+            local region = REG_TANK + t.anim // 10
+            if t.flash > 0 then
+                spr(region, t.x - camera, t.y, nil, nil, nil, 0xFF6060FF)
             else
-                spr(E_REG[k] + frame, e_x[i] - camera_x, e_y[i])
+                spr(region, t.x - camera, t.y)
             end
         end
     end
-    for i = 1, MAX_BULLETS do
-        if b_on[i] then spr(REG_BULLET, b_x[i] - camera_x, b_y[i]) end
-    end
-    -- blink while invulnerable
-    if invuln == 0 or math.floor(invuln / 4) % 2 == 0 then
-        spr(REG_SHIP + math.floor(tick / 4) % 3, ship_x, ship_y)
-    end
 end
 
-function draw_hud()
-    ioports.gpu.multiply = 0xFFFFFFFF          -- undo the tint, for the text
-    print(8, 4, "SCORE " .. score)             -- a new string every frame!
-    for i = 1, lives do
-        spr(REG_SHIP, SCREEN_W - 8 - i * 24, 8, 0.5, 0.5)
-    end
-    -- progress bar along the top
-    rectfill(0, 0, SCREEN_W * camera_x / LEVEL_LEN, 2, 0xFF60C0FF)
-    if btn(9, 0) then
-        print(8, 28, "HEAP " .. arena.used() .. " WORDS")
-    end
-end
-
-------------------------------------------------------------------------
--- One frame of a level
-------------------------------------------------------------------------
-function step_level(level, banner)
-    tick = tick + 1
-
-    if phase == PHASE_PLAY then
-        camera_x = camera_x + scroll
-        spawn_from_level(level)
-        update_ship()
-        update_bullets()
-        update_enemies()
-        collide_bullets_with_enemies()
-        if lives <= 0 then
-            phase = PHASE_DEAD
-            phase_t = 0
-            music.stop(0)
-        elseif camera_x >= LEVEL_LEN then
-            phase = PHASE_CLEAR
-            phase_t = 0
-            sfx.play(SND_CLEAR)
+function draw_drones()
+    for i = 1, DRONE_COUNT do
+        local d = drones[i]
+        if d.on and sees(d.x, 17) then
+            local region = REG_DRONE + d.anim // 12
+            if d.flash > 0 then
+                spr(region, d.x - camera, d.y, nil, nil, nil, 0xFF6060FF)
+            else
+                spr(region, d.x - camera, d.y)
+            end
         end
-    else
-        phase_t = phase_t + 1
     end
+end
 
-    ioports.gpu.clear(0xFF000000)
-    draw_background(camera_x)
-    draw_terrain()
-    draw_entities()
-    draw_hud()
-
-    if tick < 90 then print_centered(150, banner) end
-    if phase == PHASE_CLEAR then print_centered(150, "LEVEL CLEAR") end
-    if phase == PHASE_DEAD then print_centered(150, "GAME OVER") end
-
-    if phase ~= PHASE_PLAY and phase_t >= 120 then
-        if phase == PHASE_CLEAR then return CLEARED end
-        return FAILED
+function draw_shots()
+    for i = 1, SHOT_COUNT do
+        local s = shots[i]
+        if s.on and sees(s.x, 10) then spr(REG_SHOT, s.x - camera, s.y) end
     end
-    return RUNNING
+    for i = 1, ESHOT_COUNT do
+        local s = eshots[i]
+        if s.on and sees(s.x, 8) then
+            spr(REG_ENEMY_SHOT, s.x - camera, s.y)
+        end
+    end
+end
+
+function draw_blasts()
+    for i = 1, BLAST_COUNT do
+        local b = blasts[i]
+        if b.on and sees(b.x, 12) then
+            spr(REG_BOOM + b.t // 4, b.x - camera, b.y)
+        end
+    end
+end
+
+function draw_ship()
+    if not ship_alive then return end
+    -- while protected it blinks: shown for 4 frames, hidden for 4
+    if ship_prot == 0 or (ship_prot // 4) % 2 == 0 then
+        spr(REG_SHIP + ship_anim // 4, ship_x - camera, ship_y)
+    end
+end
+
+-- Text in the BIOS font.  print() draws white (or whatever tint is set),
+-- at scale 1; the title screens use big yellow letters, drawn glyph by
+-- glyph: in the BIOS texture (-1) the region number IS the character.
+function print_centered(s, y)
+    ioports.gpu.multiply = 0xFFFFFFFF
+    print((SCREEN_W - #s * 10) // 2, y, s)
+end
+
+function draw_big(s, y, scale)
+    local x = (SCREEN_W - #s * 10 * scale) // 2
+    ioports.gpu.texture = -1
+    for i = 1, #s do
+        spr(string.byte(s, i), x + (i - 1) * 10 * scale, y,
+            scale, scale, nil, 0xFF00FFFF)     -- yellow, 0xAABBGGRR
+    end
+    ioports.gpu.multiply = 0xFFFFFFFF
+end
+
+function draw_hud(name)
+    ioports.gpu.multiply = 0xFFFFFFFF
+    print(10, 6, "SCORE")
+    print(70, 6, string.format("%06d", score)) -- a new string every frame!
+    ioports.gpu.texture = SHEET
+    for i = 0, lives - 1 do
+        spr(REG_LIFE, 300 + 26 * i, 16)
+    end
+    ioports.gpu.multiply = 0xFFFFFFFF
+    print(SCREEN_W - 10 - #name * 10, 6, name)
+end
+
+-- The layers back to front, then the things, then the HUD.
+function draw_level(name)
+    draw_backdrop(camera)
+    draw_ground()
+    draw_tanks()
+    draw_drones()
+    draw_shots()
+    draw_blasts()
+    draw_ship()
+    draw_hud(name)
 end
 
 ------------------------------------------------------------------------
--- Level and game flow
+-- The screens.  Each one runs its own frame loop and returns the next one
 ------------------------------------------------------------------------
-function reset_level(n)
-    tick = 0
-    camera_x = 0
-    scroll = n + 1
-    phase = PHASE_PLAY
-    phase_t = 0
-    spawn_i = 1
-    ship_x = 60
-    ship_y = 168
-    invuln = 0
-    fire_cd = 0
-    for i = 1, MAX_BULLETS do b_on[i] = false end
-    for i = 1, MAX_ENEMIES do e_on[i] = false end
-end
-
--- Runs one level to its end.  Everything this function allocates (the
--- level table, the banner text) is freed by the caller's arena.release.
-function run_level(n)
-    reset_level(n)
-    local level  = build_level(n)
-    spawn_n = #level
-    local banner = "LEVEL " .. n
-    local result = RUNNING
-    while result == RUNNING do
-        local fm = arena.mark()                -- a second, per-frame arena
-        result = step_level(level, banner)
-        arena.release(fm)                      -- frees the HUD strings
-        system.wait()
-    end
-    return result
-end
-
-function title_screen()
+function run_title()
     local cam = 0
-    while not btnp(4, 0) do
-        cam = cam + 1
+    local go = false
+    while not go do
+        read_pad()
+        cam = cam + 1                          -- the backdrop drifts
+        go = pad_start or pad_a_press
         ioports.gpu.clear(0xFF000000)
-        draw_background(cam)
-        print_centered(110, "S C R O L L E R")
-        print_centered(190, "PRESS START")
-        system.wait()
+        draw_backdrop(cam)
+        draw_big("STARFALL", 110, 4)
+        print_centered("D-PAD: FLY    A: FIRE    START: PAUSE", 200)
+        if (frame // 30) % 2 == 0 then print_centered("PRESS START", 260) end
+        end_frame()
     end
-    math.randomseed(system.frames())
+    return STATE_PLAY
 end
 
-function play_game()
-    score = 0
-    lives = START_LIVES
-    music.play(MUSIC, 0, true)                 -- channel 0, looping
-    for n = 1, NUM_LEVELS do
-        local m = arena.mark()                 -- level starts: open an arena
-        local result = run_level(n)
-        arena.release(m)                       -- level ends: free it all
-        if result == FAILED then
-            music.stop(0)
-            return
+-- One level, from its first frame to its end.  Returns how it ended
+-- (PHASE_CLEARED or PHASE_LOST).  What this function allocates (the
+-- waves, the name) is freed by the caller's arena.release.
+function play_level(n)
+    start_level(n)
+    local waves = build_waves(n)
+    local name = "SECTOR " .. n
+    local paused = false
+    music.play(THEME, 0, true, 0.7)            -- from the start, looping
+    local over = false
+    while not over do
+        local fm = arena.mark()                -- the frame's own arena
+        read_pad()
+        if pad_start then
+            paused = not paused
+            if paused then music.pause(0) else music.resume(0) end
         end
+        if not paused then
+            update_level(waves)
+            over = level_over()
+        end
+        ioports.gpu.clear(0xFF000000)
+        draw_level(name)
+        arena.release(fm)                      -- frees the score string
+        end_frame()
     end
     music.stop(0)
+    return phase
 end
 
--- Runs once, before main(): define the regions and allocate the pools.
--- Everything made here lives for the whole run, outside any arena.
-function init()
-    ioports.gpu.texture = SPRITES
-    define_regions(SPRITE_REGIONS)
-    ioports.gpu.texture = BACKDROP
-    define_regions(BACKDROP_REGIONS)
-    ioports.gpu.texture = SPRITES
+-- The game: level 1, then level 2, with score and lives carried over.
+function run_game()
+    score = 0
+    lives = 3
+    local result = PHASE_PLAYING
+    for n = 1, 2 do
+        local m = arena.mark()                 -- the level starts: open an arena
+        result = play_level(n)
+        arena.release(m)                       -- the level ends: free it all
+        if result == PHASE_LOST then break end
+    end
+    won = (result == PHASE_CLEARED)
+    return STATE_END
+end
 
-    for i = 1, MAX_BULLETS do
-        b_on[i] = false
-        b_x[i]  = 0
-        b_y[i]  = 0
+function run_end()
+    local m = arena.mark()
+    local digits = string.format("%06d", score)
+    local headline = "GAME OVER"
+    if won then headline = "YOU WIN" end
+    local go = false
+    while not go do
+        read_pad()
+        go = pad_start
+        ioports.gpu.clear(0xFF000000)
+        draw_big(headline, 110, 3)
+        print_centered("SCORE", 190)
+        print(290, 215, digits)
+        print_centered("PRESS START", 280)
+        end_frame()
     end
-    for i = 1, MAX_ENEMIES do
-        e_on[i]    = false
-        e_x[i]     = 0
-        e_y[i]     = 0
-        e_y0[i]    = 0
-        e_kind[i]  = 1
-        e_hp[i]    = 0
-        e_age[i]   = 0
-        e_flash[i] = 0
-    end
+    arena.release(m)
+    return STATE_TITLE
 end
 
 function main()
+    local state = STATE_TITLE
     while true do
-        title_screen()
-        play_game()
-        system.wait()              -- one idle frame between games
+        if state == STATE_TITLE then
+            state = run_title()
+        elseif state == STATE_PLAY then
+            state = run_game()
+        else
+            state = run_end()
+        end
     end
 end
 ```
@@ -1619,51 +2386,57 @@ From `examples/scroller/`, with the Vircon32 DevTools (`assemble`,
 [02-installing.md](02-installing.md)):
 
 ```sh
-python3 make_assets.py       # optional: needs Pillow; the assets are committed
+python3 make_assets.py       # optional: the assets are committed (standard library only)
 v32lua -o obj/scroller.asm scroller.lua
 ./Make.sh                    # on Windows: Make.bat
 ```
 
-The first `v32lua` run writes `obj/scroller.asm`, `obj/scroller.xml` and
-the build scripts. `Make.sh` repeats the compile, converts the two PNGs
-(`png2vircon`) and five WAVs (`wav2vircon`), assembles, and packs
-`bin/scroller.v32`. The tile map needs no conversion step: it is embedded
-in the program. The `--#gc arena` hint is in the source, so the build
-scripts need no extra option; to get a checked development build, add
-`--gc-check` to the first compile (`v32lua --gc-check -o obj/scroller.asm
-scroller.lua`) and the generated `Make.sh` repeats it. `rm -rf bin obj`
-cleans up. See [04-build-pipeline.md](04-build-pipeline.md).
+The first `v32lua` run writes `obj/scroller.asm`, `obj/scroller.xml` and the
+build scripts; `Make.sh` repeats the compile, converts the two PNGs and the
+five WAVs, assembles, and packs `bin/scroller.v32`. The tile maps need no
+conversion step: they are embedded in the program. The `--#gc arena` hint is
+in the source, so the scripts need no option; for a checked build compile
+the first time with `--gc-check` (`v32lua --gc-check -o obj/scroller.asm
+scroller.lua`) and the generated `Make.sh` repeats it. `rm -rf bin obj Make.sh
+Make.bat` cleans up. See [04-build-pipeline.md](04-build-pipeline.md).
 
-If you have [v32sim](https://github.com/wedge1020/v32sim) 20261124-dev or
-later you can watch the heap while the game runs
-(`v32sim -r -q --fast --max-frames=420 --heap=obj/scroller.asm bin/scroller.v32`; without `-r -q` it stops at its prompt): with the arenas the
-`used` figure should return to the same value every frame, and at the
-end of every level.
+To watch the heap while the game runs, with v32sim:
+
+```sh
+v32sim -r --fast --max-frames=3300 --input='START@60-62,A@100-3300' --heap=obj/scroller.asm bin/scroller.v32
+```
+
+(`-r` runs without stopping at the prompt.) `used` should return to the
+same value every frame of a level, and fall back at its end; see
+[chapter 13](13-memory-and-arenas.md#measuring-the-heap).
+
+Each step builds the same way from its own folder, for instance
+`cd steps/step7`. The step folders are **not edited by hand**:
+`steps/src/scroller.lua` is the annotated master, in which a line `--@ N`
+opens a block that exists from step N on (`--@ N-M`: only in steps N to
+M), `--@ end` closes it and a marker at the end of a line applies to that
+line; `python3 steps/make_steps.py` writes `steps/step1` to `steps/step8`
+and the finished game. The listings in this chapter are cut from those
+files.
 
 ## Ideas to extend
 
-* **Explosions.** Another small pool (say 6 slots) of `x, y, frame`
-  triples, drawn as a four-frame sprite. A fine exercise in the pooling
-  pattern.
-* **Enemy bullets.** A pool of enemy shots aimed at the ship. Start the
-  tanks firing every 90 frames.
-* **A boss** at the end of level 2, with a health bar drawn using
-  `rectfill`.
-* **More kinds**: add columns to `E_W`, `E_H`, `E_HP`, `E_PTS`, `E_REG`
-  and a branch in `update_enemies()`.
-* **Power-ups** dropped by the tanks: double shot, shield, a speed boost.
-* **A victory screen** that shows the final score (build the string in
-  a frame arena, as the HUD does).
-* **Several maps.** `TERRAIN` is a compile-time name, so one map per
-  level means one `--#tilemap` per level and an `if` choosing which
-  `tilemap.render`/`tilemap.get` to call; wrap the choice in two small
-  functions.
-* **Authoring in Tiled.** Draw `level.csv` in Tiled, export the layer
-  as CSV, and keep tile numbers equal to your region numbers.
-* **Vertical scrolling.** A second camera coordinate `camera_y`, the same
-  idea along the other axis.
-* **Save the high score** with the memory card, as in
-  [Snake](11-tutorial-snake.md#step-8-a-high-score-on-the-memory-card).
+* **Precompute the ground.** `ground_top` searches a column on every
+  frame for every tank. Build an array of the 100 ground heights when the
+  level starts, in the level arena, and read it instead.
+* **A boss** at the end of level 2, with a health bar drawn with `rectfill`.
+* **More kinds of enemy**: a record kind with its own `update_` and `draw_`
+  functions, a new kind number in the waves, a new pool.
+* **Power-ups** dropped by the tanks: double shot, a shield, speed.
+* **A high score** saved to the memory card, as in
+  [Snake](11-tutorial-snake.md#step-8-a-high-score-on-the-memory-card),
+  and shown on the title screen.
+* **More levels.** A level is a map, a scroll speed and a list of waves: a
+  third level is a third CSV, a `--#tilemap` and a branch in `tile_at` and
+  `draw_ground`, since a map has to be named in the source.
+* **Authoring in Tiled.** Draw a map, export the layer as CSV and keep the
+  tile numbers equal to the region numbers.
+* **Two players**, with `btn(id, 1)` and a second ship.
 
 ---
 

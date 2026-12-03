@@ -1,114 +1,123 @@
-; ship.asm: the ship
+; ship.asm: the player's ship
 ; ---------------------------------------------------------------------------
-; _update_ship: read the d-pad, clamp to the screen, count down the invulnerability
-; and the gun, fire. Preserves all registers.
+; The ship lives in WORLD coordinates, as floats: VAR_SHIP_X and VAR_SHIP_Y are the
+; center of the sprite. It rides the camera: every frame it moves by the scroll speed
+; plus the d-pad, and is then kept inside the screen.
 ; ---------------------------------------------------------------------------
-_update_ship:
-    PUSHALL R0, R1, R2
-    SELECT_PAD 0
-    mov   R1, [VAR_SHIP_X]
-    mov   R2, [VAR_SHIP_Y]
-    HELD  R0, INP_GamepadLeft       ; HELD gives 0 or 1: times the speed, it is a step
-    imul  R0, SHIP_SPEED
-    isub  R1, R0
-    HELD  R0, INP_GamepadRight
-    imul  R0, SHIP_SPEED
-    iadd  R1, R0
-    HELD  R0, INP_GamepadUp
-    imul  R0, SHIP_SPEED
-    isub  R2, R0
-    HELD  R0, INP_GamepadDown
-    imul  R0, SHIP_SPEED
-    iadd  R2, R0
-    CLAMP R1, 0, SHIP_MAX_X         ; the usual clamp: imax then imin
-    CLAMP R2, 0, SHIP_MAX_Y
-    mov   [VAR_SHIP_X], R1
-    mov   [VAR_SHIP_Y], R2
 
-    mov   R0, [VAR_INVULN]
-    jf    R0, .no_invuln
-    isub  R0, 1
-    mov   [VAR_INVULN], R0
-.no_invuln:
-    mov   R0, [VAR_FIRE_CD]
-    jf    R0, .no_cooldown
-    isub  R0, 1
-    mov   [VAR_FIRE_CD], R0
-.no_cooldown:
-    jt    R0, .done                 ; the gun is still cooling down
-    HELD  R0, INP_GamepadButtonA    ; held, not pressed: holding A is autofire
-    jf    R0, .done
-    call  _fire_bullet
-    mov   R0, FIRE_DELAY
-    mov   [VAR_FIRE_CD], R0
-.done:
-    POPALL R0, R1, R2
-    ret
-
-; ---------------------------------------------------------------------------
-; _collide_ship: the ship against the terrain and (from step 6) the enemies. The hit
-; box is in WORLD coordinates: screen position + camera. It is smaller than the 40 x 24
-; sprite (36 x 16, inset 2 and 4): a shooter that kills you on a corner pixel feels unfair.
-; ---------------------------------------------------------------------------
-_collide_ship:
-    PUSHALL R0, R1, R2, R3
-    mov   R0, [VAR_CAMERA]
-    mov   R1, [VAR_SHIP_X]
-    iadd  R0, R1
-    iadd  R0, 2                     ; hit box x
-    mov   R1, [VAR_SHIP_Y]
-    iadd  R1, 4                     ; hit box y
-    mov   R2, SHIP_W
-    mov   R3, SHIP_H
-    call  _box_solid
-    jf    R0, .enemies
-    call  _hurt_ship
-.enemies:
-    call  _collide_ship_enemies
-    POPALL R0, R1, R2, R3
-    ret
-
-; _hurt_ship: lose a life, unless blinking; start again from the ship's start position
-_hurt_ship:
-    push  R0
-    mov   R0, [VAR_INVULN]
-    jt    R0, .done                 ; invulnerable: nothing happens
-    mov   R0, [VAR_LIVES]
-    isub  R0, 1
-    mov   [VAR_LIVES], R0
-    mov   R0, INVULN_TIME
-    mov   [VAR_INVULN], R0
-    SFX   SND_HURT
-    mov   R0, 60
+; _ship_spawn: R0 = x, R1 = y (floats): the ship appears there, alive, with its gun
+; ready and protected for 120 frames. Preserves all registers.
+_ship_spawn:
+    push  R2
     mov   [VAR_SHIP_X], R0
-    mov   R0, 168
-    mov   [VAR_SHIP_Y], R0
-.done:
-    pop   R0
+    mov   [VAR_SHIP_Y], R1
+    mov   R2, 1
+    mov   [VAR_SHIP_ALIVE], R2
+    mov   R2, 0
+    mov   [VAR_SHIP_CD], R2
+    mov   R2, PROTECT_TIME
+    mov   [VAR_SHIP_PROT], R2
+    pop   R2
+    ret
+
+; _ship_spawn_start: the starting place, 100 pixels in from the camera, at height 180.
+_ship_spawn_start:
+    PUSHALL R0, R1
+    mov   R0, [VAR_CAMERA]
+    fadd  R0, 100.0
+    mov   R1, 180.0
+    call  _ship_spawn
+    POPALL R0, R1
     ret
 
 ; ---------------------------------------------------------------------------
-; _draw_ship: the animated ship; blinks while invulnerable. Preserves all registers.
-; Animation is "a different region every few frames": the three frames are regions
-; 4, 5, 6, so frame = REG_SHIP + (tick / 4) mod 3.
+; _ship_update: move, keep inside the screen, animate the flame, fire, count down the
+; protection. Preserves all registers.
 ; ---------------------------------------------------------------------------
-_draw_ship:
+_ship_update:
+    PUSHALL R0, R1, R2, R3, R4
+    mov   R0, [VAR_SHIP_ALIVE]
+    jf    R0, .done
+    HELD  R0, INP_GamepadRight      ; dx = right - left: -1, 0 or 1
+    HELD  R1, INP_GamepadLeft
+    isub  R0, R1
+    cif   R0
+    fmul  R0, 3.0                   ; the ship's own speed: 3 pixels a frame
+    mov   R1, [VAR_SCROLL]
+    fadd  R1, R0                    ; scroll + dx * 3
+    mov   R2, [VAR_SHIP_X]
+    fadd  R2, R1
+    HELD  R0, INP_GamepadDown       ; dy = down - up (y grows downwards)
+    HELD  R1, INP_GamepadUp
+    isub  R0, R1
+    cif   R0
+    fmul  R0, 3.0
+    mov   R3, [VAR_SHIP_Y]
+    fadd  R3, R0
+    mov   R4, [VAR_CAMERA]          ; keep it on the screen: x in [camera + 24, camera + 616]
+    fadd  R4, 24.0
+    fmax  R2, R4
+    mov   R4, [VAR_CAMERA]
+    fadd  R4, 640.0
+    fsub  R4, 24.0
+    fmin  R2, R4
+    fmax  R3, 20.0                  ; and y in [20, 340]
+    fmin  R3, 340.0
+    mov   [VAR_SHIP_X], R2
+    mov   [VAR_SHIP_Y], R3
+    mov   R0, [VAR_SHIP_ANIM]       ; the flame: 3 frames of 4 ticks, looping
+    iadd  R0, 1
+    mov   R1, R0
+    ige   R1, 12
+    jf    R1, .anim_ok
+    mov   R0, 0
+.anim_ok:
+    mov   [VAR_SHIP_ANIM], R0
+    mov   R0, [VAR_SHIP_CD]
+    jf    R0, .cooled
+    isub  R0, 1
+    mov   [VAR_SHIP_CD], R0
+.cooled:
+    jt    R0, .protect              ; the gun is still cooling down
+    HELD  R0, INP_GamepadButtonA    ; held, not pressed: holding A is autofire
+    jf    R0, .protect
+    mov   R0, R2                    ; the shot leaves from the nose, 24 pixels ahead
+    fadd  R0, 24.0
+    mov   R1, R3
+    call  _fire_shot                ; (when the pool is full there is no shot, but ...)
+    mov   R0, FIRE_DELAY
+    mov   [VAR_SHIP_CD], R0
+    SFX   SND_SHOOT, 0.35           ; ... the sound and the cooldown happen anyway
+.protect:
+    mov   R0, [VAR_SHIP_PROT]
+    jf    R0, .done
+    isub  R0, 1
+    mov   [VAR_SHIP_PROT], R0
+.done:
+    POPALL R0, R1, R2, R3, R4
+    ret
+
+; ---------------------------------------------------------------------------
+; _ship_draw: three flame frames of 4 ticks. While protected the ship is drawn only when
+; (protection / 4) is even: it blinks. Preserves all registers.
+; ---------------------------------------------------------------------------
+_ship_draw:
     PUSHALL R0, R1, R2
-    mov   R0, [VAR_INVULN]
+    mov   R0, [VAR_SHIP_ALIVE]
+    jf    R0, .done
+    mov   R0, [VAR_SHIP_PROT]
     idiv  R0, 4
     and   R0, 1
-    mov   R1, [VAR_INVULN]
-    jf    R1, .show                 ; not invulnerable: always visible
-    jt    R0, .done                 ; blink: hidden on every other group of 4 frames
-.show:
-    mov   R0, [VAR_TICK]
+    jt    R0, .done                 ; an odd group of 4 frames: hidden (0 is always shown)
+    mov   R0, [VAR_SHIP_ANIM]
     idiv  R0, 4
-    imod  R0, 3
-    iadd  R0, REG_SHIP
+    iadd  R0, REG_SHIP0
     out   GPU_SelectedRegion, R0
-    mov   R1, [VAR_SHIP_X]
-    mov   R2, [VAR_SHIP_Y]
-    DRAW  R1, R2
+    mov   R0, [VAR_SHIP_X]
+    call  _to_screen
+    mov   R1, [VAR_SHIP_Y]
+    cfi   R1
+    DRAW  R0, R1
 .done:
     POPALL R0, R1, R2
     ret

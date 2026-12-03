@@ -1,0 +1,291 @@
+;@ 9
+; game.asm: the main loop, the state machine and the level flow
+; ---------------------------------------------------------------------------
+; A frame is: switch state if one was asked for, update the state, draw it, wait. A
+; state is a row of the table _states (data.asm): four routine addresses, enter, leave,
+; update and draw. Changing state is writing the new state's number to VAR_PENDING;
+; the switch happens at the START of the next frame, so a frame is never half one
+; screen and half another.
+; ---------------------------------------------------------------------------
+;@ end
+;@ 1-8
+; game.asm: the main loop and the level flow
+;@ end
+_main:
+    call  _init
+;@ 2-8
+    call  _play_enter               ; start the level: clear its RAM block, set its variables
+;@ end
+;@ 9
+    mov   R0, STATE_NONE
+    mov   [VAR_STATE], R0
+    mov   R0, STATE_TITLE
+    mov   [VAR_PENDING], R0
+;@ end
+_frame:
+;@ 1-1
+    CLEAR COLOR_BLACK
+    call  _draw_scene
+;@ end
+;@ 2-8
+    call  _play_update
+    call  _play_draw
+;@ end
+;@ 9
+    call  _switch_state
+    mov   R0, ST_UPDATE
+    call  _call_state
+    mov   R0, ST_DRAW
+    call  _call_state
+    mov   R0, [VAR_FRAME]
+    iadd  R0, 1
+    mov   [VAR_FRAME], R0
+;@ end
+    wait
+    jmp   _frame
+
+;@ 1-1
+; _draw_scene: a few sprites standing still, to prove the regions are right
+_draw_scene:
+    SELECT_TEXTURE TEX_BACKDROP
+    SELECT_REGION REG_STARS
+    DRAW  0, 0
+    SELECT_REGION REG_MOUNTAINS
+    DRAW  0, 220
+    SELECT_TEXTURE TEX_SHEET
+    SELECT_REGION REG_SHIP0
+    DRAW  100, 150
+    SELECT_REGION REG_DRONE0
+    DRAW  400, 120
+    SELECT_REGION REG_TANK0
+    DRAW  480, 200
+    SELECT_REGION REG_SHOT
+    DRAW  200, 160
+    SELECT_REGION REG_ENEMYSHOT
+    DRAW  300, 100
+    SELECT_REGION REG_BOOM2
+    DRAW  520, 80
+    SELECT_REGION REG_LIFE
+    DRAW  100, 40
+    ret
+;@ end
+
+;@ 9
+; _call_state: R0 = ST_* column: call that routine of the current state's row.
+_call_state:
+    PUSHALL R1, R2
+    mov   R1, [VAR_STATE]
+    imul  R1, STATE_SIZE
+    iadd  R1, R0
+    mov   R2, _states
+    iadd  R1, R2
+    mov   R1, [R1]                  ; the routine's address
+    call  R1
+    POPALL R1, R2
+    ret
+
+; _switch_state: if VAR_PENDING names a state, leave the current one and enter that one.
+; (Asking for the state you are in leaves and enters it again: that is how level 2 starts.)
+_switch_state:
+    PUSHALL R0, R1
+    mov   R1, [VAR_PENDING]
+    mov   R0, R1
+    ilt   R0, 0
+    jt    R0, .done                 ; STATE_NONE: nothing asked
+    mov   R0, [VAR_STATE]
+    ige   R0, 0
+    jf    R0, .no_leave             ; the very first frame has no state to leave
+    mov   R0, ST_LEAVE
+    call  _call_state
+.no_leave:
+    mov   [VAR_STATE], R1
+    mov   R0, STATE_NONE
+    mov   [VAR_PENDING], R0
+    mov   R0, ST_ENTER
+    call  _call_state
+.done:
+    POPALL R0, R1
+    ret
+;@ end
+
+;@ 2
+; ---------------------------------------------------------------------------
+; The play state. Entering it starts the level VAR_LEVEL with the score and the lives
+; in VAR_SCORE and VAR_LIVES: they live outside the level block, so they carry over.
+; ---------------------------------------------------------------------------
+; _play_enter: start the level. All of the level's state is the RAM block
+; LEVEL_RAM .. LEVEL_RAM_END, so clearing it is one SETS (a hardware memset: CR words of
+; the value SR starting at DR); then the few values that are not 0 are put back.
+_play_enter:
+    PUSHALL R0, R1, CR, SR, DR
+    mov   DR, LEVEL_RAM
+    mov   SR, 0
+    mov   CR, LEVEL_RAM_LEN
+    sets
+;@ 2-2
+    mov   R0, 1.5                   ; the camera moves 1.5 pixels a frame
+    mov   [VAR_SCROLL], R0
+;@ end
+;@ 3-5
+    mov   R0, _terrain1
+    mov   [VAR_MAP], R0
+    mov   R0, 1.5
+    mov   [VAR_SCROLL], R0
+;@ end
+;@ 6-8
+    mov   R1, _level1               ; (the finished game picks the level from _levels)
+;@ end
+;@ 9
+    mov   R0, [VAR_LEVEL]
+    mov   R1, _levels
+    iadd  R1, R0
+    mov   R1, [R1]                  ; _levels[level]: the address of that level's descriptor
+;@ end
+;@ 6
+    mov   [VAR_LEVELPTR], R1
+    mov   R0, [R1+LV_MAP]
+    mov   [VAR_MAP], R0
+    mov   R0, [R1+LV_SCROLL]
+    mov   [VAR_SCROLL], R0
+    mov   R0, [R1+LV_WAVES]
+    mov   [VAR_WAVEPTR], R0
+;@ end
+;@ 4
+    call  _ship_spawn_start
+;@ end
+    call  _music_start              ;@8
+    POPALL R0, R1, CR, SR, DR
+    ret
+;@ end
+
+;@ 9
+_play_leave:
+    call  _music_stop
+    ret
+;@ end
+
+;@ 9
+; _play_update: one frame of a level, in the order of starfall.md: pause, the timer and
+; the camera, the waves, the ship, the pools, the collisions, then the end of the level.
+_play_update:
+    PUSHALL R0, R1
+    in    R0, INP_GamepadButtonStart
+    ieq   R0, 1
+    jf    R0, .paused_check
+    mov   R0, [VAR_PAUSED]
+    xor   R0, 1
+    mov   [VAR_PAUSED], R0
+    jf    R0, .resume
+    call  _music_pause
+    jmp   .paused_check
+.resume:
+    call  _music_resume
+.paused_check:
+    mov   R0, [VAR_PAUSED]
+    jt    R0, .done                 ; paused: nothing moves
+    call  _world_update
+    mov   R0, [VAR_TIMER]
+    igt   R0, 0
+    jt    R0, .done                 ; the timer of an end phase is still running
+    mov   R0, [VAR_PHASE]
+    ieq   R0, PHASE_CLEARED
+    jt    R0, .cleared
+    mov   R0, [VAR_PHASE]
+    ieq   R0, PHASE_LOST
+    jf    R0, .done
+    mov   R0, 0                     ; lost: GAME OVER
+    mov   [VAR_WON], R0
+    mov   R0, STATE_END
+    mov   [VAR_PENDING], R0
+    jmp   .done
+.cleared:
+    mov   R1, [VAR_LEVEL]
+    iadd  R1, 1
+    mov   R0, R1
+    ige   R0, NUM_LEVELS
+    jt    R0, .win
+    mov   [VAR_LEVEL], R1           ; the next level: play again, with the next number
+    mov   R0, STATE_PLAY
+    mov   [VAR_PENDING], R0
+    jmp   .done
+.win:
+    mov   R0, 1
+    mov   [VAR_WON], R0
+    mov   R0, STATE_END
+    mov   [VAR_PENDING], R0
+.done:
+    POPALL R0, R1
+    ret
+;@ end
+;@ 2-8
+; _play_update: one frame of the level (until step 9 there is nothing else)
+_play_update:
+    call  _world_update
+    ret
+;@ end
+
+;@ 2
+; _world_update: the part of a frame that only runs when the game is not paused
+_world_update:
+    PUSHALL R0, R1
+;@ 4
+    mov   R0, [VAR_PHASE]
+    ine   R0, PHASE_PLAYING
+    jf    R0, .camera                 ; playing: no timer
+    mov   R0, [VAR_TIMER]             ; cleared or lost: the timer counts down to 0
+    jf    R0, .camera
+    isub  R0, 1
+    mov   [VAR_TIMER], R0
+.camera:
+;@ end
+    mov   R0, [VAR_CAMERA]
+;@ 2-2
+    mov   R1, [VAR_SCROLL]
+    fadd  R0, R1
+    mov   [VAR_CAMERA], R0
+;@ end
+;@ 3
+    mov   R1, R0
+    flt   R1, END_X
+    jf    R1, .at_end
+    mov   R1, [VAR_SCROLL]
+    fadd  R0, R1
+    mov   [VAR_CAMERA], R0
+    jmp   .things
+.at_end:
+    mov   R0, END_X
+    mov   [VAR_CAMERA], R0            ; the camera stops at the end of the map ...
+;@ end
+;@ 4
+    mov   R0, [VAR_PHASE]
+    jt    R0, .things
+    mov   R0, PHASE_CLEARED           ; ... the first time, that clears the level
+    mov   [VAR_PHASE], R0
+    mov   R0, CLEAR_TIME
+    mov   [VAR_TIMER], R0
+    SFX   SND_CLEAR, 0.7
+;@ end
+.things:
+    call  _spawn_waves                ;@6
+    call  _ship_update                ;@4
+    call  _update_tanks               ;@7
+    call  _update_drones              ;@6
+    call  _update_shots               ;@5
+    call  _update_eshots              ;@7
+    call  _update_blasts              ;@6
+    call  _collide                    ;@4
+    POPALL R0, R1
+    ret
+
+; _play_draw: back to front. The stars are opaque and cover the screen, so no clear is needed.
+_play_draw:
+    call  _draw_background            ;@2
+    call  _draw_ground                ;@3
+    call  _draw_enemies               ;@6
+    call  _draw_shots                 ;@5
+    call  _draw_eshots                ;@7
+    call  _draw_blasts                ;@6
+    call  _ship_draw                  ;@4
+    call  _draw_hud                   ;@6
+    ret
+;@ end

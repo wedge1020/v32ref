@@ -1,12 +1,13 @@
-; video.asm: regions, the parallax background, the terrain and tile lookups
+; video.asm: regions, the parallax backdrop, the ground and the tile map lookups
 ; ---------------------------------------------------------------------------
-; _define_regions: define regions of the SELECTED texture from a table. R0 = the
-; table: groups of five words (id, x, y, width, height), ended by an id of 0.
-; The table says width and height, like an artist; the GPU wants the inclusive
-; corner (x + width - 1). The hotspot is the top-left corner. Preserves all.
+; _define_regions: define the regions of the SELECTED texture from a table. R0 = the
+; table: groups of seven words (id, x, y, width, height, hotspot x, hotspot y), ended by
+; an id of 0. The table says width and height, like an artist; the GPU wants the
+; inclusive corner (x + width - 1) and a hotspot in TEXTURE coordinates (the corner
+; plus the table's offset). Preserves all registers.
 ; ---------------------------------------------------------------------------
 _define_regions:
-    PUSHALL R0, R1, R2, R3
+    PUSHALL R0, R1, R2, R3, R4
 .next:
     mov   R1, [R0]                  ; id: 0 ends the table
     jf    R1, .done
@@ -15,8 +16,6 @@ _define_regions:
     mov   R3, [R0+2]                ; y
     out   GPU_RegionMinX, R2
     out   GPU_RegionMinY, R3
-    out   GPU_RegionHotspotX, R2    ; hotspot = top-left corner (texture coordinates)
-    out   GPU_RegionHotspotY, R3
     mov   R1, [R0+3]
     iadd  R1, R2
     isub  R1, 1                     ; max x = x + width - 1
@@ -25,126 +24,92 @@ _define_regions:
     iadd  R1, R3
     isub  R1, 1                     ; max y = y + height - 1
     out   GPU_RegionMaxY, R1
-    iadd  R0, 5
+    mov   R4, [R0+5]
+    iadd  R2, R4
+    out   GPU_RegionHotspotX, R2    ; hotspot = corner + offset
+    mov   R4, [R0+6]
+    iadd  R3, R4
+    out   GPU_RegionHotspotY, R3
+    iadd  R0, 7
     jmp   .next
 .done:
-    POPALL R0, R1, R2, R3
+    POPALL R0, R1, R2, R3, R4
     ret
 
-; _init: define every region of both textures. Preserves all registers.
+; _init: define every region of both textures; gamepad 0 is the only one we read.
 _init:
     push  R0
-    SELECT_TEXTURE TEX_SPRITES
-    mov   R0, _sprite_regions
+    SELECT_TEXTURE TEX_SHEET
+    mov   R0, _sheet_regions
     call  _define_regions
     SELECT_TEXTURE TEX_BACKDROP
     mov   R0, _backdrop_regions
     call  _define_regions
-    SELECT_TEXTURE TEX_SPRITES
+    SELECT_PAD 0
     pop   R0
     ret
 
-%ifdef SLICED_LAYERS
 ; ---------------------------------------------------------------------------
-; _draw_layer (the -DSLICED_LAYERS version): the same, but paying only for the visible
-; pixels. The layer is drawn as two pieces, and the region is redefined for each: columns
-; o .. 639 at x = 0, then columns 0 .. o-1 at x = 640 - o. R0 = region, R1 = y,
-; R2 = divisor. Preserves all registers.
-; ---------------------------------------------------------------------------
-_draw_layer:
-    PUSHALL R0, R3, R4
-    out   GPU_SelectedRegion, R0
-    mov   R3, [VAR_CAMERA]
-    idiv  R3, R2
-    imod  R3, SCREEN_W              ; R3 = o, how far this layer has slid
-    out   GPU_RegionMinX, R3        ; piece 1: columns o .. 639, at x = 0
-    out   GPU_RegionHotspotX, R3    ; (the hotspot follows the left edge)
-    DRAW  0, R1
-    jf    R3, .restore              ; o = 0: piece 1 was the whole layer
-    mov   R4, R3
-    isub  R4, 1
-    out   GPU_RegionMaxX, R4        ; piece 2: columns 0 .. o-1, at x = 640 - o
-    mov   R0, 0
-    out   GPU_RegionMinX, R0
-    out   GPU_RegionHotspotX, R0
-    mov   R4, SCREEN_W
-    isub  R4, R3
-    DRAW  R4, R1
-.restore:
-    mov   R0, 0                     ; put the whole region back for the next frame
-    out   GPU_RegionMinX, R0
-    out   GPU_RegionHotspotX, R0
-    mov   R0, LAYER_MAX_X
-    out   GPU_RegionMaxX, R0
-    POPALL R0, R3, R4
-    ret
-%else
-; ---------------------------------------------------------------------------
-; _draw_layer: one parallax layer. R0 = region, R1 = y, R2 = divisor: the layer moves
-; 1/divisor as fast as the camera. The region is as wide as the screen, so it is drawn
-; twice, side by side, shifted left by (camera / divisor) mod 640. Preserves all registers.
+; _draw_layer: one parallax layer. R0 = region, R1 = y (integer), R2 = factor (float):
+; the layer moves that fraction of the camera's speed. It is 640 wide and repeats: drawn
+; at -offset and, when offset > 0, again at 640 - offset, where
+; offset = (int)(camera * factor) mod 640. Preserves all registers.
 ; ---------------------------------------------------------------------------
 _draw_layer:
     PUSHALL R3, R4
     out   GPU_SelectedRegion, R0
     mov   R3, [VAR_CAMERA]
-    idiv  R3, R2
+    fmul  R3, R2
+    cfi   R3                        ; the truncation of (int)(camera * factor)
     imod  R3, SCREEN_W              ; R3 = how far this layer has slid
     mov   R4, R3
-    NEG   R4                        ; the first copy at x = -offset ...
-    DRAW  R4, R1
-    iadd  R4, SCREEN_W              ; ... the second one screen to its right
-    DRAW  R4, R1
+    NEG   R4
+    DRAW  R4, R1                    ; the picture, shifted left
+    jf    R3, .done
+    iadd  R4, SCREEN_W
+    DRAW  R4, R1                    ; its repeat fills the gap on the right
+.done:
     POPALL R3, R4
     ret
-%endif
 
-; _draw_background: far layer (stars) at 1/4 speed, near layer (mountains) at 1/2.
-; Leaves the sprite texture selected. Preserves all registers.
+; _draw_background: the stars (top y = 0, 0.1 of the camera), then the mountains
+; (top y = 220, 0.35). Leaves the sheet texture selected. Preserves all registers.
 _draw_background:
     PUSHALL R0, R1, R2
     SELECT_TEXTURE TEX_BACKDROP
-    mov   R0, REG_FAR
+    mov   R0, REG_STARS
     mov   R1, 0
-    mov   R2, 4
+    mov   R2, 0.1
     call  _draw_layer
-    mov   R0, REG_MID
-    mov   R1, 240                   ; 120 pixels tall: it sits on the bottom edge
-    mov   R2, 2
+    mov   R0, REG_MOUNTAINS
+    mov   R1, 220
+    mov   R2, 0.35
     call  _draw_layer
-    SELECT_TEXTURE TEX_SPRITES
+    SELECT_TEXTURE TEX_SHEET
     POPALL R0, R1, R2
     ret
 
 ; ---------------------------------------------------------------------------
-; _draw_terrain: draw the part of the tile map the camera sees. 17 columns: 16
-; fill the screen, and when the camera is part-way through a tile one more fills
-; the gap on the right. A column is walked top to bottom by adding the map's
-; width to a pointer. Culling in action: tiles outside the screen are never
-; drawn, and an empty tile (0) costs no GPU command at all.
-; Assemble with -DDRAW_ALL_TILES to draw the whole map every frame instead.
-; Preserves all registers.
+; _draw_ground: the tiles of the columns on screen: first = camera / 40, and 17 columns
+; (16 fill the screen, the last fills the gap when the camera is part-way through a tile),
+; never past the last column. A column is walked top to bottom by adding the map's width
+; to a pointer; an empty tile (0) costs no GPU command. Preserves all registers.
 ; ---------------------------------------------------------------------------
-_draw_terrain:
+_draw_ground:
     PUSHALL R0, R1, R2, R3, R4, R5, R6
-    mov   R0, [VAR_CAMERA]
+    mov   R6, [VAR_CAMERA]
+    cfi   R6                        ; R6 = camera in whole pixels
+    mov   R0, R6
+    idiv  R0, TILE                  ; R0 = first column
     mov   R1, R0
-    idiv  R0, TILE                  ; R0 = first visible column
-    imod  R1, TILE
-    NEG   R1                        ; R1 = screen x of that column (0 or a little less)
-    mov   R2, VIEW_COLS
-    iadd  R2, 1                     ; R2 = columns still to draw
-%ifdef DRAW_ALL_TILES
-    mov   R0, 0                     ; the experiment: every column of the map
-    mov   R1, [VAR_CAMERA]
-    NEG   R1
-    mov   R2, TERRAIN_W
-%endif
-    mov   R3, _terrain
+    imul  R1, TILE
+    isub  R1, R6                    ; R1 = screen x of that column (0 or a little less)
+    mov   R2, 17                    ; R2 = columns still to draw
+    mov   R3, [VAR_MAP]
     iadd  R3, R0                    ; R3 = address of row 0 of that column
 .column:
     mov   R4, R0
-    ige   R4, TERRAIN_W
+    ige   R4, MAP_COLS
     jt    R4, .done                 ; never read past the right edge of the map
     mov   R4, R3                    ; R4 walks down the column
     mov   R5, 0                     ; R5 = screen y
@@ -156,12 +121,12 @@ _draw_terrain:
     out   GPU_DrawingPointY, R5
     out   GPU_Command, GPUCommand_DrawRegion
 .empty:
-    iadd  R4, TERRAIN_W             ; the next row: one map width further on
+    iadd  R4, MAP_COLS              ; the next row: one map width further on
     iadd  R5, TILE
     mov   R6, R5
-    ilt   R6, TERRAIN_PIXELS_H
+    ilt   R6, 360
     jt    R6, .tile
-    iadd  R1, TILE                  ; the next column
+    iadd  R1, TILE
     iadd  R0, 1
     iadd  R3, 1
     isub  R2, 1
@@ -171,72 +136,104 @@ _draw_terrain:
     ret
 
 ; ---------------------------------------------------------------------------
-; _solid: the tile at a WORLD position. R0 = x, R1 = y (pixels) -> R0 = the tile
-; number, 0 when the cell is empty or outside the map. Preserves all but R0.
+; _tile_at: R0 = column, R1 = row (integers) -> R0 = the tile number, 0 for an empty
+; cell and for anything outside the map. Preserves all but R0.
 ; ---------------------------------------------------------------------------
-_solid:
-    PUSHALL R1, R2
+_tile_at:
+    push  R1
+    push  R2
     mov   R2, R0
-    ilt   R2, 0
-    jt    R2, .none                 ; (negative positions first: division
-    mov   R2, R1                    ;  truncates toward zero)
     ilt   R2, 0
     jt    R2, .none
-    idiv  R0, TILE                  ; pixel -> column
-    idiv  R1, TILE                  ; pixel -> row
     mov   R2, R0
-    ige   R2, TERRAIN_W
+    ige   R2, MAP_COLS
     jt    R2, .none
     mov   R2, R1
-    ige   R2, TERRAIN_H
+    ilt   R2, 0
     jt    R2, .none
-    imul  R1, TERRAIN_W             ; index = row * width + column
+    mov   R2, R1
+    ige   R2, MAP_ROWS
+    jt    R2, .none
+    imul  R1, MAP_COLS              ; index = row * width + column
     iadd  R1, R0
-    mov   R2, _terrain
+    mov   R2, [VAR_MAP]
     iadd  R1, R2
     mov   R0, [R1]                  ; the ROM is readable: this is the lookup
     jmp   .finish
 .none:
     mov   R0, 0
 .finish:
+    pop   R2
+    pop   R1
+    ret
+
+; ---------------------------------------------------------------------------
+; _solid_at: the tile at a WORLD position. R0 = x, R1 = y (floats) -> R0 = the tile
+; number, 0 when empty or outside the map. The cell is (int)x / 40 and (int)y / 40: the
+; conversion and the division both truncate toward zero, as in the C++ build.
+; Preserves all but R0.
+; ---------------------------------------------------------------------------
+_solid_at:
+    push  R1
+    cfi   R0
+    idiv  R0, TILE
+    cfi   R1
+    idiv  R1, TILE
+    call  _tile_at
+    pop   R1
+    ret
+
+; ---------------------------------------------------------------------------
+; _ground_top: R0 = column -> R0 = the y (float) of the top of the ground there: the
+; first row from the top whose tile is grass (region 1) times 40, or 360.0 when the
+; column has no grass. This is a scan down the column of the tile map. Preserves all but R0.
+; ---------------------------------------------------------------------------
+_ground_top:
+    PUSHALL R1, R2
+    mov   R2, R0                    ; R2 = column
+    mov   R1, 0                     ; R1 = row
+.row:
+    mov   R0, R2
+    call  _tile_at                  ; (R1 is preserved)
+    ieq   R0, REG_GRASS
+    jt    R0, .found
+    iadd  R1, 1
+    mov   R0, R1
+    ilt   R0, MAP_ROWS
+    jt    R0, .row
+    mov   R0, 360.0                 ; no grass in this column
+    jmp   .finish
+.found:
+    mov   R0, R1
+    imul  R0, TILE
+    cif   R0
+.finish:
     POPALL R1, R2
     ret
 
 ; ---------------------------------------------------------------------------
-; _box_solid: is any corner of a box over solid terrain? R0 = x, R1 = y (world,
-; top-left), R2 = width, R3 = height -> R0 = 1 or 0. Preserves all but R0.
-; (Four corners are enough while the box is not bigger than a tile.)
+; _sees: is something centered at world x on the screen? R0 = x, R1 = half its width
+; (floats) -> R0 = 1 or 0:  x + half > camera  and  x - half < camera + 640.
+; Preserves all but R0.
 ; ---------------------------------------------------------------------------
-_box_solid:
-    PUSHALL R1, R4, R5, R6, R7
-    mov   R4, R0
-    mov   R5, R1
-    mov   R6, R2
-    mov   R7, R3
-    mov   R0, R4                    ; top-left
-    mov   R1, R5
-    call  _solid
-    jt    R0, .hit
-    mov   R0, R4                    ; top-right
-    iadd  R0, R6
-    mov   R1, R5
-    call  _solid
-    jt    R0, .hit
-    mov   R0, R4                    ; bottom-left
-    mov   R1, R5
-    iadd  R1, R7
-    call  _solid
-    jt    R0, .hit
-    mov   R0, R4                    ; bottom-right
-    iadd  R0, R6
-    mov   R1, R5
-    iadd  R1, R7
-    call  _solid
-    jt    R0, .hit
-    mov   R0, 0
-    jmp   .finish
-.hit:
-    mov   R0, 1
-.finish:
-    POPALL R1, R4, R5, R6, R7
+_sees:
+    PUSHALL R1, R2, R3
+    mov   R2, [VAR_CAMERA]
+    mov   R3, R0
+    fadd  R3, R1
+    fgt   R3, R2
+    fsub  R0, R1
+    fadd  R2, 640.0
+    flt   R0, R2
+    and   R0, R3
+    POPALL R1, R2, R3
+    ret
+
+; _to_screen: R0 = world x (float) -> R0 = screen x as an integer. Preserves all but R0.
+_to_screen:
+    push  R1
+    mov   R1, [VAR_CAMERA]
+    fsub  R0, R1
+    cfi   R0
+    pop   R1
     ret
