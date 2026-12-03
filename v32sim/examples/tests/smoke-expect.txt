@@ -1,0 +1,18 @@
+# smoke-expect.txt: cartridges that are not meant to end with status 0 or 2.
+# Each line: a shell pattern for the path, and the exit status that cartridge must give.
+# 3 = a CPU error (with -x), 21 = not a cartridge at all (a BIOS file).
+
+# v32sim's crash examples (chapter 6): every one of them crashes on purpose
+*/crash/bin/*.v32                       3
+# v32as series: demos of the preprocessor (-E -P), not programs; these four run off their end
+*/ch06-macros/demos/bin/define*.v32     3
+*/ch06-macros/demos/bin/late*.v32       3
+*/ch06-macros/demos/bin/lib*.v32        3
+*/ch06-macros/demos/bin/macro*.v32      3
+# ... a program that reads the memory card with no card inserted
+*/ch14-data/bin/nocard*.v32             3
+# ... CPU errors on purpose
+*/ch15-debugging/bin/cpu-errors*.v32    3
+# ... a BIOS of one's own and the cartridge that makes it fail
+*/ch16-advanced/mybios/bin/bios.v32     21
+*/ch16-advanced/mybios/bin/fail.v32     3

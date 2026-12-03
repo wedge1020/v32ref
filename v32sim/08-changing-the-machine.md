@@ -331,4 +331,4 @@ Every change in this chapter lives in the session. When an experiment works, mak
 
 ---
 
-← [7. Source-level debugging](07-source-level-debugging.md) · [Index](README.md) · 9. Scripts and batch mode *(planned)*
+← [7. Source-level debugging](07-source-level-debugging.md) · [Index](README.md) · [9. Scripts and batch mode](09-scripts-and-batch-mode.md) →

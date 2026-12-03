@@ -4,6 +4,7 @@
 #   make check      check every relative link and #anchor in the markdown files (needs python3)
 #   make examples   build every v32as, v32sim, v32cc, v32cxx and v32lua example with its generated Make.sh (needs v32as,
 #                   v32cc, v32c++, v32lua, the official compile/assemble/packrom/png2vircon/wav2vircon on the PATH)
+#   make test       after make examples: v32sim chapter 12's game tests and smoke run (needs v32sim, python3)
 #   make clean      remove the examples' build products (what make examples and Make.sh write) and old
 #                   archives (*.zip, *.patch here, ../v32ref-project-*.zip)
 #   make version    stamp v32ref's own version (VERSION) where it is quoted and report the tool
@@ -72,21 +73,26 @@ EXAMPLE_CC  = $(filter-out $(addsuffix /%,$(CC_MAKE)),$(shell find $(CC_ROOT) -n
 EXAMPLE_LUA = $(filter-out $(addsuffix /%,$(LUA_MAKE)),$(shell find $(LUA_ROOT) -name '*.lua' ! -path '*/obj/*' 2>/dev/null \
                 | xargs grep -l '^--\#title' 2>/dev/null | sort))
 MAKE_DIRS   = $(patsubst %/Makefile,%,$(shell find v32as/examples v32sim/examples -name Makefile 2>/dev/null | sort))
-EXAMPLE_ASM = $(filter-out $(addsuffix /%,$(MAKE_DIRS)),$(shell find v32as/examples v32sim/examples -name '*.asm' \
+# scroller.asm has no _main: of its own (it is in game.asm, which it includes), so it is listed by name
+EXAMPLE_ASM = $(sort v32as/examples/scroller/scroller.asm $(filter-out $(addsuffix /%,$(MAKE_DIRS)),$(shell find v32as/examples v32sim/examples -name '*.asm' \
                 ! -path 'v32as/examples/lib/*' ! -path 'v32sim/examples/lib/*' ! -path '*/obj/*' ! -name '*Pre.asm' ! -name '*Opt.asm' 2>/dev/null \
                 | xargs grep -l '^_main:' 2>/dev/null \
                 | while read f; do head -1 $$f | grep -q 'v32ref: expect-fail' && continue; \
-                    grep -qs "^%include \"$$(basename $$f)\"" $$(dirname $$f)/*.asm && continue; echo $$f; done | sort))
+                    grep -qs "^%include \"$$(basename $$f)\"" $$(dirname $$f)/*.asm && continue; echo $$f; done | sort)))
 
-.PHONY: all help check examples clean version archive
+.PHONY: all help check test examples clean version archive
 
 all: help
 
 help:
-	@sed -n '3,18s/^# \{0,1\}//p' Makefile
+	@sed -n '3,19s/^# \{0,1\}//p' Makefile
 
 check:
 	@$(PYTHON) tools/checklinks.py
+
+# The tests of v32sim chapter 12 (build the examples first): the game tests, then the smoke run.
+test:
+	@v32sim/examples/tests/run-tests.sh && v32sim/examples/tests/smoke.sh
 
 # Each program is built the way the tutorials do it: v32as writes Make.sh beside the source, every
 # intermediate file goes to obj/ and the cartridges to bin/ (so `make clean` is mostly rm -rf bin obj).
@@ -115,7 +121,9 @@ examples:
 	for d in $(CXX_MAKE); do echo "== $$d (make)"; $(MAKE) -s -C $$d >/dev/null || { echo "FAILED: $$d"; exit 1; }; done; \
 	for src in $(EXAMPLE_CC); do \
 	    dir=$$(dirname $$src); name=$$(basename $$src .c); echo "== $$src"; \
-	    ( cd $$dir && v32cc $$name.c -o obj/$$name.asm --rom-xml obj/$$name.xml >/dev/null && \
+	    hosted=$$( { head -20 $$src | grep -q -- '--hosted' || grep -qE '^#include <(stdio|stdlib)\.h>' $$src || \
+	               head -3 $$src | grep -qiE -- '-- hosted|a hosted program|smallest hosted'; } && echo --hosted || true ); \
+	    ( cd $$dir && v32cc $$hosted $$name.c -o obj/$$name.asm --rom-xml obj/$$name.xml >/dev/null && \
 	      $(if $(OPT),,NO_OPT=1) bash ./Make.sh >/dev/null ) || { echo "FAILED: $$src"; exit 1; }; \
 	done; \
 	for d in $(CC_MAKE); do echo "== $$d (make)"; $(MAKE) -s -C $$d >/dev/null || { echo "FAILED: $$d"; exit 1; }; done; \
@@ -139,6 +147,7 @@ clean:
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) -type f \( -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
 	@find . -name '__pycache__' -type d -prune -exec rm -rf {} +
+	@rm -rf v32sim/examples/tests/out
 	@rm -f *.zip *.patch ../$(PROJ)-project.zip ../$(PROJ)-project-[0-9]*.zip
 
 version:

@@ -14,7 +14,7 @@ documented once, in the [assembly language reference](../asmref.md), and the
 chapters link into it.
 
 > [!NOTE]
-> **Status: in progress.** Chapters 1 to 8 are written; the rest of the table
+> **Status: in progress.** Chapters 1 to 12 are written; the rest of the table
 > below is the plan, and its links will work as the chapters arrive. The written
 > chapters follow v32sim `20261203-dev`.
 
@@ -56,10 +56,10 @@ them.
 | 7 | [Source-level debugging](07-source-level-debugging.md) | Debug files and who writes them (v32as, v32cc, v32lua, v32c++, the stock tools), `--source`, the source modes, `step`, `next`, `finish`, `until` by line, `list`, frames and `bt`, `locals`, C globals and struct members, optimized code after v32opt |
 | 8 | [Changing the machine](08-changing-the-machine.md) | `set` on registers, memory and ports, the live assembler (`asm`), `replace`, `ignore`, `save` and `restore`, comparing two states, swapping the cartridge or the memory card |
 | | **Running unattended** | |
-| 9 | Scripts and batch mode *(planned)* | Command files and standard input, `-q`, what goes to stdout and stderr, `expect`, `quit N`, `-x` and the exit statuses, `--dump`, `--expect-reach`, reproducible runs (`--fixed-clock`, `--seed`, `--fixed-cycles`) |
-| 10 | Input from a script *(planned)* | The `gamepad` command, `--input` and `--input2` by cartridge frame, two players, the v32io keyboard and mouse, typing into a text program, `--tty` |
-| 11 | Seeing the screen *(planned)* | `screenshot` and `--screenshot-at`, frame numbers, the grid and region outlines, the text console (`console`, `--console`, colours), what the software GPU models |
-| 12 | Testing a game *(planned)* | A test suite for the series' Pong, Snake and Starfall: reaching a label, scripted play, checking RAM and the screen, golden screenshots, a Makefile target, running a whole folder of cartridges |
+| 9 | [Scripts and batch mode](09-scripts-and-batch-mode.md) | Command files and standard input, `-q`, what goes to stdout and stderr, `expect`, `quit N`, `-x` and the exit statuses, `--dump`, `--expect-reach`, reproducible runs (`--fixed-clock`, `--seed`, `--fixed-cycles`) |
+| 10 | [Input from a script](10-input-from-a-script.md) | The `gamepad` command, `--input` and `--input2` by cartridge frame, two players, the v32io keyboard and mouse, typing into a text program, `--tty` |
+| 11 | [Seeing the screen](11-seeing-the-screen.md) | `screenshot` and `--screenshot-at`, frame numbers, the grid and region outlines, the text console (`console`, `--console`, colours) and the text it cannot see, what the software GPU models |
+| 12 | [Testing a game](12-testing-a-game.md) | A test suite for the series' Pong, Snake and Starfall: reaching a label, scripted play, checking RAM and the screen, golden screenshots, the runner and `make test`, the same tests on optimized builds, a smoke test of every cartridge |
 | | **Measuring** | |
 | 13 | Performance *(planned)* | The frame budget in numbers: `--frame-stats` and its columns, `stats` in a session, GPU draws and region costs, `--profile-top` by address and by function, `--profile-out`, comparing two builds |
 | 14 | Speed *(planned)* | Real time, `--fast`, `--frame-us`, `--turbo` and what it skips, `--gpu-eager`, `--time-breakdown`: making long runs short without changing what they compute |
@@ -119,7 +119,8 @@ chapter.
 ## Conventions
 
 - **Version.** The series describes **v32sim `20261203-dev`**, with v32as
-  `20261128-dev` building the examples. Run `v32sim --version` to see what you
+  `20261128-dev` building the assembly examples and v32cc and v32opt
+  `20261203-dev` the C ones. Run `v32sim --version` to see what you
   have; what changed between versions is in the project's
   [CHANGELOG](https://github.com/wedge1020/v32sim/blob/main/CHANGELOG.md).
 - **Source of truth.** These chapters teach; the project's own documents are

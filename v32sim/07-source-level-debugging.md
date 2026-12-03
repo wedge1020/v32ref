@@ -368,14 +368,38 @@ step
 
 ## Optimized code
 
-v32cc's generated `Make.sh` also builds an optimized twin, `bin/catchOpt.v32`, with v32opt, unless `NO_OPT=1` is set. v32opt moves, merges and removes instructions. It keeps the `;@src` markers with the code, so lines, `break` and `bt` still work, but variables suffer:
+v32cc's generated `Make.sh` also builds an optimized twin, `bin/catchOpt.v32`, with v32opt, unless `NO_OPT=1` is set. With `-g`, the twin gets line information too. (This needs v32cc `20261203-dev`: older versions stopped the build looking for a debug file that v32opt does not write.) Build both and debug the twin the same way ([`sessions/opt.cmd`](examples/catch/sessions/opt.cmd), with the options of the other sessions):
 
-- a variable the optimizer keeps in a register is followed there through the `;@home` records v32opt writes, and is shown only in frame 0;
-- a variable whose register has been reused is `<optimized out>`;
-- a line can be skipped or visited twice, because its instructions were moved or merged with another line's;
-- a function inlined into its caller has no frame of its own, and its locals can appear among the caller's.
+```sh
+$ ./Make.sh | tail -n 1
+BUILD SUCCESSFUL
+$ v32sim -q -L C --seed=1 --fast bin/catchOpt.v32 < sessions/opt.cmd
+```
 
-**Debug the plain build.** When a bug shows up only in the optimized one, use the plain build's line and variable map to know what to look for, and look at the instructions in `asm` mode.
+```text
+[breakpoint] triggered on 0x200000D6 (catch.c:63 in game_update)
+[next] catch.c:65 in game_update:     select_gamepad( 0 );
+[next] input.h:26 in game_update:     asm
+[step] catch.c:66 in game_update:     basket_x += BASKET_STEP * ( gamepad_right() > 0 ) - BASKET_STEP * ( gamepad_left() > 0 );
+[next] input.h:74 in game_update:     asm
+[next] catch.c:66 in game_update:     basket_x += BASKET_STEP * ( gamepad_right() > 0 ) - BASKET_STEP * ( gamepad_left() > 0 );
+[next] input.h:64 in game_update:     asm
+#0  game_update (input.h:64)
+#1  main (catch.c:117)  [0x200001D8]
+#2  ?? [0x20000004]
+#3  __boot (StubBios.asm:71)  [0x10000008]
+score = 0    (int, @0x00000012)
+```
+
+The plain build walks the same function as lines 63, 65, 66, 68, 70: one `next` per line, the calls run to their end. The twin is different in three ways:
+
+- **Calls have become code.** v32opt copied the small library functions into `game_update` (inlining), so `next` no longer runs over `select_gamepad( 0 )`: it walks into its body, which is line 26 of v32cc's `input.h`, still "in game_update". There is no call, so there is no frame: `bt` shows `game_update` at `input.h:64`, the body of `gamepad_left`.
+- **Lines are visited more than once.** Line 66 calls two functions; with both inlined, the walk goes from line 66 into `gamepad_right` (`input.h:74`), back to line 66, into `gamepad_left` (`input.h:64`).
+- **Variables can move.** A variable the optimizer keeps in a register is followed there through the `;@home` records v32opt writes, and is shown only in frame 0. One whose register or stack slot was reused is `<optimized out>`. Globals such as `score` stay in RAM and are always right.
+
+The twin is also smaller (2140 bytes against 2616 for the plain cartridge; `game_update` starts at `0x200000D6` instead of `0x20000130`), so its addresses are not the plain build's: a breakpoint by address, a `replace` or a state file made with one build does not fit the other.
+
+**Debug the plain build.** When a bug shows up only in the optimized one, use the plain build to know what to look for, then follow it in the twin by line and by global, and in `asm` mode where the lines get confusing.
 
 ## Summary
 
