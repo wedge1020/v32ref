@@ -133,7 +133,7 @@ clean:
 	@find v32as/examples v32sim/examples \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +
 	@find v32as/examples v32sim/examples -type f \( -name '*.vbin' -o -name '*.vtex' -o -name '*.vsnd' -o -name '*.v32' \
 	    -o -name '*.v32ob' -o -name '*.debug' -o -name '*.sym' -o -name '*.vars' -o -name '*.d' \
-	    -o -name '*Pre.asm' -o -name '*Opt.asm' -o -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
+	    -o -name '*Pre.asm' -o -name '*Opt.asm' -o -name '*.sav' -o -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
 	@find v32as/examples v32sim/examples -type f -name '*.xml' -exec sh -c 'for f; do [ -f "$${f%.xml}.asm" ] && rm -f "$$f"; done; true' sh {} +
 	@for d in $(CC_MAKE) $(CXX_MAKE) $(LUA_MAKE); do $(MAKE) -s -C $$d clean >/dev/null 2>&1 || true; done
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +

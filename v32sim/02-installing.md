@@ -36,7 +36,7 @@ The build, install and verification commands were run on Linux. macOS, Windows a
 
 ## Option A: a release zip
 
-The v32sim project builds one zip per system, named `v32sim-<version>-<os>-<arch>.zip`: Linux (`x86_64`, `arm64`, and `armv7-rpi`, `armv8-rpi` for the Raspberry Pi), macOS (`x86_64`, `arm64`), OpenBSD and Haiku when those builds succeed, and an experimental Windows `x86_64` build. Look on the [Releases page](https://github.com/wedge1020/v32sim/releases); if it lists nothing for your system, use [Option B](#option-b-build-from-source).
+The v32sim project builds one zip per system, named `v32sim-<version>-<os>-<arch>.zip`: Linux (`x86_64`, `arm64`, and `armv7-rpi`, `armv8-rpi` for the Raspberry Pi), macOS (`x86_64`, `arm64`), OpenBSD and Haiku when those builds succeed, and an experimental Windows `x86_64` build. Look on the [Releases page](https://github.com/wedge1020/v32sim/releases) for `20261203-dev`, the release this series describes; if it lists nothing for your system, use [Option B](#option-b-build-from-source).
 
 A zip unpacks straight into the `v32tools` folder. Built here with the project's own `make dist`, the Linux one holds:
 

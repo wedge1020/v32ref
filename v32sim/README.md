@@ -14,8 +14,9 @@ documented once, in the [assembly language reference](../asmref.md), and the
 chapters link into it.
 
 > [!NOTE]
-> **Status: in progress.** Chapters 1 to 4 are written; the rest of the table
-> below is the plan, and its links will work as the chapters arrive.
+> **Status: in progress.** Chapters 1 to 8 are written; the rest of the table
+> below is the plan, and its links will work as the chapters arrive. The written
+> chapters follow v32sim `20261203-dev`.
 
 ## Who it is for
 
@@ -50,10 +51,10 @@ them.
 | 3 | [A first session](03-first-session.md) | Build a small cartridge with debug files, start v32sim, read its lines, `break`, `continue`, `step`, `next`, the blank line, `run N`, `tbreak`, Ctrl-C, a screenshot, `quit`, abbreviations and `help` |
 | 4 | [Looking at the machine](04-looking-at-the-machine.md) | Registers and their names, the number formats, the memory pages, RAM words and the three-digit rule, labels and symbols, `x` and decoded instructions, strings, I/O ports, the display list, the gamepad by hand, the text console, `inventory` |
 | | **The debugger** | |
-| 5 | Stopping where you want *(planned)* | Breakpoints on labels, addresses and lines, `-b`, watchpoints on registers, ports and memory (edge-triggered, signed), watching for an opcode, `run N`, `until "TEXT"`, how stops interact |
-| 6 | CPU errors *(planned)* | The eleven hardware errors, what the CPU leaves in R0 to R3, the BIOS error handler (StandardBios and StubBios, the `V32ERR` line), `-e` to see an error coming, `-x` to stop at it, from an error screen back to a source line |
-| 7 | Source-level debugging *(planned)* | Debug files and who writes them (v32as, v32cc, v32lua, v32c++, the stock tools), `--source`, the source modes, `step`, `next`, `finish`, `until` by line, `list`, frames and `bt`, `locals`, C globals and struct members, optimized code after v32opt |
-| 8 | Changing the machine *(planned)* | `set` on registers, memory and ports, the live assembler (`asm`), `replace`, `ignore`, `save` and `restore`, comparing two states, swapping the cartridge or the memory card |
+| 5 | [Stopping where you want](05-stopping-where-you-want.md) | Breakpoints on labels, addresses and lines, `-b`, watchpoints on registers, ports and memory (edge-triggered, signed), watching for an opcode, `run N`, `until "TEXT"`, how stops interact |
+| 6 | [CPU errors](06-cpu-errors.md) | The eleven hardware errors, what the CPU leaves in R0 to R3, the BIOS error handler (StandardBios and StubBios, the `V32ERR` line), `-e` to see an error coming, `-x` to stop at it, from an error screen back to a source line |
+| 7 | [Source-level debugging](07-source-level-debugging.md) | Debug files and who writes them (v32as, v32cc, v32lua, v32c++, the stock tools), `--source`, the source modes, `step`, `next`, `finish`, `until` by line, `list`, frames and `bt`, `locals`, C globals and struct members, optimized code after v32opt |
+| 8 | [Changing the machine](08-changing-the-machine.md) | `set` on registers, memory and ports, the live assembler (`asm`), `replace`, `ignore`, `save` and `restore`, comparing two states, swapping the cartridge or the memory card |
 | | **Running unattended** | |
 | 9 | Scripts and batch mode *(planned)* | Command files and standard input, `-q`, what goes to stdout and stderr, `expect`, `quit N`, `-x` and the exit statuses, `--dump`, `--expect-reach`, reproducible runs (`--fixed-clock`, `--seed`, `--fixed-cycles`) |
 | 10 | Input from a script *(planned)* | The `gamepad` command, `--input` and `--input2` by cartridge frame, two players, the v32io keyboard and mouse, typing into a text program, `--tty` |
