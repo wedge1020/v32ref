@@ -1,0 +1,19 @@
+# Build products of the v32sim examples (Make.sh regenerates them; obj/tally.png comes from a session).
+# The sources (.asm, .inc), make_assets.py and the generated assets (.png, .wav, .bin) are kept.
+*.vbin
+*.vtex
+*.vsnd
+*.v32
+*.v32ob
+*.xml
+*.debug
+*.sym
+*.vars
+*.d
+*Pre.asm
+*Opt.asm
+Make.sh
+Make.bat
+bin/
+obj/
+*.png

@@ -2,7 +2,7 @@
 #
 #   make            the same as make help
 #   make check      check every relative link and #anchor in the markdown files (needs python3)
-#   make examples   build every v32as, v32cc, v32cxx and v32lua example with its generated Make.sh (needs v32as,
+#   make examples   build every v32as, v32sim, v32cc, v32cxx and v32lua example with its generated Make.sh (needs v32as,
 #                   v32cc, v32c++, v32lua, the official compile/assemble/packrom/png2vircon/wav2vircon on the PATH)
 #   make clean      remove the examples' build products (what make examples and Make.sh write) and old
 #                   archives (*.zip, *.patch here, ../v32ref-project-*.zip)
@@ -39,7 +39,7 @@ TOOLARGS  = $(foreach t,$(TOOLS),$(if $(filter command line,$(origin $(t))),'$(t
 ARCHDATE  = $(shell echo '$(VERSION)' | cut -c1-8)
 ARCHIVE   = ../$(PROJ)-project-$(ARCHDATE).zip
 
-# every example program: a .asm under v32as/examples/ (steps/ folders included) that defines _main
+# every example program: a .asm under v32as/examples/ or v32sim/examples/ (steps/ folders included) that defines _main
 # (modules that a program %includes, and the shared lib/, have none). A file whose first line has
 # `; v32ref: expect-fail` is meant to fail to assemble (a diagnostics demo) and is skipped; so is a file that
 # another .asm of its folder %includes by name (scroller/game.asm holds _main but is part of scroller.asm). A folder with a Makefile of its
@@ -71,9 +71,9 @@ EXAMPLE_CC  = $(filter-out $(addsuffix /%,$(CC_MAKE)),$(shell find $(CC_ROOT) -n
                 | while read f; do head -1 $$f | grep -q 'v32ref: expect-fail' && continue; echo $$f; done | sort))
 EXAMPLE_LUA = $(filter-out $(addsuffix /%,$(LUA_MAKE)),$(shell find $(LUA_ROOT) -name '*.lua' ! -path '*/obj/*' 2>/dev/null \
                 | xargs grep -l '^--\#title' 2>/dev/null | sort))
-MAKE_DIRS   = $(patsubst %/Makefile,%,$(shell find v32as/examples -name Makefile 2>/dev/null | sort))
-EXAMPLE_ASM = $(filter-out $(addsuffix /%,$(MAKE_DIRS)),$(shell find v32as/examples -name '*.asm' \
-                ! -path 'v32as/examples/lib/*' ! -path '*/obj/*' ! -name '*Pre.asm' ! -name '*Opt.asm' 2>/dev/null \
+MAKE_DIRS   = $(patsubst %/Makefile,%,$(shell find v32as/examples v32sim/examples -name Makefile 2>/dev/null | sort))
+EXAMPLE_ASM = $(filter-out $(addsuffix /%,$(MAKE_DIRS)),$(shell find v32as/examples v32sim/examples -name '*.asm' \
+                ! -path 'v32as/examples/lib/*' ! -path 'v32sim/examples/lib/*' ! -path '*/obj/*' ! -name '*Pre.asm' ! -name '*Opt.asm' 2>/dev/null \
                 | xargs grep -l '^_main:' 2>/dev/null \
                 | while read f; do head -1 $$f | grep -q 'v32ref: expect-fail' && continue; \
                     grep -qs "^%include \"$$(basename $$f)\"" $$(dirname $$f)/*.asm && continue; echo $$f; done | sort))
@@ -95,7 +95,7 @@ examples:
 	@set -e; for src in $(EXAMPLE_ASM); do \
 	    dir=$$(dirname $$src); name=$$(basename $$src .asm); \
 	    echo "== $$src"; \
-	    ( cd $$dir && v32as --build-scripts=sh -o obj/$$name.vbin $$name.asm >/dev/null && \
+	    ( cd $$dir && v32as -g --build-scripts=sh -o obj/$$name.vbin $$name.asm >/dev/null && \
 	      $(if $(OPT),,NO_OPT=1) bash ./Make.sh >/dev/null ) || { echo "FAILED: $$src"; exit 1; }; \
 	done; \
 	for d in $(MAKE_DIRS); do echo "== $$d (make)"; $(MAKE) -s -C $$d >/dev/null || { echo "FAILED: $$d"; exit 1; }; done; \
@@ -130,11 +130,11 @@ examples:
 
 clean:
 	@for d in $(MAKE_DIRS); do $(MAKE) -s -C $$d clean >/dev/null 2>&1 || true; done
-	@find v32as/examples \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +
-	@find v32as/examples -type f \( -name '*.vbin' -o -name '*.vtex' -o -name '*.vsnd' -o -name '*.v32' \
+	@find v32as/examples v32sim/examples \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +
+	@find v32as/examples v32sim/examples -type f \( -name '*.vbin' -o -name '*.vtex' -o -name '*.vsnd' -o -name '*.v32' \
 	    -o -name '*.v32ob' -o -name '*.debug' -o -name '*.sym' -o -name '*.vars' -o -name '*.d' \
 	    -o -name '*Pre.asm' -o -name '*Opt.asm' -o -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
-	@find v32as/examples -type f -name '*.xml' -exec sh -c 'for f; do [ -f "$${f%.xml}.asm" ] && rm -f "$$f"; done; true' sh {} +
+	@find v32as/examples v32sim/examples -type f -name '*.xml' -exec sh -c 'for f; do [ -f "$${f%.xml}.asm" ] && rm -f "$$f"; done; true' sh {} +
 	@for d in $(CC_MAKE) $(CXX_MAKE) $(LUA_MAKE); do $(MAKE) -s -C $$d clean >/dev/null 2>&1 || true; done
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) -type f \( -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +

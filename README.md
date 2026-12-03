@@ -31,7 +31,7 @@ tutorial are in the series' `examples/` folders, complete and buildable.
 | write games in Lua (or port PICO-8 / TIC-80 carts) | the [v32lua series](v32lua/README.md) |
 | write games in plain C, or build stock-compiler projects with a community drop-in replacement for `compile` | the [v32cc series](v32cc/README.md) |
 | write games in C++ (or C), with classes, `virtual` and RAII on a 32-bit word machine | the [v32cxx series](v32cxx/README.md) |
-| optimise, or debug | the v32as series ([debugging](v32as/15-debugging.md), [advanced features](v32as/16-advanced-features.md)) and the debugging chapters of the v32cxx series; guides for v32opt and v32sim are planned, and the v32cc series has its own ([debugging](v32cc/17-debugging.md), [advanced features](v32cc/18-advanced-features.md)) |
+| optimise, or debug | the v32as series ([debugging](v32as/15-debugging.md), [advanced features](v32as/16-advanced-features.md)) and the debugging chapters of the v32cxx series; a guide for v32opt is planned, the [v32sim series](v32sim/README.md) has begun, and the v32cc series has its own ([debugging](v32cc/17-debugging.md), [advanced features](v32cc/18-advanced-features.md)) |
 
 The series are independent: each starts from installing its tools. They
 share the reference, and they build the same three games (Pong, Snake and a
@@ -73,7 +73,7 @@ The tutorials link into it rather than repeating it.
 | [v32cxx/](v32cxx/README.md) | [v32cxx], the C++ to C transpiler | Making games in C++ (and C): installing, the build pipeline and its directives, the language as v32cxx gives it, classes and RAII, inheritance and `virtual`, memory and allocators, the game loop and scenes, graphics, input, sound, the same three games, containers and strings, debugging, and advanced features (mixing C and C++, libraries, inline assembly, native types, v32io, the v32cc backend) |
 | [v32cc/](v32cc/README.md) | [v32cc], the C compiler | Making games in C: obtaining and installing, a first cartridge by hand and then automatically, the build pipeline (cartridge hints, generated ROM XML and build scripts), C on the word machine, the game loop, graphics, input, sound, the same three games, data and the memory card, multi-file projects, the C library, replacing the stock `compile`, debugging, optimization |
 | v32opt/ | [v32opt], the assembly optimizer | planned |
-| v32sim/ | [v32sim], the debugger and simulator | planned |
+| [v32sim/](v32sim/README.md) | [v32sim], the debugger and simulator | Debugging and testing Vircon32 programs without a window: what v32sim models and how far to trust it, installing it and choosing a BIOS, a first session (breakpoints, stepping, whole frames, screenshots), looking at registers, memory, ports and gamepads. In progress: chapters 1–4 of 18 are written, the rest is planned |
 
 Each series has the same shape: an index (`README.md`) with the reading
 order and conventions, numbered chapters (`01-introduction.md`,
