@@ -2,7 +2,7 @@
 
 A game that fits in one file stops fitting sooner than you expect: the gamepad code, the text code and the sprite code of chapters [7](07-graphics.md) and [8](08-input.md) were copied from program to program, and [chapter 10](10-tutorial-pong.md) said so honestly ("a copy is the honest state of things for now"). This chapter is the "for now" ending. It shows how v32cc builds a program from **several sources**: compiling each to an **object** (`.v32o`), packing objects into an **archive** (`.v32a`), **linking** them into one assembly file while **removing everything the program does not use**, and letting `make` rebuild exactly what changed with the help of **dependency files**. It explains what each of these is on this machine (which has no bytes, no linker script and no operating system), what the compiler and the linker say when you get it wrong (every message below is real), where the cartridge hints must live, and what separate compilation costs. It ends by turning the shared headers of the earlier chapters into a real library, **libgame**, and building a small game, **Catch**, with it.
 
-You need [chapter 4](04-the-build-pipeline.md) (the hints, the generated XML and scripts, the `src/` + `obj/` layout and the first Makefile, which this chapter builds on and does not repeat) and the helpers of chapters [7](07-graphics.md), [8](08-input.md) and [10](10-tutorial-pong.md) in whatever form you have met them. The project is [`examples/ch14-multifile/`](examples/ch14-multifile/) and the small files used to look at objects and errors are in its `demos/` folder. Every command was run with v32cc `20261129-dev`. Nothing here was assembled or packed: the chapter stops at the linked `.asm`, the generated `Make.sh` text and the XML, which is where v32cc's work ends.
+You need [chapter 4](04-the-build-pipeline.md) (the hints, the generated XML and scripts, the `src/` + `obj/` layout and the first Makefile, which this chapter builds on and does not repeat) and the helpers of chapters [7](07-graphics.md), [8](08-input.md) and [10](10-tutorial-pong.md) in whatever form you have met them. The project is [`examples/ch14-multifile/`](examples/ch14-multifile/) and the small files used to look at objects and errors are in its `demos/` folder. Every command was run with v32cc `20261203-dev`. Nothing here was assembled or packed: the chapter stops at the linked `.asm`, the generated `Make.sh` text and the XML, which is where v32cc's work ends.
 
 ## Contents
 
@@ -944,11 +944,11 @@ $ v32cc obj/main.v32o obj/rules.v32o obj/libgame.v32a -o obj/a.asm --print-kept 
 # v32cc symbols v1: kind,name,address,words,cfile,cline
 F,main,@__function_main,0,src/main.c,6
 F,clamp,@__function_clamp_s1,0,lib/util.h,8
-F,catch_init,@__function_catch_init,0,src/rules.c,11
-F,catch_update,@__function_catch_update,0,src/rules.c,63
-F,catch_draw,@__function_catch_draw,0,src/rules.c,88
-F,star_spawn,@__function_star_spawn_s1,0,src/rules.c,23
-F,star_step,@__function_star_step_s1,0,src/rules.c,38
+F,catch_init,@__function_catch_init,0,src/rules.c,15
+F,catch_update,@__function_catch_update,0,src/rules.c,67
+F,catch_draw,@__function_catch_draw,0,src/rules.c,92
+F,star_spawn,@__function_star_spawn_s1,0,src/rules.c,27
+F,star_step,@__function_star_step_s1,0,src/rules.c,42
 F,pad_read,@__function_pad_read,0,lib/pad.c,5
 F,pad_pressed,@__function_pad_pressed,0,lib/pad.c,29
 F,pad_direction,@__function_pad_direction,0,lib/pad.c,49

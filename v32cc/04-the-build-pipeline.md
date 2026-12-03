@@ -211,6 +211,8 @@ int s = SND_X;
 
 ```sh
 $ v32cc -E demos/hints.c | grep -E '^int [a-d] =|^int s ='
+demos/hints.c:7:2: warning: #version "3" has no '.': packrom wants major.minor ("3.0", for example) [-Wrom-hint]
+demos/hints.c:11:2: warning: #texture file "ship2.png" not found (looked in 'demos', '.') [-Wrom-hint]
 demos/hints.c:13:2: warning: #title "Second title, the one that counts" replaces the earlier "First title" [-Wrom-hint]
 int a = 0;
 int b = 0;
@@ -219,7 +221,7 @@ int d = 2;
 int s = 0;
 ```
 
-(The warning goes to standard error; `-E` writes the preprocessed program, with each macro replaced by its value.)
+(The warnings go to standard error; `-E` writes the preprocessed program, with each macro replaced by its value. The first two are also of kind `rom-hint`: `packrom` wants a version with a dot, `3.0`, and `ship2.png` does not exist; the index is handed out all the same.)
 
 - **Order of appearance.** Indices are handed out in the order v32cc meets the hints, through the included headers too. `TEX_B` came first, so it is 0, and `SND_X`, the first sound, is 0 as well (textures and sounds are counted separately).
 - **The same file keeps its index.** `TEX_A` names the very same path as `TEX_B`, so it is *not* a new texture: it is another name for index 0. This is what lets two headers both ask for the same picture. The match is on the path **as written**: `"../assets/../assets/ship.png"` is the same file on disk but not the same string, so `TEX_C` became a second texture (index 1), and `ship2.png` the third (index 2).
