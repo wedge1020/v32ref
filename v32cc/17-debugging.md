@@ -223,6 +223,8 @@ $ v32sim -q -L C --source --fast --seed=1 --input='RIGHT@5-60' -C session.cmd bi
 | `display/fmt X`, `expect LOC OP VALUE` | show something at every stop; check a value (for scripts) |
 | `screenshot FILE`, `console` | a PNG of the screen; the text screen as text |
 
+A name in a location is a variable of the selected frame or a global, and since v32sim `20261203-dev` a member of a struct variable can be named with dots: `print e.pos.y`, `x loc.pos 2`, `watch loc.hp > 20`. What is not understood is `->`, because the debug files say what a variable is, not what a pointer points to: for `drop->y`, read the pointer with `print drop`, add the member's word offset (`y` is word 1 of a `Drop`, see the `type=` in `locals`) and use `x` or `watch` on that address. `display X` follows the selected frame, so after `up` it shows the caller's `X`.
+
 **Session A: a breakpoint by line, the stack, the variables.** The program is the plain `catch.c`.
 
 ```text

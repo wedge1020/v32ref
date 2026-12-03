@@ -758,9 +758,9 @@ Here is a complete one for the example, [examples/ch04-build/Makefile](examples/
 #   make opt      also builds the optimized twin, bin/gameOpt.v32 (needs v32opt)
 #   make clean    removes obj/ and bin/
 #
-# Each source but main.c is compiled to its own object; main.c carries the
-# cartridge hints (#title, #version) that objects do not keep, so it is compiled
-# in the link command, which also writes the ROM definition.
+# Each source but main.c is compiled to its own object; main.c is compiled in
+# the link command, which also writes the ROM definition. The hints (title,
+# version, textures, sounds) are gathered from main.c and from the objects.
 
 V32CC ?= v32cc
 V32AS ?= v32as

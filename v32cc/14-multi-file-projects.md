@@ -267,7 +267,7 @@ The three members taken are `util_add` (with `hidden`), `util_next`, and `counte
 An archive of the whole game library is just as simple, and it is what the [Makefile](#a-project-makefile-and-the-generated-one) does: `v32cc --archive -o obj/libgame.v32a obj/lib/pad.v32o obj/lib/rng.v32o obj/lib/sprite.v32o obj/lib/text.v32o`.
 
 > [!WARNING]
-> In `20261129-dev`, `--archive` stops on an object that carries a `#texture` or `#sound` hint: `v32cc: error: obj/libhint.v32o: unknown record in object`. (An object with only `#title` and `#version` archives fine.) The cure is also the better design: **library sources do not carry cartridge hints** ([below](#where-the-hints-must-live)). If you must keep such an object, give it to the link as an object instead of through an archive.
+> Up to `20261129-dev`, `--archive` stopped on an object that carried a `#texture` or `#sound` hint (`v32cc: error: obj/libhint.v32o: unknown record in object`); from `20261203-dev` it archives it, and a link of the archive lists the texture or sound in the ROM definition. That it works does not make it a good idea: **library sources do not carry cartridge hints** ([below](#where-the-hints-must-live)). An archive does not pass on `#title` and `#version` (only an object given to the link does).
 
 ## The link and dead-code removal
 
@@ -506,7 +506,7 @@ func make_gray he 57 0 207 /.../inc/vircon32/video.h
 
   Given first instead, `retitle.v32o` loses (the warnings then name `obj/main.v32o`). With sources, the warnings name the file, line and column, as in chapter 4: `demos/retitle.c:2:2: warning: #title "Catch 2" replaces the earlier "Catch" [-Wrom-hint]`. A unit that repeats the same title is not an error; two *different* ones are the warning.
 - **No hints at all**: a link that sees none writes `title="t" version="1.0"` for `-o obj/t.asm`: the output's name, and the default version.
-- **A library must not carry them.** A module with a `#texture` in it, such as [`demos/libhint.c`](examples/ch14-multifile/demos/libhint.c), cannot be archived ([the warning above](#archives)), and, worse, it makes *every* cartridge that links it contain that picture, numbered however the game's header happens to number it. The design that avoids all of it: the **game** owns the cartridge (its `cartridge.h` has every hint), and the library asks for ids. `sheet_init( &sheet, TEX_SHEET, ... )` takes the texture as an argument; `text.c` draws in the BIOS font (texture -1) and needs no texture at all.
+- **A library must not carry them.** A module with a `#texture` in it, such as [`demos/libhint.c`](examples/ch14-multifile/demos/libhint.c), archives only since `20261203-dev` ([the note above](#archives)), and, worse, it makes *every* cartridge that links it contain that picture, numbered however the game's header happens to number it. The design that avoids all of it: the **game** owns the cartridge (its `cartridge.h` has every hint), and the library asks for ids. `sheet_init( &sheet, TEX_SHEET, ... )` takes the texture as an argument; `text.c` draws in the BIOS font (texture -1) and needs no texture at all.
 
 ## Options per file
 
@@ -1082,7 +1082,7 @@ Every row was provoked with the files in `demos/` or the example project.
 | An object from an older compiler, or the other dialect | `error: 'main' was compiled with the enhanced assembler syntax; recompile it with --standard` | rebuild all objects; same `--standard` everywhere |
 | `-D` or `-I` at the link | nothing: the link ignores them | give them to every `-c` |
 | `-g` only at the compile | the link drops the markers: no line information in the debugger | `-g` at both steps |
-| A library source with a `#texture` or `#sound` | `v32cc: error: obj/libhint.v32o: unknown record in object` at `--archive` | the hints belong to the game |
+| A library source with a `#texture` or `#sound` | before `20261203-dev`: `v32cc: error: obj/libhint.v32o: unknown record in object` at `--archive`; now it archives, and every cartridge that links the library gets the picture | the hints belong to the game |
 | Two units listing textures in different orders | no message: one picks the wrong picture | one header with all the hints, included everywhere |
 | Two different `#title`s | `warning: obj/retitle.v32o: #title "Catch 2" replaces the earlier "Catch" [-Wrom-hint]`; the last on the command line wins | one place for the hints |
 | A game source named like the game (`catch.c` for `-o obj/catch.asm`) with `-MMD` | no message: the link's `catch.d` overwrites the object's | `-MF obj/catch.link.d` at the link |
