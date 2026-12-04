@@ -231,7 +231,7 @@ Before it looks for `BP`, the pass also **shrinks frames**. It removes an `isub 
 | Game | `-O1` | `-O2`, promote off | `-O2` |
 |---|---|---|---|
 | C++ Pong, stock `compile` | 25276 bytes, 3581 / 4166 | 21976, 3459 / 4044 | 21748, 3459 / 4044 |
-| C Pong, v32cc `-O1` | 18320 bytes, 2499 / 5322 | 18032, 2398 / 5214 | 17924, 2397 / 5211 |
+| C Pong, v32cc `-O1` | 18320 bytes, 2499 / 5322 | 18032, 2398 / 5214 | 17852, 2373 / 5074 |
 | Lua Pong, v32lua | 66400 bytes, 4141 / 5135 | 66208, 4124 / 5113 | 66168, 4064 / 5053 |
 
 (Cycles per frame, mean / max. C++ Pong: `A@10-12,Down@20-40`, frames 261 to 2000. C Pong: the demo, `Up@50-50,Start@60-60`, frames 261 to 10655. Lua Pong: `Start@20-21`, frames 261 to 2025, and the promote-off build also had `-fno-lua-loop-var`. Every build had its game's signature.)
@@ -248,7 +248,7 @@ What the numbers say:
 
 - **Size** comes mostly from `dce`, where there is dead code to remove. C++ Pong through the stock compiler lost 3300 bytes between `-O1` and promote-off `-O2`, and `-O1 -fdce` alone accounts for 2952 of them (738 words): unused SDK functions, mostly. `omit-frame-pointers` alone saves 304.
 - **Time** comes from `omit-frame-pointers`: four cycles fewer on every call of a small function. C Pong's mean dropped by 101 cycles per frame (4%), and that pass is the only one of the four that did anything there.
-- **The promote passes** add little at `-O2`: 228 bytes and no cycles in C++ Pong, 108 bytes and a cycle in C Pong. Lua Pong is the exception, with 60 cycles from `lua-loop-var` and promotion. Yet memory is where compiled code spends most of its instructions: every `[BP-1]` in `calculation` is a load or a store that a register would not need. [Chapter 12](12-registers-instead-of-memory.md) is about why the promote passes so often cannot act, and what lets them.
+- **The promote passes** add little at `-O2`: 228 bytes and no cycles in C++ Pong, 180 bytes and 25 cycles (1%) in C Pong. Lua Pong is the exception, with 60 cycles from `lua-loop-var` and promotion. Yet memory is where compiled code spends most of its instructions: every `[BP-1]` in `calculation` is a load or a store that a register would not need. [Chapter 12](12-registers-instead-of-memory.md) is about why the promote passes so often cannot act, and what lets them.
 
 ## Summary
 

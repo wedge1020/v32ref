@@ -63,11 +63,11 @@ The results, for the three compilers:
 | v32cc, `-O2` | **660** | 1810 | 1055 | 948 |
 | v32cc `-O1`, plain | 1043 | 1811 | 1056 | 1052 |
 | v32cc `-O1`, `-O2`, promote off | 1042 | 1810 | 1055 | 1000 |
-| v32cc `-O1`, `-O2` | **656** | 1810 | **799** | 876 |
+| v32cc `-O1`, `-O2` | **656** | **1493** | **799** | 844 |
 
 (The stock build is so much bigger plain, and so much smaller at `-O2`, because the stock compiler compiles every SDK function the headers bring in, and `dce` removes them: [chapter 11](11-whole-function-analysis.md#dce-functions-nobody-calls).)
 
-Three things to see. Promotion takes `sum` from about 1045 cycles to about 660, with every compiler, and nothing else in `-O2` changes it at all. It does nothing for `sum_twice`, with any compiler. And it helps `escapes` only with v32cc's hints. The rest of the chapter explains each of these.
+Three things to see. Promotion takes `sum` from about 1045 cycles to about 660, with every compiler, and nothing else in `-O2` changes it at all. It helps `sum_twice`, which calls a function in its loop, and `escapes` only with v32cc's hints. The rest of the chapter explains each of these.
 
 ## What promotion does
 
@@ -225,16 +225,18 @@ The pass adds a save only when the variable is used often enough to pay for the 
 
 ### A call
 
-`sum_twice` is `sum` with a call in the loop, and no promote pass touched it with any compiler: 1810 cycles at `-O2` as without. The loop is not CALL-free, so `promote-loops` does not take it. `promote-regs` would have to split it into two stretches at the call, but a stretch has to be entered only at its top, and the loop's back edge enters the top part again from below. So the variables stay in memory.
+`sum_twice` is `sum` with a call in the loop, and without hints no promote pass touches it: 1810 cycles at `-O2` as without, with the stock compiler and with plain v32cc. The loop is not CALL-free, so `promote-loops` does not take it. `promote-regs` would have to split it into two stretches at the call, but a stretch has to be entered only at its top, and the loop's back edge enters the top part again from below. So the variables stay in memory.
 
 That is how most loops in a game look, because a game's loops call the SDK (draw this, play that). It is also why `calculation` in [chapter 11](11-whole-function-analysis.md#--dot-drawing-the-graph) did not change at `-O2`.
 
-There is a way through, if v32opt is told **which registers the call changes**. A `;@fn F clobbers=R0,R1` line says that function `F` changes only those registers. A promoted variable in any other register then survives the call, with no save and no reload. v32lua writes such lines for its runtime routines. v32cc does not, but you can add one by hand. `twice` changes only `R0` (it saves and restores `BP` itself):
+There is a way through, if v32opt is told **which registers the call changes**. A `;@fn F clobbers=R0,R1` line says that function `F` changes only those registers, its callees' included. A promoted variable in any other register then survives the call, with no save and no reload. v32lua writes such lines for its runtime routines, and v32cc with `-O1` writes one for every function it can (it works them out when it links the program, from the code of each function and of everything it calls):
 
-```sh
-sed 's/^;@fn __function_twice leaf escapes=none/& clobbers=R0/' obj/regs-v32cc1.asm > clob.asm
-v32opt clob.asm -O2 -o clobO2.asm
 ```
+;@fn __function_twice leaf escapes=none clobbers=R0
+;@fn __function_sum_twice escapes=none clobbers=R0-R2
+```
+
+`twice` changes only `R0` (it saves and restores `BP` itself). So the `-O2` build of the table above gives:
 
 ```
 __function_sum_twice:
@@ -275,8 +277,10 @@ __function_sum_twice:
 
 `promote-loops` (13 hits) put `i` in `R3`, `s` in `R5`, and the compiler's temporary `[BP-3]` in `R4`, all registers `twice` leaves alone. The function went from 1810 to 1493 cycles per call. Two stores before the loop and one after it are left over, which nothing reads any more. They cost three cycles per call, not per round, and no pass removes them.
 
-> [!WARNING]
-> A `clobbers=` list is a promise. If `twice` changed `R3` after all, `i` would change in the middle of the loop, in the optimized cartridge only. Write one only for a function you have read, and look at it again when that function changes. [Chapter 16](README.md) is about writing hints by hand.
+`sum_twice` itself now changes `R3` to `R5` too, which its own list did not say. v32opt checks this at the end of every run: it compares what each function and its callees change in the output with the input, and widens the lists it writes (the output says `;@fn __function_sum_twice escapes=none clobbers=R0-R5`). If a caller had kept one of its own values in `R3` across a call of `sum_twice`, trusting the old list, that value would now be destroyed. Then v32opt says so and runs itself again without that list (`-v` shows it: `optimizing again with --clobbers-ignore=__function_sum_twice`). Nobody calls `sum_twice` that way here, so there is no second run. On C Pong at `-O3` there is one, which drops the lists of 20 functions. The game is still faster than without lists (below).
+
+> [!NOTE]
+> A `clobbers=` list is a promise, like every hint. A wrong one makes the optimized cartridge wrong. v32cc's lists are checked by its tests. If you write one by hand, for an assembly routine, write it only for code you have read, and look at it again when that code changes. [Chapter 16](README.md) is about writing hints by hand.
 
 ### An address that leaves the function
 
@@ -285,7 +289,7 @@ __function_sum_twice:
 v32cc's hints are more precise. With `-O1`, it writes which words escape:
 
 ```
-;@fn __function_escapes escapes=-2
+;@fn __function_escapes escapes=-2 clobbers=R0-R2
 ```
 
 Only `[BP-2]`, which is `s`. So `i` can be promoted, in the CALL-free stretch before the call:
@@ -363,13 +367,13 @@ The games of the previous chapters, at `-O3` with and without the promote passes
 
 | Game | `-O3`, promote off | `-O3` |
 |---|---|---|
-| C Pong, v32cc `-O1` | 17456 bytes, 1738 / 3827 | 17252, 1735 / **3587** |
+| C Pong, v32cc `-O1` | 17456 bytes, 1738 / 3827 | 17156, 1724 / **3576** |
 | C++ Pong, stock `compile` | 21536 bytes, 2403 / 2980 | 21272, 2403 / 2979 |
 | Lua Pong, v32lua | 67432 bytes, 4094 / 5048 | 67376, 4049 / 5003 |
 
 (Cycles per frame, mean / max; the promote-off Lua build also had `-fno-lua-loop-var`. Every build had its game's signature.)
 
-On the mean, promotion is worth little in these games: 3 cycles a frame in C Pong, none in C++ Pong, 45 (1%) in Lua Pong. A Pong frame is mostly calls: to draw, to read the gamepad, to play a sound. Loops that run many rounds without a call, where promotion pays as it did for `sum`, are rare. The exception is C Pong's **worst frame**, 240 cycles (6%) faster. Compare [chapter 8](08-your-language.md#c-with-v32cc-and-its--o1): C Pong without v32cc's hints had a worst frame of 3827 at `-O3`, the same as here with promotion off. Without the header, the promotion that makes the difference in that frame does not happen.
+On the mean, promotion is worth little in these games: 14 cycles a frame in C Pong, none in C++ Pong, 45 (1%) in Lua Pong. A Pong frame is mostly calls: to draw, to read the gamepad, to play a sound. Loops that run many rounds without a call, where promotion pays as it did for `sum`, are rare. The exception is C Pong's **worst frame**, 251 cycles (7%) faster. Compare [chapter 8](08-your-language.md#c-with-v32cc-and-its--o1): C Pong without v32cc's hints had a worst frame of 3827 at `-O3`, the same as here with promotion off. Without the header, the promotion that makes the difference in that frame does not happen.
 
 So promotion is the pass to think about when your game has a loop of its own that runs many times a frame (a particle system, a collision check over many objects, a tile map). Keep calls out of that loop, or let `-O3` inline the small ones. Compile it with v32cc's `-O1`. Then check with `-d` that its variables went to registers.
 
@@ -378,7 +382,7 @@ So promotion is the pass to think about when your game has a loop of its own tha
 - A local variable lives in a frame word. Promotion gives it a register for a stretch of code. The `-O1` cleanup then removes the copies, and that is where the cycles come from: `sum` went from 16 to 10 instructions per round.
 - `promote-regs` works on CALL-free stretches, `promote-leaf` on whole leaf functions, `promote-loops` on CALL-free loops. Parameters are never promoted.
 - **Callee-save** (stock, and any input without a header): a promoted register is saved and restored, if the uses pay for it, in `R4`–`R10`, and not where an `[SP+k]` can reach the save. **Caller-save** (v32cc `-O1`, v32lua): nothing to save.
-- What keeps a variable in memory: a **call** in the loop (unless `;@fn F clobbers=` says which registers survive), an **address** of a frame word that leaves (all of the frame, or only the words `escapes=` names), no free register, jumps into or out of the stretch.
+- What keeps a variable in memory: a **call** in the loop (unless `;@fn F clobbers=` says which registers survive; v32cc `-O1` writes these lists, and v32opt keeps them true), an **address** of a frame word that leaves (all of the frame, or only the words `escapes=` names), no free register, jumps into or out of the stretch.
 - `-O3`'s inlining removes calls, and the promote passes get another chance.
 - With `-g`, `;@home` and rewritten `;@var` lines keep the debugger's view of your variables right.
 

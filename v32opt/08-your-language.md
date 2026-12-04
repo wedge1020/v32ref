@@ -30,7 +30,7 @@ The most important hint is that one, the **calling convention** (`abi`): the rul
 |---|---|---|---|
 | C, stock `compile` | none | nothing | the stock compiler's rules: a function saves every register it changes |
 | C, v32cc | none | nothing (without `-O1`) | the same |
-| C, v32cc `-O1` | `;@hints 1 abi=caller-save` | each function: does it call others (`leaf`), do its variables' addresses leave it (`escapes`), `inline`/`noinline`; loops marked `#pragma unroll` | a call may change any register |
+| C, v32cc `-O1` | `;@hints 1 abi=caller-save` | each function: does it call others (`leaf`), do its variables' addresses leave it (`escapes`), which registers a call of it changes (`clobbers`), `inline`/`noinline`; loops marked `#pragma unroll` | a call may change any register |
 | C++, v32c++ | whatever its C compiler writes | with `--compiler=v32cc --compiler-opt=-O1`, the same as v32cc `-O1` ([below](#c-with-v32c)) | as for that compiler |
 | Lua, v32lua | `;@hints 1 abi=caller-save lang=lua` | each function: escapes, how many values it returns, which registers each runtime routine changes (`clobbers`); the numeric `for` loops; the rarely run code (`;@cold`) | a call may change any register, and the Lua passes are on |
 | assembly, by hand | none, unless you write one | what you write ([chapter 16](README.md)) | the stock rules |
@@ -101,9 +101,9 @@ On a whole game the effect is smaller, because a game is not one hot loop. The C
 | C Pong | plain | `-O3` twin | `-Os` twin |
 |---|---|---|---|
 | v32cc | 18972 bytes, max 5361 | 17412 bytes, max 3827 | 17248 bytes, max 3975 |
-| v32cc `-O1` | 18972 bytes, max 5361 | 17252 bytes, max 3587 | 17088 bytes, max 3735 |
+| v32cc `-O1` | 18972 bytes, max 5361 | 17156 bytes, max 3576 | 16992 bytes, max 3712 |
 
-(max: the largest number of cycles in a frame, frames 261 to 10,655. The means hardly change, 1738 and 1735 at `-O3`: most of Pong's frames do too little for it to show.)
+(max: the largest number of cycles in a frame, frames 261 to 10,655. The means hardly change, 1738 and 1724 at `-O3`: most of Pong's frames do too little for it to show.)
 
 You only have to give `-O1` once. The generated `Make.sh` repeats the compile command it was written by, so once you have compiled with `-O1`, every `./Make.sh` does too.
 
