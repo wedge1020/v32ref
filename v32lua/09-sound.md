@@ -12,7 +12,7 @@ the `music`/`sfx` API and its channel conventions, looping and loop
 points, volume and pitch, and the raw port interface including the write
 order rules that make it easy to get wrong.
 
-This document describes v32lua `20261128-dev`.
+This document describes v32lua `20261204-dev`.
 
 ## Contents
 

@@ -2,7 +2,7 @@
 
 The previous chapters used v32cxx the way most programs will: C++ classes, the SDK, one source file, the stock compiler. This chapter covers everything around that: plain **C** input and how C and C++ meet, **several files** and **libraries**, **inline assembly**, **`native` types** for the C headers' structs, **`--yield-points`** for long computations, building a **BIOS** instead of a cartridge, **keyboard and mouse** support (v32io), the **v32cc** backend, and what the C++ constructs cost.
 
-You need chapters [3](03-hello-world.md) and [4](04-the-build-pipeline.md) (building) and [17](17-debugging.md) (reading the diagnostics and the generated C). The programs are in [`examples/ch18-advanced/`](examples/ch18-advanced/). Everything was run with v32cxx 20261129-dev, v32cc 20261129-dev, v32as, v32opt and v32sim 20261128-dev, the official DevTools v26.11.05 and the StandardBios (`$BIOS` is the path of its `StandardBios.v32`).
+You need chapters [3](03-hello-world.md) and [4](04-the-build-pipeline.md) (building) and [17](17-debugging.md) (reading the diagnostics and the generated C). The programs are in [`examples/ch18-advanced/`](examples/ch18-advanced/). Everything was run with v32cxx 20261129-dev, v32cc 20261204-dev, v32as, v32opt and v32sim 20261204-dev, the official DevTools v26.11.05 and the StandardBios (`$BIOS` is the path of its `StandardBios.v32`).
 
 ## Contents
 

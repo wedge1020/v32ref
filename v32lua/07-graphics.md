@@ -12,7 +12,7 @@ This chapter explains the model (textures, regions, hotspots), how to
 define regions from a sprite sheet, every way to draw, how colors,
 tinting and blending work, and what the pixel budget means in practice.
 
-This document describes v32lua `20261128-dev`. For the complete argument
+This document describes v32lua `20261204-dev`. For the complete argument
 lists see [api/native-api.md](api/native-api.md) and the upstream
 [API.md](https://github.com/wedge1020/v32lua/blob/main/doc/API.md); for the
 hardware itself see the [GPU section](../asmref.md#gpu) of the reference.

@@ -1,3 +1,9 @@
-# Outputs of the v32opt examples: obj/ and the default NAMEOpt.asm beside an input.
+# Outputs of the v32opt examples: obj/ and bin/, the default NAMEOpt.asm beside an input,
+# the build scripts a compiler writes, and v32sim's statistics and screenshots.
 obj/
+bin/
 *Opt.asm
+Make.sh
+Make.bat
+*.csv
+*.png

@@ -344,7 +344,7 @@ Run these in a **new** terminal. Each check should succeed.
 
    It prints nothing when all is well and leaves a 16-byte `t.vbin`.
 
-5. **The emulator starts** and can open a `.v32` file. You will have one in a few minutes. `v32sim --version` should print its version (mine: `v32sim 20261128-dev`).
+5. **The emulator starts** and can open a `.v32` file. You will have one in a few minutes. `v32sim --version` should print its version (mine: `v32sim 20261204-dev`).
 
 6. **The full chain works.** This is the real test, and it is the first thing chapter [3](03-hello-world.md) does.
 

@@ -119,7 +119,7 @@ Give it the cartridge and nothing else:
 
 ```text
 $ v32sim bin/tally.v32
-Vircon32 Simulator / Debugger  (v32sim 20261203-dev)
+Vircon32 Simulator / Debugger  (v32sim 20261204-dev)
 =======================================
 [ OFFSET ] [HEXVALUES] [OPC] [DST]
 [10000004] 62 00 02 05 OUT   GPU_SelectedTexture, 0xFFFFFFFF

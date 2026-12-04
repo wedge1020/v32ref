@@ -118,7 +118,7 @@ bin/v32cc -c --hosted --null 0 -w libc/arena.c -o build/libc/enhanced/arena.v32o
 ...
 bin/v32cc --archive -o bin/lib/libc-v32nix-std.v32a build/libc/standard/arena.v32o ...
 $ bin/v32cc --version
-v32cc 20261203-dev
+v32cc 20261204-dev
 Vircon32 C compiler
 ```
 
@@ -434,11 +434,11 @@ Run these in a **new** terminal. Each check should succeed.
 
    ```sh
    $ v32cc --version
-   v32cc 20261203-dev
+   v32cc 20261204-dev
    Vircon32 C compiler
    ```
 
-   Your version may be newer than the `20261203-dev` this series describes.
+   Your version may be newer than the `20261204-dev` this series describes.
 
 2. **The assembler runs.**
 

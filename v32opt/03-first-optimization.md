@@ -346,4 +346,4 @@ This is the trade chapter 1 described. On a game whose frame is too slow, `-O3`'
 | count the instructions in a file | `grep -cE '^[[:space:]]+[a-zA-Z]' FILE.asm` |
 | the levels | `-O0` (nothing), `-O1`, `-O2` (start here), `-O3` (fastest, can be bigger), `-Os` |
 
-Previous: [Installing](02-installing.md) · Up: [Index](README.md) · Next: The optimized twin (chapter 4, not yet written)
+Previous: [Installing](02-installing.md) · Up: [Index](README.md) · Next: [The optimized twin](04-the-optimized-twin.md)

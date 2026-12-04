@@ -10,7 +10,7 @@ how sound is made, the memory model, the build options specific to TIC-80
 (`--tic80-commit`, `--bdr-step`, `--hook-fn`, `--skip-fn`), what is missing,
 and how to write new TIC-80-style programs.
 
-It describes v32lua `20261128-dev`, checked against the compiler source
+It describes v32lua `20261204-dev`, checked against the compiler source
 (`src/intrinsics/tic80.c`, `src/intrinsics/core.c`, `src/runtime/tic80.s`,
 `src/generator.c`) and upstream's
 [doc/TIC80.md](https://github.com/wedge1020/v32lua/blob/main/doc/TIC80.md).

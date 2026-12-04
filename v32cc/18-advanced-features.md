@@ -2,7 +2,7 @@
 
 v32cc does not optimize. What you write is what you get: every variable lives in memory, every expression goes through R0 to R2, and a loop that adds 64 numbers costs 15 instructions a pass. That is a deliberate split of the work. The compiler stays small and predictable, writes down what it knows about the program as comments (**hints**), and a second tool, **`v32opt`**, reads the assembly, uses the hints and rewrites it. This chapter is about that tool and the hints, about what each pass does and why it pays on **this** CPU, and about when not to trust it. It then covers the other features that sit below the C: inline assembly, building a BIOS, `--yield-points`, and the compiler as a pipeline. It ends with a performance checklist where every claim is a pair of functions with **instruction counts read from the assembly**, and, for the loops, **cycle counts measured on v32sim**.
 
-You need [chapter 4](04-the-build-pipeline.md) (the [optimized twin](04-the-build-pipeline.md#the-optimized-twin) is where `Make.sh` runs `v32opt`), [chapter 5](05-c-on-vircon32.md) and [chapter 6](06-game-loop-and-timing.md) (the 250,000-cycle frame, the cycle counter). [Chapter 17](17-debugging.md) is the companion: it is how you find out *what* is slow. The programs are in [`examples/ch18-advanced/`](examples/ch18-advanced/); all of them were built with v32cc 20261203-dev, v32as 20261128-dev, v32opt 20261203-dev and packrom, and **run on v32sim 20261129-dev**. Numbers are labelled by where they come from: *counted* (instructions in the assembly) or *measured* (`get_cycle_counter()` on v32sim, shown on a screenshot).
+You need [chapter 4](04-the-build-pipeline.md) (the [optimized twin](04-the-build-pipeline.md#the-optimized-twin) is where `Make.sh` runs `v32opt`), [chapter 5](05-c-on-vircon32.md) and [chapter 6](06-game-loop-and-timing.md) (the 250,000-cycle frame, the cycle counter). [Chapter 17](17-debugging.md) is the companion: it is how you find out *what* is slow. The programs are in [`examples/ch18-advanced/`](examples/ch18-advanced/); all of them were built with v32cc 20261204-dev, v32as 20261128-dev, v32opt 20261204-dev and packrom, and **run on v32sim 20261204-dev**. Numbers are labelled by where they come from: *counted* (instructions in the assembly) or *measured* (`get_cycle_counter()` on v32sim, shown on a screenshot).
 
 ## Contents
 
@@ -39,7 +39,7 @@ A game that takes 7,000 cycles of 250,000 does not need any of this. The optimiz
 | `-O1` | the peephole passes | rewrites short sequences |
 | `-O2` | `-O1` and `cse`, `dce`, `constant-folding`, `omit-frame-pointers`, `promote-regs`, `promote-leaf`, `promote-loops` | removes repeated work; keeps variables in registers |
 | `-O3` | `-O2` and `inline`, `loop-invert`, `loop-unroll`, `loop-index`, `loop-strength`, `loop-unroll-partial`, `peephole-repeat-imm` | restructures calls and loops; the code gets bigger |
-| `-Os` | `-O3` without the loop passes | |
+| `-Os` | `-O3` without the loop passes and `peephole-repeat-imm` | |
 
 `-v` prints which passes fired. For `pairs.c` (the program of the [checklist](#a-performance-checklist)) at `-O3`:
 

@@ -71,7 +71,7 @@ The relationship has two faces, and it is worth keeping them apart.
 ```sh
 $ ln -s "$(command -v v32cc)" ~/bin/compile      # a link is enough: v32cc finds its own headers
 $ compile --version
-v32cc 20261203-dev
+v32cc 20261204-dev
 Vircon32 C compiler
 $ compile game.c -o game.asm                      # exactly as before
 $ assemble game.asm -o game.vbin
@@ -80,7 +80,7 @@ $ assemble game.asm -o game.vbin
 This is only a preview. Chapter [16](16-replacing-the-stock-compiler.md) gives the mode its full treatment: the table of everything that differs, what to check when you port a project, and how to grow a stock project past the stock dialect without leaving the mode.
 
 > [!NOTE]
-> v32cc is a community tool, not part of the official DevTools. The project is at [github.com/wedge1020/v32cc](https://github.com/wedge1020/v32cc). It is checked against the stock compiler with the stock compiler's own test programs and with the programs of the official and community repositories (the project's `make realcheck`). This series describes **v32cc `20261203-dev`**; when this text and the tool disagree, trust the tool and report it.
+> v32cc is a community tool, not part of the official DevTools. The project is at [github.com/wedge1020/v32cc](https://github.com/wedge1020/v32cc). It is checked against the stock compiler with the stock compiler's own test programs and with the programs of the official and community repositories (the project's `make realcheck`). This series describes **v32cc `20261204-dev`**; when this text and the tool disagree, trust the tool and report it.
 
 ## From a .c file to a cartridge
 

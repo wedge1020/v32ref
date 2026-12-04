@@ -74,7 +74,7 @@ into a cartridge.
 It was written to  sit beside the official C compiler, not  on top of it.
 In the  official toolchain you  pick a language, C  or Lua, and  from the
 assembly stage onward  the build is the  same either way. At  the time of
-writing (v32lua  `20261128-dev`) it is  a work in progress:  the language
+writing (v32lua  `20261204-dev`) it is  a work in progress:  the language
 subset  is large,  but not  complete (chapter  [5](05-lua-on-vircon32.md)
 lists what is missing).
 

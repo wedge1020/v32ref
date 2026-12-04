@@ -87,7 +87,7 @@ next chapter.
 
 ## Conventions
 
-- **Version.**   The   series    describes   **v32lua   `20261128-dev`**.
+- **Version.**   The   series    describes   **v32lua   `20261204-dev`**.
   Where   behaviour  is   likely  to   change  it   says  "at   the  time
   of   writing".  Run   `v32lua  --version`   to  see   what  you   have;
   differences   based  on   project  versions   can  be   found  in   its

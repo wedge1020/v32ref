@@ -400,7 +400,7 @@ This is the real `Make.sh` for the example, from `v32cc src/main.c src/player.c 
 # Run it from this directory.
 ```
 
-Then two helpers, `abort_build` (print `BUILD FAILED` and exit with an error) and `need_tool` (is a command on the `PATH`?). Every step below ends with `|| abort_build`, so the script stops at the first failure and the error of the tool that failed is the last thing printed above `BUILD FAILED`:
+Then two helpers, `abort_build` (print `BUILD FAILED` and exit with an error) and `need_tool` (is a command on the `PATH`?). Every step below (but the optimized ones, see the compile step) ends with `|| abort_build`, so the script stops at the first failure and the error of the tool that failed is the last thing printed above `BUILD FAILED`:
 
 ```sh
 abort_build()
@@ -426,16 +426,19 @@ need_tool png2vircon
 **Tool check.** The list is built from the project: `wav2vircon` and `png2vircon` are on it only because the hints ask for a sound and a texture. The hello program of chapter 3 needs three tools; this one needs five. A missing tool gives a clear message *before* anything has been built, instead of a failure halfway.
 
 ```sh
-# the optimizer is optional: without it (or with NO_OPT set) only the regular build is made
+# the optimizer is optional: without it (or with NO_OPT set) only the regular build is made;
+# V32OPT names another v32opt, V32OPT_FLAGS changes its options (default -O3)
+V32OPT="${V32OPT:-v32opt}"
+V32OPT_FLAGS="${V32OPT_FLAGS:--O3}"
 HAVE_OPT=0
-if [ -z "$NO_OPT" ] && command -v v32opt >/dev/null 2>&1; then
+if [ -z "$NO_OPT" ] && command -v "$V32OPT" >/dev/null 2>&1; then
     HAVE_OPT=1
 else
     echo "note: v32opt not used -- skipping the optimized (Opt) build"
 fi
 ```
 
-**The optimizer switch.** `HAVE_OPT` is 1 when `v32opt` is installed and the environment variable `NO_OPT` is empty. Every optimized step below is guarded by it. `NO_OPT=1 ./Make.sh` is how you build only the plain cartridge on a machine that has the optimizer.
+**The optimizer switch.** `HAVE_OPT` is 1 when `v32opt` is installed and the environment variable `NO_OPT` is empty. Every optimized step below is guarded by it. `NO_OPT=1 ./Make.sh` is how you build only the plain cartridge on a machine that has the optimizer. Two more variables, the same ones the v32as scripts read, change how the twin is made: `V32OPT` names the optimizer to run (for one that is not on the `PATH`), and `V32OPT_FLAGS` replaces its options, `-O3` by default (`V32OPT_FLAGS=-O1 ./Make.sh` asks for less). The [v32opt series](../v32opt/README.md) is about choosing them.
 
 ```sh
 # create the output folders, since the development tools will not
@@ -451,11 +454,11 @@ echo Compile the C code
 echo --------------------------
 v32cc src/main.c src/player.c -o obj/game.asm --rom-xml obj/game.xml --no-build-scripts || abort_build
 if [ "$HAVE_OPT" = 1 ]; then
-    v32opt -O3 obj/game.asm -o obj/gameOpt.asm || abort_build
+    "$V32OPT" $V32OPT_FLAGS obj/game.asm -o obj/gameOpt.asm || { echo "warning: v32opt failed -- skipping the optimized (Opt) build"; HAVE_OPT=0; }
 fi
 ```
 
-**Compile.** The same command you typed, minus the build-script writing. (Any `-D`, `-I`, `-U`, `--standard`, `-g` or other compile options you gave are repeated here: [`-D`, `-I` and `-U`](#-d--i-and--u).) Running v32cc here, rather than trusting last time's `obj/game.asm`, means that `./Make.sh` is always up to date with the sources. It also rewrites `obj/game.xml`, which is how a changed hint reaches the XML even if you forget to re-run the command by hand. Then, if wanted, the optimizer turns `game.asm` into `gameOpt.asm`.
+**Compile.** The same command you typed, minus the build-script writing. (Any `-D`, `-I`, `-U`, `--standard`, `-g` or other compile options you gave are repeated here: [`-D`, `-I` and `-U`](#-d--i-and--u).) Running v32cc here, rather than trusting last time's `obj/game.asm`, means that `./Make.sh` is always up to date with the sources. It also rewrites `obj/game.xml`, which is how a changed hint reaches the XML even if you forget to re-run the command by hand. Then, if wanted, the optimizer turns `game.asm` into `gameOpt.asm`. The optimized steps are the exception to `|| abort_build`: if one fails, the script prints a warning, turns `HAVE_OPT` off and goes on with the regular cartridge, so a problem in the optimizer never costs you the plain build.
 
 ```sh
 echo
@@ -463,7 +466,7 @@ echo Assemble the ASM code
 echo --------------------------
 v32as -c obj/game.asm -o obj/game.vbin || abort_build
 if [ "$HAVE_OPT" = 1 ]; then
-    v32as -c obj/gameOpt.asm -o obj/gameOpt.vbin || abort_build
+    v32as -c obj/gameOpt.asm -o obj/gameOpt.vbin || { echo "warning: the optimized code did not assemble -- skipping the optimized (Opt) build"; HAVE_OPT=0; }
 fi
 ```
 
@@ -485,7 +488,7 @@ echo Pack the ROM
 echo --------------------------
 packrom obj/game.xml -o bin/game.v32 || abort_build
 if [ "$HAVE_OPT" = 1 ]; then
-    packrom obj/gameOpt.xml -o bin/gameOpt.v32 || abort_build
+    packrom obj/gameOpt.xml -o bin/gameOpt.v32 || echo "warning: the optimized cartridge was not packed"
 fi
 
 echo
@@ -496,16 +499,16 @@ echo BUILD SUCCESSFUL
 
 ### Make.bat in brief
 
-`Make.bat` has the same sections for the Windows command prompt: the same tools, in the same order, with the same output folders (`mkdir` guarded by `if not exist`), backslashes in the paths, `where` instead of `command -v`, and `|| goto :failed` where the shell has `|| abort_build`. The optimizer switch reads the same `NO_OPT` variable (`set NO_OPT=1`, then `Make.bat`). Everything in this chapter about `Make.sh` applies to it.
+`Make.bat` has the same sections for the Windows command prompt: the same tools, in the same order, with the same output folders (`mkdir` guarded by `if not exist`), backslashes in the paths, `where` instead of `command -v`, and `|| goto :failed` where the shell has `|| abort_build`. The optimizer switch reads the same `NO_OPT`, `V32OPT` and `V32OPT_FLAGS` variables (`set NO_OPT=1`, then `Make.bat`). Everything in this chapter about `Make.sh` applies to it.
 
 ```bat
 v32cc src\main.c src\player.c -o obj\game.asm --rom-xml obj\game.xml --no-build-scripts || goto :failed
-if "%HAVE_OPT%"=="1" v32opt -O3 obj\game.asm -o obj\gameOpt.asm || goto :failed
+if "%HAVE_OPT%"=="1" "%V32OPT%" %V32OPT_FLAGS% obj\game.asm -o obj\gameOpt.asm || (echo warning: v32opt failed -- skipping the optimized Opt build& set HAVE_OPT=0)
 ```
 
 ## The optimized twin
 
-When `v32opt` is installed (and `NO_OPT` is not set) the script builds **two** cartridges: `bin/game.v32` and `bin/gameOpt.v32`. The second is the same program through the optimizer: `v32opt -O3 obj/game.asm -o obj/gameOpt.asm`, then assembled to `obj/gameOpt.vbin` and packed with its own definition, `obj/gameOpt.xml`:
+When `v32opt` is installed (and `NO_OPT` is not set) the script builds **two** cartridges: `bin/game.v32` and `bin/gameOpt.v32`. The second is the same program through the optimizer: `v32opt -O3 obj/game.asm -o obj/gameOpt.asm` (with the defaults of `V32OPT` and `V32OPT_FLAGS`), then assembled to `obj/gameOpt.vbin` and packed with its own definition, `obj/gameOpt.xml`:
 
 ```xml
 <rom type="cartridge" title="Build Pipeline Demo [optimized]" version="1.2" />
@@ -680,9 +683,12 @@ $ v32cc src/main.c src/player.c -o obj/game.asm --rom-xml obj/game.xml --build-s
 # Generated by v32cc. Edit the sources (or use --no-build-scripts and keep a hand-written Makefile)
 # rather than this file: it is rewritten on every v32cc run that writes the ROM definition.
 
-# the optimizer is optional: without v32opt in the PATH (or with NO_OPT set) only the regular cartridge is built
+# the optimizer is optional: without v32opt in the PATH (or with NO_OPT set) only the regular cartridge is built;
+# V32OPT names another v32opt, V32OPT_FLAGS changes its options (default -O3)
+V32OPT ?= v32opt
+V32OPT_FLAGS ?= -O3
 ifeq ($(NO_OPT),)
-HAVE_OPT := $(shell command -v v32opt >/dev/null 2>&1 && echo 1)
+HAVE_OPT := $(shell command -v $(V32OPT) >/dev/null 2>&1 && echo 1)
 endif
 ifneq ($(HAVE_OPT),1)
 $(info note: v32opt not used -- skipping the optimized (Opt) build)
@@ -706,7 +712,7 @@ obj/game.asm:
 	v32cc src/main.c src/player.c -o obj/game.asm --rom-xml obj/game.xml -MD -MF obj/game.d --no-build-scripts
 
 obj/gameOpt.asm: obj/game.asm
-	v32opt -O3 obj/game.asm -o obj/gameOpt.asm
+	$(V32OPT) $(V32OPT_FLAGS) obj/game.asm -o obj/gameOpt.asm
 
 obj/game.vbin: obj/game.asm
 	v32as -c obj/game.asm -o obj/game.vbin
@@ -745,7 +751,7 @@ v32as -c obj/gameOpt.asm -o obj/gameOpt.vbin
 packrom obj/gameOpt.xml -o bin/gameOpt.v32
 ```
 
-(With `NO_OPT=1`, or without `v32opt`, the last three lines are replaced by `note: v32opt not used -- skipping the optimized (Opt) build` at the top.)
+(With `NO_OPT=1`, or without `v32opt`, the last three lines are replaced by `note: v32opt not used -- skipping the optimized (Opt) build` at the top. `make V32OPT_FLAGS=-Os` or `V32OPT_FLAGS=-Os make` changes the level, as with `Make.sh`.)
 
 ## Writing your own Makefile
 

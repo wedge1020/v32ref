@@ -35,9 +35,9 @@ allocation question in
 is the one this chapter answers.
 
 > [!NOTE]
-> Everything below was built with v32lua `20261128-dev` (every step and
+> Everything below was built with v32lua `20261204-dev` (every step and
 > the finished game compile without warnings, also with `--gc-check`) and
-> run in v32sim `20261129-dev` with scripted input: the screenshots and
+> run in v32sim `20261204-dev` with scripted input: the screenshots and
 > the measurements come from those runs. The sound was not listened to;
 > what is said about it comes from the code and from the SPU activity
 > that v32sim counts.
@@ -234,10 +234,10 @@ end
 ```
 
 > [!NOTE]
-> The v32lua API text says `spr(region, x, y)` draws at the "top-left" of
-> the region. What really happens is that the region's **hotspot** lands
-> on `(x, y)`: with top-left hotspots (the old way, and the terrain tiles)
-> the two readings agree, with centered ones they do not.
+> `spr(region, x, y)` puts the region's **hotspot** on `(x, y)`, not its
+> top-left corner (the API text says so since v32lua `20261203-dev`; it
+> used to say "top-left"). With top-left hotspots (the old way, and the
+> terrain tiles) the two are the same; with centered ones they are not.
 
 **You should now see** a starry sky with a purple moon, mountains along the
 bottom and, standing still in the air, a ship, a tank, a drone and a shot.
@@ -1505,8 +1505,8 @@ title.
 
 ## Checking it against the spec
 
-The finished game was built and run in v32sim `20261129-dev` (cartridge
-built with v32lua `20261128-dev`, `v32sim -r --fast --seed=1 --input=...`).
+The finished game was built and run in v32sim `20261204-dev` (cartridge
+built with v32lua `20261204-dev`, `v32sim -r --fast --seed=1 --input=...`).
 What was looked at:
 
 | Spec item | How it was checked |

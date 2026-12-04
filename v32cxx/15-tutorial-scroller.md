@@ -19,7 +19,7 @@ program in [`examples/scroller/steps/`](examples/scroller/steps/).
 
 > [!NOTE]
 > Everything here was built with v32cxx `20261129-dev` (no warnings from v32c++, and from the stock
-> `compile` only the harmless `variable "Layer_vtable_instance" is not used`, the vtable of the abstract `Layer`; it also builds with `--compiler=v32cc`), run in v32sim `20261128-dev` with scripted input,
+> `compile` only the harmless `variable "Layer_vtable_instance" is not used`, the vtable of the abstract `Layer`; it also builds with `--compiler=v32cc`), run in v32sim `20261204-dev` with scripted input,
 > and measured there. The screenshots and every number come from those runs.
 
 ## Contents

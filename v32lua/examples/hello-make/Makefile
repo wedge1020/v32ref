@@ -18,6 +18,7 @@ PACKROM  ?= packrom
 PNG2V    ?= png2vircon
 WAV2V    ?= wav2vircon
 V32OPT   ?= v32opt
+V32OPT_FLAGS ?= -O3
 
 # Everything the cartridge is made of. These two lists must match the
 # --#texture and --#sound hints in src/game.lua (the generated Make.sh
@@ -27,8 +28,12 @@ SOUNDS   := obj/beep.vsnd
 
 SOURCES  := $(wildcard src/*.lua)
 
-# The optimised build is made only when v32opt is installed.
+# The optimised build is made only when v32opt is installed, and not with
+# NO_OPT set (make NO_OPT=1). V32OPT_FLAGS chooses the level, as in the
+# generated Make.sh: make V32OPT_FLAGS=-Os
+ifeq ($(NO_OPT),)
 HAVE_OPT := $(shell command -v $(V32OPT) >/dev/null 2>&1 && echo yes)
+endif
 
 .PHONY: all opt clean
 
@@ -50,7 +55,7 @@ obj/$(GAME).asm: $(SOURCES) | obj
 # The optimised assembly, from the optimizer. -L lua tells it the code
 # came from v32lua.
 obj/$(GAME)Opt.asm: obj/$(GAME).asm
-	$(V32OPT) -L lua -O3 -o $@ $<
+	$(V32OPT) -L lua $(V32OPT_FLAGS) -o $@ $<
 
 obj/%.vbin: obj/%.asm
 	$(ASSEMBLE) $< -o $@

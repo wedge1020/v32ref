@@ -8,7 +8,7 @@ what it does, and what it costs), a handful of gotchas where the compiler
 or the hardware surprised somebody, and links to the tutorial chapters
 that teach each area.
 
-It describes v32lua `20261128-dev`, and was checked against the compiler
+It describes v32lua `20261204-dev`, and was checked against the compiler
 source (`src/intrinsics/*.c`, `src/runtime/*.s`) as well as against
 upstream's [doc/API.md](https://github.com/wedge1020/v32lua/blob/main/doc/API.md).
 Where the two disagree, the source wins and the difference is noted in

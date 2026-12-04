@@ -211,7 +211,7 @@ $ command -v v32opt
 If it prints nothing, add the install folder to `PATH` in your shell's start-up file (`~/.bashrc`, `~/.zshrc`, ...), for instance `export PATH="$HOME/bin:$PATH"`, then open a new terminal. On Windows, add `C:\Program Files\Vircon32\v32tools` (or wherever you unpacked the zip) to the `Path` environment variable.
 
 > [!TIP]
-> Several of the build scripts in this repository take the optimizer from a variable, `V32OPT`, before looking on the `PATH` (chapter 4). That is how you try a v32opt you just built without installing it: `V32OPT=$PWD/bin/v32opt ./Make.sh`.
+> The build scripts that v32as, v32cc and v32lua generate take the optimizer from a variable, `V32OPT`, before looking on the `PATH` ([chapter 4](04-the-optimized-twin.md)). That is how you try a v32opt you just built without installing it: `V32OPT=$HOME/src/v32opt/bin/v32opt ./Make.sh`, run in your game's folder.
 
 ## The manual
 

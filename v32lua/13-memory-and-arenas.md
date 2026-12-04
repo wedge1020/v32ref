@@ -8,7 +8,7 @@ default allocator does, and how the opt-in **arena** mode (`--gc arena`)
 lets you free whole groups of objects in a few instructions. It ends with
 the habits that keep a game's heap flat.
 
-It describes v32lua `20261128-dev`. Heap management is an area that
+It describes v32lua `20261204-dev`. Heap management is an area that
 changes between versions, so the exact word counts below are "at the
 time of writing"; the rules are stable.
 
