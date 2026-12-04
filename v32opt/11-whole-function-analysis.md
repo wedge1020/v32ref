@@ -22,7 +22,7 @@ The peephole passes of chapter 10 stop at every label, because a jump from elsew
 `-O2` is `-O1` plus seven passes: `cse`, `dce`, `constant-folding`, `omit-frame-pointers` and the three promote passes (`promote-regs`, `promote-leaf`, `promote-loops`; for Lua also `lua-loop-var`). They do not all run at the same moment. v32opt works in three phases:
 
 1. **The round** of [chapter 10](10-the-peephole-passes.md#how--o1-runs), repeated until a round changes nothing. At `-O2` the promote passes run near the start of each round, before the peepholes, and `cse`, `dce` and `omit-frame-pointers` run at its end, after `peephole-jumps`.
-2. **The graph.** Once, after the rounds: v32opt builds the control flow graph and runs `constant-folding` on it. (At `-O3`, the loop passes run here too: [chapter 13](README.md).)
+2. **The graph.** Once, after the rounds: v32opt builds the control flow graph and runs `constant-folding` on it. (At `-O3`, the loop passes run here too: [chapter 13](13-inlining-and-loops.md).)
 3. **The cleanup round.** The peephole passes again, without `peephole-forwarding`, and `omit-frame-pointers`, repeated until nothing changes. `-v` prints it as `Cleanup Pass applied N follow-up optimizations`.
 
 So the graph is built by one pass only. The others need less: `cse` works inside one block; `dce` looks at which function names appear where; `omit-frame-pointers` reads one function from top to bottom. And the liveness question of chapter 10 (is this register read again?) is answered by following jumps and calls on demand, at every level from `-O1`.
@@ -162,7 +162,7 @@ The next function has the same code, except that its second block is also a func
 
 Look at what the fold did to the size: `mov R1, R2` was one word, and `MOV R1, 3` is two. On its own, constant folding makes a program **bigger**. It pays only when a later pass can use the constant. In this lab file, with `-O1` on as well, it does not even get the chance: `peephole-copies` has already made `imul` read `R2` directly, and there is no copy left to fold. The real programs show the same. Constant folding changed nothing in C Pong or C++ Pong. In Lua Pong it made two changes (`MOV BP, SP` → `MOV BP, 4194303` after `MOV SP, 0x003FFFFF`, and one more like it), and the cartridge grew by two words.
 
-The pass exists for `-O3`. A loop whose counter starts with a copy of a known register (`mov R4, R2` / … / `ilt R4, 16`) cannot be unrolled; the same loop starting with `mov R4, 0` can. That is why it runs just before the loop passes ([chapter 13](README.md)).
+The pass exists for `-O3`. A loop whose counter starts with a copy of a known register (`mov R4, R2` / … / `ilt R4, 16`) cannot be unrolled; the same loop starting with `mov R4, 0` can. That is why it runs just before the loop passes ([chapter 13](13-inlining-and-loops.md)).
 
 ## `dce`: functions nobody calls
 

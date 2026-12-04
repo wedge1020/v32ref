@@ -329,7 +329,7 @@ That combination, v32cc's output without the header, read as callee-save, is the
 
 ## Promotion and `-O3`
 
-`-O3` adds inlining, which pastes a small function into its caller ([chapter 13](README.md)). A loop whose only call was to a small function is then CALL-free, and the promote passes, which run again in every round, can take it:
+`-O3` adds inlining, which pastes a small function into its caller ([chapter 13](13-inlining-and-loops.md)). A loop whose only call was to a small function is then CALL-free, and the promote passes, which run again in every round, can take it:
 
 | Build | `sum` | `sum_twice` | `escapes` |
 |---|---|---|---|
@@ -337,7 +337,7 @@ That combination, v32cc's output without the header, read as callee-save, is the
 | v32cc, `-O3` | 348 | **1234** | 983 |
 | v32cc `-O1`, `-O3` | 342 | 471 | 665 |
 
-The loop passes of `-O3` explain the rest of the gain on `sum` and `escapes`: that is chapter 13. What matters here is the middle column. Inlining removed the call from `sum_twice` in all three builds. Promotion then worked where it was allowed to add saves, or did not need any: stock 550, v32cc with hints 471. It did not work in the one build where it could not add them: 1234.
+The loop passes of `-O3` explain the rest of the gain on `sum` and `escapes`: that is [chapter 13](13-inlining-and-loops.md). What matters here is the middle column. Inlining removed the call from `sum_twice` in all three builds. Promotion then worked where it was allowed to add saves, or did not need any: stock 550, v32cc with hints 471. It did not work in the one build where it could not add them: 1234.
 
 ## Your variables in the debugger: `;@home`
 
@@ -394,4 +394,4 @@ So promotion is the pass to think about when your game has a loop of its own tha
 | promotion without saves, from v32cc | compile with `v32cc -O1` (the `;@hints` header) |
 | the cost per call of one function | a frame that calls it minus a frame that does not (`cycles.sh`) |
 
-Previous: [Whole-function analysis](11-whole-function-analysis.md) · Up: [Index](README.md) · Next: Inlining and loops (chapter 13, not yet written)
+Previous: [Whole-function analysis](11-whole-function-analysis.md) · Up: [Index](README.md) · Next: [Inlining and loops](13-inlining-and-loops.md)

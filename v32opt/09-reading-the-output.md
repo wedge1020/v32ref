@@ -31,7 +31,7 @@ An **immediate** is a value carried in the instruction itself: a constant (`ilt 
 The consequences show up all through Part III:
 
 - A change that removes an instruction from a loop saves one cycle per round, however simple the instruction was.
-- A change can make the program faster and bigger at once: copying a loop's test to its bottom (chapter 13) adds words and removes executed instructions.
+- A change can make the program faster and bigger at once: copying a loop's test to its bottom ([chapter 13](13-inlining-and-loops.md#testing-at-the-bottom-loop-invert)) adds words and removes executed instructions.
 - Replacing a register with a constant (constant folding, chapter 11) can make the program *bigger* while saving nothing per run, because the constant needs an immediate word; it pays only when it lets another change follow.
 
 The assembler can count for you. `v32as -T` lists every instruction it encodes, with its immediate if it has one, so:
@@ -334,7 +334,7 @@ Every prediction, to the cycle. (The ordinary frame is cheaper in every twin, 11
 This is the method of the rest of Part III: read the output, count what a change should save, and let v32sim confirm. Two more observations from the table, to carry into the next chapters:
 
 - **Loop inversion is worth one instruction per round**, and costs the program three words here (two of the copied test's instructions carry immediates; the `jmp` it replaces had one).
-- **The `-O3` loop still does work you can see is unneeded.** The inlined `mix` reads its first argument from `[SP]`, where the loop has just stored R0 (`mov [SP], R0` then `mov R0, [SP+0]`), and the stores to `[SP]` and `[SP+1]` that only passed arguments to `mix` are still there: three of the twelve instructions are left over from the call. [Chapter 13](README.md), on inlining, comes back to what a pasted call leaves behind, and [Part IV](README.md) asks you to beat the optimizer on loops like this one.
+- **The `-O3` loop still does work you can see is unneeded.** The inlined `mix` reads its first argument from `[SP]`, where the loop has just stored R0 (`mov [SP], R0` then `mov R0, [SP+0]`), and the stores to `[SP]` and `[SP+1]` that only passed arguments to `mix` are still there: three of the twelve instructions are left over from the call. [Chapter 13](13-inlining-and-loops.md#inlining-inline), on inlining, comes back to what a pasted call leaves behind, and [Part IV](README.md) asks you to beat the optimizer on loops like this one.
 
 ## Summary
 

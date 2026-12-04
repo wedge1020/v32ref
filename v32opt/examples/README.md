@@ -13,6 +13,7 @@ One folder per chapter that has files of its own.
 | [ch10-peephole/](ch10-peephole/) | [10. The peephole passes](../10-the-peephole-passes.md): `peephole.asm`, one small function for each `-O1` pass, and `onepass.sh`, which runs one pass (or a level) and shows the functions it changed |
 | [ch11-wholefn/](ch11-wholefn/) | [11. Whole-function analysis](../11-whole-function-analysis.md): `wholefn.asm`, a function for each of `cse`, `constant-folding`, `dce` and `omit-frame-pointers`, and `fngraph.sh`, which draws one function's control flow graph |
 | [ch12-registers/](ch12-registers/) | [12. Registers instead of memory](../12-registers-instead-of-memory.md): `regs.c`, three loops that promotion treats differently, `build.sh`, which builds it with either compiler at any level, and `cycles.sh`, which measures each function per call |
+| [ch13-loops/](ch13-loops/) | [13. Inlining and loops](../13-inlining-and-loops.md): `loops.c`, a function for each of `-O3`'s passes, `build.sh`, which builds it at any level or with any pass on or off, and `cycles.sh`, which measures each function per call and the program's size |
 
 Outputs go to `obj/` and `bin/` (and `NAMEOpt.asm` beside the input when no `-o` is
 given), with the `Make.sh` / `Make.bat` a compiler writes and the CSV files and

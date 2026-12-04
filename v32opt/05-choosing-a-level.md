@@ -117,7 +117,7 @@ total:333
 **For hand-written assembly, the level hardly matters.** The assembly Pong was written with the costs in mind, and there is little for v32opt to find. `-O3`'s one change that shows is in the busiest frame (1438 → 1316 cycles), from the loop it rewrote ([chapter 4](04-the-optimized-twin.md#pong-three-ways)). That is the usual result for careful hand-written assembly, and [chapter 17](README.md) is about writing assembly that v32opt *can* help with.
 
 > [!NOTE]
-> **For assembly readers.** `inline` replaces a `call` to a function short enough (and not recursive) with the function's body. What makes it pay so well here is what follows: once the body sits in the caller, the frame set-up of the callee disappears, `omit-frame-pointers` and the peephole passes clean up the argument moves, and `dce` removes callees that are no longer called by anyone. That is why the `-O3` and `-Os` totals jump by more than the inline count. [Chapter 13](README.md) takes a call apart before and after.
+> **For assembly readers.** `inline` replaces a `call` to a function short enough (and not recursive) with the function's body. What makes it pay so well here is what follows: once the body sits in the caller, the frame set-up of the callee disappears, `omit-frame-pointers` and the peephole passes clean up the argument moves, and `dce` removes callees that are no longer called by anyone. That is why the `-O3` and `-Os` totals jump by more than the inline count. [Chapter 13](13-inlining-and-loops.md#inlining-inline) takes a call apart before and after.
 
 ## The average frame and the worst frame
 
