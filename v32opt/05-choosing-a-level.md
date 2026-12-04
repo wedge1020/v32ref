@@ -131,7 +131,7 @@ None of the four games here is anywhere near the limit: the scroller's busiest f
 
 Less than you might think, on this console. Vircon32 has no cache and no slow memory: an instruction costs one cycle wherever it is, so a bigger program is not slower for being bigger, and the program ROM has room for far more than any of these games. A larger `-O3` twin that runs fewer cycles is simply the faster one.
 
-Size is worth watching in two cases. The first is when you are measuring and the levels tie on cycles, as Lua's do: then the smaller build is the better one, because it gains nothing for its extra bytes. The second is when the size changes a lot, which [chapter 9](README.md) shows how to investigate: an unexpectedly large `-O3` usually means unrolled loops, and an unexpectedly small build at any level can mean that v32opt removed code it believed was never reached, which is worth a test in v32sim ([chapter 7](README.md)).
+Size is worth watching in two cases. The first is when you are measuring and the levels tie on cycles, as Lua's do: then the smaller build is the better one, because it gains nothing for its extra bytes. The second is when the size changes a lot, which [chapter 9](09-reading-the-output.md) shows how to investigate: an unexpectedly large `-O3` usually means unrolled loops, and an unexpectedly small build at any level can mean that v32opt removed code it believed was never reached, which is worth a test in v32sim ([chapter 7](07-when-something-breaks.md)).
 
 ## Which level?
 
@@ -139,8 +139,8 @@ Size is worth watching in two cases. The first is when you are measuring and the
 |---|---|---|
 | C, compiled by v32cc or the stock `compile` | `-O3` (the default) | `-Os` if you want it smaller and the cycles barely change |
 | Lua, compiled by v32lua | `-O2` (`V32OPT_FLAGS=-O2`) | `-O3` only if `levels.sh` shows it saves cycles in *your* game |
-| hand-written assembly | `-O1` or none | measure: gains are small, and the risk with hand-written tricks is higher ([chapter 7](README.md)) |
-| any, and something looks wrong in the twin | `-O1` | then the levels above it, one at a time ([chapter 7](README.md)) |
+| hand-written assembly | `-O1` or none | measure: gains are small, and the risk with hand-written tricks is higher ([chapter 7](07-when-something-breaks.md)) |
+| any, and something looks wrong in the twin | `-O1` | then the levels above it, one at a time ([chapter 7](07-when-something-breaks.md)) |
 | any, and you only want the smallest cartridge | `-Os` | |
 
 And the rule that goes with every line of the table: **measure your own game.** These four games are small and were not written to stress the optimizer. `levels.sh` with an input script that plays your game for a minute takes less time to run than to read this chapter, and it tells you about the program you will ship.

@@ -152,9 +152,9 @@ When you see that:
 
 1. Keep the plain cartridge: ship it, or build with `NO_OPT=1`, until you know more.
 2. Try a lower level (`V32OPT_FLAGS=-O2 ./Make.sh`, then `-O1`) and compare again. The level at which the difference appears narrows the search to its passes.
-3. Read [chapter 7](README.md), which goes from that level to the single pass, and from the pass to the single change, with `-fno-NAME`, `--trigger-max` and `-d`, and ends with a bug report the v32opt project can act on.
+3. Read [chapter 7](07-when-something-breaks.md), which goes from that level to the single pass, and from the pass to the single change, with `-fno-NAME`, `--trigger-max` and `-d`, and ends with a bug report the v32opt project can act on.
 
-It is also worth one look at your own code first. A difference can be caused by code that reads memory it never wrote, or depends on how long something takes: the optimizer is allowed to change both, and the plain build only worked by luck. [Chapter 7](README.md) shows how to tell the two cases apart.
+It is also worth one look at your own code first. A difference can be caused by code that reads memory it never wrote, or depends on how long something takes: the optimizer is allowed to change both, and the plain build only worked by luck. [Chapter 7](07-when-something-breaks.md) shows how to tell the two cases apart.
 
 ## Summary
 
@@ -172,4 +172,4 @@ It is also worth one look at your own code first. A difference can be caused by 
 | compare pictures | `--screenshot-at=100,300 --screenshot-file=a-%d.png`, then `cmp` |
 | find frames that ran out of cycles | `end` = `b` in `--frame-stats` CSV; `frames at 100%` in the summary |
 
-Previous: [Choosing a level](05-choosing-a-level.md) · Up: [Index](README.md) · Next: When something breaks (chapter 7, not yet written)
+Previous: [Choosing a level](05-choosing-a-level.md) · Up: [Index](README.md) · Next: [When something breaks](07-when-something-breaks.md)

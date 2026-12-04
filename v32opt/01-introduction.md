@@ -113,7 +113,7 @@ v32opt only ever sees assembly, but it reads it with some knowledge of where it 
 | C++ | v32c++, then a C compiler | the same as C: the assembly *is* C-compiler output |
 | Lua | v32lua | with `-L lua`, which tells the passes about Lua's tagged values |
 | hand-written assembly | you | works, gains less (chapter 17 explains why, and how to write for it) |
-| a disassembled cartridge | `unpackrom` + `disassemble` | not safe beyond `-O1` (chapter 8) |
+| a disassembled cartridge | `unpackrom` + `disassemble` | not safe at any level: any change of size breaks it ([chapter 8](08-your-language.md#not-a-disassembled-cartridge)) |
 
 The compilers mark their functions, frames and loops in recognisable ways (`__function_NAME:` labels, a `push BP / mov BP, SP` frame, `.for_1_start:` loop labels), and the passes look for those shapes. Two newer compilers go further: **v32cc** and **v32lua** write comment lines starting `;@` that state facts the optimizer could otherwise only guess at, such as "no pointer is ever made to this variable" or "this function may change only these registers". These **hints** are only comments, so the assembler ignores them and a program without them is still optimized correctly, just more cautiously. Chapter 16 is about them.
 

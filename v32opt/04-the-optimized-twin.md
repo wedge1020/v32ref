@@ -70,7 +70,7 @@ So the optimizer's whole job in a build is the first line of the right-hand colu
 
 Two details differ from tool to tool:
 
-- **v32lua** adds `-L lua` (`v32opt -L lua -O3 ...`), which tells v32opt that the code came from v32lua and turns on the passes that know its runtime ([chapter 8](README.md)).
+- **v32lua** adds `-L lua` (`v32opt -L lua -O3 ...`), which tells v32opt that the code came from v32lua and turns on the passes that know its runtime (current v32lua output also says so in its first line: [chapter 8](08-your-language.md#lua-with-v32lua)).
 - **v32as** cannot hand v32opt the source as you wrote it: macros, `%include` files and conditionals have to be expanded first. Its script runs `v32as -E -P --keep-locals` to write the preprocessed program, `obj/pongPre.asm`, and optimizes that. The plain cartridge is still assembled straight from `pong.asm`.
 
 ## Pong three ways
@@ -194,7 +194,7 @@ v32as and v32c++ print the same warning; v32lua says `WARNING: the optimized bui
 > [!WARNING]
 > **An old twin is deleted.** The scripts delete `bin/pongOpt.v32` before they build, and again if packing the new one fails, so after a build that skipped or failed the twin there is no `...Opt.v32` in `bin/` at all, rather than the cartridge of an *older* version of your game. The Makefile that v32cc generates deletes it when it builds no twin (`make NO_OPT=1`, or no v32opt); when a twin rule fails, `make` stops with an error instead. Scripts and Makefiles generated before v32as, v32cc, v32c++ and v32lua `20261204-dev` left the old one there: compile again to get ones that delete it.
 
-A warning from the twin is also the first sign of an optimizer bug. [Chapter 7](README.md) is about what to do next; the short version is to keep building with `NO_OPT=1` or a lower level until you know.
+A warning from the twin is also the first sign of an optimizer bug. [Chapter 7](07-when-something-breaks.md) is about what to do next; the short version is to keep building with `NO_OPT=1` or a lower level until you know.
 
 ## In a Makefile
 

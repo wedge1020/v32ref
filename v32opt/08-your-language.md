@@ -1,0 +1,204 @@
+# 8. Your language and v32opt
+
+> **Track:** game maker. You need the tools of [chapter 4](04-the-optimized-twin.md) for your language, and v32sim to measure. No assembly reading is required; the boxes marked *for assembly readers* can be skipped.
+
+v32opt never sees your C, C++ or Lua. It reads the assembly your compiler wrote, and what it can do depends on what that assembly tells it. Some compilers say a lot: which registers a call may change, which functions are small, which loop counts what. Some say nothing, and the optimizer has to assume the worst. This chapter goes through the ways to write a Vircon32 program (C with the stock compiler or with v32cc, C++ with v32c++, Lua with v32lua, assembly by hand) and shows, with measurements, what each one gets from the optimizer and how to give it more. It ends with the one kind of program the optimizer cannot work on: a cartridge taken apart by a disassembler.
+
+## Contents
+
+- [What the compiler tells the optimizer](#what-the-compiler-tells-the-optimizer)
+- [C with the stock compiler](#c-with-the-stock-compiler)
+- [C with v32cc, and its `-O1`](#c-with-v32cc-and-its--o1)
+- [C++ with v32c++](#c-with-v32c)
+- [Lua with v32lua](#lua-with-v32lua)
+- [Assembly by hand](#assembly-by-hand)
+- [Not a disassembled cartridge](#not-a-disassembled-cartridge)
+- [Summary](#summary)
+
+## What the compiler tells the optimizer
+
+Every compiler writes assembly, and assembly has comments. The compilers of the v32tools use comments that start with `;@`, called **hints**, to tell v32opt what they know about their own output. You do not need to read them; you need to know whether your build has them, because they decide how much the optimizer is allowed to do. The first line of the assembly says it:
+
+```sh
+$ head -1 obj/game.asm
+;@hints 1 abi=caller-save
+```
+
+The most important hint is that one, the **calling convention** (`abi`): the rule about which registers a function may change. It decides whether the optimizer may give a function's variables a register of their own without adding instructions to save and restore it.
+
+| Your build | Header | What else it says | What v32opt assumes |
+|---|---|---|---|
+| C, stock `compile` | none | nothing | the stock compiler's rules: a function saves every register it changes |
+| C, v32cc | none | nothing (without `-O1`) | the same |
+| C, v32cc `-O1` | `;@hints 1 abi=caller-save` | each function: does it call others (`leaf`), do its variables' addresses leave it (`escapes`), `inline`/`noinline`; loops marked `#pragma unroll` | a call may change any register |
+| C++, v32c++ | whatever its C compiler writes | (v32c++ cannot pass `-O1` to v32cc: [below](#c-with-v32c)) | as for that compiler |
+| Lua, v32lua | `;@hints 1 abi=caller-save lang=lua` | each function: escapes, how many values it returns, which registers each runtime routine changes (`clobbers`); the numeric `for` loops; the rarely run code (`;@cold`) | a call may change any register, and the Lua passes are on |
+| assembly, by hand | none, unless you write one | what you write ([chapter 16](README.md)) | the stock rules |
+| v32cc (or v32c++ through it) with `-g` | | where each instruction came from (`;@src FILE:LINE`) | used for debugging, not for speed ([chapter 19](README.md)) |
+
+v32opt reads the header itself (`--abi auto`, the default, in its `--help`), and with `-v` it says what it found: `Compiler hints found (calling convention: caller-save).`
+
+The rest of the chapter measures what the table means, with two programs.
+
+- [`examples/ch08-languages/work.c`](examples/ch08-languages/work.c) is chapter 6's `busy.c` cut down so that the stock compiler builds it too: the O crosses the screen, and every 30th frame also runs a calculation of 3000 rounds that calls a small function in each round. The frame with the calculation is the slowest one, so the **largest** number of cycles per frame is the time of the calculation. [`cycles.sh`](examples/ch08-languages/cycles.sh) runs cartridges for 1200 frames and prints the mean and the largest number of cycles per frame, with the signature of chapter 5 (the same signature means the same frames).
+- Pong, in each language series, measured with `levels.sh` of [chapter 5](05-choosing-a-level.md#a-script-that-measures-every-level).
+
+Every build in this chapter had the same signature as its plain cartridge.
+
+## C with the stock compiler
+
+The official Vircon32 DevTools compile C with `compile`, and there is no generated script with a twin in it. Adding the twin to your own build is four commands: optimize the assembly, assemble that, and pack it with a copy of your XML that names the optimized program. [`stockbuild.sh`](examples/ch08-languages/stockbuild.sh) does it for a one-file program, both cartridges, with the conventions of chapter 4 (`-O3` unless you give other options, `NO_OPT=1` to skip the twin, a failed twin is only a warning):
+
+```sh
+$ cd examples/ch08-languages
+$ sh stockbuild.sh work
+$ sh cycles.sh bin/work.v32 bin/workOpt.v32
+bin/work.v32           mean   2893   max  84134   sig 2983849045
+bin/workOpt.v32        mean   2547   max  75085   sig 2983849045
+```
+
+The twin's program is 860 bytes instead of 1232, and the calculation 11% faster. That is the least the optimizer gets from any of the C builds below, and the reason is that the stock compiler's output says nothing about itself, so v32opt must keep its rules:
+
+> [!NOTE]
+> **For assembly readers.** The stock compiler saves every register a function uses, so `mix()` starts with `push R1` and ends with `pop R1`. `inline` does not paste a function that pushes and pops (`-d` says: `Skipped __function_mix: modifies SP/BP`), so all 3000 rounds still `call` it. And the loop counter `i` stays in memory: the promote passes would need a register that the function already saves. What `-O3` did here was paste in a few tiny library functions (the ones that push nothing), delete the ones no longer called, simplify moves and rewrite the loops' tests.
+
+The stock compiler has its own small inconsistencies with its rules (v32opt's `ISSUES` file describes one). v32opt never makes them worse, but it cannot repair them.
+
+## C with v32cc, and its `-O1`
+
+v32cc writes code with fewer instructions to begin with, and its generated script builds the twin. The same program:
+
+```sh
+$ v32cc work.c -o obj/work.asm --rom-xml obj/work.xml
+$ ./Make.sh
+$ sh cycles.sh bin/work.v32 bin/workOpt.v32
+bin/work.v32           mean   2492   max  72129   sig 2983849045
+bin/workOpt.v32        mean   1752   max  51082   sig 2983849045
+```
+
+Now `mix()` is pasted into the loop, and the calculation is 29% faster. But that is v32cc without hints, so v32opt still assumes the stock rules. **`-O1` is how you tell it more.** It does not make v32cc optimize anything (`-O0` to `-O3` all give v32cc's same code); it makes v32cc write the hints:
+
+```sh
+$ v32cc -O1 work.c -o obj/work.asm --rom-xml obj/work.xml
+$ head -1 obj/work.asm
+;@hints 1 abi=caller-save
+$ ./Make.sh
+$ sh cycles.sh bin/work.v32 bin/workOpt.v32
+bin/work.v32           mean   2492   max  72129   sig 2983849045
+bin/workOpt.v32        mean   1258   max  36081   sig 2983849045
+```
+
+The plain cartridge is the same program as before (the hints are comments, which the assembler skips). The twin does the calculation in half the time: with the convention known, the loop counter lives in a register, with nothing to save. All three C builds side by side:
+
+| `work.c` built with | plain program | twin (`-O3`) | calculation, plain | calculation, twin | faster by |
+|---|---|---|---|---|---|
+| stock `compile` | 1232 bytes | 860 bytes | 84,134 cycles | 75,085 cycles | 11% |
+| v32cc | 992 bytes | 780 bytes | 72,129 cycles | 51,082 cycles | 29% |
+| v32cc `-O1` | 992 bytes | 716 bytes | 72,129 cycles | 36,081 cycles | 50% |
+
+On a whole game the effect is smaller, because a game is not one hot loop. The C Pong of the v32cc series, with the demo match of chapter 5:
+
+| C Pong | plain | `-O3` twin | `-Os` twin |
+|---|---|---|---|
+| v32cc | 18972 bytes, max 5361 | 17412 bytes, max 3827 | 17248 bytes, max 3975 |
+| v32cc `-O1` | 18972 bytes, max 5361 | 17252 bytes, max 3587 | 17088 bytes, max 3735 |
+
+(max: the largest number of cycles in a frame, frames 261 to 10,655. The means hardly change, 1738 and 1735 at `-O3`: most of Pong's frames do too little for it to show.)
+
+You only have to give `-O1` once. The generated `Make.sh` repeats the compile command it was written by, so once you have compiled with `-O1`, every `./Make.sh` does too.
+
+There is one condition, and [chapter 7](07-when-something-breaks.md) is about it: the header is v32cc's promise that the whole program follows its convention. If the program has `asm { }` blocks of your own, they must follow it too, or the twin can break where the plain cartridge works by luck.
+
+## C++ with v32c++
+
+v32c++ turns C++ into C and hands it to a C compiler: the stock `compile` by default, or v32cc with `--compiler=v32cc`. Either way its generated script builds the twin. Pong of the v32c++ series, with one player starting a match and moving (input `A@10-12,Down@20-40`, frames 261 to 2000):
+
+| C++ Pong, C compiler | plain | `-O2` | `-O3` | `-Os` |
+|---|---|---|---|---|
+| stock `compile` | 26416 bytes, 3708 / 4305 | 21748, 3459 / 4044 | 21272, 2403 / 2979 | 21172, 2440 / 3120 |
+| v32cc (`--compiler=v32cc`) | 22040 bytes, 3453 / 3997 | 20636, 3281 / 3804 | 20304, 2246 / 2840 | 19984, 2282 / 2946 |
+
+(Cycles per frame, mean / max.) C++ through the stock compiler gains a lot from the optimizer, a fifth of its size and over a third of its mean time, because the C that v32c++ writes is regular and repetitive, and the stock compiler adds the most to clean up. Through v32cc both builds are smaller and faster, and the twin is still the fastest.
+
+v32c++ does not ask v32cc for hints, and `--compiler` takes a command name, not options, so there is no `-O1` on this route. A two-line script named like v32cc works around it:
+
+```sh
+#!/bin/sh
+exec v32cc -O1 "$@"
+```
+
+Saved as `v32cc-hints` on your `PATH`, `v32c++ --compiler=v32cc-hints ...` writes a script that compiles with hints. For Pong that gave a `-O3` twin of 20132 bytes (2245 / 2824) and an `-Os` twin of 19712, a little better again, with the same signature. Tried on Pong only; the condition of chapter 7 about `asm` blocks applies to the C++ program too.
+
+## Lua with v32lua
+
+A v32lua program carries its runtime: the code that implements tables, strings, function calls and memory. That is most of the cartridge, and it is the same in every Lua game, so the optimizer's gains on it are similar from game to game. v32lua writes the most hints of any compiler, and its header says the language as well: `lang=lua`. That turns on the two passes that only make sense for its output: `peephole-lua-checks`, which removes type checks the program has already made (is this value a number?), and, from `-O2`, `lua-loop-var`, for the variables of numeric `for` loops.
+
+The generated scripts also pass `-L lua`, the option that says the same thing. With current v32lua output it changes nothing, because the header already says it; it matters for output that has no header. Pong of the v32lua series (input `Start@20-21`, frames 261 to 2025):
+
+| Lua Pong at `-O3` | twin | cycles per frame, mean / max |
+|---|---|---|
+| plain (no optimizer) | 71380 bytes | 4406 / 5463 |
+| as the script builds it (header and `-L lua`) | 67376 bytes | 4049 / 5003 |
+| `-L c` (Lua passes forced off) | 67856 bytes | 4102 / 5072 |
+| header removed, no `-L` | 67924 bytes | 4133 / 5102 |
+| header removed, `-L lua` | 67376 bytes | 4049 / 5003 |
+
+So the Lua passes are worth about 500 bytes and 1% of the time here, and `-L lua` gives them back even without the header. All five builds played the same match.
+
+[Chapter 5](05-choosing-a-level.md#what-the-numbers-say) found that for Lua, `-O2` already gets nearly everything, and `-O3` makes the largest twin. That is a property of the runtime, so it holds for most Lua games: try `V32OPT_FLAGS=-O2` (the script adds `-L lua` itself).
+
+## Assembly by hand
+
+The optimizer gains little on careful hand-written assembly: the assembly Pong's twin is 4 bytes *larger* at `-O3`, and its busiest frame 8% faster ([chapter 5](05-choosing-a-level.md#four-games-five-builds-each)). Two reasons, and neither is a fault of yours:
+
+- Whoever wrote it already did most of what v32opt would do: no needless moves, values kept in registers, no frame set-up where none is needed.
+- Many passes recognize the shapes a compiler writes: a function's frame set-up, the `__function_` names, the shape of a compiled loop. v32opt's `ISSUES` file puts a number on it: for one test program, `-O3` gains 12% on the hand-written version and 62% on the compiled one.
+
+Two things to know when you do run it:
+
+- **v32as optimizes the preprocessed program.** Macros, `%include` files and conditionals are expanded first (`obj/NAMEPre.asm`), so the twin is built from that, and what you read in `NAMEOpt.asm` is the expanded program ([chapter 4](04-the-optimized-twin.md#what-the-twin-is-made-of)).
+- **Without a header, v32opt assumes the stock rules**, which are the safe assumption for code it knows nothing about. You can write hints by hand, a header included; then your code must keep the promise, as chapter 7 showed for v32cc's. [Chapter 16](README.md) covers the hints, and [chapter 17](README.md) the shapes that give the optimizer something to work with.
+
+## Not a disassembled cartridge
+
+A cartridge you did not build, taken apart by a disassembler into assembly, looks like a program v32opt could improve. It is not, and the optimizer will break it. In a program built from source, every place the program refers to (a function, a variable, a string, a table of data) has a name, and the assembler works out the addresses when it builds the cartridge; a smaller program simply gets new addresses. A disassembler cannot know which numbers in the program are addresses and which are just numbers, so the addresses of data stay written as numbers. As soon as the optimizer removes one instruction, everything after it moves, and every one of those numbers points at the wrong place.
+
+The DevTools have both halves, so it is easy to try. Take `work.v32` from [above](#c-with-the-stock-compiler) apart, optimize it at the lowest level, and put it back together:
+
+```sh
+$ unpackrom bin/work.v32 -o unpacked
+$ cd unpacked
+$ disassemble work.vbin -o work.asm
+$ grep -n 'MOV R1, 0x2000' work.asm
+217:  MOV R1, 0x2000012F
+$ v32opt work.asm -O1 -o workO1.asm
+$ assemble workO1.asm -o work.vbin
+$ packrom work.xml -o workO1.v32
+$ v32sim -q -r -x --fast workO1.v32 </dev/null
+[v32sim] system error 0 at IP=0x2000006F
+```
+
+`0x2000012F` is the address of the string `"O"`, which the C program passed to `print_at` by name and the disassembler could only write as a number. `-O1` made eight small changes and the code came out three words shorter, so the string moved up to `0x2000012C`, and the program still reads at the old address, which is now past the end of the cartridge: system error 0, `InvalidMemoryRead` ([CPU error codes](../asmref.md#cpu-error-codes)). The program stops as soon as the cartridge starts. Reassembled *without* v32opt, the same `work.asm` rebuilds the cartridge exactly, and it runs like the original. (The `v32sim` line is shortened; the BIOS option `-B` was given too. v32opt's `ISSUES` file lists this limit.)
+
+Optimize programs you have the source of, from the assembly their compiler writes.
+
+## Summary
+
+- v32opt knows only what the assembly tells it. The first line says whether there are hints: `;@hints 1 abi=...`. Without them, it assumes the stock compiler's rules, which is safe and leaves speed on the table.
+- **Stock `compile`**: no hints, smallest gain (11% on `work.c`'s calculation). `stockbuild.sh` adds a twin to a stock build.
+- **v32cc**: compile with **`-O1`** to write the hints. `work.c`'s calculation: 29% faster without them, 50% with them. The generated `Make.sh` keeps the option. Your `asm` blocks must follow the convention (chapter 7).
+- **v32c++**: the biggest gains through the stock compiler, the smallest and fastest builds through `--compiler=v32cc`. No `-O1` on that route, except with a wrapper script.
+- **v32lua**: the header turns the Lua passes on, and `-L lua` does the same for output without one. `-O2` is usually the level.
+- **Assembly**: little to gain from careful code. v32as optimizes the preprocessed program.
+- **Never** a disassembled cartridge: its addresses are numbers the optimizer cannot move.
+
+| You build with | Do |
+|---|---|
+| the stock `compile` | add the twin to your build (`stockbuild.sh` shows the four commands) |
+| v32cc | `v32cc -O1 ...` once; then `./Make.sh` |
+| v32c++ | `--compiler=v32cc`; for hints, a `v32cc-hints` wrapper |
+| v32lua | the script as it is; try `V32OPT_FLAGS=-O2` |
+| v32as | the script as it is; expect little |
+| to see what the optimizer was told | `head -1 obj/NAME.asm`, or `v32opt -v` (`Compiler hints found ...`) |
+
+Previous: [When something breaks](07-when-something-breaks.md) · Up: [Index](README.md) · Next: [Reading the output](09-reading-the-output.md)

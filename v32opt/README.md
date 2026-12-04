@@ -14,7 +14,7 @@ documented once, in the [assembly language reference](../asmref.md), and the
 chapters link into it.
 
 > [!NOTE]
-> **Status: in progress.** Chapters 1 to 6 are written and follow v32opt
+> **Status: in progress.** Chapters 1 to 9 are written and follow v32opt
 > `20261204-dev`. The rest of this index is the plan; a chapter without a link
 > is not written yet.
 
@@ -63,10 +63,10 @@ written so that a game maker can stop after Part II and lose nothing.
 | 4 | [The optimized twin](04-the-optimized-twin.md) | game maker | You may already be using it: the `NAMEOpt.v32` that the generated build scripts of v32as, v32cc, v32c++ and v32lua make, Pong built three ways, `NO_OPT`, `V32OPT` and `V32OPT_FLAGS`, a missing or failing optimizer, Makefiles, keeping both cartridges |
 | 5 | [Choosing a level](05-choosing-a-level.md) | game maker | `-O1` to `-O3` and `-Os` in practice: four games measured in size and cycles per frame, a script that measures every level of your own game, the average and the worst frame, when a bigger program is the faster one, a decision table |
 | 6 | [Is it still my game?](06-is-it-still-my-game.md) | game maker | Playing both builds, the same run twice in v32sim (input, seed, clock), comparing what each frame drew and played, screenshots, the expected difference (a plain build that drops frames), input and dropped frames, what a real difference looks like |
-| 7 | When something breaks | game maker | From the symptom to the level, from the level to the pass (`-fno-NAME`), from the pass to the one change (`--trigger-max`, `-d`), keeping a pass off in your build, writing a bug report |
-| 8 | Your language and v32opt | game maker | C through the stock `compile` and through v32cc, C++ through v32c++, Lua (`-L lua`), hand-written assembly, and why not disassembled cartridges; what each compiler tells the optimizer |
+| 7 | [When something breaks](07-when-something-breaks.md) | game maker | A real breakage, Bounce, from the symptom to the level, from the level to the pass (`-fno-NAME`), from the pass to the one change (`--trigger-max`, `-d`), my code or the optimizer?, keeping a pass off in your build, writing a bug report |
+| 8 | [Your language and v32opt](08-your-language.md) | game maker | What each compiler tells the optimizer (the `;@hints` header), measured: C through the stock `compile` and through v32cc (and its `-O1`), C++ through v32c++, Lua (`-L lua` and the header), hand-written assembly, and a disassembled cartridge that breaks |
 | | **Part III: Reading the optimizer's work** | assembly-aware, student, experienced | |
-| 9 | Reading the output | assembly-aware | The cost model (one cycle per instruction, immediates cost a word), `-d` and its `[DEBUG pass]` comments, `-t`, the new labels, the `;@` lines, diffing two levels, counting a loop by hand |
+| 9 | [Reading the output](09-reading-the-output.md) | assembly-aware | The cost model (one cycle per instruction, immediates cost a word), `-t`, `-d` and its `[DEBUG pass]` comments, what `-d` does not show, the new labels, the `;@` lines, diffing two levels, counting a loop by hand and checking it in v32sim to the cycle |
 | 10 | The peephole passes | assembly-aware | The sixteen `-O1` passes in families: pairs and moves, forwarding and reloads, algebra and strength reduction, jumps, dead registers and copies, with before-and-after for each |
 | 11 | Whole-function analysis | assembly-aware | `-O2`'s control flow graph and liveness, common subexpressions, dead functions, constant folding across blocks, removing the frame pointer, and `--dot` to draw the graph |
 | 12 | Registers instead of memory | assembly-aware | Promoting locals and loop variables, the calling convention (whose registers are they?), what keeps a variable in memory, `;@home` |

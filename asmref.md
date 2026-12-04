@@ -262,8 +262,8 @@ Things the table implies that are easy to forget:
 
   * `ATAN2` and `POW` need both values in registers.
 
-  * `[R+0]` and `[R]` are  the same instruction (the  assembler encodes s
-    `[R+0]` a`[R]`).
+  * `[R+0]` and `[R]` are  the same instruction (the  assembler encodes
+    `[R+0]` as `[R]`).
 
   * **Float  immediates**:  for  the  float  instructions  (`FEQ`..`FLE`,
     `FADD`..`FMOD`, `FMIN`,  `FMAX`) a  number given  as an  immediate is
