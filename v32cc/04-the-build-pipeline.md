@@ -702,6 +702,11 @@ endif
 all: bin/game.v32
 ifeq ($(HAVE_OPT),1)
 all: bin/gameOpt.v32
+else
+all: drop-stale-opt
+.PHONY: drop-stale-opt
+drop-stale-opt:
+	@rm -f bin/gameOpt.v32
 endif
 
 clean:
@@ -739,7 +744,7 @@ bin/gameOpt.v32: obj/gameOpt.vbin obj/gameOpt.xml obj/beep.vsnd obj/ship.vtex
 -include obj/game.d
 ```
 
-Read it from the bottom, as make does. The cartridge `bin/game.v32` needs the program (`.vbin`), the definition, and the converted resources; each of those has a rule with its own prerequisite (`.vbin` from `.asm`, `.vsnd` from `assets/beep.wav`, `.vtex` from `assets/ship.png`), so touching `ship.png` converts the texture and re-packs, and nothing else. The `.asm` and the XML come from one v32cc run. The sources it depends on are **not** listed in the rule, which would not stay true as you add files: they come from the last line, `-include obj/game.d`, the dependency file the compile writes with `-MD -MF obj/game.d` (it lists the sources, the headers, and the stock headers they include, with absolute paths). After the first build the rule `obj/game.asm: src/main.c src/game.h ...` exists, so changing `game.h` recompiles. `.DELETE_ON_ERROR` throws away a half-written target if a command fails. `HAVE_OPT` and `NO_OPT` work as in `Make.sh` (`make NO_OPT=1`).
+Read it from the bottom, as make does. The cartridge `bin/game.v32` needs the program (`.vbin`), the definition, and the converted resources; each of those has a rule with its own prerequisite (`.vbin` from `.asm`, `.vsnd` from `assets/beep.wav`, `.vtex` from `assets/ship.png`), so touching `ship.png` converts the texture and re-packs, and nothing else. The `.asm` and the XML come from one v32cc run. The sources it depends on are **not** listed in the rule, which would not stay true as you add files: they come from the last line, `-include obj/game.d`, the dependency file the compile writes with `-MD -MF obj/game.d` (it lists the sources, the headers, and the stock headers they include, with absolute paths). After the first build the rule `obj/game.asm: src/main.c src/game.h ...` exists, so changing `game.h` recompiles. `.DELETE_ON_ERROR` throws away a half-written target if a command fails. `HAVE_OPT` and `NO_OPT` work as in `Make.sh` (`make NO_OPT=1`). Without the twin, `all` also runs `drop-stale-opt`, which deletes a `bin/gameOpt.v32` left by an earlier build, as the scripts do; it is a rule rather than a `$(shell rm ...)` so that `make -n` and `make clean` never delete it. `make clean` removes every file the Makefile builds, the twin included, and nothing else in `bin/`.
 
 ```text
 $ make

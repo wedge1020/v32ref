@@ -192,7 +192,7 @@ BUILD SUCCESSFUL
 v32as and v32c++ print the same warning; v32lua says `WARNING: the optimized build failed; the regular cart was still built`. (Up to v32cc `20261203-dev`, v32cc's script stopped here with `BUILD FAILED`, before the plain cartridge was even assembled; so did v32c++'s up to `20261129-dev`.)
 
 > [!WARNING]
-> **An old twin is deleted, except by a Makefile.** The scripts delete `bin/pongOpt.v32` before they build, and again if packing the new one fails, so after a build that skipped or failed the twin there is no `...Opt.v32` in `bin/` at all, rather than the cartridge of an *older* version of your game. Scripts generated before v32as, v32cc, v32c++ and v32lua `20261204-dev` left the old one there; compile again to get a script that deletes it. The Makefile that v32cc generates does not delete it: with `make`, read the end of the output, or `rm -f bin/*Opt.v32` before the build.
+> **An old twin is deleted.** The scripts delete `bin/pongOpt.v32` before they build, and again if packing the new one fails, so after a build that skipped or failed the twin there is no `...Opt.v32` in `bin/` at all, rather than the cartridge of an *older* version of your game. The Makefile that v32cc generates deletes it when it builds no twin (`make NO_OPT=1`, or no v32opt); when a twin rule fails, `make` stops with an error instead. Scripts and Makefiles generated before v32as, v32cc, v32c++ and v32lua `20261204-dev` left the old one there: compile again to get ones that delete it.
 
 A warning from the twin is also the first sign of an optimizer bug. [Chapter 7](README.md) is about what to do next; the short version is to keep building with `NO_OPT=1` or a lower level until you know.
 
@@ -211,7 +211,7 @@ obj/gameOpt.asm: obj/game.asm
 	$(V32OPT) $(V32OPT_FLAGS) obj/game.asm -o obj/gameOpt.asm
 ```
 
-`make` builds both cartridges, `make NO_OPT=1` only the plain one, `make V32OPT_FLAGS=-Os` the twin at `-Os`. One difference from the scripts: a failing rule stops `make`, as any failing rule does, so an optimizer error there is a failed build. In a plain (not `-j`) `make` the plain cartridge is built first, so it is already in `bin/` when that happens.
+`make` builds both cartridges, `make NO_OPT=1` only the plain one, `make V32OPT_FLAGS=-Os` the twin at `-Os`. One difference from the scripts: a failing rule stops `make`, as any failing rule does, so an optimizer error there is a failed build. In a plain (not `-j`) `make` the plain cartridge is built first, so it is already in `bin/` when that happens. Without the twin, `make` deletes an old `bin/pongOpt.v32` as the scripts do.
 
 **Your own Makefile.** The rule is one line, and the conventions above are worth copying so that your project answers to the same switches as everyone else's:
 
@@ -243,7 +243,7 @@ The scripts make the twin in addition to the plain cartridge, never instead of i
 - The twin shares the plain cartridge's assets; only the program differs. v32lua adds `-L lua`; v32as optimizes the preprocessed source.
 - Compiler output shrinks (Pong: −8% for C, −6% for Lua); hand-written assembly hardly changes, and `-O3` can make it slightly larger while making it faster.
 - `NO_OPT=1` skips the twin, `V32OPT=PATH` picks the optimizer, `V32OPT_FLAGS="-Os"` its options (default `-O3`, given in full, level included).
-- A missing or failing optimizer is a note or a warning, never a failed build of the plain cartridge (except in a Makefile rule). The scripts delete an old twin first, so a twin in `bin/` after the build is the current one; the generated Makefile does not.
+- A missing or failing optimizer is a note or a warning, never a failed build of the plain cartridge (except in a Makefile rule). An old twin is deleted, by the scripts and the generated Makefile alike, so a twin in `bin/` after a successful build is the current one.
 
 | You want | Do |
 |---|---|
@@ -252,6 +252,6 @@ The scripts make the twin in addition to the plain cartridge, never instead of i
 | to see what v32opt did | `V32OPT_FLAGS="-O3 -v" ./Make.sh` |
 | a v32opt that is not installed | `V32OPT=/path/to/v32opt ./Make.sh` |
 | the same with the generated Makefile | `make NO_OPT=1`, `make V32OPT_FLAGS=-Os` |
-| be sure the twin is current | the scripts see to it; with the Makefile, `rm -f bin/*Opt.v32` first |
+| be sure the twin is current | nothing: the scripts and the generated Makefile delete an old one |
 
 Previous: [A first optimization](03-first-optimization.md) · Up: [Index](README.md) · Next: [Choosing a level](05-choosing-a-level.md)
