@@ -31,7 +31,7 @@ The most important hint is that one, the **calling convention** (`abi`): the rul
 | C, stock `compile` | none | nothing | the stock compiler's rules: a function saves every register it changes |
 | C, v32cc | none | nothing (without `-O1`) | the same |
 | C, v32cc `-O1` | `;@hints 1 abi=caller-save` | each function: does it call others (`leaf`), do its variables' addresses leave it (`escapes`), `inline`/`noinline`; loops marked `#pragma unroll` | a call may change any register |
-| C++, v32c++ | whatever its C compiler writes | (v32c++ cannot pass `-O1` to v32cc: [below](#c-with-v32c)) | as for that compiler |
+| C++, v32c++ | whatever its C compiler writes | with `--compiler=v32cc --compiler-opt=-O1`, the same as v32cc `-O1` ([below](#c-with-v32c)) | as for that compiler |
 | Lua, v32lua | `;@hints 1 abi=caller-save lang=lua` | each function: escapes, how many values it returns, which registers each runtime routine changes (`clobbers`); the numeric `for` loops; the rarely run code (`;@cold`) | a call may change any register, and the Lua passes are on |
 | assembly, by hand | none, unless you write one | what you write ([chapter 16](README.md)) | the stock rules |
 | v32cc (or v32c++ through it) with `-g` | | where each instruction came from (`;@src FILE:LINE`) | used for debugging, not for speed ([chapter 19](README.md)) |
@@ -120,14 +120,13 @@ v32c++ turns C++ into C and hands it to a C compiler: the stock `compile` by def
 
 (Cycles per frame, mean / max.) C++ through the stock compiler gains a lot from the optimizer, a fifth of its size and over a third of its mean time, because the C that v32c++ writes is regular and repetitive, and the stock compiler adds the most to clean up. Through v32cc both builds are smaller and faster, and the twin is still the fastest.
 
-v32c++ does not ask v32cc for hints, and `--compiler` takes a command name, not options, so there is no `-O1` on this route. A two-line script named like v32cc works around it:
+By default v32c++ does not ask v32cc for hints. `--compiler-opt` gives the C compiler one more option in the generated scripts (repeat it for more), so this asks for them:
 
 ```sh
-#!/bin/sh
-exec v32cc -O1 "$@"
+v32c++ --compiler=v32cc --compiler-opt=-O1 -o obj/pong.c pong.cpp
 ```
 
-Saved as `v32cc-hints` on your `PATH`, `v32c++ --compiler=v32cc-hints ...` writes a script that compiles with hints. For Pong that gave a `-O3` twin of 20132 bytes (2245 / 2824) and an `-Os` twin of 19712, a little better again, with the same signature. Tried on Pong only; the condition of chapter 7 about `asm` blocks applies to the C++ program too.
+The compile line of its `Make.sh` is then `v32cc -S --target-compat=v32cxx -O1 obj/pong.c -o obj/pong.asm`, and `obj/pong.asm` starts with `;@hints 1 abi=caller-save`. For Pong that gave a `-O3` twin of 20132 bytes (2245 / 2824) and an `-Os` twin of 19712 (2281 / 2930), a little smaller again, with the same signature. Tried on Pong only; the condition of chapter 7 about `asm` blocks applies to the C++ program too. (`--compiler-opt` is in v32c++ 20261204-dev; `--assembler-opt` does the same for the assembler.)
 
 ## Lua with v32lua
 
@@ -187,7 +186,7 @@ Optimize programs you have the source of, from the assembly their compiler write
 - v32opt knows only what the assembly tells it. The first line says whether there are hints: `;@hints 1 abi=...`. Without them, it assumes the stock compiler's rules, which is safe and leaves speed on the table.
 - **Stock `compile`**: no hints, smallest gain (11% on `work.c`'s calculation). `stockbuild.sh` adds a twin to a stock build.
 - **v32cc**: compile with **`-O1`** to write the hints. `work.c`'s calculation: 29% faster without them, 50% with them. The generated `Make.sh` keeps the option. Your `asm` blocks must follow the convention (chapter 7).
-- **v32c++**: the biggest gains through the stock compiler, the smallest and fastest builds through `--compiler=v32cc`. No `-O1` on that route, except with a wrapper script.
+- **v32c++**: the biggest gains through the stock compiler, the smallest and fastest builds through `--compiler=v32cc`, smaller again with `--compiler-opt=-O1`.
 - **v32lua**: the header turns the Lua passes on, and `-L lua` does the same for output without one. `-O2` is usually the level.
 - **Assembly**: little to gain from careful code. v32as optimizes the preprocessed program.
 - **Never** a disassembled cartridge: its addresses are numbers the optimizer cannot move.
@@ -196,7 +195,7 @@ Optimize programs you have the source of, from the assembly their compiler write
 |---|---|
 | the stock `compile` | add the twin to your build (`stockbuild.sh` shows the four commands) |
 | v32cc | `v32cc -O1 ...` once; then `./Make.sh` |
-| v32c++ | `--compiler=v32cc`; for hints, a `v32cc-hints` wrapper |
+| v32c++ | `--compiler=v32cc`, and for hints `--compiler-opt=-O1` |
 | v32lua | the script as it is; try `V32OPT_FLAGS=-O2` |
 | v32as | the script as it is; expect little |
 | to see what the optimizer was told | `head -1 obj/NAME.asm`, or `v32opt -v` (`Compiler hints found ...`) |

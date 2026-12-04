@@ -14,7 +14,7 @@ documented once, in the [assembly language reference](../asmref.md), and the
 chapters link into it.
 
 > [!NOTE]
-> **Status: in progress.** Chapters 1 to 9 are written and follow v32opt
+> **Status: in progress.** Chapters 1 to 12 are written and follow v32opt
 > `20261204-dev`. The rest of this index is the plan; a chapter without a link
 > is not written yet.
 
@@ -67,9 +67,9 @@ written so that a game maker can stop after Part II and lose nothing.
 | 8 | [Your language and v32opt](08-your-language.md) | game maker | What each compiler tells the optimizer (the `;@hints` header), measured: C through the stock `compile` and through v32cc (and its `-O1`), C++ through v32c++, Lua (`-L lua` and the header), hand-written assembly, and a disassembled cartridge that breaks |
 | | **Part III: Reading the optimizer's work** | assembly-aware, student, experienced | |
 | 9 | [Reading the output](09-reading-the-output.md) | assembly-aware | The cost model (one cycle per instruction, immediates cost a word), `-t`, `-d` and its `[DEBUG pass]` comments, what `-d` does not show, the new labels, the `;@` lines, diffing two levels, counting a loop by hand and checking it in v32sim to the cycle |
-| 10 | The peephole passes | assembly-aware | The sixteen `-O1` passes in families: pairs and moves, forwarding and reloads, algebra and strength reduction, jumps, dead registers and copies, with before-and-after for each |
-| 11 | Whole-function analysis | assembly-aware | `-O2`'s control flow graph and liveness, common subexpressions, dead functions, constant folding across blocks, removing the frame pointer, and `--dot` to draw the graph |
-| 12 | Registers instead of memory | assembly-aware | Promoting locals and loop variables, the calling convention (whose registers are they?), what keeps a variable in memory, `;@home` |
+| 10 | [The peephole passes](10-the-peephole-passes.md) | assembly-aware | The sixteen `-O1` passes in families: pairs and moves, forwarding and reloads, algebra and strength reduction, jumps, dead registers and copies, with before-and-after for each |
+| 11 | [Whole-function analysis](11-whole-function-analysis.md) | assembly-aware | `-O2`'s control flow graph and liveness, common subexpressions, dead functions, constant folding across blocks, removing the frame pointer, and `--dot` to draw the graph |
+| 12 | [Registers instead of memory](12-registers-instead-of-memory.md) | assembly-aware | Promoting locals and loop variables, the calling convention (whose registers are they?), what keeps a variable in memory, `;@home` |
 | 13 | Inlining and loops | assembly-aware | `-O3`: inlining, loop inversion, full and partial unrolling, index folding, pointer strength reduction, repeated immediates, and why `-O3` can be bigger |
 | | **Part IV: Learning assembly with v32opt** | student, teacher | |
 | 14 | The optimizer as a lab partner | student | Predict, run, explain: one pass at a time with `-f`, stepping transformations with `--trigger-max`, reading `-d`, measuring with v32sim, beating the optimizer by hand; notes for teachers |

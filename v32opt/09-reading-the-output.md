@@ -297,7 +297,7 @@ $ diff <(fn obj/work.asm) <(fn obj/workO2.asm) && echo "the same"
 the same
 ```
 
-At `-O2`, `calculation` is exactly what v32cc wrote, though `promote-regs` is an `-O2` pass. The reason is the `call __function_mix` in the loop. Under v32cc's calling convention (the header says `caller-save`) a call may change any register, so a value in a register does not survive it. `i` is live across the call, so `i` cannot live in a register. (v32opt can promote across a call when a `;@fn F clobbers=` hint says which registers the callee changes; v32lua writes those for its runtime, v32cc does not. [Chapter 12](README.md) has the details.) At `-O3`, `inline` removes the call first, and the same `promote-regs` then has nothing in its way. That is the pattern of most of `-O3`'s gains: one pass removes the obstacle of another.
+At `-O2`, `calculation` is exactly what v32cc wrote, though `promote-regs` is an `-O2` pass. The reason is the `call __function_mix` in the loop. Under v32cc's calling convention (the header says `caller-save`) a call may change any register, so a value in a register does not survive it. `i` is live across the call, so `i` cannot live in a register. (v32opt can promote across a call when a `;@fn F clobbers=` hint says which registers the callee changes; v32lua writes those for its runtime, v32cc does not. [Chapter 12](12-registers-instead-of-memory.md#a-call) has the details.) At `-O3`, `inline` removes the call first, and the same `promote-regs` then has nothing in its way. That is the pattern of most of `-O3`'s gains: one pass removes the obstacle of another.
 
 ## Counting a loop by hand
 
@@ -356,4 +356,4 @@ This is the method of the rest of Part III: read the output, count what a change
 | two levels, one function | `diff <(fn A.asm) <(fn B.asm)` with `fn` as above |
 | the cycles of a piece of code | the frame that runs it minus a frame that does not (`extra.sh`) |
 
-Previous: [Your language and v32opt](08-your-language.md) · Up: [Index](README.md) · Next: The peephole passes (chapter 10, not yet written)
+Previous: [Your language and v32opt](08-your-language.md) · Up: [Index](README.md) · Next: [The peephole passes](10-the-peephole-passes.md)

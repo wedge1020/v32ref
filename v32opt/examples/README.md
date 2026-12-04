@@ -10,6 +10,9 @@ One folder per chapter that has files of its own.
 | [ch07-breaks/](ch07-breaks/) | [7. When something breaks](../07-when-something-breaks.md): `bounce.c`, whose assembly block breaks v32cc's calling convention, and `try.sh`, `findpass.sh` and `findstep.sh`, which narrow a broken twin down to a level, a pass and one change |
 | [ch08-languages/](ch08-languages/) | [8. Your language and v32opt](../08-your-language.md): `work.c`, which the stock compiler and v32cc both build, `stockbuild.sh`, a stock build with a twin, and `cycles.sh`, which measures cartridges |
 | [ch09-reading/](ch09-reading/) | [9. Reading the output](../09-reading-the-output.md): a copy of `work.c`, and `extra.sh`, which measures the cycles of its calculation |
+| [ch10-peephole/](ch10-peephole/) | [10. The peephole passes](../10-the-peephole-passes.md): `peephole.asm`, one small function for each `-O1` pass, and `onepass.sh`, which runs one pass (or a level) and shows the functions it changed |
+| [ch11-wholefn/](ch11-wholefn/) | [11. Whole-function analysis](../11-whole-function-analysis.md): `wholefn.asm`, a function for each of `cse`, `constant-folding`, `dce` and `omit-frame-pointers`, and `fngraph.sh`, which draws one function's control flow graph |
+| [ch12-registers/](ch12-registers/) | [12. Registers instead of memory](../12-registers-instead-of-memory.md): `regs.c`, three loops that promotion treats differently, `build.sh`, which builds it with either compiler at any level, and `cycles.sh`, which measures each function per call |
 
 Outputs go to `obj/` and `bin/` (and `NAMEOpt.asm` beside the input when no `-o` is
 given), with the `Make.sh` / `Make.bat` a compiler writes and the CSV files and
