@@ -286,6 +286,8 @@ optimises  `hello.asm` into  `helloOpt.asm`,  assembles  that, and  packs
 warning; the regular cartridge is already built. `NO_OPT=1 ./Make.sh`
 skips it, and `V32OPT_FLAGS` changes the optimizer's options (`-O3` by
 default; `-L lua` is always added): see [chapter 4](04-build-pipeline.md).
+An old `bin/helloOpt.v32` is deleted first, so a twin that is there
+after the build is always the current one.
 
 `Make.bat` does the same with Windows syntax (`where` instead of `command
 -v`, `|| goto  :failed` instead of `|| abort_build`,  backslash paths, CR

@@ -7,7 +7,7 @@ You need the previous chapters, above all [4. Assembly essentials](04-assembly-e
 This is Snake written *for* assembly, not translated from [the Lua version](../v32lua/11-tutorial-snake.md). Two things come out differently, and both are a pleasure: there is no heap and no garbage collector to think about (every variable has a fixed address, so there is nothing to allocate or leak), and the text on screen is drawn straight from ROM strings and from numbers, with no string building.
 
 > [!NOTE]
-> Everything below was assembled with v32as `20261128-dev` and run in [v32sim](https://github.com/wedge1020/v32sim) with scripted input and screenshots.
+> Everything below was assembled with v32as `20261204-dev` and run in [v32sim](https://github.com/wedge1020/v32sim) with scripted input and screenshots.
 
 ## Contents
 

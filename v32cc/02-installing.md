@@ -444,7 +444,7 @@ Run these in a **new** terminal. Each check should succeed.
 
    ```sh
    $ v32as --version
-   v32as 20261128-dev
+   v32as 20261204-dev
    ```
 
    With the stock assembler instead, `assemble --version` prints `assemble v26.11.05`.

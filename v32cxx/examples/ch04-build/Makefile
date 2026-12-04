@@ -11,6 +11,7 @@ V32CXX     ?= v32c++
 COMPILE    ?= compile
 ASSEMBLE   ?= assemble
 V32OPT     ?= v32opt
+V32OPT_FLAGS ?= -O3
 PACKROM    ?= packrom
 PNG2VIRCON ?= png2vircon
 WAV2VIRCON ?= wav2vircon
@@ -26,10 +27,12 @@ BIN     := bin
 VTEXS := $(patsubst assets/%.png,$(OBJ)/%.vtex,$(wildcard assets/*.png))
 VSNDS := $(patsubst assets/%.wav,$(OBJ)/%.vsnd,$(wildcard assets/*.wav))
 
-# the optimized twin, only when the optimizer is installed
+# the optimized twin, only when the optimizer is installed and NO_OPT is not set
 CARTS := $(BIN)/$(NAME).v32
+ifeq ($(NO_OPT),)
 ifneq ($(shell command -v $(V32OPT) 2>/dev/null),)
 CARTS += $(BIN)/$(NAME)Opt.v32
+endif
 endif
 
 .PHONY: all clean
@@ -48,7 +51,7 @@ $(OBJ)/%.vbin: $(OBJ)/%.asm
 
 # optimize (the Opt twin only)
 $(OBJ)/$(NAME)Opt.asm: $(OBJ)/$(NAME).asm
-	$(V32OPT) -O3 $< -o $@
+	$(V32OPT) $(V32OPT_FLAGS) $< -o $@
 
 # compile the generated C
 $(OBJ)/%.asm: $(OBJ)/%.c

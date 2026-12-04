@@ -18,7 +18,7 @@ piece is recalled where it is used. The finished game is [`examples/pong/pong.cp
 in [`examples/pong/steps/`](examples/pong/steps/).
 
 > [!NOTE]
-> Everything below was built with v32cxx `20261129-dev`, compiled by the stock
+> Everything below was built with v32cxx `20261204-dev`, compiled by the stock
 > `compile`, packed with the official `packrom`, and run in v32sim with scripted input on both gamepads. The
 > screenshots, cycle counts and sound traces come from those runs.
 
@@ -55,7 +55,7 @@ $ v32sim -B StandardBios.v32 bin/step1.v32
 converts the assets and packs `bin/step1.v32` (and `bin/step1Opt.v32` when `v32opt` is installed): see
 [chapter 4](04-the-build-pipeline.md#generated-build-scripts). Cleaning is `rm -rf bin obj`.
 The library needs no flag: a method that touches no member, such as an empty `virtual void enter() {}`, used to draw an
-unused-`this` warning from the C compiler, and v32cxx 20261129-dev silences that by itself. From step 6 on the paddles have
+unused-`this` warning from the C compiler, and v32cxx 20261204-dev silences that by itself. From step 6 on the paddles have
 `steer(const Ball &ball)` functions that do not read `ball` (the human paddle steers by the pad), and the compiler warns
 about that parameter; those builds add `--silence-unused-args`.
 

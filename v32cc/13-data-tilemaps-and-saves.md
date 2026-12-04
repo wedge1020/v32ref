@@ -4,7 +4,7 @@ A game is code and **data**, and on Vircon32 the difference between the two matt
 
 [Chapter 5](05-c-on-vircon32.md#const-rom-and-where-data-lives) introduced ROM and RAM, and [chapter 11](11-tutorial-snake.md#step-4-the-memory-card) built a high-score table on the card with a signature, a version and a checksum. This chapter builds on both and does not repeat them: if you have not read the Snake chapter's [card section](11-tutorial-snake.md#step-4-the-memory-card), read it first, because the six states of a card and the order of the checks are used here without being re-explained. [Chapter 12](12-tutorial-scroller.md) draws its map from plain arrays of strings; this chapter shows what else a map can be and what each choice costs. The programs are in [`examples/ch13-data/`](examples/ch13-data/).
 
-**What was run.** Every program in this chapter was compiled with v32cc `20261204-dev`, assembled with v32as `20261128-dev`, packed with the official `packrom`, and run headless on v32sim `20261204-dev` with scripted gamepad input (`--input`), a memory-card file (`-M`) and screenshots; the screenshots and numbers below come from those runs, and the commands are in [Build it and run it](#build-it-and-run-it).
+**What was run.** Every program in this chapter was compiled with v32cc `20261204-dev`, assembled with v32as `20261204-dev`, packed with the official `packrom`, and run headless on v32sim `20261204-dev` with scripted gamepad input (`--input`), a memory-card file (`-M`) and screenshots; the screenshots and numbers below come from those runs, and the commands are in [Build it and run it](#build-it-and-run-it).
 
 ## Contents
 

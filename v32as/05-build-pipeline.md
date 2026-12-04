@@ -195,6 +195,8 @@ fi
 # create the output folders, since the development tools will not
 mkdir -p bin || abort_build
 mkdir -p obj || abort_build
+# an optimized cartridge from an earlier build is not current: it is made again below, or not at all
+rm -f bin/mainOpt.v32
 ```
 
 ```sh
@@ -238,7 +240,7 @@ echo Pack the ROM
 echo --------------------------
 "$PACKROM" obj/main.xml -o bin/main.v32 || abort_build
 if [ "$OPT_OK" = 1 ]; then
-    "$PACKROM" obj/mainOpt.xml -o bin/mainOpt.v32 || echo "warning: the optimized (Opt) cartridge could not be packed"
+    "$PACKROM" obj/mainOpt.xml -o bin/mainOpt.v32 || { echo "warning: the optimized (Opt) cartridge could not be packed"; rm -f bin/mainOpt.v32; }
 fi
 
 echo

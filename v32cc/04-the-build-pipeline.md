@@ -444,9 +444,11 @@ fi
 # create the output folders, since the development tools will not
 mkdir -p bin
 mkdir -p obj
+# an optimized cartridge from an earlier build is not current: it is made again below, or not at all
+rm -f bin/gameOpt.v32
 ```
 
-**Folders.** `packrom` writes the cartridge but will not create `bin/`, nor will the assembler create `obj/`. `mkdir -p` makes the folder if needed and is silent otherwise, so the script works on a fresh checkout. It is also why `rm -rf obj bin` is a complete clean-up.
+**Folders.** `packrom` writes the cartridge but will not create `bin/`, nor will the assembler create `obj/`. `mkdir -p` makes the folder if needed and is silent otherwise, so the script works on a fresh checkout. It is also why `rm -rf obj bin` is a complete clean-up. The `rm -f` removes the optimized cartridge of an earlier build, so a `bin/gameOpt.v32` after the build is always the current one: it is made again below, or not at all.
 
 ```sh
 echo
@@ -488,7 +490,7 @@ echo Pack the ROM
 echo --------------------------
 packrom obj/game.xml -o bin/game.v32 || abort_build
 if [ "$HAVE_OPT" = 1 ]; then
-    packrom obj/gameOpt.xml -o bin/gameOpt.v32 || echo "warning: the optimized cartridge was not packed"
+    packrom obj/gameOpt.xml -o bin/gameOpt.v32 || { echo "warning: the optimized cartridge was not packed"; rm -f bin/gameOpt.v32; }
 fi
 
 echo

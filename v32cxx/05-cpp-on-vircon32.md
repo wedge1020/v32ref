@@ -40,7 +40,7 @@ $ ./Make.sh                  # compile, assemble, pack: bin/refs.v32
 $ v32sim -B StandardBios.v32 bin/refs.v32     # or any Vircon32 emulator
 ```
 
-The series describes **v32cxx `20261129-dev`**. The Vircon32 C compiler warns about every parameter a function never uses (and stops after ten warnings). The hidden `this` of a C++ method that touches no member counts, but v32c++ silences that one by itself (the method starts with a bare `this;`), so the programs need no flag for it. A parameter **of your own** that nothing reads still warns, and so do the parameters of a few `std::string` methods (`reserve(n)` ignores `n`): there the flag `--silence-unused-args` makes the transpiler quiet the warning (it costs a little code, see `docs/VIRCON32_QUIRKS.md` #30 in the v32cxx project). The commands below use it only where it is needed, and the flag is recorded in the generated `Make.sh`, so `./Make.sh` needs no argument.
+The series describes **v32cxx `20261204-dev`**. The Vircon32 C compiler warns about every parameter a function never uses (and stops after ten warnings). The hidden `this` of a C++ method that touches no member counts, but v32c++ silences that one by itself (the method starts with a bare `this;`), so the programs need no flag for it. A parameter **of your own** that nothing reads still warns, and so do the parameters of a few `std::string` methods (`reserve(n)` ignores `n`): there the flag `--silence-unused-args` makes the transpiler quiet the warning (it costs a little code, see `docs/VIRCON32_QUIRKS.md` #30 in the v32cxx project). The commands below use it only where it is needed, and the flag is recorded in the generated `Make.sh`, so `./Make.sh` needs no argument.
 
 Every program starts with `#title "..."` (see [chapter 4](04-the-build-pipeline.md#the-cartridge-directives)),
 includes the SDK headers it uses with `#include "video.h"` (the plain C header, passed through), and
@@ -935,7 +935,7 @@ you can read. Four things are permanently out of scope, and a few more are not d
 refused with an error or a warning, never silently miscompiled; the programs are in
 [`examples/ch05-language/not-supported/`](examples/ch05-language/not-supported/) and the messages below are real:
 
-| Feature | Message (v32cxx 20261129-dev) | Instead |
+| Feature | Message (v32cxx 20261204-dev) | Instead |
 |---|---|---|
 | templates | `syntax error, unexpected '<', expecting COLONCOLON` | overloads; `std::array`/`std::vector` built in |
 | exceptions (`try`, `throw`) | `syntax error, unexpected '{', expecting ',' or ';'` | return codes, `bool`/enum results |

@@ -139,17 +139,22 @@ need_tool packrom
 need_tool png2vircon
 need_tool wav2vircon
 
-# the optimizer is optional: without it only the regular build is made
+# the optimizer is optional: without it (or with NO_OPT set) only the regular build is made;
+# V32OPT names another v32opt, V32OPT_FLAGS changes its options (default -O3)
+V32OPT="${V32OPT:-v32opt}"
+V32OPT_FLAGS="${V32OPT_FLAGS:--O3}"
 HAVE_OPT=0
-if command -v v32opt >/dev/null 2>&1; then
+if [ -z "$NO_OPT" ] && command -v "$V32OPT" >/dev/null 2>&1; then
     HAVE_OPT=1
 else
-    echo "note: v32opt not found in PATH -- skipping the optimized (Opt) build"
+    echo "note: v32opt not used -- skipping the optimized (Opt) build"
 fi
 
 # create the output folders, since the development tools will not
 mkdir -p bin
 mkdir -p obj
+# an optimized cartridge from an earlier build is not current: it is made again below, or not at all
+rm -f bin/mainOpt.v32
 
 echo
 echo Transpile to Vircon32 C
@@ -161,7 +166,7 @@ echo Compile the C code
 echo --------------------------
 compile obj/main.c -o obj/main.asm || abort_build
 if [ "$HAVE_OPT" = 1 ]; then
-    v32opt -O3 obj/main.asm -o obj/mainOpt.asm || abort_build
+    "$V32OPT" $V32OPT_FLAGS obj/main.asm -o obj/mainOpt.asm || { echo "warning: v32opt failed -- skipping the optimized (Opt) build"; HAVE_OPT=0; }
 fi
 
 echo
@@ -169,7 +174,7 @@ echo Assemble the ASM code
 echo --------------------------
 assemble obj/main.asm -o obj/main.vbin || abort_build
 if [ "$HAVE_OPT" = 1 ]; then
-    assemble obj/mainOpt.asm -o obj/mainOpt.vbin || abort_build
+    assemble obj/mainOpt.asm -o obj/mainOpt.vbin || { echo "warning: the optimized code did not assemble -- skipping the optimized (Opt) build"; HAVE_OPT=0; }
 fi
 
 echo
@@ -187,7 +192,7 @@ echo Pack the ROM
 echo --------------------------
 packrom obj/main.xml -o bin/main.v32 || abort_build
 if [ "$HAVE_OPT" = 1 ]; then
-    packrom obj/mainOpt.xml -o bin/mainOpt.v32 || abort_build
+    packrom obj/mainOpt.xml -o bin/mainOpt.v32 || { echo "warning: the optimized cartridge was not packed"; rm -f bin/mainOpt.v32; }
 fi
 
 echo
@@ -198,21 +203,21 @@ echo BUILD SUCCESSFUL
 
 What each part does:
 
-- **The tool check.** `need_tool` stops the build early with `ERROR: compile is needed to build, but was not found in PATH`, then `BUILD FAILED`, if a tool is missing. It checks `v32c++`, the C compiler, the assembler, `packrom`, and `png2vircon` / `wav2vircon` only when the program has textures / sounds. `v32opt` is optional: when it is missing, a note says so and `HAVE_OPT` stays 0.
-- **`mkdir -p bin` and `obj`.** The official tools never create folders, so the script does.
+- **The tool check.** `need_tool` stops the build early with `ERROR: compile is needed to build, but was not found in PATH`, then `BUILD FAILED`, if a tool is missing. It checks `v32c++`, the C compiler, the assembler, `packrom`, and `png2vircon` / `wav2vircon` only when the program has textures / sounds. `v32opt` is optional: when it is missing, or `NO_OPT` is set (`NO_OPT=1 ./Make.sh`), a note says so and `HAVE_OPT` stays 0. `V32OPT` names another optimizer and `V32OPT_FLAGS` replaces its options (`-O3` by default), as in the scripts of v32as, v32cc and v32lua; the [v32opt series](../v32opt/04-the-optimized-twin.md) is about choosing them.
+- **`mkdir -p bin` and `obj`.** The official tools never create folders, so the script does. It also deletes `bin/mainOpt.v32`: an optimized cartridge from an earlier build is not current, and it is made again below or not at all.
 - **Transpile.** `v32c++ --no-build-scripts -o obj/main.c src/main.cpp src/ship.cpp`: the same command as yours, with `--no-build-scripts` added so that running the script does not rewrite it. Every `-I`, `-D`, `-U`, `-g`, `--alloc` and other option you gave is repeated here, and *all* the source files you named.
 - **Compile.** The official `compile obj/main.c -o obj/main.asm`. Warnings from the compiler (and there should be none: see [common mistakes](#common-mistakes)) appear here.
-- **Optimize**, if `v32opt` is installed: `v32opt -O3 obj/main.asm -o obj/mainOpt.asm`.
+- **Optimize**, if `v32opt` is installed: `v32opt -O3 obj/main.asm -o obj/mainOpt.asm` (with the defaults of `V32OPT` and `V32OPT_FLAGS`).
 - **Assemble** both: `assemble obj/main.asm -o obj/main.vbin`, and the same for the Opt file.
 - **Convert**: `png2vircon assets/ship.png -o obj/ship.vtex`, `wav2vircon assets/beep.wav -o obj/beep.vsnd`, one line per directive.
 - **Pack**: `packrom obj/main.xml -o bin/main.v32`, and `packrom obj/mainOpt.xml -o bin/mainOpt.v32`.
-- Every step ends with `|| abort_build`: the script stops at the first failure and prints `BUILD FAILED`, with the failing tool's message just above. It ends with `BUILD SUCCESSFUL`.
+- Every step ends with `|| abort_build`: the script stops at the first failure and prints `BUILD FAILED`, with the failing tool's message just above. It ends with `BUILD SUCCESSFUL`. The optimized steps are the exception: if one of them fails, the script prints a warning (`warning: v32opt failed -- skipping the optimized (Opt) build`), turns `HAVE_OPT` off and still builds the regular cartridge.
 
 Run from the folder it is in (the `src/` rule below), the script's paths are all relative: `obj/...`, `bin/...`, `assets/...`.
 
 ### Make.bat
 
-`Make.bat` is the Windows twin: the same steps in the same order, checked with `where tool >nul 2>nul` instead of `command -v`, with `if errorlevel 1 goto :failed` after each. It starts with the same "generated, rewritten on every run" header. It was generated and read for this chapter, but not run on Windows.
+`Make.bat` is the Windows twin: the same steps in the same order, checked with `where tool >nul 2>nul` instead of `command -v`, with `if errorlevel 1 goto :failed` after each. It starts with the same "generated, rewritten on every run" header. The optimized build reads the same `NO_OPT`, `V32OPT` and `V32OPT_FLAGS` (set them with `set NAME=value` before running it), deletes an old `bin\mainOpt.v32` the same way, and treats a failed optimized step as a warning, not an error. It was generated and read for this chapter, but not run on Windows.
 
 ### The optimized build
 
@@ -337,6 +342,7 @@ V32CXX     ?= v32c++
 COMPILE    ?= compile
 ASSEMBLE   ?= assemble
 V32OPT     ?= v32opt
+V32OPT_FLAGS ?= -O3
 PACKROM    ?= packrom
 PNG2VIRCON ?= png2vircon
 WAV2VIRCON ?= wav2vircon
@@ -352,10 +358,12 @@ BIN     := bin
 VTEXS := $(patsubst assets/%.png,$(OBJ)/%.vtex,$(wildcard assets/*.png))
 VSNDS := $(patsubst assets/%.wav,$(OBJ)/%.vsnd,$(wildcard assets/*.wav))
 
-# the optimized twin, only when the optimizer is installed
+# the optimized twin, only when the optimizer is installed and NO_OPT is not set
 CARTS := $(BIN)/$(NAME).v32
+ifeq ($(NO_OPT),)
 ifneq ($(shell command -v $(V32OPT) 2>/dev/null),)
 CARTS += $(BIN)/$(NAME)Opt.v32
+endif
 endif
 
 .PHONY: all clean
@@ -374,7 +382,7 @@ $(OBJ)/%.vbin: $(OBJ)/%.asm
 
 # optimize (the Opt twin only)
 $(OBJ)/$(NAME)Opt.asm: $(OBJ)/$(NAME).asm
-	$(V32OPT) -O3 $< -o $@
+	$(V32OPT) $(V32OPT_FLAGS) $< -o $@
 
 # compile the generated C
 $(OBJ)/%.asm: $(OBJ)/%.c
@@ -489,7 +497,7 @@ A class with a `virtual` function became a struct with a pointer to a table (`st
 | Includes `"x.h"` of a file of your own | `fatal error: cannot open include file "x.h"` from the C compiler | `.h` goes to the C compiler; use `.hpp` for your headers |
 
 > [!NOTE]
-> The warning about unused arguments is the Vircon32 compiler's `argument "n" is not used`, raised for every parameter a function never reads, and it stops counting at ten. The hidden `this` of a method that touches no member used to be the one you met most; v32cxx 20261129-dev silences it by itself (the method starts with a bare `this;`), so only parameters of your own can still trigger it. The example's build prints no warnings at all.
+> The warning about unused arguments is the Vircon32 compiler's `argument "n" is not used`, raised for every parameter a function never reads, and it stops counting at ten. The hidden `this` of a method that touches no member used to be the one you met most; v32cxx 20261204-dev silences it by itself (the method starts with a bare `this;`), so only parameters of your own can still trigger it. The example's build prints no warnings at all.
 
 Next: chapter [5, C++ on Vircon32](05-cpp-on-vircon32.md), the language as v32cxx gives it.
 

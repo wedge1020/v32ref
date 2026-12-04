@@ -82,7 +82,7 @@ Every chapter ends with a line of links: previous chapter, this index, next chap
 
 ## Conventions
 
-- **Versions.** The series describes **v32cxx `20261129-dev`** and the official development tools **v26.11.05**, with v32cc at `20261129-dev` and v32as, v32opt and v32sim at `20261128-dev`. Run `v32c++ --version` to see what you have. What changed between versions is in the project's [CHANGES](https://github.com/wedge1020/v32cxx/blob/main/CHANGES.md).
+- **Versions.** The series describes **v32cxx `20261204-dev`** and the official development tools **v26.11.05**, with v32cc, v32as, v32opt and v32sim at `20261204-dev`. Run `v32c++ --version` to see what you have. What changed between versions is in the project's [CHANGES](https://github.com/wedge1020/v32cxx/blob/main/CHANGES.md).
 - **Source of truth.** These chapters teach; the project's own documents are the reference: the v32cxx [README](https://github.com/wedge1020/v32cxx/blob/main/README.md) lists every option and, honestly, the known limitations; the [manual page](https://github.com/wedge1020/v32cxx/blob/main/man/man1/v32c++.1) describes every option in full; and [VIRCON32_QUIRKS](https://github.com/wedge1020/v32cxx/blob/main/docs/VIRCON32_QUIRKS.md) lists every way Vircon32 C differs from standard C and how each is handled. When a detail here seems to disagree with the tool, trust the tool and report it.
 - **Word-addressed machine.** Vircon32 has no bytes: every address and every size is counted in 32-bit **words**, and `char`, `bool`, `int`, `float` and pointers are one word each (`sizeof` says so: [chapter 1](01-introduction.md#what-vircon32-is)).
 - **Screen.** 640 x 360 pixels, origin at the top-left, x to the right, y downward, 60 frames per second. Colours are `0xAABBGGRR`.

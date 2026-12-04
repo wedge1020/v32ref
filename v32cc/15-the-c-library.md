@@ -4,7 +4,7 @@ Everything so far used the stock Vircon32 headers: small, word-oriented, and eno
 
 You need [chapter 5](05-c-on-vircon32.md) and a working build ([chapter 4](04-the-build-pipeline.md)). The card part builds on [chapter 13](13-data-tilemaps-and-saves.md), which is about saves in a game; this chapter is about the library as a whole and keeps the overlap to one example. The programs are in [`examples/ch15-libc/`](examples/ch15-libc/).
 
-**What was run.** Every program was compiled with v32cc `20261204-dev` (`--hosted`), assembled with v32as `20261128-dev`, packed with `packrom`, and run on v32sim `20261204-dev` headless with `--console` (which prints the text screen to the terminal), scripted input and a memory-card file. The output quoted below is that output.
+**What was run.** Every program was compiled with v32cc `20261204-dev` (`--hosted`), assembled with v32as `20261204-dev`, packed with `packrom`, and run on v32sim `20261204-dev` headless with `--console` (which prints the text screen to the terminal), scripted input and a memory-card file. The output quoted below is that output.
 
 ## Contents
 

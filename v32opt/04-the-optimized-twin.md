@@ -83,7 +83,7 @@ The three language series each have a Pong. Built with their own tools and the g
 | C (v32cc, [`../v32cc/examples/pong/`](../v32cc/examples/pong/)) | 18972 bytes | 17412 bytes | −8.2% |
 | Lua (v32lua, [`../v32lua/examples/pong/`](../v32lua/examples/pong/)) | 71380 bytes | 67376 bytes | −5.6% |
 
-(Built with v32as `20261128-dev`, v32cc `20261204-dev`, v32lua `20261204-dev` and v32opt `20261204-dev`. A `.vbin` has a 12-byte header, and every instruction is 4 or 8 bytes.)
+(Built with v32as `20261204-dev`, v32cc `20261204-dev`, v32lua `20261204-dev` and v32opt `20261204-dev`. A `.vbin` has a 12-byte header, and every instruction is 4 or 8 bytes.)
 
 Two things in that table are worth a moment, even if you never read assembly:
 
@@ -117,7 +117,7 @@ Both cartridges of every pair started, ran 900 frames and used less of the CPU i
 
 ## The three switches
 
-Three environment variables control the twin. They are read by the scripts that v32as, v32cc and v32lua write, by `Make.sh` and `Make.bat` alike, and by the Makefile that v32cc can generate:
+Three environment variables control the twin. They are read by the scripts that v32as, v32cc, v32c++ and v32lua write, by `Make.sh` and `Make.bat` alike, and by the Makefile that v32cc can generate:
 
 | Variable | Default | Effect |
 |---|---|---|
@@ -157,7 +157,7 @@ Here is what the level does to the three twins:
 (`.vbin` bytes, each twin rebuilt with `V32OPT_FLAGS=LEVEL ./Make.sh`.) The smallest twin is never the `-O3` one, and for the Lua Pong `-O3` is even larger than `-O1`. That is expected: `-O3` spends space where it saves time. Which to choose, and how to tell whether the time was really saved, is the subject of [chapter 5](05-choosing-a-level.md).
 
 > [!NOTE]
-> These three variables are the same in all three tools as of v32cc `20261204-dev` and v32lua `20261204-dev`. Earlier v32cc and v32lua scripts ran `v32opt -O3` (`v32opt -L lua -O3`) by name and ignored `V32OPT` and `V32OPT_FLAGS`; earlier v32lua scripts also ignored `NO_OPT`. If a variable seems to do nothing, update the compiler and compile again, so that it rewrites the script.
+> These three variables are the same in all four tools as of v32cc, v32c++ and v32lua `20261204-dev`. Earlier v32cc, v32c++ and v32lua scripts ran `v32opt -O3` (`v32opt -L lua -O3`) by name and ignored `V32OPT` and `V32OPT_FLAGS`; earlier v32c++ and v32lua scripts also ignored `NO_OPT`. If a variable seems to do nothing, update the compiler and compile again, so that it rewrites the script.
 
 ## When the optimizer is missing or fails
 
@@ -166,7 +166,7 @@ The twin is a bonus, so the scripts never let it cost you the plain cartridge.
 **Not installed, or `NO_OPT` set.** The twin is skipped with a one-line note, and the build succeeds. The wording differs a little between the tools:
 
 ```text
-note: v32opt not used -- skipping the optimized (Opt) build            (v32as, v32cc)
+note: v32opt not used -- skipping the optimized (Opt) build            (v32as, v32cc, v32c++)
 v32opt was not found in your PATH: skipping the optimized build        (v32lua)
 NO_OPT is set: skipping the optimized build                            (v32lua)
 ```
@@ -189,10 +189,10 @@ Assemble the ASM code
 BUILD SUCCESSFUL
 ```
 
-v32as prints the same warning; v32lua says `WARNING: the optimized build failed; the regular cart was still built`. (Up to v32cc `20261203-dev`, v32cc's script stopped here with `BUILD FAILED`, before the plain cartridge was even assembled.)
+v32as and v32c++ print the same warning; v32lua says `WARNING: the optimized build failed; the regular cart was still built`. (Up to v32cc `20261203-dev`, v32cc's script stopped here with `BUILD FAILED`, before the plain cartridge was even assembled; so did v32c++'s up to `20261129-dev`.)
 
 > [!WARNING]
-> **A skipped twin does not delete the old one.** If a previous build made `bin/pongOpt.v32`, it is still there after a build that skipped or failed the twin, and it is now the cartridge of an *older* version of your game. Read the end of the build output: if it has a note or warning about the optimized build, the `...Opt.v32` in `bin/` is not current. `rm -f bin/*Opt.v32` before the build makes sure.
+> **An old twin is deleted, except by a Makefile.** The scripts delete `bin/pongOpt.v32` before they build, and again if packing the new one fails, so after a build that skipped or failed the twin there is no `...Opt.v32` in `bin/` at all, rather than the cartridge of an *older* version of your game. Scripts generated before v32as, v32cc, v32c++ and v32lua `20261204-dev` left the old one there; compile again to get a script that deletes it. The Makefile that v32cc generates does not delete it: with `make`, read the end of the output, or `rm -f bin/*Opt.v32` before the build.
 
 A warning from the twin is also the first sign of an optimizer bug. [Chapter 7](README.md) is about what to do next; the short version is to keep building with `NO_OPT=1` or a lower level until you know.
 
@@ -239,11 +239,11 @@ The scripts make the twin in addition to the plain cartridge, never instead of i
 
 ## Summary
 
-- When v32opt is installed, the `Make.sh`, `Make.bat` and Makefiles generated by v32as, v32cc and v32lua build a second cartridge, `NAMEOpt.v32`, titled `... [optimized]`, from `NAMEOpt.asm`.
+- When v32opt is installed, the `Make.sh`, `Make.bat` and Makefiles generated by v32as, v32cc, v32c++ and v32lua build a second cartridge, `NAMEOpt.v32`, titled `... [optimized]`, from `NAMEOpt.asm`.
 - The twin shares the plain cartridge's assets; only the program differs. v32lua adds `-L lua`; v32as optimizes the preprocessed source.
 - Compiler output shrinks (Pong: −8% for C, −6% for Lua); hand-written assembly hardly changes, and `-O3` can make it slightly larger while making it faster.
 - `NO_OPT=1` skips the twin, `V32OPT=PATH` picks the optimizer, `V32OPT_FLAGS="-Os"` its options (default `-O3`, given in full, level included).
-- A missing or failing optimizer is a note or a warning, never a failed build of the plain cartridge (except in a Makefile rule). An old twin is not removed when the new one fails.
+- A missing or failing optimizer is a note or a warning, never a failed build of the plain cartridge (except in a Makefile rule). The scripts delete an old twin first, so a twin in `bin/` after the build is the current one; the generated Makefile does not.
 
 | You want | Do |
 |---|---|
@@ -252,6 +252,6 @@ The scripts make the twin in addition to the plain cartridge, never instead of i
 | to see what v32opt did | `V32OPT_FLAGS="-O3 -v" ./Make.sh` |
 | a v32opt that is not installed | `V32OPT=/path/to/v32opt ./Make.sh` |
 | the same with the generated Makefile | `make NO_OPT=1`, `make V32OPT_FLAGS=-Os` |
-| be sure the twin is current | `rm -f bin/*Opt.v32` first, and read the end of the output |
+| be sure the twin is current | the scripts see to it; with the Makefile, `rm -f bin/*Opt.v32` first |
 
 Previous: [A first optimization](03-first-optimization.md) · Up: [Index](README.md) · Next: [Choosing a level](05-choosing-a-level.md)

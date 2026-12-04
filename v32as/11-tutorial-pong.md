@@ -25,7 +25,7 @@ every step is a complete program in
 [`examples/pong/steps/`](examples/pong/steps/).
 
 > [!NOTE]
-> Everything below was assembled with v32as `20261128-dev`, packed with the
+> Everything below was assembled with v32as `20261204-dev`, packed with the
 > official `packrom`, and run in v32sim with scripted input on both gamepads;
 > the screenshots and the numbers (cycle counts, sound traces) come from those
 > runs.

@@ -87,7 +87,7 @@ bin/v32c++ --version
 v32c++ 20261129-dev
 ```
 
-(This was run on a copy of the source: the build took about three seconds. The series describes v32cxx `20261129-dev`.) `make test` transpiles every sample in `tests/`; `make realcheck` goes further and runs the output through the real Vircon32 toolchain.
+(This was run on a copy of the source: the build took about three seconds. The series describes v32cxx `20261204-dev`.) `make test` transpiles every sample in `tests/`; `make realcheck` goes further and runs the output through the real Vircon32 toolchain.
 
 Install it with one of:
 

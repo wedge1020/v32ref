@@ -464,7 +464,7 @@ The script is built as a plan, then written in this order:
 | 6 | Convert sounds | `wav2vircon src/sounds/beep.wav -o obj/beep.vsnd` for each `--#sound` |
 | 7 | Assemble | `assemble obj/game.asm -o obj/game.vbin` |
 | 8 | Pack | `packrom obj/game.xml -o bin/game.v32` |
-| 9 | Optimised build, **only if `v32opt` is found** and `NO_OPT` is not set | `"$V32OPT" -L lua $V32OPT_FLAGS -o obj/gameOpt.asm obj/game.asm` (by default `v32opt -L lua -O3 ...`), then `assemble`, then `packrom obj/gameOpt.xml -o bin/gameOpt.v32` |
+| 9 | Optimised build, **only if `v32opt` is found** and `NO_OPT` is not set | `"$V32OPT" -L lua $V32OPT_FLAGS -o obj/gameOpt.asm obj/game.asm` (by default `v32opt -L lua -O3 ...`), then `assemble`, then `packrom obj/gameOpt.xml -o bin/gameOpt.v32`; an old `bin/gameOpt.v32` is deleted first, and the twin is not kept when a step fails |
 | 10 | Report | `BUILD SUCCESSFUL`, or `BUILD FAILED` and exit status 1 |
 
 Every command is followed by `|| abort_build` in the shell script
