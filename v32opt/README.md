@@ -14,7 +14,7 @@ documented once, in the [assembly language reference](../asmref.md), and the
 chapters link into it.
 
 > [!NOTE]
-> **Status: in progress.** Chapters 1 to 13 are written and follow v32opt
+> **Status: in progress.** Chapters 1 to 13 and 21 are written and follow v32opt
 > `20261204-dev`. The rest of this index is the plan; a chapter without a link
 > is not written yet.
 
@@ -80,7 +80,7 @@ written so that a game maker can stop after Part II and lose nothing.
 | 18 | Tuning, profiles and benchmarks | experienced | The loop limits, profile-guided `-O3` with `v32prof.py`, `bench.py`, `--tune`, comparing compilers and languages on one job |
 | 19 | Debugging optimized code | experienced | Source markers and variable records through the passes, `--check-src` and `--check-vars`, stepping an optimized build in v32sim, the control flow graph |
 | 20 | Inside v32opt | experienced | The fixed-point loop and the order of the passes, the test suites (unit, lint, differential), finding a miscompile in the optimizer itself, reporting and contributing |
-| 21 | Quick reference | everyone | Every option, level, pass name, setting, hint and exit status on a few pages |
+| 21 | [Quick reference](21-quick-reference.md) | everyone | Every option, level, pass name, setting, hint and exit status on a few pages |
 | | [examples/](examples/) | | The files of the chapters |
 
 ```mermaid
