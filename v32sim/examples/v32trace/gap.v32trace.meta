@@ -1,0 +1,7 @@
+format 2
+arch demo
+trap _trap_unknown_op
+block _b%x_%x
+capture trappc 101 1
+capture frames 100 1 volatile
+resume

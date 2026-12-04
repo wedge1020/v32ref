@@ -16,6 +16,9 @@ are in [`examples/ch15-debugging/`](examples/ch15-debugging/). Everything was ru
 its `StandardBios.v32`); the sessions are real output, trimmed with `head` or `...` where
 said.
 
+> [!TIP]
+> This chapter uses v32sim to find assembly bugs. The [v32sim tutorial](../v32sim/README.md) covers the tool itself: every command and option, batch scripts and scripted input, screenshots, test suites ([chapter 12](../v32sim/12-testing-a-game.md) tests this series' Pong, Snake and Starfall), frame statistics and the profiler.
+
 ## Contents
 
 - [Reading diagnostics](#reading-diagnostics)

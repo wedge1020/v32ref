@@ -282,4 +282,4 @@ Chapter 13 will measure where a game's frame goes: frame statistics, GPU costs a
 
 ---
 
-← [11. Seeing the screen](11-seeing-the-screen.md) · [Index](README.md) · 13. Performance *(planned)*
+← [11. Seeing the screen](11-seeing-the-screen.md) · [Index](README.md) · [13. Performance](13-performance.md) →

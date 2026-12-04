@@ -14,7 +14,7 @@ documented once, in the [assembly language reference](../asmref.md), and the
 chapters link into it.
 
 > [!NOTE]
-> **Status: in progress.** Chapters 1 to 12 are written; the rest of the table
+> **Status: in progress.** Chapters 1 to 16 are written; the rest of the table
 > below is the plan, and its links will work as the chapters arrive. The written
 > chapters follow v32sim `20261203-dev`.
 
@@ -61,11 +61,11 @@ them.
 | 11 | [Seeing the screen](11-seeing-the-screen.md) | `screenshot` and `--screenshot-at`, frame numbers, the grid and region outlines, the text console (`console`, `--console`, colours) and the text it cannot see, what the software GPU models |
 | 12 | [Testing a game](12-testing-a-game.md) | A test suite for the series' Pong, Snake and Starfall: reaching a label, scripted play, checking RAM and the screen, golden screenshots, the runner and `make test`, the same tests on optimized builds, a smoke test of every cartridge |
 | | **Measuring** | |
-| 13 | Performance *(planned)* | The frame budget in numbers: `--frame-stats` and its columns, `stats` in a session, GPU draws and region costs, `--profile-top` by address and by function, `--profile-out`, comparing two builds |
-| 14 | Speed *(planned)* | Real time, `--fast`, `--frame-us`, `--turbo` and what it skips, `--gpu-eager`, `--time-breakdown`: making long runs short without changing what they compute |
+| 13 | [Performance](13-performance.md) | The frame budget in numbers: `--frame-stats` and its columns, `stats` in a session, GPU draws and region costs, `--profile-top` by address and by function, `--profile-out`, comparing two builds |
+| 14 | [Speed](14-speed.md) | Real time, `--fast`, `--frame-us`, `--turbo` and what it skips, `--gpu-eager`, `--time-breakdown`: making long runs short without changing what they compute |
 | | **Peripherals and special cases** | |
-| 15 | The memory card and v32dev *(planned)* | Card files, Snake's high score across runs, the v32dev mailbox, the native host (`--v32dev-host`, `dev`), storage and serial devices |
-| 16 | Language aids and traces *(planned)* | Lua values in memory (`-L lua`), the v32lua heap (`--heap`), C symbols, GPU and SPU traces, V32TRACE for translated cartridges |
+| 15 | [The memory card and v32dev](15-the-memory-card-and-v32dev.md) | Card files, Snake's high score across runs, the v32dev mailbox, the native host (`--v32dev-host`, `dev`), storage and serial devices |
+| 16 | [Language aids and traces](16-language-aids-and-traces.md) | Lua values in memory (`-L lua`), the v32lua heap (`--heap`), C symbols, GPU and SPU traces, V32TRACE for translated cartridges |
 | | **Beyond the simulator** | |
 | 17 | The toolbox and the oracle *(planned)* | The helper scripts in `tools/`, the oracle tools built on the stock console logic, what to do when v32sim and the emulator disagree, reporting a bug |
 | 18 | Quick reference *(planned)* | Every command, option, format and exit status on a few pages |
@@ -119,8 +119,9 @@ chapter.
 ## Conventions
 
 - **Version.** The series describes **v32sim `20261203-dev`**, with v32as
-  `20261128-dev` building the assembly examples and v32cc and v32opt
-  `20261203-dev` the C ones. Run `v32sim --version` to see what you
+  `20261128-dev` building the assembly examples, v32cc and v32opt
+  `20261203-dev` the C ones, v32lua `20261204-dev` the Lua ones, and v32io
+  `20261105-dev` the v32dev library of chapter 15. Run `v32sim --version` to see what you
   have; what changed between versions is in the project's
   [CHANGELOG](https://github.com/wedge1020/v32sim/blob/main/CHANGELOG.md).
 - **Source of truth.** These chapters teach; the project's own documents are
@@ -162,4 +163,4 @@ not match what it does, please open an issue or a pull request on the v32ref
 repository. Every session in the chapters is a file in [examples/](examples/), so
 it can be run again against a newer v32sim and compared.
 
-Next: [Introduction](01-introduction.md)
+Next: [Introduction](01-introduction.md) · Up: [v32ref overview](../README.md)

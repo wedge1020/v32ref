@@ -110,4 +110,4 @@ Every chapter ends with a line of links: previous chapter, this index, next chap
 
 If you find a program here that does not build, or an explanation that does not match what the tools do, please open an issue or a pull request on the [v32ref](https://github.com/wedge1020/v32ref) repository. If it is a compiler bug, a minimal reproduction is the most useful thing to send to the [v32cc issues](https://github.com/wedge1020/v32cc/issues). Every complete program in the chapters is in [examples/](examples/); keeping them building against the current v32cc is the best check on the text.
 
-Next: [Introduction](01-introduction.md)
+Next: [Introduction](01-introduction.md) · Up: [v32ref overview](../README.md)

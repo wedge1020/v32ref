@@ -880,6 +880,9 @@ HEAP END ptr=0x0000031F used=531 peak=531 free=73 blocks=11 frame=420 floor=0x00
 * `peak` tells you how much heap a level or a menu needs.
 
 > [!TIP]
+> To find **which line** allocates, stop the program when the heap top (RAM word 0) passes a value and ask for a backtrace: the [v32sim tutorial's chapter 16](../v32sim/16-language-aids-and-traces.md#who-allocated-it) does it step by step, and shows Lua values in memory with `-L lua`. It needs v32lua `20261204-dev` or later for the backtrace to name the right line.
+
+> [!TIP]
 > Also watch time. `system.cycles()` read just before `system.wait()`
 > shows how much of the 250,000 cycles the frame used. Allocation-heavy
 > code is slow code, and a flat heap and a cheap frame usually go

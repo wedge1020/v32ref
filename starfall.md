@@ -241,3 +241,7 @@ When you write or change a build, play the first level and check:
 - [ ] The camera stops at the end of the map, the clear sound plays, and three seconds later level 2
       starts with your score and lives (after level 2: `YOU WIN`).
 - [ ] Both levels use the same art; level 2 is faster and busier.
+
+---
+
+[v32ref overview](README.md) · the tutorial series: [v32as](v32as/README.md), [v32cc](v32cc/README.md), [v32cxx](v32cxx/README.md), [v32lua](v32lua/README.md), [v32sim](v32sim/README.md)

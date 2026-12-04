@@ -2761,3 +2761,7 @@ A checklist of things that are easy to get wrong:
     [Calling Convention](#calling-convention).
   * **Self-modifying code** only works from RAM (the program ROM is read-only),
     and the stock tools do not expose `IR`/`IV` writes.
+
+---
+
+[v32ref overview](README.md) · the tutorial series: [v32as](v32as/README.md), [v32cc](v32cc/README.md), [v32cxx](v32cxx/README.md), [v32lua](v32lua/README.md), [v32sim](v32sim/README.md)

@@ -152,4 +152,4 @@ on the v32ref repository. Every complete program in the chapters is in
 [examples/](examples/); keeping those compiling against the current
 v32lua is the best check on the text.
 
-Next: [Introduction](01-introduction.md)
+Next: [Introduction](01-introduction.md) · Up: [v32ref overview](../README.md)

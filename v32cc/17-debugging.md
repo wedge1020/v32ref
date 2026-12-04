@@ -4,6 +4,9 @@ A word machine fails in its own ways. `NULL` is -1 and RAM starts as zero, so a 
 
 You need [chapter 4](04-the-build-pipeline.md) (`Make.sh`, `obj/`, `bin/`), [chapter 5](05-c-on-vircon32.md) (the word machine, [warnings](05-c-on-vircon32.md#warnings), [what the CPU does when it stops you](05-c-on-vircon32.md#when-the-cpu-stops-you)) and [chapter 6](06-game-loop-and-timing.md) (the frame and its cycle budget). Everything here is in [`examples/ch17-debug/`](examples/ch17-debug/), and every program was built with v32cc 20261203-dev, v32as 20261128-dev and packrom, and **run on v32sim 20261129-dev** with its bundled `StubBios` (it behaves as the real BIOS does for cartridges, and it draws the CPU error screen as text). Every screenshot is a screenshot of that run, with the scripted input the text names. The sessions are v32sim's real output, with the hexadecimal instruction lines left out.
 
+> [!TIP]
+> The [v32sim tutorial](../v32sim/README.md) covers the debugger in depth, for every language: source-level debugging in C ([chapter 7](../v32sim/07-source-level-debugging.md), with this series' `catch` game), batch scripts, scripted input, test suites, frame statistics and the profiler, and C symbols ([chapter 16](../v32sim/16-language-aids-and-traces.md#c-symbols)).
+
 ## Contents
 
 - [How to read this chapter](#how-to-read-this-chapter)

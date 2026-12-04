@@ -294,7 +294,7 @@ load bios:FILE.v32      unload bios
 
 The registers and RAM are not touched, and execution goes on wherever IP is.
 
-**The memory card** is the main use: take the card out and put another one in while the game runs, to check that it notices, or to give it a card with a saved game from another run. Chapter 15 will do this with Snake's high score.
+**The memory card** is the main use: take the card out and put another one in while the game runs, to check that it notices, or to give it a card with a saved game from another run. [Chapter 15](15-the-memory-card-and-v32dev.md#changing-the-card-under-a-running-game) does this with Snake's high score.
 
 **The cartridge** can be loaded again to undo patches. [`sessions/reload.cmd`](examples/bounce/sessions/reload.cmd):
 

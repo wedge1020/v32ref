@@ -3,8 +3,10 @@
 #   make            the same as make help
 #   make check      check every relative link and #anchor in the markdown files (needs python3)
 #   make examples   build every v32as, v32sim, v32cc, v32cxx and v32lua example with its generated Make.sh (needs v32as,
-#                   v32cc, v32c++, v32lua, the official compile/assemble/packrom/png2vircon/wav2vircon on the PATH)
-#   make test       after make examples: v32sim chapter 12's game tests and smoke run (needs v32sim, python3)
+#                   v32cc, v32c++, v32lua, the official compile/assemble/packrom/png2vircon/wav2vircon on the PATH;
+#                   v32sim/examples/visits also needs v32io: V32IO=/path/to/v32io when it is not ../v32io)
+#   make test       after make examples: the game tests and smoke run of the v32sim tutorial's chapter 12,
+#                   v32sim/12-testing-a-game.md (needs v32sim, python3)
 #   make clean      remove the examples' build products (what make examples and Make.sh write) and old
 #                   archives (*.zip, *.patch here, ../v32ref-project-*.zip)
 #   make version    stamp v32ref's own version (VERSION) where it is quoted and report the tool
@@ -17,8 +19,9 @@
 #   make archive    clean, then zip the repository to ../v32ref-project-YYYYMMDD.zip, YYYYMMDD
 #                   being the date part of the version
 #
-# Layout:  asmref.md the assembly reference   v32as/ v32lua/ ... the tutorial series
-#          images/ the reference's figures     tools/ checklinks.py
+# Layout:  asmref.md the assembly reference   v32as/ v32cc/ v32cxx/ v32lua/ the language tutorial series
+#          v32sim/ the v32sim tutorial (debugging and testing; v32sim/README.md)
+#          images/ the reference's figures     tools/ checklinks.py, stampversion.py
 
 PROJ      = v32ref
 PYTHON   ?= python3
@@ -85,12 +88,12 @@ EXAMPLE_ASM = $(sort v32as/examples/scroller/scroller.asm $(filter-out $(addsuff
 all: help
 
 help:
-	@sed -n '3,19s/^# \{0,1\}//p' Makefile
+	@sed -n '3,20s/^# \{0,1\}//p' Makefile
 
 check:
 	@$(PYTHON) tools/checklinks.py
 
-# The tests of v32sim chapter 12 (build the examples first): the game tests, then the smoke run.
+# The tests of v32sim chapter 12, v32sim/12-testing-a-game.md (build the examples first): the game tests, then the smoke run.
 test:
 	@v32sim/examples/tests/run-tests.sh && v32sim/examples/tests/smoke.sh
 
@@ -141,13 +144,13 @@ clean:
 	@find v32as/examples v32sim/examples \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +
 	@find v32as/examples v32sim/examples -type f \( -name '*.vbin' -o -name '*.vtex' -o -name '*.vsnd' -o -name '*.v32' \
 	    -o -name '*.v32ob' -o -name '*.debug' -o -name '*.sym' -o -name '*.vars' -o -name '*.d' \
-	    -o -name '*Pre.asm' -o -name '*Opt.asm' -o -name '*.sav' -o -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
+	    -o -name '*Pre.asm' -o -name '*Opt.asm' -o -name '*.sav' -o -name '*.memc' -o -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
 	@find v32as/examples v32sim/examples -type f -name '*.xml' -exec sh -c 'for f; do [ -f "$${f%.xml}.asm" ] && rm -f "$$f"; done; true' sh {} +
 	@for d in $(CC_MAKE) $(CXX_MAKE) $(LUA_MAKE); do $(MAKE) -s -C $$d clean >/dev/null 2>&1 || true; done
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) -type f \( -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
 	@find . -name '__pycache__' -type d -prune -exec rm -rf {} +
-	@rm -rf v32sim/examples/tests/out
+	@rm -rf v32sim/examples/tests/out v32sim/examples/traces/out v32sim/examples/v32trace/out
 	@rm -f *.zip *.patch ../$(PROJ)-project.zip ../$(PROJ)-project-[0-9]*.zip
 
 version:

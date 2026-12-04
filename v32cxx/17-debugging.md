@@ -4,6 +4,9 @@ A C++ cartridge goes through more tools than an assembly one (v32c++, a C compil
 
 You need chapters [3](03-hello-world.md) and [4](04-the-build-pipeline.md) (building a cartridge), and chapters [6](06-classes-and-objects.md) and [7](07-inheritance-and-virtual.md) for the class examples. The programs are in [`examples/ch17-debugging/`](examples/ch17-debugging/). Everything was run with v32cxx 20261129-dev, v32cc 20261129-dev, v32as, v32opt and v32sim 20261128-dev and the StandardBios (`$BIOS` is the path of its `StandardBios.v32`); every session is real output, trimmed where said. For the hardware side of a crash see the CPU error table in the [reference](../asmref.md#cpu-error-codes) and chapter 15 of the [assembly series](../v32as/15-debugging.md#cpu-errors).
 
+> [!TIP]
+> The [v32sim tutorial](../v32sim/README.md) covers the debugger in depth, for every language: source-level debugging ([chapter 7](../v32sim/07-source-level-debugging.md)), batch scripts, scripted input, test suites, frame statistics and the profiler.
+
 ## Contents
 
 - [Reading diagnostics](#reading-diagnostics)
