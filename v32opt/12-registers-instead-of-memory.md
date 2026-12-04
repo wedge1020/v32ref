@@ -62,8 +62,8 @@ The results, for the three compilers:
 | v32cc, `-O2`, promote off | 1042 | 1810 | 1055 | 1000 |
 | v32cc, `-O2` | **660** | 1810 | 1055 | 948 |
 | v32cc `-O1`, plain | 1043 | 1811 | 1056 | 1052 |
-| v32cc `-O1`, `-O2`, promote off | 1042 | 1810 | 1055 | 1000 |
-| v32cc `-O1`, `-O2` | **656** | **1493** | **799** | 844 |
+| v32cc `-O1`, `-O2`, promote off | 1042 | 1810 | 1054 | 996 |
+| v32cc `-O1`, `-O2` | **656** | **1493** | **798** | 840 |
 
 (The stock build is so much bigger plain, and so much smaller at `-O2`, because the stock compiler compiles every SDK function the headers bring in, and `dce` removes them: [chapter 11](11-whole-function-analysis.md#dce-functions-nobody-calls).)
 
@@ -312,7 +312,7 @@ Only `[BP-2]`, which is `s`. So `i` can be promoted, in the CALL-free stretch be
   mov [BP-2], R0
 ```
 
-`s` is still loaded and stored in every round; `i` is not. 1055 → 799 cycles per call.
+`s` is still loaded and stored in every round; `i` is not. 1054 → 798 cycles per call. (The `-O1` builds of `escapes` are one cycle cheaper than the others with or without promotion: v32cc says that `bump` returns nothing, `returns=0`, so the copy of the result into `R0` at its end is removed as dead.)
 
 ### `[SP+k]` and the new save
 

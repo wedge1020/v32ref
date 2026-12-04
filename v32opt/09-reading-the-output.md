@@ -43,7 +43,7 @@ $ v32as -c -T obj/work.asm | grep -c '^immediate:'
 86
 ```
 
-157 instructions and 86 immediates: with the program's 2 words of data (the string `"O"`) that is 245 words, and the `.vbin` file is 12 bytes of header plus 245 × 4 bytes = 992 bytes. At `-O3`: 108 + 66 + 2 = 176 words, 716 bytes.
+157 instructions and 86 immediates: with the program's 2 words of data (the string `"O"`) that is 245 words, and the `.vbin` file is 12 bytes of header plus 245 × 4 bytes = 992 bytes. At `-O3`: 150 + 94 + 2 = 246 words, 996 bytes, a little *more* than the plain program, because `-O3` copies the loop's body four times ([below](#counting-a-loop-by-hand)).
 
 ## The example
 
@@ -124,9 +124,14 @@ __function_calculation:
 
 ```sh
 $ v32opt obj/work.asm -O2 -t -o /dev/null
+peephole-forwarding:2
 peephole-movs:1
+peephole-dead-regs:1
+peephole-copies:3
+constant-folding:1
 omit-frame-pointers:8
-total:9
+promote-loops:4
+total:20
 $ v32opt obj/work.asm -O3 -t -o /dev/null
 peephole-compiler-myopia:4
 peephole-forwarding:3
@@ -136,13 +141,14 @@ peephole-copies:7
 dce:7
 inline:8
 promote-regs:7
-loop-invert:2
-total:41
+loop-invert:3
+loop-unroll-partial:1
+total:43
 ```
 
-Already a story. `-O2` hardly touched the program: it removed the frame set-up of two small library functions (`end_frame` and `get_selected_texture`, four instructions each) and one move. `-O3` pasted eight calls (`inline`), deleted seven functions no longer called by anyone (`dce`), and only *then* moved a variable into a register (`promote-regs`), a pass that `-O2` runs too but could not use here. Why not is a question this chapter answers [below](#diffing-two-levels).
+Already a story. `-O2` removed the frame set-up of two small library functions (`end_frame` and `get_selected_texture`, four instructions each), and moved a variable into a register (`promote-loops`, four lines), even though the loop it is in calls a function; the peephole passes then tidied up after it. `-O3` pasted eight calls (`inline`), deleted seven functions no longer called by anyone (`dce`), and only *then* moved a variable into a register with a different pass (`promote-regs`); after that, two loop passes took a loop that `-O2` leaves alone (`loop-invert`, `loop-unroll-partial`). Why the two levels promote with different passes is a question this chapter answers [below](#diffing-two-levels).
 
-The counts are of the passes' own units: instructions for most, calls for `inline`, functions for `dce`, loops for `loop-invert`. `-O3 -v` adds the rounds: here two, and the second found three changes that the first had made possible.
+The counts are of the passes' own units: instructions for most, calls for `inline`, functions for `dce`, loops for `loop-invert`. `-O3 -v` adds the rounds: here two, and the second found three changes that the first had made possible. It also shows that both levels ran twice: `calculation` now uses `R2`, which its `;@fn ... clobbers=R0-R1` line did not allow for, while `main` keeps a value in `R2` across the call, so v32opt optimized the program again without trusting that list ([chapter 12](12-registers-instead-of-memory.md)). `-t` counts only the run whose output is written.
 
 ## `-d`: every change, and who made it
 
@@ -163,12 +169,41 @@ __function_calculation:
 ; [DEBUG promote-regs] mov [BP-1], R0
 ; [DEBUG peephole-copies] mov R2, R0
     mov R2, 0
+.v32opt_unroll_1:
+    MOV R0, R2
+    ILT R0, 2997
+    JF R0, .for_9_start
+.v32opt_loop_2:
+  mov R0, [global_total]
+  mov [SP], R0
+    mov [SP+1], R2
+    mov R0, [SP+0]
+    imul R0, 3
+    iadd R0, R2
+  and R0, 1023
+  mov [global_total], R0
+.for_9_continue_p2:
+    iadd R2, 1
+  ...                              (body, .for_9_continue_p3, iadd; body, .for_9_continue_p4, iadd)
+  mov R0, [global_total]
+  mov [SP], R0
+    mov [SP+1], R2
+    mov R0, [SP+0]
+    imul R0, 3
+    iadd R0, R2
+  and R0, 1023
+  mov [global_total], R0
+.for_9_continue_p5:
+    iadd R2, 1
+    MOV R0, R2
+    ILT R0, 2997
+    JT R0, .v32opt_loop_2
 .for_9_start:
 ; [DEBUG promote-regs] mov R0, [BP-1]
     mov R0, R2
   ilt R0, 3000
   jf R0, .for_9_end
-.v32opt_loop_2:
+.v32opt_loop_3:
   mov R0, [global_total]
   mov [SP], R0
 ; [DEBUG promote-regs] mov R0, [BP-1]
@@ -195,7 +230,7 @@ __function_calculation:
 ; [DEBUG peephole-copies] mov R2, R1
     mov R0, R2
   ilt R0, 3000
-    JT R0, .v32opt_loop_2
+    JT R0, .v32opt_loop_3
 .for_9_end:
 .return:
   mov SP, BP
@@ -203,9 +238,11 @@ __function_calculation:
   ret
 ```
 
-(`[DEBUG inline] Inlined 8 call(s) total` is printed on the terminal, not written to the file.)
+(`[DEBUG inline] Inlined 8 call(s) total` is printed on the terminal, not written to the file. The `...` line is ours, to save space: the file has all four copies.)
 
-The way to read a run of `[DEBUG]` comments is **as the history of the lines below it**. Every line v32cc wrote that a pass touched has its own comments, in order: the first shows the line as v32cc wrote it, each later one the line as the previous pass left it, and the history ends either with an indented line (what is left) or with nothing (the line is gone). Take the step `i++`, which v32cc wrote as four instructions:
+Two loops now. The second, from `.for_9_start` down, is the loop v32cc wrote, with every change marked. The first, from `.v32opt_unroll_1`, is a copy that `loop-unroll-partial` put in front of it: four rounds' worth of the body, run as long as at least four rounds are left (`i < 2997`), after which the original loop does what remains. The copies carry no `[DEBUG]` comments of their own: they were made from the loop as the earlier passes had left it, so its history is the history of the original below. [Chapter 13](13-inlining-and-loops.md#four-rounds-at-a-time-loop-unroll-partial) explains the pass.
+
+The way to read a run of `[DEBUG]` comments is **as the history of the lines below it**. Every line v32cc wrote that a pass touched has its own comments, in order: the first shows the line as v32cc wrote it, each later one the line as the previous pass left it, and the history ends either with an indented line (what is left) or with nothing (the line is gone). Take the step `i++` in the original loop, which v32cc wrote as four instructions:
 
 ```asm
 ; [DEBUG promote-regs] mov R0, [BP-1]       line 1: i is in R2 now, so the load became "mov R0, R2"...
@@ -230,7 +267,8 @@ The first comment of the function is a different kind: an explanation. `promote-
 Not every change leaves a comment where it happened:
 
 - **Deleted functions** disappear. `dce:7` in `-t` means seven functions are gone from the file, `mix` among them (`inline` pasted its only call), and `-d` has nothing to say about them. Compare the function labels of the input and the output to see which.
-- **Loop inversion** is marked only by what it adds: a new label, `.v32opt_loop_2`, and a test at the bottom of the loop. The `jmp .for_9_start` it replaced has no comment.
+- **Loop inversion** is marked only by what it adds: a new label (`.v32opt_loop_2`, `.v32opt_loop_3`), and a test at the bottom of the loop. The `jmp .for_9_start` it replaced has no comment.
+- **Partial unrolling** is marked only by its labels and its guard, as above. Its guard is written in capitals (`MOV R0, R2`), as v32opt writes the instructions it makes up rather than copies or changes (`MOV R2, 0` at `-O2`, `JT` at the bottom of an inverted loop), which makes them easy to spot.
 - **The `inline` total** (`Inlined 8 call(s)`) goes to the terminal, as above. Each pasted call is marked in place (`Inlined CALL __function_mix (4 insns)`).
 
 So read `-d` together with `-t`: if `-t` lists a pass that you cannot find in the `-d` file, it is one of these.
@@ -242,7 +280,9 @@ v32opt adds labels only where a new jump target is needed. Two passes make them:
 | Label | Made by | Marks |
 |---|---|---|
 | `.v32opt_loop_N` (or `__v32opt_loop_N`) | `loop-invert` | the top of a loop's body, which the test copied to the bottom jumps back to |
-| `.v32opt_unroll_N` (or `__v32opt_unroll_N`) | `loop-unroll-partial` | the parts of a partially unrolled loop |
+| `.v32opt_unroll_N` (or `__v32opt_unroll_N`) | `loop-unroll-partial` | the guard in front of a partially unrolled loop |
+| the loop's own label plus `_pN` (`.for_9_continue_p2`) | `loop-unroll-partial` | a label of the body, in the Nth copy |
+| the loop's own label plus `_uN` | `loop-unroll` | a label of the body, in the Nth copy of a completely unrolled loop |
 
 The prefix follows the labels of the loop it changed: v32cc writes local labels (`.for_9_start`), so v32opt's are local too; v32lua writes `__` labels, and so do v32opt's in its output. The labels the compiler wrote stay, even when nothing jumps to them any more (`.for_9_continue` above): a label costs no word in the program. N counts up through the file.
 
@@ -278,26 +318,53 @@ Two levels differ by a known set of passes, so a `diff` of their outputs shows w
 ```sh
 $ fn() { grep -v '^\s*;' "$1" | sed -n '/^__function_calculation:/,/^  ret/p'; }
 $ diff <(fn obj/workOs.asm) <(fn obj/workO3.asm)
-9a10
+5a6,53
+> .v32opt_unroll_1:
+>     MOV R0, R2
+>     ILT R0, 2997
+>     JF R0, .for_9_start
 > .v32opt_loop_2:
-20c21,23
+...                                (the four copies of the body)
+>     MOV R0, R2
+>     ILT R0, 2997
+>     JT R0, .v32opt_loop_2
+9a58
+> .v32opt_loop_3:
+20c69,71
 <   jmp .for_9_start
 ---
 >     mov R0, R2
 >   ilt R0, 3000
->     JT R0, .v32opt_loop_2
+>     JT R0, .v32opt_loop_3
 ```
 
-`-Os` is `-O3` without the loop passes, and in this function the difference is exactly one of them, `loop-invert`: the jump back to the test at the top became a copy of the test at the bottom, which jumps back only while the loop goes on. That is three instructions instead of one in the loop's code, and (as the next section counts) one instruction fewer per round.
+`-Os` is `-O3` without the loop passes, and in this function the difference is exactly two of them. `loop-unroll-partial` added the whole first block: the guard, the four copies, and their test. `loop-invert` made the last three changes: the jump back to the test at the top became a copy of the test at the bottom, which jumps back only while the loop goes on. That is three instructions instead of one in the loop's code, and (as the next section counts) one instruction fewer per round.
 
-The other diff that matters here is the empty one:
+The other diff that matters here is the one between v32cc's code and `-O2`:
 
 ```sh
-$ diff <(fn obj/work.asm) <(fn obj/workO2.asm) && echo "the same"
-the same
+$ diff <(fn obj/work.asm) <(fn obj/workO2.asm)
+6a7
+>     MOV R2, 0
+8c9
+<   mov R0, [BP-1]
+---
+>     mov R0, R2
+13,14c14
+<   mov R0, [BP-1]
+<   mov [SP+1], R0
+---
+>     mov [SP+1], R2
+19,22c19
+<   mov R0, [BP-1]
+<   mov R1, R0
+<   iadd R1, 1
+<   mov [BP-1], R1
+---
+>     iadd R2, 1
 ```
 
-At `-O2`, `calculation` is exactly what v32cc wrote, though `promote-regs` is an `-O2` pass. The reason is the `call __function_mix` in the loop. Under v32cc's calling convention (the header says `caller-save`) a call may change any register, so a value in a register does not survive it. `i` is live across the call, so `i` cannot live in a register. (v32opt can promote across a call when a `;@fn F clobbers=` hint says which registers the callee changes; v32lua writes those for its runtime, v32cc does not. [Chapter 12](12-registers-instead-of-memory.md#a-call) has the details.) At `-O3`, `inline` removes the call first, and the same `promote-regs` then has nothing in its way. That is the pattern of most of `-O3`'s gains: one pass removes the obstacle of another.
+At `-O2`, `i` lives in `R2`, though the loop still calls `mix`. Under v32cc's calling convention (the header says `caller-save`) a call may change any register, so normally a value in a register does not survive it. But v32cc also wrote what `mix` actually changes, `;@fn __function_mix leaf escapes=none clobbers=R0-R1`, so `R2` is safe across that call, and `promote-loops` loads `i` into it once, before the loop (`MOV R2, 0`: `constant-folding` saw that the value loaded is the 0 just stored). [Chapter 12](12-registers-instead-of-memory.md#a-call) has the details. At `-O3`, `inline` removes the call first, and `promote-regs` then has nothing in its way, for the whole function. A loop without a call is also what the loop passes need, and `loop-unroll-partial` needs one more thing, which v32cc says too: `calculation` returns nothing (`returns=0`), so `R0`, which its guard uses, is free when the loop ends. That is the pattern of most of `-O3`'s gains: one pass removes the obstacle of another.
 
 ## Counting a loop by hand
 
@@ -306,13 +373,13 @@ Now the prediction. Count the instructions of one round of the loop, from the te
 | | test | body before the call | the call and `mix` | after the call | `i++` | back | **per round** |
 |---|---|---|---|---|---|---|---|
 | plain | 3 | 4 | 1 + 9 | 2 | 4 | 1 | **24** |
-| `-O2` | 3 | 4 | 1 + 9 | 2 | 4 | 1 | **24** |
+| `-O2` | 3 | 3 | 1 + 9 | 2 | 1 | 1 | **20** |
 | `-Os` | 3 | 3 + 3 (`mix`, inlined) | | 2 | 1 | 1 | **13** |
-| `-O3` | 3 (at the bottom) | 3 + 3 (`mix`, inlined) | | 2 | 1 | | **12** |
+| `-O3`, four rounds | 3 (at the bottom) | 4 × (3 + 3) | | 4 × 2 | 4 × 1 | | **39**, 9.75 a round |
 
-(For `-O3` the test at the bottom *is* the jump back: `mov R0, R2 / ilt R0, 3000 / JT R0, .v32opt_loop_2`.)
+(For `-O3` the test at the bottom *is* the jump back: `MOV R0, R2 / ILT R0, 2997 / JT R0, .v32opt_loop_2`, once for every four rounds. 3000 is a multiple of four, so the unrolled loop does all 3000 rounds, and the original loop below it only runs its test once, to find that nothing is left.)
 
-3000 rounds at 24 instructions is 72,000 cycles; at 12, 36,000. Around the loop come a few instructions that run once per calculation: the `call` and the function's set-up, the last test (the one that ends the loop), and the return. For the plain program that is 6 + 3 + 3 = 12 (the call, five instructions of set-up; the test that ends the loop; the return). For `-O3` it is 5 + 3 + 3 = 11: `mov R2, 0` replaces two instructions of the set-up, and the 3 in the middle is the test *before* the first round (the test at the bottom of the last round, the one that does not jump back, is one of that round's 12). `-Os` also 11. Predicted cost of one calculation: 72,012 cycles plain and at `-O2`, 36,011 at `-O3`, 39,011 at `-Os`.
+3000 rounds at 24 instructions is 72,000 cycles; at 20, 60,000; 750 times four rounds at 39, 29,250. Around the loop come a few instructions that run once per calculation: the `call` and the function's set-up, the last test (the one that ends the loop), and the return. For the plain program that is 6 + 3 + 3 = 12 (the call, five instructions of set-up; the test that ends the loop; the return). `-O2` adds one, `MOV R2, 0`: 13. `-Os` has 5 + 3 + 3 = 11: `mov R2, 0` replaces two instructions of the set-up, and the 3 in the middle is the test *before* the first round (the test at the bottom of the last round, the one that does not jump back, is one of that round's 13). `-O3` has those 11 and the guard before the first four rounds, 3 more: 14. Predicted cost of one calculation: 72,012 cycles plain, 60,013 at `-O2`, 39,011 at `-Os`, 29,264 at `-O3`.
 
 [`extra.sh`](examples/ch09-reading/extra.sh) measures it. It runs a cartridge in v32sim and compares the slowest frame, the one with the calculation, with the frame before it, which does everything else the same:
 
@@ -320,10 +387,10 @@ Now the prediction. Count the instructions of one round of the loop, from the te
 $ ./Make.sh
 $ sh extra.sh bin/work.v32 bin/workOpt.v32
 bin/work.v32         frame 280: 72129 cycles, frame 279: 117 cycles, extra 72012
-bin/workOpt.v32      frame 280: 36081 cycles, frame 279: 70 cycles, extra 36011
+bin/workOpt.v32      frame 280: 29334 cycles, frame 279: 70 cycles, extra 29264
 $ V32OPT_FLAGS=-O2 ./Make.sh
 $ sh extra.sh bin/workOpt.v32
-bin/workOpt.v32      frame 280: 72121 cycles, frame 279: 109 cycles, extra 72012
+bin/workOpt.v32      frame 280: 60122 cycles, frame 279: 109 cycles, extra 60013
 $ V32OPT_FLAGS=-Os ./Make.sh
 $ sh extra.sh bin/workOpt.v32
 bin/workOpt.v32      frame 280: 39082 cycles, frame 279: 71 cycles, extra 39011
@@ -333,19 +400,20 @@ Every prediction, to the cycle. (The ordinary frame is cheaper in every twin, 11
 
 This is the method of the rest of Part III: read the output, count what a change should save, and let v32sim confirm. Two more observations from the table, to carry into the next chapters:
 
-- **Loop inversion is worth one instruction per round**, and costs the program three words here (two of the copied test's instructions carry immediates; the `jmp` it replaces had one).
-- **The `-O3` loop still does work you can see is unneeded.** The inlined `mix` reads its first argument from `[SP]`, where the loop has just stored R0 (`mov [SP], R0` then `mov R0, [SP+0]`), and the stores to `[SP]` and `[SP+1]` that only passed arguments to `mix` are still there: three of the twelve instructions are left over from the call. [Chapter 13](13-inlining-and-loops.md#inlining-inline), on inlining, comes back to what a pasted call leaves behind, and [Part IV](README.md) asks you to beat the optimizer on loops like this one.
+- **Loop inversion is worth one instruction per round**, and costs the program three words per loop (two of the copied test's instructions carry immediates; the `jmp` it replaces had one). After partial unrolling there is only one jump back per four rounds to save.
+- **Partial unrolling is worth 3.25 instructions per round here** (13 → 9.75: three of every four tests and jumps go), and costs 280 bytes: `-O3 -fno-loop-unroll-partial` gives a 716-byte program, `-O3` a 996-byte one.
+- **The `-O3` loop still does work you can see is unneeded.** The inlined `mix` reads its first argument from `[SP]`, where the loop has just stored R0 (`mov [SP], R0` then `mov R0, [SP+0]`), and the stores to `[SP]` and `[SP+1]` that only passed arguments to `mix` are still there: three of the nine instructions in each copy are left over from the call. [Chapter 13](13-inlining-and-loops.md#inlining-inline), on inlining, comes back to what a pasted call leaves behind, and [Part IV](README.md) asks you to beat the optimizer on loops like this one.
 
 ## Summary
 
 - **Cost model**: time is instructions executed, one cycle each; size is instructions plus immediates, one word each. `v32as -c -T` counts both.
 - **`-t`** at two levels gives the totals per pass; read it first. Its units are the passes' own (instructions, calls, functions, loops).
 - **`-d`** keeps every removed or replaced line as `; [DEBUG pass] line` above its replacement, and some passes explain their decisions. Read a run of comments top-down, as the history of one line. The `-d` file assembles to the same program.
-- **Not in `-d`**: deleted functions, `loop-invert`'s replaced jump, and the inline total (on the terminal).
-- **Labels**: `.v32opt_loop_N` (loop inversion) and `.v32opt_unroll_N` (partial unrolling), local or `__` like the loop's own.
+- **Not in `-d`**: deleted functions, `loop-invert`'s replaced jump, the history of the copies `loop-unroll-partial` makes, and the inline total (on the terminal).
+- **Labels**: `.v32opt_loop_N` (loop inversion), `.v32opt_unroll_N` and `_pN` (partial unrolling), `_uN` (complete unrolling), local or `__` like the loop's own.
 - **`;@` lines** stay with the code: the header, the `;@fn` lines of surviving functions, the `;@src` markers and `;@var` records of `-g`, which also make the output easier to read.
-- **Diff** one function at a time between two levels; the passes that differ explain the diff, and an empty diff asks a question.
-- **Count a loop** per round, add what runs once, and v32sim confirms it to the cycle: 24 → 12 instructions per round, 72,012 → 36,011 cycles.
+- **Diff** one function at a time between two levels; the passes that differ explain the diff, and a diff that is not what you expected asks a question.
+- **Count a loop** per round, add what runs once, and v32sim confirms it to the cycle: 24 → 9.75 instructions per round, 72,012 → 29,264 cycles.
 
 | You want | Do |
 |---|---|

@@ -25,9 +25,10 @@ echo "change $hi of $total is the first that makes a difference:"
 tmp=${TMPDIR:-/tmp}/findstep.$$
 v32opt "obj/$name.asm" $flags -d --trigger-max=$lo -o "$tmp-a.asm" >/dev/null 2>&1
 v32opt "obj/$name.asm" $flags -d --trigger-max=$hi -o "$tmp-b.asm" >/dev/null 2>&1
-line=$(diff "$tmp-a.asm" "$tmp-b.asm" | sed -n '1s/^[0-9,]*[acd]\([0-9]*\).*/\1/p')
+# -I: leave out the hint lines (a ';@fn' list the change widens, ';@src' markers)
+line=$(diff -I '^;@' "$tmp-a.asm" "$tmp-b.asm" | sed -n '1s/^[0-9,]*[acd]\([0-9]*\).*/\1/p')
 fn=$(awk -v n="$line" 'NR <= n && /^[A-Za-z_][A-Za-z0-9_]*:/ { f = $1 } END { print f }' "$tmp-b.asm")
 echo "in ${fn%:}:"
-diff "$tmp-a.asm" "$tmp-b.asm" | grep -v ';@src'
+diff -I '^;@' "$tmp-a.asm" "$tmp-b.asm" | grep -v ';@'
 rm -f "$tmp-a.asm" "$tmp-b.asm"
 echo "(the twin in bin/ was built with --trigger-max: run ./Make.sh again)"

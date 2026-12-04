@@ -58,7 +58,7 @@ sh fngraph.sh work.asm calculation -O2            # the same function after -O2
 dot -Tpng calculation.dot -o calculation.png      # the picture above
 ```
 
-The second command draws the same six blocks: at `-O2`, `calculation` does not change at all. Chapter 9 showed why ([diffing two levels](09-reading-the-output.md#diffing-two-levels)): the `call` in the loop. Chapter 12 explains what that call stops.
+The second command draws the same six blocks: at `-O2`, this `calculation` does not change at all, because of the `call` in the loop. Compiled with `-O1`, it does change: v32cc then says which registers `mix` leaves alone, and `-O2` keeps `i` in one of them across the call ([chapter 9](09-reading-the-output.md#diffing-two-levels)). Chapter 12 explains what a call stops, and what gets past it.
 
 ## The lab file
 

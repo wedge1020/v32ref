@@ -85,16 +85,16 @@ $ head -1 obj/work.asm
 $ ./Make.sh
 $ sh cycles.sh bin/work.v32 bin/workOpt.v32
 bin/work.v32           mean   2492   max  72129   sig 2983849045
-bin/workOpt.v32        mean   1258   max  36081   sig 2983849045
+bin/workOpt.v32        mean   1035   max  29334   sig 2983849045
 ```
 
-The plain cartridge is the same program as before (the hints are comments, which the assembler skips). The twin does the calculation in half the time: with the convention known, the loop counter lives in a register, with nothing to save. All three C builds side by side:
+The plain cartridge is the same program as before (the hints are comments, which the assembler skips). The twin does the calculation in 41% of the time: with the convention known, the loop counter lives in a register, with nothing to save, and because v32cc also says that `calculation` returns nothing (`returns=0`), its loop can be unrolled four rounds at a time ([chapter 13](13-inlining-and-loops.md)). That is why this twin is 4 bytes bigger than the plain program. All three C builds side by side:
 
 | `work.c` built with | plain program | twin (`-O3`) | calculation, plain | calculation, twin | faster by |
 |---|---|---|---|---|---|
 | stock `compile` | 1232 bytes | 860 bytes | 84,134 cycles | 75,085 cycles | 11% |
 | v32cc | 992 bytes | 780 bytes | 72,129 cycles | 51,082 cycles | 29% |
-| v32cc `-O1` | 992 bytes | 716 bytes | 72,129 cycles | 36,081 cycles | 50% |
+| v32cc `-O1` | 992 bytes | 996 bytes | 72,129 cycles | 29,334 cycles | 59% |
 
 On a whole game the effect is smaller, because a game is not one hot loop. The C Pong of the v32cc series, with the demo match of chapter 5:
 
@@ -126,7 +126,7 @@ By default v32c++ does not ask v32cc for hints. `--compiler-opt` gives the C com
 v32c++ --compiler=v32cc --compiler-opt=-O1 -o obj/pong.c pong.cpp
 ```
 
-The compile line of its `Make.sh` is then `v32cc -S --target-compat=v32cxx -O1 obj/pong.c -o obj/pong.asm`, and `obj/pong.asm` starts with `;@hints 1 abi=caller-save`. For Pong that gave a `-O3` twin of 20132 bytes (2245 / 2824) and an `-Os` twin of 19712 (2281 / 2930), a little smaller again, with the same signature. Tried on Pong only; the condition of chapter 7 about `asm` blocks applies to the C++ program too. (`--compiler-opt` is in v32c++ 20261204-dev; `--assembler-opt` does the same for the assembler.)
+The compile line of its `Make.sh` is then `v32cc -S --target-compat=v32cxx -O1 obj/pong.c -o obj/pong.asm`, and `obj/pong.asm` starts with `;@hints 1 abi=caller-save`. For Pong that gave a `-O3` twin of 19784 bytes (2211 / 2618) and an `-Os` twin of 19368 (2230 / 2637): smaller again, a little faster on average and about 220 cycles faster in the busiest frame, with the same signature. Tried on Pong only; the condition of chapter 7 about `asm` blocks applies to the C++ program too. (`--compiler-opt` is in v32c++ 20261204-dev; `--assembler-opt` does the same for the assembler.)
 
 ## Lua with v32lua
 
@@ -185,7 +185,7 @@ Optimize programs you have the source of, from the assembly their compiler write
 
 - v32opt knows only what the assembly tells it. The first line says whether there are hints: `;@hints 1 abi=...`. Without them, it assumes the stock compiler's rules, which is safe and leaves speed on the table.
 - **Stock `compile`**: no hints, smallest gain (11% on `work.c`'s calculation). `stockbuild.sh` adds a twin to a stock build.
-- **v32cc**: compile with **`-O1`** to write the hints. `work.c`'s calculation: 29% faster without them, 50% with them. The generated `Make.sh` keeps the option. Your `asm` blocks must follow the convention (chapter 7).
+- **v32cc**: compile with **`-O1`** to write the hints. `work.c`'s calculation: 29% faster without them, 59% with them. The generated `Make.sh` keeps the option. Your `asm` blocks must follow the convention (chapter 7).
 - **v32c++**: the biggest gains through the stock compiler, the smallest and fastest builds through `--compiler=v32cc`, smaller again with `--compiler-opt=-O1`.
 - **v32lua**: the header turns the Lua passes on, and `-L lua` does the same for output without one. `-O2` is usually the level.
 - **Assembly**: little to gain from careful code. v32as optimizes the preprocessed program.

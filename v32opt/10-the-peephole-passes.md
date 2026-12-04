@@ -338,7 +338,7 @@ v32lua writes this shape often (v32opt's manual names its inline table lookups),
 
 ## Dead registers and copies
 
-The last two passes clean up after the others, and after the register promotion of `-O2` ([chapter 12](12-registers-instead-of-memory.md)). They are the only `-O1` passes that look beyond a few lines: to decide whether a register is ever read again, they follow every path from that point, through jumps and into called functions. Anything they cannot follow (a jump to an address in a register, registers `R11` to `R15`) counts as a read. `R0` counts as read at every `ret`, because it is the return value. A register that a caller reads after the call counts too.
+The last two passes clean up after the others, and after the register promotion of `-O2` ([chapter 12](12-registers-instead-of-memory.md)). They are the only `-O1` passes that look beyond a few lines: to decide whether a register is ever read again, they follow every path from that point, through jumps and into called functions. Anything they cannot follow (a jump to an address in a register, registers `R11` to `R15`) counts as a read. `R0` counts as read at every `ret`, because it is the return value, unless the hints say the function returns nothing (v32cc writes `;@fn F returns=0` on a `void` function). A register that a caller reads after the call counts too.
 
 **`peephole-dead-regs`** removes an instruction whose only effect is to write a register that is never read:
 

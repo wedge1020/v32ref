@@ -175,6 +175,15 @@ Here is what to read in the output, without knowing assembly:
 
 R2 is the register in which the assembly block keeps the row. Before the change, `wrap()` never touched R2, so the row survived the call. After it, `wrap()` uses R2 for its own variable, and when the call returns R2 holds the new column, not the row. That is exactly the symptom: a row that follows the column.
 
+> [!TIP]
+> v32opt can point at this kind of breakage itself. v32cc's `;@fn` line for `wrap()` lists the registers a call of it changes (`clobbers=R0-R1`), and after optimizing, v32opt checks every caller against what each function now writes. With `-v` it says what it found:
+>
+> ```text
+> clobbers: R2 is live across a call of __function_wrap (input line 181), which may now change it
+> ```
+>
+> It then optimizes again without trusting `wrap()`'s list ([chapter 12](12-registers-instead-of-memory.md)). That keeps v32opt's *own* use of registers correct, but not the assembly block, which relies on R2 against the convention whatever the list says: the twin is still wrong. Read the line as a pointer to where to look.
+
 > [!NOTE]
 > One "change" for `--trigger-max` is not always one line. Here it is one variable moved into a register, which rewrites every line that uses it. Each pass has its own unit (one deleted instruction, one promoted variable, one rewritten loop; v32opt's `ISSUES` file lists them). That does not matter for the search: the first N that is wrong still points at one decision of one pass.
 
