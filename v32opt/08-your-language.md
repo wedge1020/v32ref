@@ -30,7 +30,7 @@ The most important hint is that one, the **calling convention** (`abi`): the rul
 |---|---|---|---|
 | C, stock `compile` | none | nothing | the stock compiler's rules: a function saves every register it changes |
 | C, v32cc | none | nothing (without `-O1`) | the same |
-| C, v32cc `-O1` | `;@hints 1 abi=caller-save` | each function: does it call others (`leaf`), do its variables' addresses leave it (`escapes`), which registers a call of it changes (`clobbers`), `inline`/`noinline`; loops marked `#pragma unroll` | a call may change any register |
+| C, v32cc `-O1` | `;@hints 1 abi=caller-save` | each function: does it call others (`leaf`), do its variables' addresses leave it (`escapes`), which registers a call of it changes (`clobbers`), does it return nothing (`returns=0`), `inline`/`noinline`; loops marked `#pragma unroll` | a call may change any register |
 | C++, v32c++ | whatever its C compiler writes | with `--compiler=v32cc --compiler-opt=-O1`, the same as v32cc `-O1` ([below](#c-with-v32c)) | as for that compiler |
 | Lua, v32lua | `;@hints 1 abi=caller-save lang=lua` | each function: escapes, how many values it returns, which registers each runtime routine changes (`clobbers`); the numeric `for` loops; the rarely run code (`;@cold`) | a call may change any register, and the Lua passes are on |
 | assembly, by hand | none, unless you write one | what you write ([chapter 16](README.md)) | the stock rules |

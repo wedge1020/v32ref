@@ -77,7 +77,7 @@ sh cycles.sh bin/*.v32
 |---|---|---|---|---|---|
 | plain | 1612 | 220 | 976 | 1171 | 1128 |
 | `-O2` | 1293 | 154 | 589 | 720 | 820 |
-| `-O3` | **655** | **19** | **256** | **406** | 1272 |
+| `-O3` | **514** | **19** | **256** | **406** | 1472 |
 | `-Os` | 843 | 154 | 589 | 720 | **756** |
 
 `-O3` is 1.8 to 8 times faster than `-O2` on these functions, and it is the biggest build of the four, bigger even than the plain one. `-Os`, which is `-O3` without the loop passes and `peephole-repeat-imm`, is the smallest, and only `brighten` is faster than at `-O2`. The rest of the chapter explains each column, one pass at a time. Each section starts from `-O2` and adds one pass, so that you can see what that pass does alone (`sh build.sh -O2 -finline` and so on). [The seven together](#the-seven-together) then shows how they combine.
@@ -315,7 +315,7 @@ Four rounds now cost one test of four instructions plus four bodies of five: six
 
 The factor is 4, or 2 for a body of more than 12 instructions, and a body of more than 24 instructions is left alone (`-floop-unroll-partial-factor=N` and the other `-floop-unroll-partial-*` options in `v32opt --help`). The comparison must go the same way as the step (`i < n` counting up, `i > n` counting down), the bound must not change in the body, and the body must not call anything.
 
-The pass also needs the register the test uses to be unused when the loop ends. That is why `brighten` is not unrolled at `-O3`: its test uses `R0`, and `R0` is what a C function returns its value in. `brighten` returns nothing, but v32opt cannot tell that from the code, so it counts `R0` as still needed at the `ret` and leaves the loop alone. `sum64` and `sum_n` write their result into `R0` after the loop, which settles it.
+The pass also needs the register the test uses to be unused when the loop ends, because the guard writes it. `sum64` and `sum_n` write their result into `R0` after the loop, which settles it. `brighten` and `clear16` return nothing, and v32opt cannot see that from the code: `R0` is what a C function returns its value in, so at a `ret` it counts as still needed. v32cc tells it, with `returns=0` on the `;@fn` line of every `void` function ([chapter 8](08-your-language.md)), and then `R0` is free at their `ret` and their loops can be unrolled too. (`clear16`'s loop is unrolled completely at `-O3`, before this pass sees it; `-O2 -floop-unroll-partial` shows this pass alone takes it, 154 to 109 cycles.) Without the hint, from an older v32cc or with the hint removed, `brighten` costs 655 cycles at `-O3` instead of 514.
 
 ## The seven together
 
@@ -326,24 +326,24 @@ Each pass on its own, from `-O2` (`sh build.sh -O2 -fNAME`), and each pass left 
 | `-O2` | 1293 | 154 | 589 | 720 | 820 |
 | `-O2 -finline` | **843** | 154 | 589 | 720 | 756 |
 | `-O2 -floop-invert` | 1229 | 138 | 525 | 656 | 884 |
-| `-O2 -floop-unroll` | 1293 | 35 | 589 | 720 | 1000 |
+| `-O2 -floop-unroll` | 1293 | 34 | 589 | 720 | 992 |
 | … `-fpeephole-repeat-imm` too | 1293 | **19** | 589 | 720 | 872 |
 | `-O2 -floop-index` | 1293 | 122 | 461 | 720 | 796 |
 | `-O2 -floop-strength` | 1293 | 140 | 527 | 658 | 852 |
-| `-O2 -floop-unroll-partial` | 1293 | 154 | **400** | **484** | 1248 |
-| `-O3` | **655** | **19** | **256** | **406** | 1272 |
+| `-O2 -floop-unroll-partial` | 1293 | 109 | **400** | **484** | 1404 |
+| `-O3` | **514** | **19** | **256** | **406** | 1472 |
 | `-O3 -fno-inline` | 1229 | 19 | 256 | 406 | 1320 |
-| `-O3 -fno-loop-invert` | 719 | 19 | 272 | 422 | 1176 |
-| `-O3 -fno-loop-unroll` | 655 | 106 | 256 | 406 | 1220 |
-| `-O3 -fno-peephole-repeat-imm` | 655 | 35 | 256 | 406 | 1400 |
-| `-O3 -fno-loop-index` | 655 | 19 | 322 | 406 | 1324 |
-| `-O3 -fno-loop-strength` | 779 | 19 | 256 | 468 | 1272 |
+| `-O3 -fno-loop-invert` | 530 | 19 | 272 | 422 | 1364 |
+| `-O3 -fno-loop-unroll` | 514 | 61 | 256 | 406 | 1516 |
+| `-O3 -fno-peephole-repeat-imm` | 514 | 34 | 256 | 406 | 1592 |
+| `-O3 -fno-loop-index` | 514 | 19 | 322 | 406 | 1524 |
+| `-O3 -fno-loop-strength` | 638 | 19 | 256 | 468 | 1504 |
 | `-O3 -fno-loop-unroll-partial` | 655 | 19 | 397 | 594 | 880 |
 
 The passes add up, and more than add up. Two examples from the table:
 
-- **`brighten` without `inline`** at `-O3` costs 1229 cycles, the same as `-O2 -floop-invert`. With the call in the loop, none of the other loop passes take it. Inlining makes it a loop they can work on: with `inline` it gets two pointers and the inverted test, and costs 655.
-- **`clear16` without `loop-unroll`** still gets 106: `loop-index` makes the counter the address, and `loop-invert` moves the test. The passes that come later in the order take what the earlier ones leave. (`loop-unroll-partial` leaves it, for the reason it leaves `brighten`: `clear16` returns nothing.)
+- **`brighten` without `inline`** at `-O3` costs 1229 cycles, the same as `-O2 -floop-invert`. With the call in the loop, none of the other loop passes take it. Inlining makes it a loop they can work on: with `inline` it gets two pointers, the inverted test and four copies of its body, and costs 514.
+- **`clear16` without `loop-unroll`** still gets 61: `loop-index` makes the counter the address, `loop-invert` moves the test, and `loop-unroll-partial` copies the body four times. The passes that come later in the order take what the earlier ones leave.
 
 ## Why `-O3` can be bigger
 
@@ -351,13 +351,13 @@ Three of the passes trade size for speed, and the others save size or cost none:
 
 | Pass | Bytes it adds in `loops.c` (at `-O3`) | Why |
 |---|---|---|
-| `inline` | −48 | the calls, the argument set-up and `twice` itself go |
+| `inline` | +152 | the calls, the argument set-up and `twice` itself go, but `brighten`'s loop, now without a call, is partly unrolled |
 | `loop-index` | −52 | one instruction fewer per use |
-| `loop-strength` | 0 | an instruction saved per use, a pointer and its step added |
-| `loop-invert` | +96 | a second copy of each loop's test |
-| `loop-unroll` | +52 | 16 copies of `clear16`'s body, no test, no jump, no frame |
-| `peephole-repeat-imm` | −128 | the 15 repeated `mov R0, 0` |
-| `loop-unroll-partial` | +392 | four copies of each body, a guard, and the original loop kept for the remainder |
+| `loop-strength` | −32 | an instruction saved per use, a pointer and its step added |
+| `loop-invert` | +108 | a second copy of each loop's test |
+| `loop-unroll` | −44 | 16 copies of `clear16`'s body, no test, no jump: smaller than the partly unrolled loop it would otherwise get |
+| `peephole-repeat-imm` | −120 | the 15 repeated `mov R0, 0` |
+| `loop-unroll-partial` | +592 | four copies of each body, a guard, and the original loop kept for the remainder |
 
 (Each figure is the size of `-O3` minus the size of `-O3 -fno-NAME`.) Partial unrolling is most of it. It makes a loop of N instructions about five times as big, which is a good trade for a loop that runs many rounds and a poor one for a loop that runs a few. And the passes cannot tell the two apart, because the bound is not known: it is exactly the loops whose bound is unknown that this pass unrolls. A whole program has far more loops that run a few times than loops that run thousands, which is the next section's subject.
 
@@ -367,19 +367,19 @@ The games of chapter 5 at `-O3`, with each pass left out in turn (`levels.sh`, t
 
 | Build | C Pong, v32cc `-O1` | Scroller, v32cc `-O1` | Lua Pong, v32lua |
 |---|---|---|---|
-| `-O2` | 17852 bytes, 2373 / 5074 | 26588 bytes, 10817 / 18244 | 66168 bytes, 4064 / 5053 |
-| `-O3` | 17156, **1724 / 3576** | 26416, **9045 / 15838** | 67376, **4049 / 5003** |
-| `-O3 -fno-inline` | 18016, 2357 / 4938 | 27328, 10398 / 17644 | 67180, 4049 / 5010 |
-| `-O3 -fno-loop-invert` | 16992, 1740 / 3712 | 26004, 9451 / 16427 | 66532, 4064 / 5046 |
-| `-O3 -fno-loop-strength` | 17156, 1724 / 3576 | 26416, 9156 / 15977 | 67376, 4049 / 5003 |
-| `-O3 -fno-loop-unroll-partial` | 17156, 1724 / 3576 | 26088, 9050 / 15844 | 67184, 4049 / 5003 |
-| `-Os` | 16992, 1740 / 3712 | 25672, 9571 / 16575 | 66364, 4064 / 5046 |
+| `-O2` | 17852 bytes, 2373 / 5074 | 26536 bytes, 10815 / 18241 | 66168 bytes, 4064 / 5053 |
+| `-O3` | 17156, **1724 / 3576** | 26636, **9031 / 15818** | 67376, **4049 / 5003** |
+| `-O3 -fno-inline` | 18016, 2357 / 4938 | 27548, 10384 / 17626 | 67180, 4049 / 5010 |
+| `-O3 -fno-loop-invert` | 16992, 1740 / 3712 | 26212, 9433 / 16401 | 66532, 4064 / 5046 |
+| `-O3 -fno-loop-strength` | 17156, 1724 / 3576 | 26636, 9142 / 15957 | 67376, 4049 / 5003 |
+| `-O3 -fno-loop-unroll-partial` | 17156, 1724 / 3576 | 26036, 9048 / 15839 | 67184, 4049 / 5003 |
+| `-Os` | 16992, 1740 / 3712 | 25620, 9569 / 16570 | 66364, 4064 / 5046 |
 
 (`-fno-loop-unroll`, `-fno-loop-index` and `-fno-peephole-repeat-imm` changed nothing in C Pong and the scroller, and only `-fno-peephole-repeat-imm` changed Lua Pong, by 8 bytes. Every build had its game's signature.)
 
 - **`inline` is most of `-O3`** for the C games: without it, C Pong's frame costs 633 cycles more (37%) and the scroller's 1353 (15%), and both programs are bigger. A C game calls many small functions, and each call it no longer makes saves the `call`, the `ret`, the frame and the argument stores. In Lua Pong it makes the program 196 bytes bigger, saves nothing on the mean and 7 cycles on the worst frame: v32lua's code mostly calls runtime routines, which are rarely small enough to inline.
-- **`loop-invert` is the second**: 16 cycles a frame in C Pong, 406 in the scroller, 15 in Lua Pong. Every loop has a test, and the pass costs only a test's copy.
-- **The other loop passes do little.** In the scroller, `loop-strength` saves 111 cycles a frame and `loop-unroll-partial` 5, for 328 bytes. In the two Pongs, they save nothing, and `loop-unroll-partial` still costs Lua Pong 192 bytes. A game's loops call something (draw, play a sound) in nearly every round, and a loop with a call is not touched by any of them. `loop-unroll` and `loop-index` found nothing at all to change in the three games.
+- **`loop-invert` is the second**: 16 cycles a frame in C Pong, 402 in the scroller, 15 in Lua Pong. Every loop has a test, and the pass costs only a test's copy.
+- **The other loop passes do little.** In the scroller, `loop-strength` saves 111 cycles a frame and `loop-unroll-partial` 17, for 600 bytes. In the two Pongs, they save nothing, and `loop-unroll-partial` still costs Lua Pong 192 bytes. A game's loops call something (draw, play a sound) in nearly every round, and a loop with a call is not touched by any of them. `loop-unroll` and `loop-index` found nothing at all to change in the three games.
 
 So for these games, `-O3`'s speed is `inline` plus `loop-invert`, and `-Os` keeps the first and drops the second. C Pong's `-O3 -fno-loop-invert` build is in fact as big and as fast as its `-Os` build, to the byte and to the cycle. The loop passes are for the loops of the kind this chapter's example has, which run many rounds without a call: clearing or copying a buffer, a collision check over a list of objects, a tile map drawn by hand. If your game has such a loop and it is where the time goes, `-O3` will find it. If not, `-Os` is nearly as fast and smaller ([chapter 5](05-choosing-a-level.md#which-level)).
 
