@@ -1,0 +1,3 @@
+# Outputs of the v32opt examples: obj/ and the default NAMEOpt.asm beside an input.
+obj/
+*Opt.asm

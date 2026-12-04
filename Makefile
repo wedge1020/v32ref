@@ -21,6 +21,7 @@
 #
 # Layout:  asmref.md the assembly reference   v32as/ v32cc/ v32cxx/ v32lua/ the language tutorial series
 #          v32sim/ the v32sim tutorial (debugging and testing; v32sim/README.md)
+#          v32opt/ the v32opt tutorial (the optimizer; v32opt/README.md)
 #          images/ the reference's figures     tools/ checklinks.py, stampversion.py
 
 PROJ      = v32ref
@@ -149,6 +150,7 @@ clean:
 	@for d in $(CC_MAKE) $(CXX_MAKE) $(LUA_MAKE); do $(MAKE) -s -C $$d clean >/dev/null 2>&1 || true; done
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) -type f \( -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
+	@find v32opt/examples -name obj -type d -prune -exec rm -rf {} + 2>/dev/null; find v32opt/examples -name '*Opt.asm' -exec rm -f {} + 2>/dev/null; true
 	@find . -name '__pycache__' -type d -prune -exec rm -rf {} +
 	@rm -rf v32sim/examples/tests/out v32sim/examples/traces/out v32sim/examples/v32trace/out v32sim/examples/toolbox/out
 	@rm -f *.zip *.patch ../$(PROJ)-project.zip ../$(PROJ)-project-[0-9]*.zip
