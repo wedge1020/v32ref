@@ -1,0 +1,7 @@
+# pong.script: a v32prof-style input script (frames from power-on, the BIOS logo included)
+0 connect 0 1
+300 press 0 start
+304 release 0 start
+330 press 0 up
+380 release 0 up
+600 end

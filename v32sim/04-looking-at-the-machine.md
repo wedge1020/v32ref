@@ -314,8 +314,8 @@ v32sim> console
 
 Addresses: up to 3 hex digits is a port, more is memory, `ram:0x..` is a RAM word. `set` (seen here for registers) changes values; that is the subject of chapter 8.
 
-Chapter 5, the first of the [planned chapters](README.md#reading-order), is about stopping when something happens rather than at a place: watchpoints on registers, ports and memory, `until`, and how stops interact.
+Chapter 5 is about stopping when something happens rather than at a place: watchpoints on registers, ports and memory, `until`, and how stops interact.
 
 ---
 
-← [3. A first session](03-first-session.md) · [Index](README.md) · 5. Stopping where you want *(planned)*
+← [3. A first session](03-first-session.md) · [Index](README.md) · [5. Stopping where you want](05-stopping-where-you-want.md) →

@@ -464,4 +464,4 @@ Chapter 17 is about the tools around v32sim: the helper scripts, the oracle tool
 
 ---
 
-← [15. The memory card and v32dev](15-the-memory-card-and-v32dev.md) · [Index](README.md) · 17. The toolbox and the oracle *(planned)*
+← [15. The memory card and v32dev](15-the-memory-card-and-v32dev.md) · [Index](README.md) · [17. The toolbox and the oracle](17-the-toolbox-and-the-oracle.md) →

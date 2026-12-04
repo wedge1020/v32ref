@@ -150,7 +150,7 @@ clean:
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) -type f \( -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
 	@find . -name '__pycache__' -type d -prune -exec rm -rf {} +
-	@rm -rf v32sim/examples/tests/out v32sim/examples/traces/out v32sim/examples/v32trace/out
+	@rm -rf v32sim/examples/tests/out v32sim/examples/traces/out v32sim/examples/v32trace/out v32sim/examples/toolbox/out
 	@rm -f *.zip *.patch ../$(PROJ)-project.zip ../$(PROJ)-project-[0-9]*.zip
 
 version:

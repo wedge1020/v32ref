@@ -30,8 +30,17 @@ $ v32sim -r -q --fast --max-frames=1200 --input='START@30,A@60-1190' \
 
 `-r -q --fast --max-frames` is the unattended run of chapter 9: no prompt, no waiting for real time (chapter 14), stop after 1200 frames.
 
-> [!WARNING]
-> Write `--frame-stats=FILE` with the `=`. The option needs a file name, so with a space, `--frame-stats bin/scroller.v32`, it takes the *next argument* as its file: the cartridge is overwritten with CSV, and v32sim runs the BIOS alone. The same holds for every option shown here with `=FILE`. Rebuild the cartridge if it happens.
+> [!NOTE]
+> `--frame-stats FILE` with a space works too, but leave out the file name and the option takes the *next argument* as its file. Before v32sim `20261204-dev`, `--frame-stats bin/scroller.v32` wrote the CSV over the cartridge and ran the BIOS alone. Now v32sim refuses to write any output over a Vircon32 file, and stops before running:
+>
+> ```text
+> $ v32sim -r -q --fast --max-frames=10 --frame-stats bin/scroller.v32
+> [ERROR] --frame-stats 'bin/scroller.v32': that is a Vircon32 file (cartridge, BIOS, memory card, ROM, texture or sound), not an output file. Did you leave out the output file name? (--frame-stats=FILE)
+> $ echo $?
+> 1
+> ```
+>
+> Writing `--frame-stats=FILE`, with the `=`, makes the mistake impossible to make, which is why the chapters write output options that way.
 
 ## Reading the summary
 
@@ -336,7 +345,7 @@ In a build script, that line stops a change that makes the game slower before an
 
 | To... | Use |
 |---|---|
-| measure every frame | `--frame-stats=FILE` (with the `=`): CSV per frame, summary on stderr |
+| measure every frame | `--frame-stats=FILE`: CSV per frame, summary on stderr |
 | see CPU and GPU load | the summary's `cpu:` and `gpu:` lines (share of 250,000 cycles, of 2,073,600 pixels) |
 | find frames over budget | `end` = `b` in the CSV; `frames at 100%`; `gpu.dropped` |
 | find the costly regions | the summary's region table, `--frame-stats-top=N`, `stats regions N` |

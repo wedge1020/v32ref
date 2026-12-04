@@ -14,9 +14,9 @@ documented once, in the [assembly language reference](../asmref.md), and the
 chapters link into it.
 
 > [!NOTE]
-> **Status: in progress.** Chapters 1 to 16 are written; the rest of the table
-> below is the plan, and its links will work as the chapters arrive. The written
-> chapters follow v32sim `20261203-dev`.
+> **Status: complete.** All 18 chapters are written. Chapters 1 to 16 follow
+> v32sim `20261203-dev`; chapter 13's note on output files, and chapters 17 and
+> 18, follow `20261204-dev`.
 
 ## Who it is for
 
@@ -67,8 +67,8 @@ them.
 | 15 | [The memory card and v32dev](15-the-memory-card-and-v32dev.md) | Card files, Snake's high score across runs, the v32dev mailbox, the native host (`--v32dev-host`, `dev`), storage and serial devices |
 | 16 | [Language aids and traces](16-language-aids-and-traces.md) | Lua values in memory (`-L lua`), the v32lua heap (`--heap`), C symbols, GPU and SPU traces, V32TRACE for translated cartridges |
 | | **Beyond the simulator** | |
-| 17 | The toolbox and the oracle *(planned)* | The helper scripts in `tools/`, the oracle tools built on the stock console logic, what to do when v32sim and the emulator disagree, reporting a bug |
-| 18 | Quick reference *(planned)* | Every command, option, format and exit status on a few pages |
+| 17 | [The toolbox and the oracle](17-the-toolbox-and-the-oracle.md) | The helper scripts in `tools/`, the oracle tools built on the stock console logic, what to do when v32sim and the emulator disagree, reporting a bug |
+| 18 | [Quick reference](18-quick-reference.md) | Every command, option, format and exit status on a few pages |
 | | [examples/](examples/) | The programs and session scripts of the chapters |
 
 ```mermaid
