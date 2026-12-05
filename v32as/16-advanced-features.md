@@ -15,7 +15,7 @@ must build with the stock tools, the loop that is too slow. You need chapters
 [5](05-build-pipeline.md) (the build) and [6](06-preprocessor-and-macros.md) (macros and `%include`), and
 [15](15-debugging.md) for the debugger sessions. All the programs are in
 [`examples/ch16-advanced/`](examples/ch16-advanced/), one folder per section. Everything was run with
-v32as, v32asld and v32opt `20261204-dev` and v32sim `20261204-dev` with the StandardBios (`$BIOS` is
+v32as, v32asld and v32opt `20261205-dev` and v32sim `20261204-dev` with the StandardBios (`$BIOS` is
 the path of its `StandardBios.v32`); the output you see is real, trimmed where said.
 
 ## Contents

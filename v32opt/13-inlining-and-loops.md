@@ -416,4 +416,4 @@ A single loop or function is better served by asking in the source: v32cc's `#pr
 | more or less unrolling | `-floop-unroll-max-trips=N`, `-floop-unroll-partial-factor=N`, ... or `#pragma unroll N` on the loop |
 | the cost of each function | a frame that calls it minus one that does not ([`cycles.sh`](examples/ch13-loops/cycles.sh)) |
 
-Previous: [Registers instead of memory](12-registers-instead-of-memory.md) · Up: [Index](README.md) · Next: The optimizer as a lab partner (chapter 14, not yet written)
+Previous: [Registers instead of memory](12-registers-instead-of-memory.md) · Up: [Index](README.md) · Next: [The optimizer as a lab partner](14-the-optimizer-as-a-lab-partner.md)

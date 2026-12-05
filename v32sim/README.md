@@ -120,7 +120,7 @@ chapter.
 
 - **Version.** The series describes **v32sim `20261204-dev`**, with v32as
   `20261204-dev` building the assembly examples, v32cc and v32opt
-  `20261204-dev` the C ones, v32lua `20261204-dev` the Lua ones, and v32io
+  `20261205-dev` the C ones, v32lua `20261204-dev` the Lua ones, and v32io
   `20261105-dev` the v32dev library of chapter 15. Run `v32sim --version` to see what you
   have; what changed between versions is in the project's
   [CHANGELOG](https://github.com/wedge1020/v32sim/blob/main/CHANGELOG.md).

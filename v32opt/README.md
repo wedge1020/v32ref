@@ -14,8 +14,8 @@ documented once, in the [assembly language reference](../asmref.md), and the
 chapters link into it.
 
 > [!NOTE]
-> **Status: in progress.** Chapters 1 to 13 and 21 are written and follow v32opt
-> `20261204-dev`. The rest of this index is the plan; a chapter without a link
+> **Status: in progress.** Chapters 1 to 15 and 21 are written and follow v32opt
+> `20261205-dev`. The rest of this index is the plan; a chapter without a link
 > is not written yet.
 
 ## Contents
@@ -72,8 +72,8 @@ written so that a game maker can stop after Part II and lose nothing.
 | 12 | [Registers instead of memory](12-registers-instead-of-memory.md) | assembly-aware | Promoting locals and loop variables, the calling convention (whose registers are they?), what keeps a variable in memory, `;@home` |
 | 13 | [Inlining and loops](13-inlining-and-loops.md) | assembly-aware | `-O3`: inlining, loop inversion, full and partial unrolling, index folding, pointer strength reduction, repeated immediates, and why `-O3` can be bigger |
 | | **Part IV: Learning assembly with v32opt** | student, teacher | |
-| 14 | The optimizer as a lab partner | student | Predict, run, explain: one pass at a time with `-f`, stepping transformations with `--trigger-max`, reading `-d`, measuring with v32sim, beating the optimizer by hand; notes for teachers |
-| 15 | Labs | student | Graded exercises from "which instruction goes?" to "write the loop the optimizer cannot improve", with the files and worked answers in [examples/](examples/) |
+| 14 | [The optimizer as a lab partner](14-the-optimizer-as-a-lab-partner.md) | student | Predict, run, explain: one pass at a time with `-f`, stepping transformations with `--trigger-max`, reading `-d`, measuring with v32sim, beating the optimizer by hand; notes for teachers |
+| 15 | [Labs](15-labs.md) | student | Seven graded exercises from "which instructions go?" to "the loop the optimizer cannot improve", with the files and worked answers in [examples/ch15-labs/](examples/ch15-labs/) |
 | | **Part V: Working with the optimizer** | experienced | |
 | 16 | What compilers tell the optimizer | experienced | The `;@` hints: the calling convention, escaping frame words, `noinline`, `volatile`, `inline` and `#pragma unroll`, writing them by hand |
 | 17 | Writing assembly for the optimizer | experienced | The shapes the passes recognize, what makes them give up, keeping code out of its reach, mixing hand-written and compiled code |
@@ -126,7 +126,7 @@ chapter.
 
 ## Conventions
 
-- **Version.** The series describes **v32opt `20261204-dev`**. Run
+- **Version.** The series describes **v32opt `20261205-dev`**. Run
   `v32opt --version` to see what you have; what changed between versions is in
   the project's [CHANGES](https://github.com/wedge1020/v32opt/blob/main/CHANGES.md).
 - **Source of truth.** These chapters teach; the project's own documents are the

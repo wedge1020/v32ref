@@ -83,7 +83,7 @@ The three language series each have a Pong. Built with their own tools and the g
 | C (v32cc, [`../v32cc/examples/pong/`](../v32cc/examples/pong/)) | 18972 bytes | 17412 bytes | −8.2% |
 | Lua (v32lua, [`../v32lua/examples/pong/`](../v32lua/examples/pong/)) | 71380 bytes | 67376 bytes | −5.6% |
 
-(Built with v32as `20261204-dev`, v32cc `20261204-dev`, v32lua `20261204-dev` and v32opt `20261204-dev`. A `.vbin` has a 12-byte header, and every instruction is 4 or 8 bytes.)
+(Built with v32as `20261204-dev`, v32cc `20261204-dev`, v32lua `20261204-dev` and v32opt `20261205-dev`. A `.vbin` has a 12-byte header, and every instruction is 4 or 8 bytes.)
 
 Two things in that table are worth a moment, even if you never read assembly:
 

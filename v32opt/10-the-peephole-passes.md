@@ -49,7 +49,7 @@ sh onepass.sh -O1                   # a level:   v32opt peephole.asm -O1 -d
 
 Reading `-d` is as in [chapter 9](09-reading-the-output.md#-d-every-change-and-who-made-it): `; [DEBUG pass] old` is a line the pass removed or replaced, a line indented by four spaces is one a pass wrote, and the rest is untouched. `-d` drops the comments at the end of the lines it rewrites, so the lab file's comments appear only on untouched lines.
 
-Every output in this chapter is what v32opt `20261204-dev` printed. Two things are worth knowing before you read them:
+Every output in this chapter is what v32opt `20261205-dev` printed. Two things are worth knowing before you read them:
 
 - **A pass can find shapes in other functions.** Several passes overlap: `peephole-algebra`, run alone, also does `peephole-reduce`'s work. The output shows every function a pass changed, not only the one named after it.
 - **Functions share registers.** v32opt follows calls ([below](#dead-registers-and-copies)), and `main` calls the functions in a row, so a register one function leaves behind may be read by the next. That keeps a few instructions that would otherwise go, and the outputs say where.

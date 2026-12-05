@@ -4,7 +4,7 @@
 #   make version devtools=v26.11.05             (official DevTools: vYY.MM.DD)
 v32as 20261204-dev
 v32lua 20261204-dev
-v32opt 20261204-dev
+v32opt 20261205-dev
 v32sim 20261204-dev
 devtools v26.11.05
 v32cc 20261204-dev

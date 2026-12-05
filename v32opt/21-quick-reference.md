@@ -1,6 +1,6 @@
 # 21. Quick reference
 
-> **Track:** everyone. Nothing to read first; every line points to the chapter that explains it. Written for v32opt `20261204-dev`: `v32opt --help` and `man v32opt` are the final word for the version you have.
+> **Track:** everyone. Nothing to read first; every line points to the chapter that explains it. Written for v32opt `20261205-dev`: `v32opt --help` and `man v32opt` are the final word for the version you have.
 
 ## Contents
 
@@ -95,7 +95,7 @@ Two more switches look like passes but control how the `clobbers=` hints are use
 | `-t` | only `pass:count` lines and `total:N` (of the run whose output is written) | [9](09-reading-the-output.md) |
 | `-d` | every change in the output as `; [DEBUG pass] old line`; assembles to the same program | [9](09-reading-the-output.md) |
 | `--dot FILE` | the control flow graph, for Graphviz | [11](11-whole-function-analysis.md) |
-| `--trigger-max=N` | make only the first N changes (program order, all passes); for bisecting | [7](07-when-something-breaks.md) |
+| `--trigger-max=N` | make only the first N changes, in the order they are made (pass after pass); for bisecting | [7](07-when-something-breaks.md) |
 
 **Debug information**
 
@@ -192,7 +192,10 @@ A hint is a promise: a wrong one makes the twin wrong. Write one by hand only fo
 | [`findstep.sh`](examples/ch07-breaks/findstep.sh) `NAME 'OPTIONS'` | which single change makes the difference (bisects `--trigger-max`) | [7](07-when-something-breaks.md) |
 | [`extra.sh`](examples/ch09-reading/extra.sh) `CART.v32...` | the cycles of the busiest frame minus the frame before | [9](09-reading-the-output.md) |
 | [`fngraph.sh`](examples/ch11-wholefn/fngraph.sh) `IN.asm FUNCTION [OPTIONS]` | one function's control flow graph | [11](11-whole-function-analysis.md) |
+| [`lab.sh`](examples/ch14-partner/lab.sh) `[-p] FILE.asm [OPTIONS]` | builds a lab program, checks its results and goals, counts cycles and words (`-p`: per line) | [14](14-the-optimizer-as-a-lab-partner.md) |
+| [`steps.sh`](examples/ch14-partner/steps.sh) `[-q] FILE.asm OPTIONS` | v32opt's changes one at a time, with `--trigger-max` | [14](14-the-optimizer-as-a-lab-partner.md) |
+| [`check.sh`](examples/ch15-labs/check.sh) | runs every lab and answer of chapter 15 | [15](15-labs.md) |
 
 Set `V32BIOS=/path/to/StandardBios.v32` first if your v32sim needs to be told where the BIOS is.
 
-Previous: The optimizer as a lab partner and the experienced track (chapters 14 to 20, not yet written) · Up: [Index](README.md)
+Previous: The experienced track (chapters 16 to 20, not yet written; [Labs](15-labs.md) is the last chapter before it) · Up: [Index](README.md)

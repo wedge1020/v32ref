@@ -139,7 +139,7 @@ No single pass is guilty, and that is a lesson in itself. Some passes do overlap
 
 ## From the pass to the one change
 
-Knowing the family is enough to work around the problem. To find out *why*, you need the single change that breaks the game. `--trigger-max=N` lets v32opt make only its first N changes, in program order across every pass, and leaves everything after that alone. With N = 0 the twin is the plain program, translated unchanged; with N as large as the number of changes, it is the full twin. Somewhere in between is the first N that is wrong. [`findstep.sh`](examples/ch07-breaks/findstep.sh) finds it by halving the range each time, then shows that one change. It runs v32opt twice with `-d`, which writes a `[DEBUG pass]` comment at each change, once with N−1 changes and once with N, and prints the difference:
+Knowing the family is enough to work around the problem. To find out *why*, you need the single change that breaks the game. `--trigger-max=N` lets v32opt make only its first N changes, counted in the order it makes them (pass after pass, round after round), and leaves everything after that alone. With N = 0 the twin is the plain program, translated unchanged; with N as large as the number of changes, it is the full twin. Somewhere in between is the first N that is wrong. [`findstep.sh`](examples/ch07-breaks/findstep.sh) finds it by halving the range each time, then shows that one change. It runs v32opt twice with `-d`, which writes a `[DEBUG pass]` comment at each change, once with N−1 changes and once with N, and prints the difference:
 
 ```sh
 $ sh findstep.sh bounce -O2
