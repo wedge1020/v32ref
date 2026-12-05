@@ -2,7 +2,7 @@
 
 v32cc does not optimize. What you write is what you get: every variable lives in memory, every expression goes through R0 to R2, and a loop that adds 64 numbers costs 15 instructions a pass. That is a deliberate split of the work. The compiler stays small and predictable, writes down what it knows about the program as comments (**hints**), and a second tool, **`v32opt`**, reads the assembly, uses the hints and rewrites it. This chapter is about that tool and the hints, about what each pass does and why it pays on **this** CPU, and about when not to trust it. It then covers the other features that sit below the C: inline assembly, building a BIOS, `--yield-points`, and the compiler as a pipeline. It ends with a performance checklist where every claim is a pair of functions with **instruction counts read from the assembly**, and, for the loops, **cycle counts measured on v32sim**.
 
-You need [chapter 4](04-the-build-pipeline.md) (the [optimized twin](04-the-build-pipeline.md#the-optimized-twin) is where `Make.sh` runs `v32opt`), [chapter 5](05-c-on-vircon32.md) and [chapter 6](06-game-loop-and-timing.md) (the 250,000-cycle frame, the cycle counter). [Chapter 17](17-debugging.md) is the companion: it is how you find out *what* is slow. The programs are in [`examples/ch18-advanced/`](examples/ch18-advanced/); all of them were built with v32cc 20261204-dev, v32as 20261204-dev, v32opt 20261205-dev and packrom, and **run on v32sim 20261204-dev**. Numbers are labelled by where they come from: *counted* (instructions in the assembly) or *measured* (`get_cycle_counter()` on v32sim, shown on a screenshot).
+You need [chapter 4](04-the-build-pipeline.md) (the [optimized twin](04-the-build-pipeline.md#the-optimized-twin) is where `Make.sh` runs `v32opt`), [chapter 5](05-c-on-vircon32.md) and [chapter 6](06-game-loop-and-timing.md) (the 250,000-cycle frame, the cycle counter). [Chapter 17](17-debugging.md) is the companion: it is how you find out *what* is slow. The programs are in [`examples/ch18-advanced/`](examples/ch18-advanced/); all of them were built with v32cc 20261205-dev, v32as 20261205-dev, v32opt 20261205-dev and packrom, and **run on v32sim 20261205-dev**. Numbers are labelled by where they come from: *counted* (instructions in the assembly) or *measured* (`get_cycle_counter()` on v32sim, shown on a screenshot).
 
 ## Contents
 
@@ -167,13 +167,13 @@ Built **without** `-O1`, the same optimizer prints 399 for **both**: it never sa
 [Chapter 4](04-the-build-pipeline.md#the-optimized-twin) shows the twin's files. What matters here is the line `Make.sh` runs, and that the compiler flags are remembered. With `v32cc -O1 bench.c -o obj/bench.asm --rom-xml obj/bench.xml` the generated `Make.sh` contains:
 
 ```sh
-v32cc -O1 bench.c -o obj/bench.asm --rom-xml obj/bench.xml --no-build-scripts || abort_build
+"$V32CC" -O1 bench.c -o obj/bench.asm --rom-xml obj/bench.xml --no-build-scripts || abort_build
 if [ "$HAVE_OPT" = 1 ]; then
-    v32opt -O3 obj/bench.asm -o obj/benchOpt.asm || abort_build
+    "$V32OPT" $V32OPT_FLAGS obj/bench.asm -o obj/benchOpt.asm || { echo "warning: v32opt failed -- skipping the optimized (Opt) build"; HAVE_OPT=0; }
 fi
 ```
 
-So: `-O1` at the compiler (hints only, **the generated code is the same at every level**), `-O3` at `v32opt` (always), and the twin is built whenever `v32opt` is on the PATH and `NO_OPT` is not set. You get `bin/bench.v32` and `bin/benchOpt.v32`, and you **run both**: the plain one is the program, the twin is the experiment. The screenshots are those of the two carts of `bench.c`:
+So: `-O1` at the compiler (hints only, **the generated code is the same at every level**), `-O3` at `v32opt` (the default of `V32OPT_FLAGS`), and the twin is built whenever `v32opt` is on the PATH and `NO_OPT` is not set. You get `bin/bench.v32` and `bin/benchOpt.v32`, and you **run both**: the plain one is the program, the twin is the experiment. The screenshots are those of the two carts of `bench.c`:
 
 | `bin/bench.v32` | `bin/benchOpt.v32` |
 |---|---|

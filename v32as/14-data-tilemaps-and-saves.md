@@ -5,7 +5,7 @@ A game is code and *data*: level layouts, lookup tables, sprite rectangles, high
 You need [4. Assembly essentials](04-assembly-essentials.md), [6. The preprocessor and macros](06-preprocessor-and-macros.md) and [8. Graphics](08-graphics.md); [12. Tutorial: Snake](12-tutorial-snake.md) uses a first, simple form of the memory card. The programs are in [`examples/ch14-data/`](examples/ch14-data/), which also has a [README](examples/ch14-data/README.md) with the tilemap format. The Lua version of this chapter is [14. Tilemaps and saves](../v32lua/14-tilemaps-and-saves.md); there the compiler hides most of the memory; here you see all of it.
 
 > [!NOTE]
-> Everything below was assembled with v32as `20261204-dev` and run in [v32sim](https://github.com/wedge1020/v32sim) with scripted input; every output block is real. Build any program of the chapter from `examples/ch14-data/` with `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
+> Everything below was assembled with v32as `20261205-dev` and run in [v32sim](https://github.com/wedge1020/v32sim) with scripted input; every output block is real. Build any program of the chapter from `examples/ch14-data/` with `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
 
 ## Contents
 

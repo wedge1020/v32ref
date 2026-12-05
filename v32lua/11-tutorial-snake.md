@@ -15,7 +15,7 @@ done [Pong](10-tutorial-pong.md), read its first section on the frame
 model first; this chapter assumes `game_loop()` and `rectfill()`.
 
 > [!NOTE]
-> Everything below was checked by compiling with v32lua `20261204-dev`.
+> Everything below was checked by compiling with v32lua `20261205-dev`.
 
 ## Contents
 
@@ -1195,8 +1195,8 @@ v32lua -o obj/snake.asm snake.lua
 
 The first `v32lua` run writes `obj/snake.asm`, `obj/snake.xml` and the
 build scripts `Make.sh` and `Make.bat` beside `snake.lua`. `Make.sh`
-repeats the compile, converts `assets/snake.png` with `png2vircon`,
-assembles and packs `bin/snake.v32`; with `v32opt` installed it also
+repeats the compile, assembles, converts `assets/snake.png` with
+`png2vircon` and packs `bin/snake.v32`; with `v32opt` installed it also
 builds `bin/snakeOpt.v32`. Run the result in the Vircon32 emulator or
 [v32sim](https://github.com/wedge1020/v32sim); to see the high score
 persist, run it with a memory card attached to the emulator. See

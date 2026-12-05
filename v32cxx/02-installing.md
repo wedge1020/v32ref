@@ -33,6 +33,7 @@ Installing is the least portable part of any tutorial, so this chapter is explic
 | **A Vircon32 emulator** | running the `.v32` | yes, to play; `v32sim` can stand in for testing |
 | **`v32sim`** | text-mode debugger and headless runner with screenshots | optional, very useful |
 | **`v32opt`** | an optimized twin of your cartridge | optional |
+| **`MEDIAtoVIRCON`** | converting images and sounds in other formats (community) | only for textures and sounds that are not PNG or WAV |
 | **`v32cc`**, **`v32as`** | a more complete C compiler and its assembler | optional |
 
 You do **not** need `flex` or `bison` to build `v32cxx`: the generated parser and lexer are in the source tree. A C compiler (`gcc` or `clang`) and `make` are enough.
@@ -87,7 +88,7 @@ bin/v32c++ --version
 v32c++ 20261129-dev
 ```
 
-(This was run on a copy of the source: the build took about three seconds. The series describes v32cxx `20261204-dev`.) `make test` transpiles every sample in `tests/`; `make realcheck` goes further and runs the output through the real Vircon32 toolchain.
+(This was run on a copy of the source: the build took about three seconds. The series describes v32cxx `20261205-dev`.) `make test` transpiles every sample in `tests/`; `make realcheck` goes further and runs the output through the real Vircon32 toolchain.
 
 Install it with one of:
 
@@ -180,6 +181,15 @@ sudo make sysinstall        # /usr/local/bin and /usr/local/Vircon32/v32tools/v3
 For a BIOS, `v32sim` looks (without `-B`) at `$V32BIOS`, then `/usr/local/Vircon32/Emulator/Bios/StandardBios.v32`, then its own bundled stub. The series' scripts pass `-B /path/to/StandardBios.v32`.
 
 **v32opt, the assembly optimizer** ([github.com/wedge1020/v32opt](https://github.com/wedge1020/v32opt)). The generated `Make.sh` uses it automatically when it is on your `PATH`, building an optimized twin of the cartridge; without it a note says so and only the plain cartridge is built (chapter [4](04-the-build-pipeline.md#the-optimized-build)). Build it the same way (`make`, `sudo make sysinstall`).
+
+**MEDIAtoVIRCON, the media converter** ([github.com/wedge1020/MEDIAtoVIRCON](https://github.com/wedge1020/MEDIAtoVIRCON)). A community companion to `png2vircon` and `wav2vircon` for other formats: JPEG, GIF, BMP, TGA, WebP and more to `.vtex`, MP3, Ogg, FLAC and more to `.vsnd`. The generated build scripts call it for such files (chapter [4](04-the-build-pipeline.md#other-media-formats-mediatovircon)). It needs a C compiler, `pkg-config` and FFmpeg 5.1 or later with its development files; on Debian and Ubuntu: `sudo apt install build-essential pkg-config libavformat-dev libavcodec-dev libswscale-dev libswresample-dev libavutil-dev` (its README lists the packages for other systems, and a CMake build). This series' assets are all PNG and WAV, so you can skip it.
+
+```sh
+git clone https://github.com/wedge1020/MEDIAtoVIRCON
+cd MEDIAtoVIRCON
+make                        # writes bin/MEDIAtoVIRCON (BSD: gmake)
+make install                # ~/bin;  or:  sudo make sysinstall   (/usr/local)
+```
 
 **v32cc and v32as** ([v32cc](https://github.com/wedge1020/v32cc), [v32as](https://github.com/wedge1020/v32as)) are the community C compiler and assembler. You need them only for `--compiler=v32cc` and for source-level debugging by C++ line (chapter [17](17-debugging.md#debugging-with-v32sim)).
 
@@ -280,7 +290,7 @@ Run these in a **new** terminal. Each check should succeed.
 | Symptom | Cause and fix |
 |---|---|
 | `v32c++: command not found` | The folder holding it is not on the `PATH`, or the terminal was opened before you changed it. Open a new terminal; check with `echo $PATH` (`echo %PATH%` on Windows). |
-| `ERROR: compile is needed to build, but was not found in PATH`, then `BUILD FAILED` | `Make.sh` checks its tools first (`v32c++`, `compile`, `assemble`, `packrom`, and `png2vircon` / `wav2vircon` when the program has textures or sounds). The Dev Tools are missing or not on the `PATH` ([Step 1](#step-1-the-official-vircon32-tools-and-emulator), [Step 5](#step-5-put-everything-on-your-path)). |
+| `ERROR: compile is needed to build, but was not found in PATH`, then `BUILD FAILED` | `Make.sh` checks its tools first (`v32c++`, `compile`, `assemble`, `packrom`, and a converter when the program has textures or sounds: `png2vircon` / `wav2vircon`, with MEDIAtoVIRCON as the stand-in). The Dev Tools are missing or not on the `PATH` ([Step 1](#step-1-the-official-vircon32-tools-and-emulator), [Step 5](#step-5-put-everything-on-your-path)). |
 | `---- error: cannot find #include <v32/video.hpp> (from t.cpp:1) ----` | `v32c++` cannot find its headers: install them (`make sysinstall`), or give `-I dir` (the folder that holds `v32/`), or set `V32CXX_INCLUDE` ([above](#where-v32cxx-finds-its-headers)). |
 | `warning: SDK header "video.h" not found ... [-Wsdk-header-missing]` | `v32c++` cannot read the SDK headers ([above](#where-v32cxx-finds-the-sdk-headers)): put the Dev Tools `compile` on the `PATH`, or set `V32CXX_SDK_INCLUDE`. |
 | `obj/e3.c:1:10: fatal error: cannot open include file "nothere.h"` | An `#include "x.h"` of a file that is not an SDK header or one of yours: `.h` includes pass through to the C compiler, which does not find it. Fix the name, or use a `.hpp` file, which `v32c++` finds itself. |

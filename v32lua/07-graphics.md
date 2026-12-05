@@ -12,7 +12,7 @@ This chapter explains the model (textures, regions, hotspots), how to
 define regions from a sprite sheet, every way to draw, how colors,
 tinting and blending work, and what the pixel budget means in practice.
 
-This document describes v32lua `20261204-dev`. For the complete argument
+This document describes v32lua `20261205-dev`. For the complete argument
 lists see [api/native-api.md](api/native-api.md) and the upstream
 [API.md](https://github.com/wedge1020/v32lua/blob/main/doc/API.md); for the
 hardware itself see the [GPU section](../asmref.md#gpu) of the reference.
@@ -50,7 +50,8 @@ flowchart LR
   list the texture in the cartridge XML and to create the global `NAME`
   holding its texture number (0 for the first `--#texture`, 1 for the
   next, ...). The build scripts (or `png2vircon` by hand) convert the PNG
-  to the `.vtex` file the XML names. See chapter 4.
+  to the `.vtex` file the XML names. See chapter 4, which also covers
+  [other image formats](04-build-pipeline.md#other-media-formats-mediatovircon).
 * The GPU does not draw "a texture". It draws the currently selected
   **region** of the currently selected **texture**. You have to define
   regions yourself, once, usually in `init()`.

@@ -16,7 +16,8 @@ v32lua version 20261128-dev, v32lua (20261128-dev), v32lua-20261128-dev-linux.zi
 output lines and table rows ("| v32lua | 20261128-dev |") all match; a version of another tool, a
 bare date, "before 20261128-dev" or "20261124-dev and later" (a threshold) do not, and neither
 does a version that history words lead up to ("since v32sim `20261203-dev`", "Before v32cc
-20261203-dev", "needs v32cc ...", "new in v32lua ...", "from v32cc ...").  For DevTools
+20261203-dev", "needs v32cc ...", "new in v32lua ...", "from v32cc ...", also before a list of tools:
+"before v32as, v32cc and v32lua 20261204-dev").  For DevTools
 ("DevTools", "Dev Tools", "devtools-") only the version recorded in TOOLVERSIONS is replaced, so
 "Dev Tools v26.04.24 was the newest" (history) stays.  Files: every *.md, plus the comment lines
 of example sources (.asm .inc .lua .c .h .cpp .hpp .py .sh); obj/ bin/ .git/ tools/ and the generated
@@ -28,7 +29,7 @@ import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TV = os.path.join(ROOT, 'TOOLVERSIONS')
-TOOLS = ['v32as', 'v32cc', 'v32cxx', 'v32lua', 'v32opt', 'v32sim', 'v32io', 'devtools']
+TOOLS = ['v32as', 'v32cc', 'v32cxx', 'v32lua', 'v32opt', 'v32sim', 'v32io', 'MEDIAtoVIRCON', 'devtools']
 SKIP_DIRS = {'.git', 'obj', 'bin', '__pycache__', 'node_modules', 'tools'}
 SKIP_FILES = {'Make.sh', 'Make.bat'}
 SRC_EXT = {'.asm', '.inc', '.lua', '.c', '.h', '.cpp', '.hpp', '.py', '.sh'}
@@ -41,6 +42,7 @@ THRESHOLD = r'(?![`*]*\s+(?:and|or)\s+(?:later|newer|above|higher))'
 # a version named as a point in history ("since v32sim `X`", "Before v32cc X", "This needs v32cc X",
 # "new in v32lua X", "from v32cc X") is not the version the documents describe: it stays
 HISTORY = re.compile(r'(?i)\b(?:since|before|until|till|up\s+to|prior\s+to|as\s+of|needs?|requires?|new\s+in|from|older\s+than)'
+                     r'(?:[\s*`(]+v32(?:as|cc|cxx|c\+\+|lua|opt|sim|io)(?![A-Za-z0-9_])[\s*`),]*(?:\band\b)?)*'
                      r'[\s*`(]*$')
 
 
@@ -118,7 +120,7 @@ def scan(text, is_md, tool, repl=None, only=None):
         old = m.group('ver')
         if not ok_sep(m.group('sep')):
             return m.group(0)
-        if HISTORY.search(m.string, max(0, m.start() - 40), m.start()):
+        if HISTORY.search(m.string, max(0, m.start() - 100), m.start()):
             return m.group(0)
         if only is not None and old != only:
             return m.group(0)

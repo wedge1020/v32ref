@@ -67,7 +67,7 @@ A cartridge sound is a `.vsnd` file made by the official **wav2vircon** from a W
 ```
 
 `SND_BLIP` and the others are constants holding the sound numbers (0, 1, 2 in the order of the directives). The generated build script runs
-`wav2vircon assets/blip.wav -o obj/blip.vsnd` for each one.
+`wav2vircon assets/blip.wav -o obj/blip.vsnd` for each one. (A sound in another format, such as MP3 or Ogg, is converted by the community converter [MEDIAtoVIRCON](05-build-pipeline.md#other-media-formats-mediatovircon); what follows is about WAV and the stock tool.)
 
 What the official wav2vircon (DevTools v26.11.05, by Javier Carracedo) does: it loads the WAV with SDL and **converts it to 16-bit signed stereo at 44,100 Hz**,
 whatever the original (mono is duplicated to both channels; other rates are resampled), and writes the samples with a small header. Its options are `-o file` and `-r rate`

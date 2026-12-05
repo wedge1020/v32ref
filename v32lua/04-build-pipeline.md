@@ -3,11 +3,12 @@
 [Chapter 3](03-hello-world.md) showed the pipeline working. This chapter
 opens it up. It covers every `--#` hint and what it does, the cartridge
 XML that v32lua writes and the rules for the paths in it, the build
-scripts (`Make.sh` and `Make.bat`) and when they are rewritten, project
-layouts, writing your own Makefile, and how command-line options, hints
+scripts (`Make.sh`, `Make.bat` and `Makefile`) and when they are
+rewritten, other media formats, project layouts, writing your own
+Makefile, and how command-line options, hints
 and defaults combine.
 
-Everything here describes v32lua `20261204-dev`. Details such as
+Everything here describes v32lua `20261205-dev`. Details such as
 default values may change; `v32lua --help` and the project's
 [USAGE.md](https://github.com/wedge1020/v32lua/blob/main/doc/USAGE.md)
 are the final word for the version you have.
@@ -20,6 +21,8 @@ are the final word for the version you have.
 - [The cartridge XML](#the-cartridge-xml)
 - [Project layouts](#project-layouts)
 - [Generated build scripts](#generated-build-scripts)
+- [Other media formats: MEDIAtoVIRCON](#other-media-formats-mediatovircon)
+- [The generated Makefile](#the-generated-makefile)
 - [Writing your own Makefile](#writing-your-own-makefile)
 - [Precedence: options, hints and defaults](#precedence-options-hints-and-defaults)
 - [Diagnostics: -v, -w, -g and friends](#diagnostics--v--w--g-and-friends)
@@ -105,10 +108,13 @@ They are listed in full by `v32lua --help`.
 |---|---|---|
 | `--api pico8\|tic80\|vircon32` | `--#api` | The API layer. Default: detected from the file type, from the hint, or from the entry points (`TIC()` means TIC-80; `_draw()`/`_update()` mean PICO-8; otherwise native) |
 | `--title TEXT` | `--#title` | Cartridge title |
-| `--titleopt TEXT` | `--#titleopt` | Title of the optimised cartridge |
+| `--titleopt TEXT` (or `--title-opt`) | `--#titleopt` | Title of the optimised cartridge |
 | `--no-diff-opt-title` | `--#no-diff-opt-title` | Give the optimised cart the same title |
 | `--xml-preserve-paths` | none | Keep asset paths as written and put the XML in the project folder ([below](#the-cartridge-xml)) |
-| `--no-build-scripts` | none | Do not write `Make.sh` / `Make.bat` |
+| `--build-scripts[=sh,bat,make]` | none | Which build scripts to write; the default is `sh,bat`, and `make` adds [a `Makefile`](#the-generated-makefile) |
+| `--build-script-dir DIR` | none | Write the build scripts into `DIR` |
+| `-MD`, `-MF FILE` | none | Write a make dependency file, by default the output with `.d` |
+| `--no-build-scripts` | none | Write no build scripts |
 | `--gc none\|arena`, `--gc-check` | `--#gc`, `--#gc-check` | Heap management (chapter [13](13-memory-and-arenas.md)) |
 | `--keyboard N`, `--mouse N` | `--#keyboard`, `--#mouse` | Gamepad port (0 to 3) of a v32io keyboard or mouse (chapter [8](08-input.md)) |
 | `--allow-float-as-clearcolor` | same | Old behaviour for numeric clear colours |
@@ -184,8 +190,8 @@ no effect at run time.
 
 | Hint | What it does | Notes |
 |---|---|---|
-| `--#texture NAME "path/image.png"` | Adds texture number N (0, 1, 2, ...). `NAME` holds N. | A cartridge can hold up to 256 textures. The XML names the converted `.vtex`. The path is in **double quotes**; a bare or single-quoted path is an error |
-| `--#sound NAME "path/sound.wav"` | Adds sound number N. `NAME` holds N. | The XML names the converted `.vsnd`. WAV files must be 44100 Hz, 16-bit, stereo for `wav2vircon` |
+| `--#texture NAME "path/image.png"` | Adds texture number N (0, 1, 2, ...). `NAME` holds N. | A cartridge can hold up to 256 textures. The XML names the converted `.vtex`. The path is in **double quotes**; a bare or single-quoted path is an error. Images other than PNG are converted by [MEDIAtoVIRCON](#other-media-formats-mediatovircon) |
+| `--#sound NAME "path/sound.wav"` | Adds sound number N. `NAME` holds N. | The XML names the converted `.vsnd`. WAV files must be 44100 Hz, 16-bit, stereo for `wav2vircon`. Other sound formats go to [MEDIAtoVIRCON](#other-media-formats-mediatovircon) |
 | `--#tilemap NAME "path/map.csv"` | Reads a CSV tile map at compile time and embeds it in the ROM. `NAME` is used only with `tilemap.*`. | Not a Vircon32 file type: the data is inside the program. The path is relative to the source file's folder. Chapter [14](14-tilemaps-and-saves.md) |
 | `--#include "file.lua"` | Pastes the file into your program here, before parsing. | The only way to split a program across files. Chapter [15](15-libraries-and-structure.md) |
 
@@ -287,8 +293,13 @@ editing: the project builds from any folder.
 name, the first keeps it and the later one keeps just enough of its
 folders to be unique. `textures/ship.png` and `textures/extra/ship.png`
 give `ship.vtex` and `extra/ship.vtex`; the second is expected in
-`extra/` beside the XML. Only two assets whose whole paths collapse to
-one name (differing only by extension, say) draw a warning.
+`extra/` beside the XML (the build script creates it). When folders
+cannot tell them apart (`textures/ship.png` and `textures/ship.jpg`),
+the later one gets `_2`, with a warning:
+
+```text
+---- warning: texture 'a' and 'c' would both be 'ship.vtex' in the XML: 'c' is written as 'ship_2.vtex' ----
+```
 
 **A hint that names a converted file.** If the hint already says
 `.vtex` (or `.vsnd`), the XML names that file. The generated build
@@ -449,36 +460,42 @@ Unless you pass `--no-build-scripts`, every successful compile writes
 `Make.sh` (Linux and macOS, executable, `#!/bin/bash`) and `Make.bat`
 (Windows, CR LF line ends). They hold the whole build for **this**
 program, worked out from the same information as the XML.
+`--build-scripts=sh,bat,make` chooses which to write, and
+`--build-script-dir DIR` where.
 
 ### What each step does
 
 The script is built as a plan, then written in this order:
 
-| # | Step | Command written |
+| # | Step | What is written |
 |---|---|---|
-| 1 | Header and `cd` | `cd "$(dirname "$0")"` (`cd /d "%~dp0"` in the batch file): so every path is relative to the script's folder and it runs from anywhere |
-| 2 | Check for v32lua | stops with `ERROR: v32lua is needed ...` if it is not on the `PATH` |
-| 3 | Create folders | `mkdir -p bin`, `obj`, and any folder an asset is converted into |
-| 4 | Compile | `v32lua --no-build-scripts [your options] -o obj/game.asm src/game.lua` |
-| 5 | Convert textures | `png2vircon src/assets/ship.png -o obj/ship.vtex` for each `--#texture` |
-| 6 | Convert sounds | `wav2vircon src/sounds/beep.wav -o obj/beep.vsnd` for each `--#sound` |
-| 7 | Assemble | `assemble obj/game.asm -o obj/game.vbin` |
-| 8 | Pack | `packrom obj/game.xml -o bin/game.v32` |
-| 9 | Optimised build, **only if `v32opt` is found** and `NO_OPT` is not set | `"$V32OPT" -L lua $V32OPT_FLAGS -o obj/gameOpt.asm obj/game.asm` (by default `v32opt -L lua -O3 ...`), then `assemble`, then `packrom obj/gameOpt.xml -o bin/gameOpt.v32`; an old `bin/gameOpt.v32` is deleted first, and the twin is not kept when a step fails |
-| 10 | Report | `BUILD SUCCESSFUL`, or `BUILD FAILED` and exit status 1 |
+| 1 | Header and `cd` | the script changes into its own folder (`cd /d "%~dp0"` in the batch file): so every path is relative to it and it runs from anywhere |
+| 2 | Check the tools | `v32lua`, `assemble`, `packrom` and, if there are assets, the converters; a missing one stops the build with `ERROR: NAME is needed to build, but was not found in PATH` |
+| 3 | Is the optimizer there? | `v32opt` found and `NO_OPT` not set; otherwise `note: v32opt not used -- skipping the optimized (Opt) build` |
+| 4 | Create folders | `mkdir -p bin`, `obj`, and any folder an asset is converted into; an old `bin/gameOpt.v32` is deleted |
+| 5 | Compile the Lua code | `"$V32LUA" --no-build-scripts [your options] -o obj/game.asm src/game.lua`, then, for the twin, `"$V32OPT" -L lua $V32OPT_FLAGS -o obj/gameOpt.asm obj/game.asm` (by default `v32opt -L lua -O3 ...`) |
+| 6 | Assemble the ASM code | `assemble obj/game.asm -o obj/game.vbin`, and the same for the twin |
+| 7 | Convert the textures and sounds | `"$TEXCONV" src/assets/ship.png -o obj/ship.vtex` for each `--#texture`, `"$SNDCONV" src/sounds/beep.wav -o obj/beep.vsnd` for each `--#sound` |
+| 8 | Pack the ROM | `"$PACKROM" obj/game.xml -o bin/game.v32`, and the twin from `obj/gameOpt.xml` |
+| 9 | Report | `BUILD SUCCESSFUL`, or `BUILD FAILED` and exit status 1 |
 
-Every command is followed by `|| abort_build` in the shell script
-(`|| goto :failed` in the batch file). If `v32opt` is missing, step 9 is
-skipped with a note and the script still succeeds. If a step *inside* 9
-fails, that is a warning, not a failure: the regular cartridge was built
-already.
+The commands of the regular build are followed by `|| abort_build` in the
+shell script (`|| goto :failed` in the batch file). If an optimized step
+fails, that is a warning, not a failure: the script says so (`warning:
+v32opt failed -- skipping the optimized (Opt) build`, `warning: the
+optimized code did not assemble -- skipping the optimized (Opt) build` or
+`warning: the optimized cartridge was not packed`), keeps no twin and
+finishes the regular cartridge.
 
-Three environment variables, the same ones the scripts of v32as and v32cc
-read, control step 9:
+The scripts read these environment variables, the same ones the scripts of
+v32as, v32cc and v32c++ read:
 
 | Variable | Effect |
 |---|---|
-| `NO_OPT` | any value skips the optimized build (`NO_OPT is set: skipping the optimized build`) |
+| `V32LUA`, `PACKROM` | the compiler and the packer to run |
+| `PNG2VIRCON`, `WAV2VIRCON`, `MEDIACONV` | the converters (by default `png2vircon`, `wav2vircon`, `MEDIAtoVIRCON`) |
+| `FORCE_MEDIACONV` | any value: [MEDIAtoVIRCON](#other-media-formats-mediatovircon) converts PNG and WAV too |
+| `NO_OPT` | any value skips the optimized build |
 | `V32OPT` | the optimizer to run, for one that is not on the `PATH` (default `v32opt`) |
 | `V32OPT_FLAGS` | its options (default `-O3`); `-L lua` is always added |
 
@@ -490,28 +507,29 @@ $ V32OPT_FLAGS=-Os ./Make.sh     # the twin at -Os
 (In the batch file: `set V32OPT_FLAGS=-Os`, then `Make.bat`.) Choosing a
 level is the subject of the [v32opt series](../v32opt/README.md).
 
-A script for the `src/` and `obj/` layout above contains, in its middle:
+A script for the `src/` and `obj/` layout above contains, in its middle
+(the optimized steps left out here):
 
 ```sh
-v32lua --no-build-scripts -o obj/game.asm src/game.lua || abort_build
-
-png2vircon src/assets/ship.png -o obj/ship.vtex || abort_build
-wav2vircon src/sounds/beep.wav -o obj/beep.vsnd || abort_build
+"$V32LUA" --no-build-scripts -o obj/game.asm src/game.lua || abort_build
 
 assemble obj/game.asm -o obj/game.vbin || abort_build
 
-packrom obj/game.xml -o bin/game.v32 || abort_build
+"$TEXCONV" src/assets/ship.png -o obj/ship.vtex || abort_build
+"$SNDCONV" src/sounds/beep.wav -o obj/beep.vsnd || abort_build
+
+"$PACKROM" obj/game.xml -o bin/game.v32 || abort_build
 ```
 
 With `--xml-preserve-paths` the same script converts into the source
 folders instead and packs the XML from the project root:
 
 ```sh
-v32lua --no-build-scripts --xml-preserve-paths -o obj/game.asm src/game.lua || abort_build
-png2vircon src/assets/ship.png -o src/assets/ship.vtex || abort_build
-wav2vircon src/sounds/beep.wav -o src/sounds/beep.vsnd || abort_build
+"$V32LUA" --no-build-scripts --xml-preserve-paths -o obj/game.asm src/game.lua || abort_build
 assemble obj/game.asm -o obj/game.vbin || abort_build
-packrom game.xml -o bin/game.v32 || abort_build
+"$TEXCONV" src/assets/ship.png -o src/assets/ship.vtex || abort_build
+"$SNDCONV" src/sounds/beep.wav -o src/sounds/beep.vsnd || abort_build
+"$PACKROM" game.xml -o bin/game.v32 || abort_build
 ```
 
 **Options carry over.** The `v32lua` line in the script repeats the
@@ -522,7 +540,7 @@ options you gave: `--api`, `--title`, `--titleopt`, `--no-diff-opt-title`,
 `--bdr-step`, `--no-direct-calls`, `--no-inline` and `-w`. With `-g` the
 compile line gets `-g` and the assemble line gets `-g program` (so the
 assembler writes the address map the debugger reads). With `-b` both
-`v32lua` and `assemble` get `-b`. (`-v`, `-d` and `--no-hints` are not
+`v32lua` and `assemble` get `-b`, and so does MEDIAtoVIRCON (as `--bios`) for the sounds it converts. (`-v`, `-d` and `--no-hints` are not
 repeated.) The script is only ever as complete as the command you ran
 when it was written.
 
@@ -534,24 +552,28 @@ scripts; use `--#tilemap`, or add the conversion line to your own copy.
 The scripts are rewritten by *compiles*, not by *runs of the script*.
 The exact rules (from `src/buildscript.c`):
 
-1. **A compile (without `--no-build-scripts`) writes `Make.sh` and
-   `Make.bat`** in the project folder: beside the source, or in the
-   parent when the source is in `src/` and the output in a sibling.
-2. **Before overwriting, the compiler reads the first 600 bytes of any
-   existing script.** If they contain the text `Generated by v32lua`
-   (which line 2 of every generated script does), the file is treated
-   as v32lua's own and is replaced.
+1. **A compile (without `--no-build-scripts`) writes the scripts it was
+   asked for** (`Make.sh` and `Make.bat` unless `--build-scripts` says
+   otherwise) in the project folder: beside the source, or in the parent
+   when the source is in `src/` and the output in a sibling.
+2. **Before overwriting, the compiler reads the start of any existing
+   script** (about 600 bytes). If it contains the text `Generated by
+   v32lua` (which every generated script has near its top), the file is
+   treated as v32lua's own and is replaced.
 3. **If that text is absent, the file is left alone**, and the compiler
    prints a warning:
-   `Make.sh already exists and was not written by v32lua; leaving it
-   alone (--no-build-scripts stops this warning)`. Your version is never
-   touched.
+
+   ```text
+   [Internal Compiler Warning]: /home/me/hello/Make.sh exists and was not generated by v32lua; leaving it alone (--no-build-scripts silences this)
+   ```
+
+   Your version is never touched.
 4. **The `v32lua` command inside a generated script passes
    `--no-build-scripts`**, so running `./Make.sh` never rewrites the
    script. Changes you make to a generated script therefore survive for as
    long as you build *through* the script. They are lost the next time you
    run `v32lua` by hand on the source.
-5. `Make.sh` and `Make.bat` are judged separately.
+5. `Make.sh`, `Make.bat` and `Makefile` are judged separately.
 6. There is one script name per folder. A second program compiled in the
    same folder replaces the first one's script.
 
@@ -566,8 +588,8 @@ the mark:
 
 1. Run `v32lua game.lua` once to get a script that fits your project.
 2. Open `Make.sh`, and change the line `# Generated by v32lua
-   20261204-dev for game.lua.` to anything else (for example `# Based on
-   output of v32lua 20261204-dev, edited by hand.`).
+   20261205-dev for game.lua.` to anything else (for example `# Based on
+   output of v32lua 20261205-dev, edited by hand.`).
 3. Edit the rest. From now on a compile leaves it alone (and warns once
    per compile unless you pass `--no-build-scripts`).
 
@@ -580,11 +602,210 @@ to add `-g`, or to run the emulator at the end.
 > generated one already does), and into any Makefile. It keeps a
 > routine compile from writing a `Make.sh` into your tree.
 
+## Other media formats: MEDIAtoVIRCON
+
+The stock converters read PNG and WAV.
+[MEDIAtoVIRCON](https://github.com/wedge1020/MEDIAtoVIRCON) is a community
+converter that turns other images (JPEG, GIF, BMP, TGA, WebP, ...) into
+`.vtex` and other sounds (MP3, Ogg, FLAC, ...) into `.vsnd`, using FFmpeg
+([installing it](02-installing.md#step-3-optional-tools)). A hint may name
+such a file, and the generated scripts and Makefile do the rest:
+
+- `.png` and `.wav` files go to `png2vircon` and `wav2vircon`, as before.
+  MEDIAtoVIRCON stands in when the stock converter is not found, or always
+  with `FORCE_MEDIACONV=1`.
+- Every other format goes to MEDIAtoVIRCON (`MEDIACONV` names the
+  program). A project that uses only PNG and WAV does not need it.
+- A hint that names `a.jpg` converts the JPEG, even if an `a.png` is
+  beside it.
+- In a BIOS build (`-b`) the sounds it converts get `--bios`, which
+  enforces the BIOS sound limit.
+
+With an `assets/` folder holding `ship.png`, `ship.jpg`, a second
+`ship.png` in `assets/extra/`, `beep.wav` and `music.mp3`, these hints
+
+```lua
+--#title "Media demo"
+--#texture ship  "assets/ship.png"
+--#texture photo "assets/ship.jpg"
+--#texture extra "assets/extra/ship.png"
+--#sound   beep  "assets/beep.wav"
+--#sound   music "assets/music.mp3"
+function main()
+    system.wait()
+end
+```
+
+make `v32lua -o obj/media.asm media.lua` warn
+
+```text
+---- warning: texture 'ship' and 'photo' would both be 'ship.vtex' in the XML: 'photo' is written as 'ship_2.vtex' ----
+```
+
+and write these conversion lines in `Make.sh`:
+
+```sh
+"$TEXCONV" assets/ship.png -o obj/ship.vtex || abort_build
+"$MEDIACONV" assets/ship.jpg -o obj/ship_2.vtex || abort_build
+"$TEXCONV" assets/extra/ship.png -o obj/extra/ship.vtex || abort_build
+"$SNDCONV" assets/beep.wav -o obj/beep.vsnd || abort_build
+"$MEDIACONV" assets/music.mp3 -o obj/music.vsnd || abort_build
+```
+
+When MEDIAtoVIRCON is needed and missing, the script stops before building
+anything: `ERROR: MEDIAtoVIRCON is needed to convert media other than PNG
+and WAV, but was not found in PATH`.
+
+## The generated Makefile
+
+`--build-scripts=sh,bat,make` (or just `--build-scripts=make`) writes a
+`Makefile` with the same steps as `Make.sh`, as make rules, so that make
+rebuilds only what changed. (v32as, v32cc and v32c++ write the same kind
+of Makefile.) [examples/hello-make](examples/hello-make/) already holds a
+hand-written `Makefile` ([below](#writing-your-own-makefile)), which
+v32lua will not replace, so to try this move it aside in a copy of the
+folder:
+
+```sh
+v32lua -o obj/game.asm src/game.lua --build-scripts=sh,bat,make
+```
+
+<details><summary>Makefile</summary>
+
+```make
+# Generated by v32lua 20261205-dev for src/game.lua.
+# Edit freely: v32lua leaves a Makefile it did not write alone, and
+# --no-build-scripts stops it writing these.
+
+V32LUA ?= v32lua
+PACKROM ?= packrom
+# stop with a message when a program is missing
+need = @command -v $(1) >/dev/null 2>&1 || { echo "ERROR: $(1) is needed to build, but was not found in PATH"; exit 1; }
+
+# the converters: .png and .wav files are converted by png2vircon and wav2vircon, or by MEDIAtoVIRCON when the
+# stock converter is not found (FORCE_MEDIACONV=1: always); every other format needs MEDIAtoVIRCON
+PNG2VIRCON ?= png2vircon
+WAV2VIRCON ?= wav2vircon
+MEDIACONV ?= MEDIAtoVIRCON
+have = $(shell command -v $(1) >/dev/null 2>&1 && echo 1)
+pick_converter = $(if $(FORCE_MEDIACONV),$(MEDIACONV),$(if $(call have,$(1)),$(1),$(if $(call have,$(MEDIACONV)),$(MEDIACONV),$(1))))
+TEXCONV = $(call pick_converter,$(PNG2VIRCON))
+SNDCONV = $(call pick_converter,$(WAV2VIRCON))
+
+# the optimizer is optional: without v32opt in the PATH (or with NO_OPT set) only the regular cartridge is built;
+# V32OPT names another v32opt, V32OPT_FLAGS changes its options (default -O3)
+V32OPT ?= v32opt
+V32OPT_FLAGS ?= -O3
+ifeq ($(NO_OPT),)
+HAVE_OPT := $(shell command -v $(V32OPT) >/dev/null 2>&1 && echo 1)
+endif
+ifneq ($(HAVE_OPT),1)
+$(info note: v32opt not used -- skipping the optimized (Opt) build)
+endif
+
+.DELETE_ON_ERROR:
+.PHONY: all clean
+
+all: bin/game.v32
+ifeq ($(HAVE_OPT),1)
+all: bin/gameOpt.v32
+else
+all: drop-stale-opt
+.PHONY: drop-stale-opt
+drop-stale-opt:
+	@rm -f bin/gameOpt.v32
+endif
+
+clean:
+	rm -f obj/game.asm obj/game.vbin obj/game.xml bin/game.v32 obj/game.d obj/gameOpt.asm obj/gameOpt.vbin obj/gameOpt.xml bin/gameOpt.v32 obj/game.d.made obj/ship.vtex obj/beep.vsnd
+
+obj/game.xml obj/gameOpt.xml: obj/game.asm
+
+obj/game.asm: src/game.lua
+	$(call need,$(V32LUA))
+	@mkdir -p obj bin
+	$(V32LUA) --no-build-scripts -MD -MF obj/game.d -o obj/game.asm src/game.lua
+	@touch obj/game.d.made
+
+# the compile step writes the dependency file and then a stamp. If something else wrote its output last (the run
+# that wrote this Makefile, Make.sh, a command typed by hand), make compiles again, to learn the includes
+V32_HASH := \#
+ifneq ($(shell test -f obj/game.d.made && ! test obj/game.asm -nt obj/game.d.made && echo current),current)
+obj/game.asm: v32-compile-again
+endif
+.PHONY: v32-compile-again
+v32-compile-again:
+
+obj/game.vbin: obj/game.asm
+	$(call need,assemble)
+	assemble obj/game.asm -o obj/game.vbin
+
+obj/ship.vtex: src/assets/ship.png
+	$(call need,$(TEXCONV))
+	@mkdir -p obj
+	$(TEXCONV) src/assets/ship.png -o obj/ship.vtex
+
+obj/beep.vsnd: src/sounds/beep.wav
+	$(call need,$(SNDCONV))
+	@mkdir -p obj
+	$(SNDCONV) src/sounds/beep.wav -o obj/beep.vsnd
+
+bin/game.v32: obj/game.vbin obj/game.xml obj/ship.vtex obj/beep.vsnd
+	$(call need,$(PACKROM))
+	@mkdir -p bin
+	$(PACKROM) obj/game.xml -o bin/game.v32
+
+# the optimized cartridge: a step that fails is a warning, as in Make.sh, and make goes on
+bin/gameOpt.v32: obj/game.asm obj/gameOpt.xml obj/ship.vtex obj/beep.vsnd
+	@mkdir -p obj bin
+	@rm -f bin/gameOpt.v32
+	@run() { echo "$$*"; "$$@"; }; \
+	if ! run $(V32OPT) -L lua $(V32OPT_FLAGS) -o obj/gameOpt.asm obj/game.asm; then echo "warning: v32opt failed -- skipping the optimized (Opt) build"; \
+	elif ! run assemble obj/gameOpt.asm -o obj/gameOpt.vbin; then echo "warning: the optimized code did not assemble -- skipping the optimized (Opt) build"; \
+	elif ! run $(PACKROM) obj/gameOpt.xml -o bin/gameOpt.v32; then echo "warning: the optimized cartridge was not packed"; rm -f bin/gameOpt.v32; \
+	fi
+
+# the files the source includes
+-include obj/game.d
+```
+
+</details>
+
+`bin/game.v32` needs the program, the XML and the converted assets, and
+each has its own rule, so touching `ship.png` converts the texture and
+packs again without compiling. The compile rule lists the source file; the
+`--#include` and `--#tilemap` files come from `-include obj/game.d`, the
+dependency file written by `-MD -MF obj/game.d`. The optimized cartridge is
+one recipe whose steps run in one shell: a failure there prints the warning
+`Make.sh` would print, and `make` still succeeds with the regular
+cartridge. Without the twin, `all` also runs `drop-stale-opt`, which
+deletes an old `bin/gameOpt.v32`. `make clean` removes the files the
+Makefile builds and nothing else.
+
+After `make clean`:
+
+```text
+$ make
+v32lua --no-build-scripts -MD -MF obj/game.d -o obj/game.asm src/game.lua
+assemble obj/game.asm -o obj/game.vbin
+png2vircon src/assets/ship.png -o obj/ship.vtex
+wav2vircon src/sounds/beep.wav -o obj/beep.vsnd
+packrom obj/game.xml -o bin/game.v32
+v32opt -L lua -O3 -o obj/gameOpt.asm obj/game.asm
+assemble obj/gameOpt.asm -o obj/gameOpt.vbin
+packrom obj/gameOpt.xml -o bin/gameOpt.v32
+```
+
+`make NO_OPT=1` builds only the regular cartridge. `make V32OPT_FLAGS=-Os`
+chooses another level; make does not notice that only the options changed,
+so `make clean` first.
+
 ## Writing your own Makefile
 
 The generated scripts rebuild everything every time. A Makefile builds
 only what changed, which matters when you convert many large images, and
-lets you add your own steps (copying files, running tests, starting the
+[v32lua can write one](#the-generated-makefile). Writing your own lets you
+add your own steps (copying files, running tests, starting the
 emulator). v32lua's own demos have Makefiles in this style
 (`demos/*/Makefile` in the
 [repository](https://github.com/wedge1020/v32lua/tree/main/demos));
@@ -754,7 +975,8 @@ inside an included file name that file and its own line number.
 | `packrom` cannot find `ship.vtex` | The converted file is not beside the XML. Convert to the XML's folder, or switch layout/`--xml-preserve-paths` consistently |
 | The wrong image appears | Texture numbers follow hint order; a hint added at the top renumbers the rest. Use the names, never literal numbers |
 | An edit to `Make.sh` vanished | You compiled by hand, which rewrote the generated script. Remove the `Generated by v32lua` mark to keep it ([Taking over](#taking-over-the-build-script)) |
-| `Make.sh already exists and was not written by v32lua` | A harmless warning for a script you own. Pass `--no-build-scripts` in your own builds |
+| `Make.sh exists and was not generated by v32lua; leaving it alone` | A harmless warning for a script you own. Pass `--no-build-scripts` in your own builds |
+| `ERROR: MEDIAtoVIRCON is needed to convert media other than PNG and WAV, ...` | A hint names another format: [install MEDIAtoVIRCON](02-installing.md#step-3-optional-tools) or set `MEDIACONV` |
 | Sounds fail in `wav2vircon` | Source WAVs must be 44100 Hz, 16-bit, stereo |
 | Texture is the wrong size or fails | Textures are at most 1024 x 1024 pixels |
 

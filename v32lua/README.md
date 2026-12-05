@@ -36,7 +36,7 @@ projects, and the rest go deeper.
 | 1 | [Introduction](01-introduction.md) | What Vircon32 and v32lua are, why a compiler, NaN boxing in plain terms, the moving parts of a build, the three API layers, the mental model of a cartridge |
 | 2 | [Installing](02-installing.md) | Getting the official tools, building or unpacking v32lua on Linux, macOS, Windows and BSD, the optional tools, `PATH`, a verification checklist, troubleshooting |
 | 3 | [Hello, world](03-hello-world.md) | A first cartridge from empty folder to running: `main()`, `game_loop()`, a texture; every generated file explained |
-| 4 | [The build pipeline](04-build-pipeline.md) | Every `--#` hint, the cartridge XML and its path rules, generated `Make.sh` / `Make.bat`, project layouts, your own Makefile, options versus hints |
+| 4 | [The build pipeline](04-build-pipeline.md) | Every `--#` hint, the cartridge XML and its path rules, generated `Make.sh` / `Make.bat` / `Makefile`, other media formats (MEDIAtoVIRCON), project layouts, your own Makefile, options versus hints |
 | 5 | [Lua on Vircon32](05-lua-on-vircon32.md) | The Lua you need, and what differs on this machine |
 | 6 | [Game loop and timing](06-game-loop-and-timing.md) | `main()` versus `init()` / `game_loop()`, frames, `WAIT`, cycle and pixel budgets, `system.*` |
 | 7 | [Graphics](07-graphics.md) | Textures, regions, hotspots, `spr()`, draw modes, colours, blending, text, rectangles |
@@ -87,7 +87,7 @@ next chapter.
 
 ## Conventions
 
-- **Version.**   The   series    describes   **v32lua   `20261204-dev`**.
+- **Version.**   The   series    describes   **v32lua   `20261205-dev`**.
   Where   behaviour  is   likely  to   change  it   says  "at   the  time
   of   writing".  Run   `v32lua  --version`   to  see   what  you   have;
   differences   based  on   project  versions   can  be   found  in   its
@@ -127,6 +127,7 @@ it.
 | **v32as** | assembler, a drop-in for `assemble` with macros and debug output | optional | [github.com/wedge1020/v32as](https://github.com/wedge1020/v32as) |
 | `png2vircon` | PNG to `.vtex` texture (official) | for textures | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |
 | `wav2vircon` | WAV to `.vsnd` sound (official) | for sounds | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |
+| MEDIAtoVIRCON | other image and sound formats to `.vtex` / `.vsnd` (community) | only for formats other than PNG and WAV | [github.com/wedge1020/MEDIAtoVIRCON](https://github.com/wedge1020/MEDIAtoVIRCON) |
 | `packrom` | XML, `.vbin`, `.vtex`, `.vsnd` to the `.v32` cartridge (official) | yes | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |
 | Vircon32 emulator | runs `.v32` cartridges (official) | to play | [Releases](https://github.com/vircon32/ComputerSoftware/releases) |
 | **v32opt** | optimises the assembly: a faster twin of your cart | optional | [github.com/wedge1020/v32opt](https://github.com/wedge1020/v32opt) |

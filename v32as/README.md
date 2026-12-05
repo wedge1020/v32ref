@@ -50,7 +50,7 @@ projects, and the rest go deeper.
 | 2 | [Installing](02-installing.md) | The official tools and emulator, v32as from a release zip or from source on Linux, macOS, Windows and BSD, where it finds its macro libraries, the optional tools, `PATH`, a verification checklist, troubleshooting |
 | 3 | [Hello, world](03-hello-world.md) | A first cartridge built entirely by hand, then with generated files: clearing the screen, text with the BIOS font, a square moved with the gamepad, a sprite from a PNG; every file explained |
 | 4 | [Assembly essentials](04-assembly-essentials.md) | Just enough assembly: registers, integers and floats, memory and variables, ports, decisions and loops, subroutines and the stack, the register convention the series uses |
-| 5 | [The build pipeline](05-build-pipeline.md) | `%title`, `%texture`, `%sound`, the generated ROM definition (XML), the generated `Make.sh` / `Make.bat`, the optimized build, project layouts, your own Makefile |
+| 5 | [The build pipeline](05-build-pipeline.md) | `%title`, `%texture`, `%sound`, the generated ROM definition (XML), the generated `Make.sh` / `Make.bat` / `Makefile`, other media formats (MEDIAtoVIRCON), the optimized build, project layouts, your own Makefile |
 | 6 | [The preprocessor and macros](06-preprocessor-and-macros.md) | Defines and computed values, statement macros, local labels, repetition, the shipped libraries, a game library of your own |
 | 7 | [Game loop and timing](07-game-loop-and-timing.md) | The frame model, the main loop, state machines and jump tables, the cycle budget, timers and random numbers |
 | 8 | [Graphics](08-graphics.md) | Textures, regions and hotspots, defining many regions, drawing (zoom, rotation), colours and tinting, blending, text, rectangles, the pixel budget |
@@ -113,7 +113,7 @@ next chapter.
 
 ## Conventions
 
-- **Version.** The series describes **v32as `20261204-dev`** and the
+- **Version.** The series describes **v32as `20261205-dev`** and the
   official development tools **v26.11.05**. Run `v32as --version` to see what you have; what
   changed between versions is in the project's
   [CHANGES](https://github.com/wedge1020/v32as/blob/main/CHANGES.md).
@@ -147,6 +147,7 @@ next chapter.
 | **v32as** | assembler: `.asm` to `.vbin`, plus the cartridge XML and build scripts; `v32asld` links objects | yes | [github.com/wedge1020/v32as](https://github.com/wedge1020/v32as) |
 | `png2vircon` | PNG to `.vtex` texture (official) | for textures | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |
 | `wav2vircon` | WAV to `.vsnd` sound (official) | for sounds | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |
+| MEDIAtoVIRCON | other image and sound formats to `.vtex` / `.vsnd` (community) | only for formats other than PNG and WAV | [github.com/wedge1020/MEDIAtoVIRCON](https://github.com/wedge1020/MEDIAtoVIRCON) |
 | `packrom` | XML, `.vbin`, `.vtex`, `.vsnd` to the `.v32` cartridge (official) | yes | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |
 | Vircon32 emulator | runs `.v32` cartridges (official) | to play | [Releases](https://github.com/vircon32/ComputerSoftware/releases) |
 | `assemble` | the official assembler, which v32as replaces | no | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |

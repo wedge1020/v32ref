@@ -1,6 +1,6 @@
 # 18. Quick reference
 
-This chapter gathers everything the series teaches on a few pages: the session commands, the command-line options, the formats, the environment, the files and the exit statuses. Each row points to the chapter that explains it. It follows v32sim `20261204-dev`. For the tool's own complete reference, see `v32sim --help`, `help COMMAND` at the prompt, `man v32sim` and the [USAGE](https://github.com/wedge1020/v32sim/blob/main/docs/USAGE.md) page.
+This chapter gathers everything the series teaches on a few pages: the session commands, the command-line options, the formats, the environment, the files and the exit statuses. Each row points to the chapter that explains it. It follows v32sim `20261205-dev`. For the tool's own complete reference, see `v32sim --help`, `help COMMAND` at the prompt, `man v32sim` and the [USAGE](https://github.com/wedge1020/v32sim/blob/main/docs/USAGE.md) page.
 
 ## Contents
 

@@ -2,7 +2,7 @@
 
 A game that fits in one file stops fitting sooner than you expect: the gamepad code, the text code and the sprite code of chapters [7](07-graphics.md) and [8](08-input.md) were copied from program to program, and [chapter 10](10-tutorial-pong.md) said so honestly ("a copy is the honest state of things for now"). This chapter is the "for now" ending. It shows how v32cc builds a program from **several sources**: compiling each to an **object** (`.v32o`), packing objects into an **archive** (`.v32a`), **linking** them into one assembly file while **removing everything the program does not use**, and letting `make` rebuild exactly what changed with the help of **dependency files**. It explains what each of these is on this machine (which has no bytes, no linker script and no operating system), what the compiler and the linker say when you get it wrong (every message below is real), where the cartridge hints must live, and what separate compilation costs. It ends by turning the shared headers of the earlier chapters into a real library, **libgame**, and building a small game, **Catch**, with it.
 
-You need [chapter 4](04-the-build-pipeline.md) (the hints, the generated XML and scripts, the `src/` + `obj/` layout and the first Makefile, which this chapter builds on and does not repeat) and the helpers of chapters [7](07-graphics.md), [8](08-input.md) and [10](10-tutorial-pong.md) in whatever form you have met them. The project is [`examples/ch14-multifile/`](examples/ch14-multifile/) and the small files used to look at objects and errors are in its `demos/` folder. Every command was run with v32cc `20261204-dev`. Nothing here was assembled or packed: the chapter stops at the linked `.asm`, the generated `Make.sh` text and the XML, which is where v32cc's work ends.
+You need [chapter 4](04-the-build-pipeline.md) (the hints, the generated XML and scripts, the `src/` + `obj/` layout and the first Makefile, which this chapter builds on and does not repeat) and the helpers of chapters [7](07-graphics.md), [8](08-input.md) and [10](10-tutorial-pong.md) in whatever form you have met them. The project is [`examples/ch14-multifile/`](examples/ch14-multifile/) and the small files used to look at objects and errors are in its `demos/` folder. Every command was run with v32cc `20261205-dev`. Nothing here was assembled or packed: the chapter stops at the linked `.asm`, the generated `Make.sh` text and the XML, which is where v32cc's work ends.
 
 ## Contents
 
@@ -1046,12 +1046,13 @@ packrom obj/catch.xml -o bin/catch.v32
 ```sh
 $ v32cc -Wall -I lib src/main.c src/rules.c lib/pad.c lib/rng.c lib/sprite.c lib/text.c \
         -o obj/catch.asm --rom-xml obj/catch.xml --build-scripts=sh,bat,make
-$ sed -n 40p Make.sh
-v32cc -Wall -I lib src/main.c src/rules.c lib/pad.c lib/rng.c lib/sprite.c lib/text.c -o obj/catch.asm --rom-xml obj/catch.xml --no-build-scripts || abort_build
-$ sed -n 25,27p Makefile
-obj/catch.asm: 
+$ sed -n 68p Make.sh
+"$V32CC" -Wall -I lib src/main.c src/rules.c lib/pad.c lib/rng.c lib/sprite.c lib/text.c -o obj/catch.asm --rom-xml obj/catch.xml --no-build-scripts || abort_build
+$ sed -n 48,51p Makefile
+obj/catch.asm: src/main.c
+	$(call need,$(V32CC))
 	@mkdir -p bin obj
-	v32cc -Wall -I lib src/main.c src/rules.c lib/pad.c lib/rng.c lib/sprite.c lib/text.c -o obj/catch.asm --rom-xml obj/catch.xml -MD -MF obj/catch.d --no-build-scripts
+	$(V32CC) -Wall -I lib src/main.c src/rules.c lib/pad.c lib/rng.c lib/sprite.c lib/text.c -o obj/catch.asm --rom-xml obj/catch.xml -MD -MF obj/catch.d --no-build-scripts
 ```
 
 The scripts are chapter 4's, with the sources in one command: no objects, no archive. The result is the same program (1534 lines, the same XML), and the generated Makefile *does* rebuild only when the dependency file (`-MD -MF obj/catch.d`, which lists every source and header) says something changed, but then it recompiles **all six sources**. If you give the generator objects or an archive (`v32cc src/main.c obj/libgame.v32a ...`), it copies the command as given and never makes the archive: it knows only the final compile.

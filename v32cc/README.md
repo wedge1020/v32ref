@@ -23,7 +23,7 @@ Read the first four chapters in order. After that, chapters 5 and 6 are the lang
 | 1 | [Introduction](01-introduction.md) | Vircon32 in brief, what v32cc is and how it relates to the stock `compile`, the toolchain from `.c` to `.v32`, what it adds, the moving parts |
 | 2 | [Installing](02-installing.md) | The official tools and emulator, v32cc from a release zip or from source (make, CMake, MSYS2), where it finds its headers and libraries, the assembler choice, the optional tools, a verification checklist, troubleshooting |
 | 3 | [Hello, world](03-hello-world.md) | A first cartridge built by hand (compile, assemble, write the XML, pack), then with the generated XML and build script; reading the generated assembly; text that moves |
-| 4 | [The build pipeline](04-the-build-pipeline.md) | The cartridge hints, the generated ROM definition, `Make.sh` / `Make.bat` step by step, the optimized twin, v32as or the stock `assemble` (`--standard`), path rules, project layouts, a generated or hand-written Makefile |
+| 4 | [The build pipeline](04-the-build-pipeline.md) | The cartridge hints, the generated ROM definition, `Make.sh` / `Make.bat` step by step, the optimized twin, v32as or the stock `assemble` (`--standard`), path rules, project layouts, other media formats (MEDIAtoVIRCON), a generated or hand-written Makefile |
 | 5 | [C on Vircon32](05-c-on-vircon32.md) | The word machine: types and `sizeof`, `char` and strings, `NULL`, integers, floats and conversions, structs and arrays, `const` and ROM, what v32cc accepts beyond the stock dialect, warnings, the stock headers |
 | 6 | [Game loop and timing](06-game-loop-and-timing.md) | The frame model, `end_frame`, the cycle budget, frame counters and timers, random numbers, a state machine for title, play and game over |
 | 7 | [Graphics](07-graphics.md) | Textures, regions and hotspots, region tables, drawing with zoom and rotation, tint and blending, text and the BIOS font, the pixel budget |
@@ -84,7 +84,7 @@ Every chapter ends with a line of links: previous chapter, this index, next chap
 
 ## Conventions
 
-- **Versions.** The series describes **v32cc `20261204-dev`** and the official development tools **v26.11.05**, with v32as `20261204-dev`, v32opt `20261205-dev` and v32sim `20261204-dev`. Run `v32cc --version` to see what you have. What changed between versions is in the project's [CHANGES](https://github.com/wedge1020/v32cc/blob/main/CHANGES.md).
+- **Versions.** The series describes **v32cc `20261205-dev`** and the official development tools **v26.11.05**, with v32as `20261205-dev`, v32opt `20261205-dev` and v32sim `20261205-dev`. Run `v32cc --version` to see what you have. What changed between versions is in the project's [CHANGES](https://github.com/wedge1020/v32cc/blob/main/CHANGES.md).
 - **Source of truth.** These chapters teach; the project's own documents are the reference: the v32cc [README](https://github.com/wedge1020/v32cc/blob/main/README.md), the user guide [USAGE](https://github.com/wedge1020/v32cc/blob/main/docs/USAGE.md), the [manual page](https://github.com/wedge1020/v32cc/blob/main/man/man1/v32cc.1) with every option, and [CONFORMANCE](https://github.com/wedge1020/v32cc/blob/main/docs/CONFORMANCE.md), which lists what the language and library cover and where they differ from the C standards and the stock tools. When a detail here seems to disagree with the tool, trust the tool and report it.
 - **Word-addressed machine.** Vircon32 has no bytes: every address and every size is counted in 32-bit **words**, and `char`, `short`, `int`, `long long`, `float`, `double` and pointers are one word each (`sizeof` says so: [chapter 5](05-c-on-vircon32.md)).
 - **Screen.** 640 x 360 pixels, origin at the top-left, x to the right, y downward, 60 frames per second. Colours are `0xAABBGGRR`.
@@ -100,6 +100,7 @@ Every chapter ends with a line of links: previous chapter, this index, next chap
 | **v32as** | the community assembler (v32cc's default target) | yes (or `assemble`) | [github.com/wedge1020/v32as](https://github.com/wedge1020/v32as) |
 | `assemble` | the official assembler (with `v32cc --standard`) | instead of v32as | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |
 | `png2vircon`, `wav2vircon` | PNG to `.vtex`, WAV to `.vsnd` (official) | for textures and sounds | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |
+| MEDIAtoVIRCON | other image and sound formats to `.vtex` / `.vsnd` (community) | only for formats other than PNG and WAV | [github.com/wedge1020/MEDIAtoVIRCON](https://github.com/wedge1020/MEDIAtoVIRCON) |
 | `packrom` | XML, `.vbin`, `.vtex`, `.vsnd` to the `.v32` cartridge (official) | yes | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |
 | Vircon32 emulator | runs `.v32` cartridges (official) | to play | [Releases](https://github.com/vircon32/ComputerSoftware/releases) |
 | **v32sim** | text-mode simulator and debugger: breakpoints by C line, headless runs, screenshots | recommended | [github.com/wedge1020/v32sim](https://github.com/wedge1020/v32sim) |

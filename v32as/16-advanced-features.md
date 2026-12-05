@@ -15,7 +15,7 @@ must build with the stock tools, the loop that is too slow. You need chapters
 [5](05-build-pipeline.md) (the build) and [6](06-preprocessor-and-macros.md) (macros and `%include`), and
 [15](15-debugging.md) for the debugger sessions. All the programs are in
 [`examples/ch16-advanced/`](examples/ch16-advanced/), one folder per section. Everything was run with
-v32as, v32asld and v32opt `20261205-dev` and v32sim `20261204-dev` with the StandardBios (`$BIOS` is
+v32as, v32asld and v32opt `20261205-dev` and v32sim `20261205-dev` with the StandardBios (`$BIOS` is
 the path of its `StandardBios.v32`); the output you see is real, trimmed where said.
 
 ## Contents
@@ -897,7 +897,9 @@ _start:
 ```
 
 `--build-scripts` writes a `Make.sh` for a BIOS too: it converts the texture and the sound and packs
-the ROM. The Makefile ([`mybios/Makefile`](examples/ch16-advanced/mybios/Makefile)) builds the BIOS this way
+the ROM. (A BIOS sound in another format is converted by
+[MEDIAtoVIRCON](05-build-pipeline.md#other-media-formats-mediatovircon), which the script runs with `--bios`
+so that the BIOS sound limit is enforced.) The Makefile ([`mybios/Makefile`](examples/ch16-advanced/mybios/Makefile)) builds the BIOS this way
 and the two test cartridges directly:
 
 ```sh
@@ -905,9 +907,6 @@ $ make
 v32as -b -g --build-scripts -o obj/bios.vbin bios.asm
 NO_OPT=1 ./Make.sh
 note: v32opt not used -- skipping the optimized (Opt) build
-
-Optimize the ASM code
---------------------------
 
 Assemble the ASM code
 --------------------------

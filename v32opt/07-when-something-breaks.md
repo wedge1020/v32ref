@@ -248,7 +248,7 @@ That lasts for one command, and the scripts are rewritten by every compile, so d
   ```
 
   On Windows, a `build.bat` with `set V32OPT_FLAGS=...` and then `call Make.bat` does the same.
-- **In a Makefile**, set it on the command line (`make V32OPT_FLAGS="-O3 -fno-..."`) or, in your own Makefile, as the default: `V32OPT_FLAGS ?= -O3 -fno-promote-regs ...` ([chapter 4](04-the-optimized-twin.md#in-a-makefile)).
+- **In a Makefile**, set it on the command line (`make V32OPT_FLAGS="-O3 -fno-..."`, after a `make clean`: make does not notice that only the options changed) or, in your own Makefile, as the default: `V32OPT_FLAGS ?= -O3 -fno-promote-regs ...` ([chapter 4](04-the-optimized-twin.md#in-a-makefile)).
 
 Write down *why* the pass is off, as the comment above does. A setting with no reason tends to stay forever, long after the code that needed it has been fixed. When the cause is in your code, fix the code and remove the setting.
 

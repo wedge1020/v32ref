@@ -137,7 +137,7 @@ Two more switches look like passes but control how the `clobbers=` hints are use
 
 ## The generated build scripts
 
-The `Make.sh` and `Make.bat` that v32as, v32cc, v32lua and v32c++ write build the plain cartridge `bin/NAME.v32` and the optimized twin `bin/NAMEOpt.v32`. Three environment variables control the twin ([chapter 4](04-the-optimized-twin.md)):
+The `Make.sh`, `Make.bat` and (with `--build-scripts=make`) `Makefile` that v32as, v32cc, v32lua and v32c++ write build the plain cartridge `bin/NAME.v32` and the optimized twin `bin/NAMEOpt.v32`. Three environment variables control the twin ([chapter 4](04-the-optimized-twin.md); a Makefile also takes them on the `make` command line):
 
 | Variable | Default | Does |
 |---|---|---|
@@ -149,7 +149,17 @@ The `Make.sh` and `Make.bat` that v32as, v32cc, v32lua and v32c++ write build th
 V32OPT_FLAGS="-O3 -fno-inline" ./Make.sh
 ```
 
-The scripts are written again by every compile, so keep a setting in a script of your own or a Makefile ([chapter 7](07-when-something-breaks.md#keeping-a-pass-off-in-your-build)).
+A missing or failing optimizer never costs the plain cartridge; the messages are the same everywhere:
+
+```text
+note: v32opt not used -- skipping the optimized (Opt) build
+warning: the source did not preprocess -- skipping the optimized (Opt) build      (v32as only)
+warning: v32opt failed -- skipping the optimized (Opt) build
+warning: the optimized code did not assemble -- skipping the optimized (Opt) build
+warning: the optimized cartridge was not packed
+```
+
+The generated files are written again by every compile (v32as: every `--build-scripts` run), so keep a setting in a script or Makefile of your own ([chapter 7](07-when-something-breaks.md#keeping-a-pass-off-in-your-build)).
 
 ## Hints
 

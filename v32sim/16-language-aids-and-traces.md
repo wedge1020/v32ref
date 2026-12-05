@@ -416,7 +416,7 @@ The report, shortened:
 ```text
 $ head -40 out/gap.trace.txt
 # V32TRACE report, spec 1
-# Written by v32sim 20261204-dev (V32TRACE, the DesktopEmulator recorder's layout). Send this whole file.
+# Written by v32sim 20261205-dev (V32TRACE, the DesktopEmulator recorder's layout). Send this whole file.
 ...
 labels: gap.labels.txt (4 labels, 2 translated blocks)
 frames: total=400 boot=1 cart=399

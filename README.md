@@ -4,7 +4,7 @@
 series for making software for the [Vircon32](http://www.vircon32.com/)
 fantasy console, with the official development tools and the community
 **v32tools** ([v32as], [v32cc], [v32cxx], [v32lua], [v32opt], [v32sim],
-[v32io]).
+[v32io], [MEDIAtoVIRCON]).
 
 Everything here is plain markdown, meant to be read on GitHub: the tables,
 diagrams (mermaid) and notes render there. The example programs of every
@@ -96,6 +96,8 @@ flowchart LR
     asm -->|"v32as / assemble"| vbin[".vbin"]
     png[".png"] -->|png2vircon| vtex[".vtex"]
     wav[".wav"] -->|wav2vircon| vsnd[".vsnd"]
+    img[".jpg, .gif, ..."] -->|MEDIAtoVIRCON| vtex
+    snd[".mp3, .ogg, ..."] -->|MEDIAtoVIRCON| vsnd
     vbin --> packrom
     vtex --> packrom
     vsnd --> packrom
@@ -120,6 +122,7 @@ flowchart LR
 | [v32opt] | peephole and dataflow optimizer for generated assembly | v32tools |
 | [v32sim] | text-mode debugger and simulator: breakpoints, watchpoints, headless runs, screenshots, profiling | v32tools |
 | [v32io] | keyboard, mouse, storage and serial libraries for Vircon32 peripherals | v32tools |
+| [MEDIAtoVIRCON] | media converter: other image and sound formats (JPEG, GIF, MP3, Ogg, FLAC, ...) to `.vtex` / `.vsnd`, with FFmpeg | v32tools |
 
 The [v32tools](https://github.com/wedge1020/v32tools) meta project builds,
 tests and installs any selection of the community tools in one go.
@@ -164,7 +167,7 @@ VERSION          the version of this repository
 
 ```sh
 make check        # every relative link and #anchor resolves (python3)
-make examples     # build every v32as, v32cxx and v32lua example (needs the tools of each series on the PATH)
+make examples     # build every v32as, v32cc, v32cxx and v32lua example (needs the tools of each series on the PATH)
 make clean        # remove the examples' build products
 make version      # stamp v32ref's version (VERSION) and report the tool versions the documents describe
 make version VERSION=20261201-dev   # set a new v32ref version first, then stamp it
@@ -178,7 +181,7 @@ make archive      # ../v32ref-project-YYYYMMDD.zip (the date of the version)
 (`VERSION`, `YYYYMMDD-status`) is stamped into this file. The version of
 each tool that the documents describe is recorded in `TOOLVERSIONS` (one
 `tool version` pair per line; tools `v32as`, `v32cc`, `v32cxx`, `v32lua`,
-`v32opt`, `v32sim`, `v32io` as `YYYYMMDD-status`, and `devtools` as
+`v32opt`, `v32sim`, `v32io`, `MEDIAtoVIRCON` as `YYYYMMDD-status`, and `devtools` as
 `vYY.MM.DD`). Giving a tool name as a variable runs `tools/stampversion.py`,
 which rewrites, in every `*.md` (and the comment lines of example sources),
 only a version tied to that tool's name: `v32lua <version>`,
@@ -207,3 +210,4 @@ before sending a change.
 [v32opt]: https://github.com/wedge1020/v32opt
 [v32sim]: https://github.com/wedge1020/v32sim
 [v32io]: https://github.com/wedge1020/v32io
+[MEDIAtoVIRCON]: https://github.com/wedge1020/MEDIAtoVIRCON

@@ -12,7 +12,7 @@ the `music`/`sfx` API and its channel conventions, looping and loop
 points, volume and pitch, and the raw port interface including the write
 order rules that make it easy to get wrong.
 
-This document describes v32lua `20261204-dev`.
+This document describes v32lua `20261205-dev`.
 
 ## Contents
 
@@ -71,6 +71,10 @@ the next, in source order). The build scripts convert the WAV to the
 ```sh
 wav2vircon assets/blip.wav -o obj/blip.vsnd
 ```
+
+A sound in another format (MP3, Ogg, FLAC, ...) can be named directly:
+the build scripts convert it with the community converter
+[MEDIAtoVIRCON](04-build-pipeline.md#other-media-formats-mediatovircon).
 
 The names are compile-time constants as far as the compiler is
 concerned: `music.play(THEME, 0)` with a literal channel compiles to a

@@ -8,7 +8,7 @@ override options, the planned C interop, performance habits grounded in
 what the compiler actually generates, how values are represented, and the
 limits you should know about.
 
-It describes v32lua `20261204-dev`. Several of these areas move quickly;
+It describes v32lua `20261205-dev`. Several of these areas move quickly;
 where behaviour is plausibly in flux the text says "at the time of
 writing".
 
@@ -437,7 +437,9 @@ the address space, `0x10000000`, instead of the cartridge page
 `0x20000000` (the constant `V32_CART_PAGE` changes accordingly; the
 offsets inside NaN boxes are the same). The generated XML gets
 `<rom type="bios" ...>`, and the generated build scripts pass `-b` to
-both `v32lua` and `assemble`.
+both `v32lua` and `assemble` (and `--bios` to
+[MEDIAtoVIRCON](04-build-pipeline.md#other-media-formats-mediatovircon) for
+a sound it converts).
 
 [`examples/ch16-advanced/bios_demo.lua`](examples/ch16-advanced/bios_demo.lua)
 is a minimal program that satisfies the rules and builds with `-b`

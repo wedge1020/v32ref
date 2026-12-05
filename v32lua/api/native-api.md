@@ -8,7 +8,7 @@ what it does, and what it costs), a handful of gotchas where the compiler
 or the hardware surprised somebody, and links to the tutorial chapters
 that teach each area.
 
-It describes v32lua `20261204-dev`, and was checked against the compiler
+It describes v32lua `20261205-dev`, and was checked against the compiler
 source (`src/intrinsics/*.c`, `src/runtime/*.s`) as well as against
 upstream's [doc/API.md](https://github.com/wedge1020/v32lua/blob/main/doc/API.md).
 Where the two disagree, the source wins and the difference is noted in
@@ -1056,8 +1056,8 @@ and the hint is ignored.
 | `--#titleopt` | `"text"` | all | `--titleopt` | Title of the optimised twin cart; default is the title plus ` [optimized]`. |
 | `--#no-diff-opt-title` | none | all | `--no-diff-opt-title` | Optimised cart keeps the same title. |
 | `--#version` | `"1.2"` | all | none | Cartridge version in the XML. |
-| `--#texture` | `NAME "path.png"` | native | none | Adds a texture; `NAME` becomes a global holding its index (0, 1, ... in source order). Quotes required. PICO-8 reserves texture 0, TIC-80 textures 0-16. |
-| `--#sound` | `NAME "path.wav"` | native | none | Adds a sound; `NAME` holds its index. WAVs must be 44100 Hz 16-bit stereo for `wav2vircon`. |
+| `--#texture` | `NAME "path.png"` | native | none | Adds a texture; `NAME` becomes a global holding its index (0, 1, ... in source order). Quotes required. Other image formats are converted by [MEDIAtoVIRCON](../04-build-pipeline.md#other-media-formats-mediatovircon). PICO-8 reserves texture 0, TIC-80 textures 0-16. |
+| `--#sound` | `NAME "path.wav"` | native | none | Adds a sound; `NAME` holds its index. WAVs must be 44100 Hz 16-bit stereo for `wav2vircon`; other sound formats are converted by MEDIAtoVIRCON. |
 | `--#tilemap` | `NAME "path.csv"` | native | none | Embeds a tile map. Path relative to the source file's folder. Declaring a name twice is an error. |
 | `--#include` | `"file.lua"` | all | none | Textual splice before parsing; search order above. |
 | `--#api` | `"pico8"`, `"tic80"` or `"vircon32"` | all | `--api` | Same values as the option (`native` and `v32` also mean the native API). |
@@ -1076,6 +1076,7 @@ and the hint is ignored.
 
 Command-line only (no hint): `-o`, `-b` (BIOS build, native API only),
 `-g`, `-v`, `-w`, `--titleopt`, `--xml-preserve-paths`,
+`--build-scripts`, `--build-script-dir`, `-MD`, `-MF`,
 `--no-build-scripts`, `--tic80-commit`, `--no-hints`, `--no-inline`,
 `--no-direct-calls`. Run the compiler with `--help` for the full list.
 

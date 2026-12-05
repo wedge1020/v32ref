@@ -28,6 +28,7 @@ You need the tools from [chapter 2](02-installing.md) and the first program of [
 - [Output files and folders: -o](#output-files-and-folders--o)
 - [-D, -I and -U](#-d--i-and--u)
 - [Project layouts](#project-layouts)
+- [Other media formats: MEDIAtoVIRCON](#other-media-formats-mediatovircon)
 - [The generated Makefile](#the-generated-makefile)
 - [Writing your own Makefile](#writing-your-own-makefile)
 - [Common mistakes](#common-mistakes)
@@ -277,8 +278,8 @@ There are two kinds of path in this story and they follow different rules.
 
 ```sh
 $ v32cc demos/viainc.c -I assets -o obj/v.asm --rom-xml obj/v.xml
-$ grep png2vircon demos/Make.sh
-png2vircon ../assets/ship.png -o ../obj/ship.vtex || abort_build
+$ grep ship.png demos/Make.sh
+"$TEXCONV" ../assets/ship.png -o ../obj/ship.vtex || abort_build
 ```
 
 ([`demos/viainc.c`](examples/ch04-build/demos/viainc.c) says `#texture T "ship.png"`, which is not in `demos/` but is in `assets/`. The script went to `demos/`, next to the source, so the paths in it start with `../`.)
@@ -290,7 +291,7 @@ png2vircon ../assets/ship.png -o ../obj/ship.vtex || abort_build
 
 ### Converted file names and `--rom-xml-ext`
 
-By default each converted file is named by the **base name** of its source, in the XML's folder: `assets/ship.png` becomes `ship.vtex` and `assets/beep.wav` becomes `beep.vsnd`, both in `obj/`. If two different sources have the same base name, the later one gets `_2` (then `_3`, ...) so that they do not overwrite each other:
+By default each converted file is named by the **base name** of its source, in the XML's folder: `assets/ship.png` becomes `ship.vtex` and `assets/beep.wav` becomes `beep.vsnd`, both in `obj/`. If two different sources have the same base name (from two folders, or `a.png` and `a.jpg`), the later one gets `_2` (then `_3`, ...) so that they do not overwrite each other:
 
 ```text
 $ # #texture A "../assets/ship.png"  and  #texture B "gfx2/ship.png"
@@ -328,14 +329,15 @@ Whenever `--rom-xml` is given, v32cc also writes the scripts that rebuild the ca
 | `--build-scripts=sh,bat,make` | a list of formats to write: `sh`, `bat`, `make` (a `Makefile`), in any combination |
 | `--build-scripts` | also works without `--rom-xml`; the definition is then named after the output (`output.xml`) |
 | `--no-build-scripts` | write none (what the scripts themselves pass, and what you use with a Makefile of your own) |
-| `--build-script-dir=DIR` | write them in `DIR`, which must exist |
+| `--build-script-dir=DIR` | write them in `DIR`, which is created if it does not exist |
+| `--title-opt=TEXT`, `--no-diff-opt-title` | the title of [the optimized twin](#the-optimized-twin): your own text, or the same as the plain cartridge's (default: the title and ` [optimized]`) |
 | `--assembler=CMD` | the assembler command the scripts run; default is `$V32CC_ASSEMBLER`, else `v32as` |
 
 Scripts are only the *build*: v32cc writes them as a side effect of compiling, from what it learned about the project, and the scripts run v32cc again, with `--no-build-scripts`, to compile.
 
 ### Where the scripts are written
 
-Scripts must be run from the folder that their relative paths are relative to, so it matters where they go. The rule: **next to the first source file**, except that for the common `src/` + `obj/` layout they go in the **parent of `src/`**, so that they are at the project root. Precisely, in the parent when the first source's folder is called `src` and either the output goes into a folder called `obj` or the parent already has an `obj` folder. Three runs, each showing where `Make.sh` landed (the message is printed with `-v`, which also names each file it compiles; those lines are left out here):
+The paths in the scripts are relative to the folder that holds them, so it matters where they go. The rule: **next to the first source file**, except that for the common `src/` + `obj/` layout they go in the **parent of `src/`**, so that they are at the project root. Precisely, in the parent when the first source's folder is called `src` and either the output goes into a folder called `obj` or the parent already has an `obj` folder. Three runs, each showing where `Make.sh` landed (the message is printed with `-v`, which also names each file it compiles; those lines are left out here):
 
 ```text
 $ v32cc -v src/main.c src/player.c -o game.asm      --rom-xml game.xml       # no obj/ anywhere
@@ -346,30 +348,20 @@ $ v32cc -v src/main.c src/player.c -o build/game.asm --rom-xml build/game.xml  #
 wrote build scripts (sh,bat) to .../
 ```
 
-`--build-script-dir` overrides the rule. The scripts' paths are then relative to *that* folder, and they must be run from it:
+`--build-script-dir` overrides the rule. The scripts' paths are then relative to *that* folder:
 
 ```sh
 $ v32cc src/main.c src/player.c -o obj/game.asm --rom-xml obj/game.xml --build-script-dir=tools_out
-$ grep -n '^v32cc\|^packrom\|^png2' tools_out/Make.sh
-40:v32cc ../src/main.c ../src/player.c -o ../obj/game.asm --rom-xml ../obj/game.xml --no-build-scripts || abort_build
-57:png2vircon ../assets/ship.png -o ../obj/ship.vtex || abort_build
-62:packrom ../obj/game.xml -o bin/game.v32 || abort_build
+$ grep -n '^"\$V32CC"\|^"\$TEXCONV"\|^"\$PACKROM"' tools_out/Make.sh
+68:"$V32CC" ../src/main.c ../src/player.c -o ../obj/game.asm --rom-xml ../obj/game.xml --no-build-scripts || abort_build
+84:"$TEXCONV" ../assets/ship.png -o ../obj/ship.vtex || abort_build
+90:"$PACKROM" ../obj/game.xml -o bin/game.v32 || abort_build
 ```
 
 Note that `bin/` follows the script, `tools_out/bin/`, while everything else is found with `../`. Use this when the project root should stay free of build files.
 
-> [!WARNING]
-> Run the script **from its own folder**. Run from anywhere else, its relative paths point nowhere:
->
-> ```text
-> $ cd src && ../Make.sh
->
-> Compile the C code
-> --------------------------
-> v32cc: error: cannot open input file "src/main.c"
->
-> BUILD FAILED
-> ```
+> [!NOTE]
+> `Make.sh` and `Make.bat` change into their own folder before they do anything, so you can start them from anywhere (`../Make.sh` from `src/` builds the same cartridge). Scripts written by v32cc before `20261205-dev` did not, and had to be run from their folder.
 
 ### The "Generated by v32cc" rule
 
@@ -391,13 +383,15 @@ So the safe ways to own your build are: leave the generated scripts alone and ru
 
 ## Make.sh step by step
 
-This is the real `Make.sh` for the example, from `v32cc src/main.c src/player.c -o obj/game.asm --rom-xml obj/game.xml` (with its blank lines kept). The header is a comment that says what it is:
+This is the real `Make.sh` for the example, from `v32cc src/main.c src/player.c -o obj/game.asm --rom-xml obj/game.xml`. The header is a comment that says what it is, and the first command moves into the script's own folder:
 
 ```sh
 #!/bin/bash
 # Generated by v32cc. Edit the sources (or use --no-build-scripts and keep a hand-written script)
 # rather than this file: it is rewritten on every v32cc run that writes the ROM definition.
-# Run it from this directory.
+
+# work from the folder this script is in
+cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" || exit 1
 ```
 
 Then two helpers, `abort_build` (print `BUILD FAILED` and exit with an error) and `need_tool` (is a command on the `PATH`?). Every step below (but the optimized ones, see the compile step) ends with `|| abort_build`, so the script stops at the first failure and the error of the tool that failed is the last thing printed above `BUILD FAILED`:
@@ -415,15 +409,42 @@ need_tool()
 {
     command -v "$1" >/dev/null 2>&1 || { echo "ERROR: $1 is needed to build, but was not found in PATH"; abort_build; }
 }
-
-need_tool v32cc
-need_tool v32as
-need_tool packrom
-need_tool wav2vircon
-need_tool png2vircon
 ```
 
-**Tool check.** The list is built from the project: `wav2vircon` and `png2vircon` are on it only because the hints ask for a sound and a texture. The hello program of chapter 3 needs three tools; this one needs five. A missing tool gives a clear message *before* anything has been built, instead of a failure halfway.
+```sh
+V32CC="${V32CC:-v32cc}"
+need_tool "$V32CC"
+need_tool v32as
+PACKROM="${PACKROM:-packrom}"
+need_tool "$PACKROM"
+```
+
+**Tool check.** `V32CC` and `PACKROM` name the compiler and the packer, and can be set from the environment (`V32CC=~/v32cc/bin/v32cc ./Make.sh`). The assembler is written by name (it is chosen when the script is written: [below](#v32as-or-the-stock-assemble)). The converters follow, only because the hints ask for a texture and a sound; the hello program of chapter 3 has none of this:
+
+```sh
+# the converters (each variable names another program): .png and .wav files are converted by png2vircon and
+# wav2vircon, or by MEDIAtoVIRCON when the stock converter is not found (FORCE_MEDIACONV=1: always);
+# every other format needs MEDIAtoVIRCON
+PNG2VIRCON="${PNG2VIRCON:-png2vircon}"
+WAV2VIRCON="${WAV2VIRCON:-wav2vircon}"
+MEDIACONV="${MEDIACONV:-MEDIAtoVIRCON}"
+pick_converter()
+{
+    if [ -z "$FORCE_MEDIACONV" ] && command -v "$1" >/dev/null 2>&1; then
+        echo "$1"
+    elif [ -n "$FORCE_MEDIACONV" ] || command -v "$MEDIACONV" >/dev/null 2>&1; then
+        echo "$MEDIACONV"
+    else
+        echo "$1"
+    fi
+}
+TEXCONV="$(pick_converter "$PNG2VIRCON")"
+need_tool "$TEXCONV"
+SNDCONV="$(pick_converter "$WAV2VIRCON")"
+need_tool "$SNDCONV"
+```
+
+`TEXCONV` and `SNDCONV` are the stock `png2vircon` and `wav2vircon` when they are installed; [MEDIAtoVIRCON](#other-media-formats-mediatovircon) stands in when they are not. A missing tool gives a clear message *before* anything has been built, instead of a failure halfway.
 
 ```sh
 # the optimizer is optional: without it (or with NO_OPT set) only the regular build is made;
@@ -438,7 +459,7 @@ else
 fi
 ```
 
-**The optimizer switch.** `HAVE_OPT` is 1 when `v32opt` is installed and the environment variable `NO_OPT` is empty. Every optimized step below is guarded by it. `NO_OPT=1 ./Make.sh` is how you build only the plain cartridge on a machine that has the optimizer. Two more variables, the same ones the v32as scripts read, change how the twin is made: `V32OPT` names the optimizer to run (for one that is not on the `PATH`), and `V32OPT_FLAGS` replaces its options, `-O3` by default (`V32OPT_FLAGS=-O1 ./Make.sh` asks for less). The [v32opt series](../v32opt/README.md) is about choosing them.
+**The optimizer switch.** `HAVE_OPT` is 1 when `v32opt` is installed and the environment variable `NO_OPT` is empty. Every optimized step below is guarded by it. `NO_OPT=1 ./Make.sh` is how you build only the plain cartridge on a machine that has the optimizer. Two more variables, the same ones the other v32tools' scripts read, change how the twin is made: `V32OPT` names the optimizer to run (for one that is not on the `PATH`), and `V32OPT_FLAGS` replaces its options, `-O3` by default (`V32OPT_FLAGS=-O1 ./Make.sh` asks for less). The [v32opt series](../v32opt/README.md) is about choosing them.
 
 ```sh
 # create the output folders, since the development tools will not
@@ -454,7 +475,7 @@ rm -f bin/gameOpt.v32
 echo
 echo Compile the C code
 echo --------------------------
-v32cc src/main.c src/player.c -o obj/game.asm --rom-xml obj/game.xml --no-build-scripts || abort_build
+"$V32CC" src/main.c src/player.c -o obj/game.asm --rom-xml obj/game.xml --no-build-scripts || abort_build
 if [ "$HAVE_OPT" = 1 ]; then
     "$V32OPT" $V32OPT_FLAGS obj/game.asm -o obj/gameOpt.asm || { echo "warning: v32opt failed -- skipping the optimized (Opt) build"; HAVE_OPT=0; }
 fi
@@ -478,19 +499,19 @@ fi
 echo
 echo Convert the textures and sounds
 echo --------------------------
-wav2vircon assets/beep.wav -o obj/beep.vsnd || abort_build
-png2vircon assets/ship.png -o obj/ship.vtex || abort_build
+"$TEXCONV" assets/ship.png -o obj/ship.vtex || abort_build
+"$SNDCONV" assets/beep.wav -o obj/beep.vsnd || abort_build
 ```
 
-**Convert.** One command per hint, with the source path **relative to the script's folder** (the hint said `../assets/ship.png` relative to `src/game.h`; the script knows it as `assets/ship.png`), and the output named as the XML says. A hint with no files, as in chapter 3's `hello`, makes the whole section disappear.
+**Convert.** One command per hint, with the source path **relative to the script's folder** (the hint said `../assets/ship.png` relative to `src/game.h`; the script knows it as `assets/ship.png`), and the output named as the XML says. A program with no textures or sounds, as in chapter 3's `hello`, has no such section.
 
 ```sh
 echo
 echo Pack the ROM
 echo --------------------------
-packrom obj/game.xml -o bin/game.v32 || abort_build
+"$PACKROM" obj/game.xml -o bin/game.v32 || abort_build
 if [ "$HAVE_OPT" = 1 ]; then
-    packrom obj/gameOpt.xml -o bin/gameOpt.v32 || { echo "warning: the optimized cartridge was not packed"; rm -f bin/gameOpt.v32; }
+    "$PACKROM" obj/gameOpt.xml -o bin/gameOpt.v32 || { echo "warning: the optimized cartridge was not packed"; rm -f bin/gameOpt.v32; }
 fi
 
 echo
@@ -501,11 +522,11 @@ echo BUILD SUCCESSFUL
 
 ### Make.bat in brief
 
-`Make.bat` has the same sections for the Windows command prompt: the same tools, in the same order, with the same output folders (`mkdir` guarded by `if not exist`), backslashes in the paths, `where` instead of `command -v`, and `|| goto :failed` where the shell has `|| abort_build`. The optimizer switch reads the same `NO_OPT`, `V32OPT` and `V32OPT_FLAGS` variables (`set NO_OPT=1`, then `Make.bat`). Everything in this chapter about `Make.sh` applies to it.
+`Make.bat` has the same sections for the Windows command prompt: the same tools, in the same order, with the same output folders (`mkdir` guarded by `if not exist`), backslashes in the paths, subroutines at the end of the file for the tool checks, and `|| goto :failed` where the shell has `|| abort_build`. It reads the same variables (`set NO_OPT=1`, then `Make.bat`) and prints the same messages. Everything in this chapter about `Make.sh` applies to it.
 
 ```bat
-v32cc src\main.c src\player.c -o obj\game.asm --rom-xml obj\game.xml --no-build-scripts || goto :failed
-if "%HAVE_OPT%"=="1" "%V32OPT%" %V32OPT_FLAGS% obj\game.asm -o obj\gameOpt.asm || (echo warning: v32opt failed -- skipping the optimized Opt build& set HAVE_OPT=0)
+"%V32CC%" src\main.c src\player.c -o obj\game.asm --rom-xml obj\game.xml --no-build-scripts || goto :failed
+if "%HAVE_OPT%"=="1" "%V32OPT%" %V32OPT_FLAGS% obj\game.asm -o obj\gameOpt.asm || (echo warning: v32opt failed -- skipping the optimized ^(Opt^) build& set HAVE_OPT=0)
 ```
 
 ## The optimized twin
@@ -542,10 +563,10 @@ The generated script carries both choices. With the first:
 ```sh
 $ v32cc --standard src/main.c src/player.c -o obj/game.asm --rom-xml obj/game.xml --assembler=assemble
 $ grep -n 'standard\|assemble' Make.sh
-20:need_tool assemble
-40:v32cc src/main.c src/player.c --standard -o obj/game.asm --rom-xml obj/game.xml --no-build-scripts || abort_build
-48:assemble  obj/game.asm -o obj/game.vbin || abort_build
-50:    assemble  obj/gameOpt.asm -o obj/gameOpt.vbin || abort_build
+23:need_tool assemble
+68:"$V32CC" --standard src/main.c src/player.c -o obj/game.asm --rom-xml obj/game.xml --no-build-scripts || abort_build
+76:assemble  obj/game.asm -o obj/game.vbin || abort_build
+78:    assemble  obj/gameOpt.asm -o obj/gameOpt.vbin || { echo "warning: the optimized code did not assemble -- skipping the optimized (Opt) build"; HAVE_OPT=0; }
 ```
 
 (The two spaces after `assemble` are where `v32as`'s `-c` flag goes; the stock tool needs none.) The script repeats `--standard` in its own compile line and runs `assemble`. An environment variable is handy in a shell profile or a CI job: `V32CC_ASSEMBLER=v32as-dev v32cc ...` writes `v32as-dev -c obj/game.asm -o obj/game.vbin` and `need_tool v32as-dev`.
@@ -619,8 +640,8 @@ and so
 
 ```sh
 $ v32cc -DSHIP_SPEED=8 -I src -UFOO src/main.c src/player.c -o obj/d.asm --rom-xml obj/d.xml
-$ grep -n '^v32cc' Make.sh
-40:v32cc -DSHIP_SPEED=8 -I src -UFOO src/main.c src/player.c -o obj/d.asm --rom-xml obj/d.xml --no-build-scripts || abort_build
+$ grep -n '^"\$V32CC"' Make.sh
+68:"$V32CC" -DSHIP_SPEED=8 -I src -UFOO src/main.c src/player.c -o obj/d.asm --rom-xml obj/d.xml --no-build-scripts || abort_build
 ```
 
 builds a ship that flies at 8 pixels per frame (`mov R0, 8` is in the assembly; without the option it is 4), and the script that comes out remembers it. Put such options on the command line once, and they are part of the build from then on.
@@ -673,9 +694,42 @@ $ find . -type f | sort
 
 Even here `bin/` is created, because the script always packs into `bin/`: the cartridges have their own folder by convention. If the project has a `src/` and the output is *not* in an `obj/` (no such folder yet), the scripts land in `src/` and not at the root, which is a surprise; `-o obj/game.asm` fixes it.
 
+## Other media formats: MEDIAtoVIRCON
+
+The stock converters read PNG and WAV. [MEDIAtoVIRCON](https://github.com/wedge1020/MEDIAtoVIRCON) is a community converter that turns other images (JPEG, GIF, BMP, TGA, WebP, ...) into `.vtex` and other sounds (MP3, Ogg, FLAC, AIFF, ...) into `.vsnd`, using FFmpeg ([installing it](02-installing.md#step-4-optional-tools)). A hint may name such a file, and the generated scripts and Makefile do the rest:
+
+- `.png` and `.wav` files go to `png2vircon` and `wav2vircon`, as before. MEDIAtoVIRCON stands in when the stock converter is not found, or always with `FORCE_MEDIACONV=1`.
+- Every other format goes to MEDIAtoVIRCON (`MEDIACONV` names the program). A project that uses only PNG and WAV does not need it.
+- In a BIOS build (`-b`) the sounds it converts get `--bios`, which enforces the BIOS sound limit.
+
+With a `ship.jpg` and a `music.mp3` made from the example's assets (`ffmpeg -i ship.png ship.jpg`, `ffmpeg -i beep.wav music.mp3`) and these hints in `media.c`,
+
+```c
+#title   "Media demo"
+#texture TEX_SHIP "assets/ship.png"
+#texture TEX_PHOTO "assets/ship.jpg"
+#sound   SND_BEEP "assets/beep.wav"
+#sound   SND_MUSIC "assets/music.mp3"
+int main( void )
+{
+    return 0;
+}
+```
+
+`v32cc media.c -o obj/media.asm --rom-xml obj/media.xml` writes these conversion lines in `Make.sh`:
+
+```sh
+"$TEXCONV" assets/ship.png -o obj/ship.vtex || abort_build
+"$MEDIACONV" assets/ship.jpg -o obj/ship_2.vtex || abort_build
+"$SNDCONV" assets/beep.wav -o obj/beep.vsnd || abort_build
+"$MEDIACONV" assets/music.mp3 -o obj/music.vsnd || abort_build
+```
+
+When MEDIAtoVIRCON is needed and missing, the script stops before building anything: `ERROR: MEDIAtoVIRCON is needed to convert media other than PNG and WAV, but was not found in PATH`.
+
 ## The generated Makefile
 
-`--build-scripts=sh,bat,make` (or just `--build-scripts=make`) writes a `Makefile` with the same steps as `Make.sh`, as make rules, so that make rebuilds only what changed. For the example:
+`--build-scripts=sh,bat,make` (or just `--build-scripts=make`) writes a `Makefile` with the same steps as `Make.sh`, as make rules, so that make rebuilds only what changed. (v32as, v32c++ and v32lua write the same kind of Makefile.) The example's folder already holds a hand-written `Makefile`, which v32cc will not replace, so to try this move it aside in a copy of the folder:
 
 ```sh
 $ v32cc src/main.c src/player.c -o obj/game.asm --rom-xml obj/game.xml --build-scripts=sh,bat,make
@@ -684,6 +738,21 @@ $ v32cc src/main.c src/player.c -o obj/game.asm --rom-xml obj/game.xml --build-s
 ```make
 # Generated by v32cc. Edit the sources (or use --no-build-scripts and keep a hand-written Makefile)
 # rather than this file: it is rewritten on every v32cc run that writes the ROM definition.
+
+V32CC ?= v32cc
+PACKROM ?= packrom
+# stop with a message when a program is missing
+need = @command -v $(1) >/dev/null 2>&1 || { echo "ERROR: $(1) is needed to build, but was not found in PATH"; exit 1; }
+
+# the converters: .png and .wav files are converted by png2vircon and wav2vircon, or by MEDIAtoVIRCON when the
+# stock converter is not found (FORCE_MEDIACONV=1: always); every other format needs MEDIAtoVIRCON
+PNG2VIRCON ?= png2vircon
+WAV2VIRCON ?= wav2vircon
+MEDIACONV ?= MEDIAtoVIRCON
+have = $(shell command -v $(1) >/dev/null 2>&1 && echo 1)
+pick_converter = $(if $(FORCE_MEDIACONV),$(MEDIACONV),$(if $(call have,$(1)),$(1),$(if $(call have,$(MEDIACONV)),$(MEDIACONV),$(1))))
+TEXCONV = $(call pick_converter,$(PNG2VIRCON))
+SNDCONV = $(call pick_converter,$(WAV2VIRCON))
 
 # the optimizer is optional: without v32opt in the PATH (or with NO_OPT set) only the regular cartridge is built;
 # V32OPT names another v32opt, V32OPT_FLAGS changes its options (default -O3)
@@ -710,55 +779,76 @@ drop-stale-opt:
 endif
 
 clean:
-	rm -f obj/game.asm obj/game.vbin obj/game.xml bin/game.v32 obj/game.d obj/gameOpt.asm obj/gameOpt.vbin obj/gameOpt.xml bin/gameOpt.v32 obj/beep.vsnd obj/ship.vtex
+	rm -f obj/game.asm obj/game.vbin obj/game.xml bin/game.v32 obj/game.d obj/game.d.made obj/gameOpt.asm obj/gameOpt.vbin obj/gameOpt.xml bin/gameOpt.v32 obj/ship.vtex obj/beep.vsnd
 
 obj/game.xml obj/gameOpt.xml: obj/game.asm
 
-obj/game.asm: 
+obj/game.asm: src/main.c
+	$(call need,$(V32CC))
 	@mkdir -p bin obj
-	v32cc src/main.c src/player.c -o obj/game.asm --rom-xml obj/game.xml -MD -MF obj/game.d --no-build-scripts
-
-obj/gameOpt.asm: obj/game.asm
-	$(V32OPT) $(V32OPT_FLAGS) obj/game.asm -o obj/gameOpt.asm
+	$(V32CC) src/main.c src/player.c -o obj/game.asm --rom-xml obj/game.xml -MD -MF obj/game.d --no-build-scripts
+	@touch obj/game.d.made
 
 obj/game.vbin: obj/game.asm
+	$(call need,v32as)
 	v32as -c obj/game.asm -o obj/game.vbin
 
-obj/gameOpt.vbin: obj/gameOpt.asm
-	v32as -c obj/gameOpt.asm -o obj/gameOpt.vbin
+obj/ship.vtex: assets/ship.png
+	$(call need,$(TEXCONV))
+	@mkdir -p obj
+	$(TEXCONV) assets/ship.png -o obj/ship.vtex
 
 obj/beep.vsnd: assets/beep.wav
-	wav2vircon assets/beep.wav -o obj/beep.vsnd
+	$(call need,$(SNDCONV))
+	@mkdir -p obj
+	$(SNDCONV) assets/beep.wav -o obj/beep.vsnd
 
-obj/ship.vtex: assets/ship.png
-	png2vircon assets/ship.png -o obj/ship.vtex
-
-bin/game.v32: obj/game.vbin obj/game.xml obj/beep.vsnd obj/ship.vtex
+bin/game.v32: obj/game.vbin obj/game.xml obj/ship.vtex obj/beep.vsnd
+	$(call need,$(PACKROM))
 	@mkdir -p bin
-	packrom obj/game.xml -o bin/game.v32
+	$(PACKROM) obj/game.xml -o bin/game.v32
 
-bin/gameOpt.v32: obj/gameOpt.vbin obj/gameOpt.xml obj/beep.vsnd obj/ship.vtex
-	@mkdir -p bin
-	packrom obj/gameOpt.xml -o bin/gameOpt.v32
+# the optimized cartridge: a step that fails is a warning, as in Make.sh, and make goes on
+bin/gameOpt.v32: obj/game.asm obj/gameOpt.xml obj/ship.vtex obj/beep.vsnd
+	@mkdir -p bin obj
+	@rm -f bin/gameOpt.v32
+	@run() { echo "$$*"; "$$@"; }; \
+	if ! run $(V32OPT) $(V32OPT_FLAGS) obj/game.asm -o obj/gameOpt.asm; then echo "warning: v32opt failed -- skipping the optimized (Opt) build"; \
+	elif ! run v32as -c obj/gameOpt.asm -o obj/gameOpt.vbin; then echo "warning: the optimized code did not assemble -- skipping the optimized (Opt) build"; \
+	elif ! run $(PACKROM) obj/gameOpt.xml -o bin/gameOpt.v32; then echo "warning: the optimized cartridge was not packed"; rm -f bin/gameOpt.v32; \
+	fi
+
+# the compile step writes the dependency file and then a stamp. If something else wrote its output last (the run
+# that wrote this Makefile, Make.sh, a command typed by hand), make compiles again, to learn the includes
+V32_HASH := \#
+ifneq ($(shell test -f obj/game.d.made && ! test obj/game.asm -nt obj/game.d.made && echo current),current)
+obj/game.asm: v32-compile-again
+endif
+.PHONY: v32-compile-again
+v32-compile-again:
 
 -include obj/game.d
 ```
 
-Read it from the bottom, as make does. The cartridge `bin/game.v32` needs the program (`.vbin`), the definition, and the converted resources; each of those has a rule with its own prerequisite (`.vbin` from `.asm`, `.vsnd` from `assets/beep.wav`, `.vtex` from `assets/ship.png`), so touching `ship.png` converts the texture and re-packs, and nothing else. The `.asm` and the XML come from one v32cc run. The sources it depends on are **not** listed in the rule, which would not stay true as you add files: they come from the last line, `-include obj/game.d`, the dependency file the compile writes with `-MD -MF obj/game.d` (it lists the sources, the headers, and the stock headers they include, with absolute paths). After the first build the rule `obj/game.asm: src/main.c src/game.h ...` exists, so changing `game.h` recompiles. `.DELETE_ON_ERROR` throws away a half-written target if a command fails. `HAVE_OPT` and `NO_OPT` work as in `Make.sh` (`make NO_OPT=1`). Without the twin, `all` also runs `drop-stale-opt`, which deletes a `bin/gameOpt.v32` left by an earlier build, as the scripts do; it is a rule rather than a `$(shell rm ...)` so that `make -n` and `make clean` never delete it. `make clean` removes every file the Makefile builds, the twin included, and nothing else in `bin/`.
+Read it from the bottom, as make does. The cartridge `bin/game.v32` needs the program (`.vbin`), the definition, and the converted resources; each of those has a rule with its own prerequisite (`.vbin` from `.asm`, `.vsnd` from `assets/beep.wav`, `.vtex` from `assets/ship.png`), so touching `ship.png` converts the texture and re-packs the cartridges, and nothing is compiled. The `.asm` and the XML come from one v32cc run. Its rule lists only the first source; the others and the headers come from the line `-include obj/game.d`, the dependency file the compile writes with `-MD -MF obj/game.d` (it lists the sources, the headers, and the stock headers they include, with absolute paths). `.DELETE_ON_ERROR` throws away a half-written target if a command fails.
+
+`HAVE_OPT` and `NO_OPT` work as in `Make.sh` (`make NO_OPT=1`). The optimized cartridge is one recipe whose steps run in one shell: if v32opt, the assembler or `packrom` fails there, `make` prints the warning `Make.sh` would print and still succeeds with the regular cartridge. Without the twin, `all` also runs `drop-stale-opt`, which deletes a `bin/gameOpt.v32` left by an earlier build, as the scripts do; it is a rule rather than a `$(shell rm ...)` so that `make -n` and `make clean` never delete it. `make clean` removes every file the Makefile builds, the twin included, and nothing else in `bin/`.
+
+After `make clean`:
 
 ```text
 $ make
 v32cc src/main.c src/player.c -o obj/game.asm --rom-xml obj/game.xml -MD -MF obj/game.d --no-build-scripts
 v32as -c obj/game.asm -o obj/game.vbin
-wav2vircon assets/beep.wav -o obj/beep.vsnd
 png2vircon assets/ship.png -o obj/ship.vtex
+wav2vircon assets/beep.wav -o obj/beep.vsnd
 packrom obj/game.xml -o bin/game.v32
 v32opt -O3 obj/game.asm -o obj/gameOpt.asm
 v32as -c obj/gameOpt.asm -o obj/gameOpt.vbin
 packrom obj/gameOpt.xml -o bin/gameOpt.v32
 ```
 
-(With `NO_OPT=1`, or without `v32opt`, the last three lines are replaced by `note: v32opt not used -- skipping the optimized (Opt) build` at the top. `make V32OPT_FLAGS=-Os` or `V32OPT_FLAGS=-Os make` changes the level, as with `Make.sh`.)
+(With `NO_OPT=1`, or without `v32opt`, the last three lines are not run and `note: v32opt not used -- skipping the optimized (Opt) build` appears at the top. `make V32OPT_FLAGS=-Os` chooses the level; make does not notice that only the options changed, so `make clean` first.)
 
 ## Writing your own Makefile
 
@@ -880,11 +970,11 @@ Every row was provoked with the example project. The right-hand column is what y
 
 | Mistake | What you see | Fix |
 |---|---|---|
-| A hint names a file that does not exist (`#texture T "nothere.png"`, in `demos/missing.c`) | `demos/missing.c:2:2: warning: #texture file "nothere.png" not found (looked in 'demos', '.') [-Wrom-hint]` at the compile; the compile goes on, and the build script stops: `png2vircon: error: cannot open input file "nothere.png"`, then `BUILD FAILED` | fix the path; it is relative to the file holding the hint (or an `-I` folder) |
+| A hint names a file that does not exist (`#texture T "nothere.png"`, in `demos/missing.c`) | `demos/missing.c:2:2: warning: #texture file "nothere.png" not found (looked in 'demos', '.') [-Wrom-hint]` at the compile; the compile goes on, and the build script stops at the conversion: `png2vircon: error: cannot open input file "nothere.png"`, then `BUILD FAILED` | fix the path; it is relative to the file holding the hint (or an `-I` folder) |
 | A source uses `TEX_SHIP` but does not include the header with the hints | `demos/nohdr.c:7:21: error: 'TEX_SHIP' undeclared` | include the hints header (from `player.h`, say) in every file that uses a hint macro |
 | Separately compiled sources each declare their own hints (`demos/ua.c`, `demos/ub.c`, compiled with `-c` and linked) | no error: both `A` and `B` are index 0 in their own unit (`mov R0, 0` in the assembly of each), while the linked cartridge has `a.vtex` as texture 0 and `b.vtex` as texture 1, so the code that uses `B` draws the wrong picture | one shared header with all hints, included by every source |
 | Compiling only part of a project: `v32cc src/main.c` | `src/player.h:16:6: error: undefined reference to 'player_init'` (and one line per missing function), then `v32cc: error: linker finished with errors` | list every source, or link the objects |
-| Running `Make.sh` from another folder | `v32cc: error: cannot open input file "src/main.c"` then `BUILD FAILED` | `cd` to the folder that holds the script |
+| A texture or sound that is not PNG or WAV, without MEDIAtoVIRCON | `ERROR: MEDIAtoVIRCON is needed to convert media other than PNG and WAV, but was not found in PATH`, `BUILD FAILED` | [install it](02-installing.md#step-4-optional-tools) or set `MEDIACONV` |
 | `#version 3` | `warning: #version "3" has no '.': packrom wants major.minor ("3.0", for example) [-Wrom-hint]`; if ignored, `packrom: error: ROM version string should contain a dot as separator` at the pack step | write two numbers: `3.0` |
 | `--assembler=assemble` without `--standard` | `v32cc: warning: the build scripts use the stock assembler 'assemble', which does not read the enhanced assembly syntax ... [-Wbuild-script]`; if ignored, `obj/game.asm:12: lexer error: character '.' is not a valid identifier start`, `assemble: error: assembly terminated` | add `--standard` |
 | A hand-written `Make.sh` that v32cc did not write, plus a `--rom-xml` run | `warning: .../Make.sh exists and was not generated by v32cc; leaving it alone ... [-Wbuild-script]` and the file stays | intended: or pass `--no-build-scripts` and keep your own |

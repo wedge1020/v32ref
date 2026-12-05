@@ -35,9 +35,9 @@ allocation question in
 is the one this chapter answers.
 
 > [!NOTE]
-> Everything below was built with v32lua `20261204-dev` (every step and
+> Everything below was built with v32lua `20261205-dev` (every step and
 > the finished game compile without warnings, also with `--gc-check`) and
-> run in v32sim `20261204-dev` with scripted input: the screenshots and
+> run in v32sim `20261205-dev` with scripted input: the screenshots and
 > the measurements come from those runs. The sound was not listened to;
 > what is said about it comes from the code and from the SPU activity
 > that v32sim counts.
@@ -1505,8 +1505,8 @@ title.
 
 ## Checking it against the spec
 
-The finished game was built and run in v32sim `20261204-dev` (cartridge
-built with v32lua `20261204-dev`, `v32sim -r --fast --seed=1 --input=...`).
+The finished game was built and run in v32sim `20261205-dev` (cartridge
+built with v32lua `20261205-dev`, `v32sim -r --fast --seed=1 --input=...`).
 What was looked at:
 
 | Spec item | How it was checked |
@@ -2392,8 +2392,8 @@ v32lua -o obj/scroller.asm scroller.lua
 ```
 
 The first `v32lua` run writes `obj/scroller.asm`, `obj/scroller.xml` and the
-build scripts; `Make.sh` repeats the compile, converts the two PNGs and the
-five WAVs, assembles, and packs `bin/scroller.v32`. The tile maps need no
+build scripts; `Make.sh` repeats the compile, assembles, converts the two PNGs
+and the five WAVs, and packs `bin/scroller.v32`. The tile maps need no
 conversion step: they are embedded in the program. The `--#gc arena` hint is
 in the source, so the scripts need no option; for a checked build compile
 the first time with `--gc-check` (`v32lua --gc-check -o obj/scroller.asm

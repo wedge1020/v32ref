@@ -35,7 +35,7 @@ can carry up to 256 of them. Textures are made from PNG files with the official 
 (`png2vircon sheet.png -o sheet.vtex`), which reads palette, grey and RGB images as well as RGBA (an
 image without an alpha channel becomes fully opaque) and refuses anything bigger than 1024 in either
 direction. You never run it by hand: you name the PNG in the source and the generated build script calls it
-([chapter 5](05-build-pipeline.md#the-cartridge-directives)):
+([chapter 5](05-build-pipeline.md#the-cartridge-directives)); for a JPEG, GIF or other format it calls the community converter [MEDIAtoVIRCON](05-build-pipeline.md#other-media-formats-mediatovircon) instead:
 
 ```asm
 %texture TEX_SHEET "assets/sheet.png"

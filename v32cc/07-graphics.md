@@ -88,7 +88,7 @@ You declare a texture in the source with the `#texture` hint ([chapter 4](04-the
     </textures>
 ```
 
-and `Make.sh` converts each PNG to a `.vtex` with `png2vircon` before `packrom` packs them. Use the macros, never the bare numbers: reordering the hints then cannot break the drawing.
+and `Make.sh` converts each PNG to a `.vtex` with `png2vircon` before `packrom` packs them (other image formats go to the community converter [MEDIAtoVIRCON](04-the-build-pipeline.md#other-media-formats-mediatovircon)). Use the macros, never the bare numbers: reordering the hints then cannot break the drawing.
 
 The PNGs come from [`make_assets.py`](examples/ch07-graphics/make_assets.py), a short Python script (PIL) that paints them and is committed with its output, so that the pictures are reproducible and you can see what a "sheet" is:
 

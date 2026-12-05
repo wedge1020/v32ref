@@ -280,14 +280,14 @@ hello.asm  hello.vbin  hello.xml  helloOpt.asm  helloOpt.vbin  helloOpt.xml
 mkdir -p bin
 mkdir -p obj
 ...
-v32cc hello.c -o obj/hello.asm --rom-xml obj/hello.xml --no-build-scripts || abort_build
+"$V32CC" hello.c -o obj/hello.asm --rom-xml obj/hello.xml --no-build-scripts || abort_build
 ...
 v32as -c obj/hello.asm -o obj/hello.vbin || abort_build
 ...
-packrom obj/hello.xml -o bin/hello.v32 || abort_build
+"$PACKROM" obj/hello.xml -o bin/hello.v32 || abort_build
 ```
 
-It creates the folders the tools will not create, compiles again (with `--no-build-scripts`, so it does not rewrite itself), assembles, and packs. If any step fails the script stops with `BUILD FAILED` and the failing tool's message just above it. Before all that it checks that `v32cc`, `v32as` and `packrom` can be found, and says which one is missing if not. `Make.bat` is the same script for the Windows command prompt (`goto :failed` where the shell has `abort_build`). [Chapter 4](04-the-build-pipeline.md#makesh-step-by-step) reads both line by line and covers the options that choose where they go and which assembler they use.
+It moves into its own folder (so it runs from anywhere), creates the folders the tools will not create, compiles again (with `--no-build-scripts`, so it does not rewrite itself), assembles, and packs. If any step fails the script stops with `BUILD FAILED` and the failing tool's message just above it. Before all that it checks that `v32cc`, `v32as` and `packrom` can be found, and says which one is missing if not. `Make.bat` is the same script for the Windows command prompt (`goto :failed` where the shell has `abort_build`). [Chapter 4](04-the-build-pipeline.md#makesh-step-by-step) reads both line by line and covers the options that choose where they go and which assembler they use.
 
 From here on, every program in this series builds with exactly this recipe, run in its example's folder:
 

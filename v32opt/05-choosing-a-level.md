@@ -95,7 +95,7 @@ The three Pongs of the language series, and the scroller of the v32cc series, a 
 
 Every build of every game had the same signature as its plain cartridge. (The assembly and the Lua Pong also have the same signature as each other: they are ports of one design and draw the same frames.)
 
-All of this was run with v32opt `20261205-dev`, v32as `20261204-dev`, v32cc `20261204-dev`, v32lua `20261204-dev` and v32sim `20261204-dev`.
+All of this was run with v32opt `20261205-dev`, v32as `20261205-dev`, v32cc `20261205-dev`, v32lua `20261205-dev` and v32sim `20261205-dev`.
 
 ## What the numbers say
 

@@ -22,7 +22,7 @@ SPU in full is in [v32as chapter 10](../v32as/10-sound.md) and the [assembly ref
 Three ideas.
 
 **Sounds** are assets. You name a WAV file with a `#sound` hint (`#sound Blip "assets/blip.wav"`) and the build
-script runs the official `wav2vircon`, which accepts **16-bit PCM, 44,100 Hz**, mono or stereo. As with textures, the name becomes a
+script runs the official `wav2vircon`, which accepts **16-bit PCM, 44,100 Hz**, mono or stereo (a sound in another format goes to the community converter [MEDIAtoVIRCON](04-the-build-pipeline.md#other-media-formats-mediatovircon)). As with textures, the name becomes a
 `#define` with the sound's number (0, 1, 2... in order). A cartridge holds up to 1,024 sounds; sound -1 is the BIOS's.
 
 **Channels** play sounds. There are 16 (numbered 0 to 15); each is *stopped*, *playing* or *paused*, and has an assigned sound, a

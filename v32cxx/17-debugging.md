@@ -2,7 +2,7 @@
 
 A C++ cartridge goes through more tools than an assembly one (v32c++, a C compiler, the assembler, `packrom`), and a mistake can be reported by any of them, each in its own voice. This chapter follows the problem down that chain: first the **diagnostics** (what v32c++ says, what the C compiler says, and how to make the second one speak in terms of your C++ lines), then **reading the generated C** (`-vv`, `-vvv`), then the **debug maps** and v32sim used as a source-level debugger on C++ carts (breakpoints on functions and `file:line`, backtraces, locals, objects, watchpoints, profiles), then the **CPU errors** a C++ program can raise, and finally a catalogue of **common bugs** with their symptoms.
 
-You need chapters [3](03-hello-world.md) and [4](04-the-build-pipeline.md) (building a cartridge), and chapters [6](06-classes-and-objects.md) and [7](07-inheritance-and-virtual.md) for the class examples. The programs are in [`examples/ch17-debugging/`](examples/ch17-debugging/). Everything was run with v32cxx 20261204-dev, v32cc 20261204-dev, v32as, v32opt and v32sim 20261204-dev and the StandardBios (`$BIOS` is the path of its `StandardBios.v32`); every session is real output, trimmed where said. For the hardware side of a crash see the CPU error table in the [reference](../asmref.md#cpu-error-codes) and chapter 15 of the [assembly series](../v32as/15-debugging.md#cpu-errors).
+You need chapters [3](03-hello-world.md) and [4](04-the-build-pipeline.md) (building a cartridge), and chapters [6](06-classes-and-objects.md) and [7](07-inheritance-and-virtual.md) for the class examples. The programs are in [`examples/ch17-debugging/`](examples/ch17-debugging/). Everything was run with v32cxx 20261205-dev, v32cc 20261205-dev, v32as, v32opt and v32sim 20261205-dev and the StandardBios (`$BIOS` is the path of its `StandardBios.v32`); every session is real output, trimmed where said. For the hardware side of a crash see the CPU error table in the [reference](../asmref.md#cpu-error-codes) and chapter 15 of the [assembly series](../v32as/15-debugging.md#cpu-errors).
 
 > [!TIP]
 > The [v32sim tutorial](../v32sim/README.md) covers the debugger in depth, for every language: source-level debugging ([chapter 7](../v32sim/07-source-level-debugging.md)), batch scripts, scripted input, test suites, frame statistics and the profiler.
@@ -124,7 +124,7 @@ Errors here are rarer and almost always come from inline `asm` or a missing asse
 
 ### Unused arguments
 
-The stock compiler warns about every function argument that is not used, and stops after ten warnings. The hidden `this` of a method that touches no member no longer counts: v32cxx 20261204-dev starts such a method with a bare `this;` by itself. What is left is a parameter of yours that nothing reads, and the parameters of a few `std::string` methods (`reserve(int n)` does nothing). The warnings are about the generated C, not your logic:
+The stock compiler warns about every function argument that is not used, and stops after ten warnings. The hidden `this` of a method that touches no member no longer counts: since v32cxx `20261204-dev` such a method starts with a bare `this;`. What is left is a parameter of yours that nothing reads, and the parameters of a few `std::string` methods (`reserve(int n)` does nothing). The warnings are about the generated C, not your logic:
 
 ```sh
 $ ./Make.sh

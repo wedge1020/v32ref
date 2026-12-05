@@ -12,7 +12,7 @@
 #   make version    stamp v32ref's own version (VERSION) where it is quoted and report the tool
 #                   versions the documents describe (TOOLVERSIONS); VERSION=YYYYMMDD-status (or V=)
 #                   sets a new v32ref version first:  make version VERSION=20261201-dev
-#                   v32as= v32cc= v32cxx= v32lua= v32opt= v32sim= v32io= devtools= update that
+#                   v32as= v32cc= v32cxx= v32lua= v32opt= v32sim= v32io= MEDIAtoVIRCON= devtools= update that
 #                   tool's version everywhere the documents tie it to its name, several at once:
 #                   make version v32lua=20261130-release v32as=20261201-dev devtools=v26.12.01
 #                   (tools: YYYYMMDD-status; devtools: vYY.MM.DD; DRY=1 only lists what would change)
@@ -39,7 +39,7 @@ endif
 VERSION  ?= $(FILEVERSION)
 # Tool versions: any of these given on the command line (make version v32lua=20261130-release) is
 # passed to tools/stampversion.py, which rewrites the documents and TOOLVERSIONS.
-TOOLS     = v32as v32cc v32cxx v32lua v32opt v32sim v32io devtools
+TOOLS     = v32as v32cc v32cxx v32lua v32opt v32sim v32io MEDIAtoVIRCON devtools
 TOOLARGS  = $(foreach t,$(TOOLS),$(if $(filter command line,$(origin $(t))),'$(t)=$($(t))'))
 ARCHDATE  = $(shell echo '$(VERSION)' | cut -c1-8)
 ARCHIVE   = ../$(PROJ)-project-$(ARCHDATE).zip

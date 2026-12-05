@@ -13,7 +13,7 @@ effects. The finished game is in
 [`examples/pong/pong.lua`](examples/pong/pong.lua).
 
 > [!NOTE]
-> Everything below was checked by compiling with v32lua `20261204-dev`.
+> Everything below was checked by compiling with v32lua `20261205-dev`.
 
 ## Contents
 
@@ -1204,7 +1204,7 @@ v32lua -o obj/pong.asm pong.lua
 The first `v32lua` run writes `obj/pong.asm`, `obj/pong.xml` and the two
 build scripts `Make.sh` and `Make.bat` beside `pong.lua`. (The compiler
 creates `obj/` if it is not there, and the script creates `bin/`.) `Make.sh` repeats the compile, then
-converts each sound with `wav2vircon`, assembles with `assemble`, and
+assembles with `assemble`, converts each sound with `wav2vircon`, and
 packs with `packrom` into `bin/pong.v32`; if `v32opt` is installed it
 also builds an optimized `bin/pongOpt.v32`. Load `bin/pong.v32` in the
 Vircon32 emulator or in [v32sim](https://github.com/wedge1020/v32sim).

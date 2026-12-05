@@ -28,7 +28,7 @@ assets (`assets/sheet.png`) are made by `make_assets.py`. Build each with
 
 A **texture** is an image of up to 1024 x 1024 pixels that lives in the GPU, not in RAM. A cartridge carries up to
 256 of them. You never convert them by hand: you name the PNG in the source and the generated build script
-runs the official `png2vircon` ([chapter 4](04-the-build-pipeline.md#the-cartridge-directives)):
+runs the official `png2vircon` ([chapter 4](04-the-build-pipeline.md#the-cartridge-directives); other image formats go to the community converter [MEDIAtoVIRCON](04-the-build-pipeline.md#other-media-formats-mediatovircon)):
 
 ```cpp
 #texture Sheet "assets/sheet.png"

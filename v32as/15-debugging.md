@@ -12,7 +12,7 @@ assembly programmers really write, each with its symptom and the quickest way to
 You need chapters [3](03-hello-world.md) to [5](05-build-pipeline.md) (writing and building a
 cartridge), and chapter [6](06-preprocessor-and-macros.md) for the macro examples. All the programs
 are in [`examples/ch15-debugging/`](examples/ch15-debugging/). Everything was run with v32as
-`20261204-dev` and v32sim `20261204-dev`, with the StandardBios (`$BIOS` below is the path of
+`20261205-dev` and v32sim `20261205-dev`, with the StandardBios (`$BIOS` below is the path of
 its `StandardBios.v32`); the sessions are real output, trimmed with `head` or `...` where
 said.
 
@@ -251,7 +251,7 @@ mov R2, [R1+2]
 .dump
 .quit
 EOF
-v32as 20261204-dev interactive mode: .help for commands, Ctrl-D to quit
+v32as 20261205-dev interactive mode: .help for commands, Ctrl-D to quit
 v32as> mov R0, 5
 instruction: 0x4E000000
 immediate:   0x00000005
@@ -296,7 +296,7 @@ mov R0, 1
 out GPU_Command, GPUCommand_ClearScreen
 .quit
 EOF
-v32as 20261204-dev interactive mode: .help for commands, Ctrl-D to quit
+v32as 20261205-dev interactive mode: .help for commands, Ctrl-D to quit
 [0x20000000] > mov R0, 1
 OFFSET:      0x20000000
 instruction: 0x4E000000
@@ -395,7 +395,7 @@ info and start it with the source shown at every stop (`--source`):
 
 ```sh
 $ v32sim -B $BIOS --fast --source bin/sum.v32 < sessions/tour.cmd 2>&1 | sed -n 1,5p
-Vircon32 Simulator / Debugger  (v32sim 20261204-dev)
+Vircon32 Simulator / Debugger  (v32sim 20261205-dev)
 =======================================
 [ OFFSET ] [HEXVALUES] [OPC] [DST]
 [10000004] 0E 00 00 00 CALL  0x10000009

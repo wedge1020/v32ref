@@ -14,7 +14,7 @@ for game development and, more importantly, what is different here. If
 you have never seen Lua, read a short tutorial first (the "Programming
 in Lua" book is free online) and come back.
 
-This document describes v32lua `20261204-dev`. The language subset is
+This document describes v32lua `20261205-dev`. The language subset is
 still growing, so where something is likely to change it says "at the
 time of writing".
 

@@ -23,7 +23,7 @@ Read the first four chapters in order. After that, chapters 5 to 8 are the langu
 | 1 | [Introduction](01-introduction.md) | Vircon32 in brief, what v32cxx is (C++ to C to cartridge), why object-oriented programming on a word machine, the subset, plain C, the moving parts |
 | 2 | [Installing](02-installing.md) | The official tools and emulator, v32cxx from a release zip or from source (make, CMake, MSYS2), where it finds its headers, the C compiler choice, the optional tools, a verification checklist, troubleshooting |
 | 3 | [Hello, world](03-hello-world.md) | A C program first, then the same as a C++ class; built by hand, then with the generated build script; reading the generated C; a banner that moves |
-| 4 | [The build pipeline](04-the-build-pipeline.md) | The cartridge directives, the XML, `Make.sh` / `Make.bat` step by step, the optimized build, choosing the C compiler, `-I` and `-D`, project layouts, several source files, your own Makefile, `--target=standard` |
+| 4 | [The build pipeline](04-the-build-pipeline.md) | The cartridge directives, the XML, `Make.sh` / `Make.bat` step by step, the optimized build, choosing the C compiler, `-I` and `-D`, project layouts, several source files, other media formats (MEDIAtoVIRCON), a generated or your own Makefile, `--target=standard` |
 | 5 | [C++ on Vircon32](05-cpp-on-vircon32.md) | Types and the word machine, references, overloading, namespaces, `const`, strings and arrays, what lowers to what, C and C++ together, the quirks and the limits |
 | 6 | [Classes and objects](06-classes-and-objects.md) | Encapsulation, constructors, destructors and RAII, value types with operator overloading, conversion operators, `static` members, the cost of `this` |
 | 7 | [Inheritance and virtual functions](07-inheritance-and-virtual.md) | Single inheritance, `virtual`, pure virtual, `override`, `final`, vtables and what a call costs, an entity hierarchy |
@@ -82,7 +82,7 @@ Every chapter ends with a line of links: previous chapter, this index, next chap
 
 ## Conventions
 
-- **Versions.** The series describes **v32cxx `20261204-dev`** and the official development tools **v26.11.05**, with v32cc, v32as, v32opt and v32sim at `20261204-dev`. Run `v32c++ --version` to see what you have. What changed between versions is in the project's [CHANGES](https://github.com/wedge1020/v32cxx/blob/main/CHANGES.md).
+- **Versions.** The series describes **v32cxx `20261205-dev`** and the official development tools **v26.11.05**, with v32cc, v32as, v32opt and v32sim at `20261205-dev`. Run `v32c++ --version` to see what you have. What changed between versions is in the project's [CHANGES](https://github.com/wedge1020/v32cxx/blob/main/CHANGES.md).
 - **Source of truth.** These chapters teach; the project's own documents are the reference: the v32cxx [README](https://github.com/wedge1020/v32cxx/blob/main/README.md) lists every option and, honestly, the known limitations; the [manual page](https://github.com/wedge1020/v32cxx/blob/main/man/man1/v32c++.1) describes every option in full; and [VIRCON32_QUIRKS](https://github.com/wedge1020/v32cxx/blob/main/docs/VIRCON32_QUIRKS.md) lists every way Vircon32 C differs from standard C and how each is handled. When a detail here seems to disagree with the tool, trust the tool and report it.
 - **Word-addressed machine.** Vircon32 has no bytes: every address and every size is counted in 32-bit **words**, and `char`, `bool`, `int`, `float` and pointers are one word each (`sizeof` says so: [chapter 1](01-introduction.md#what-vircon32-is)).
 - **Screen.** 640 x 360 pixels, origin at the top-left, x to the right, y downward, 60 frames per second. Colours are `0xAABBGGRR`.
@@ -98,6 +98,7 @@ Every chapter ends with a line of links: previous chapter, this index, next chap
 | `compile` | the official C compiler: Vircon32 C to assembly | yes (or v32cc) | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |
 | `assemble` | the official assembler | yes (or v32as) | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |
 | `png2vircon`, `wav2vircon` | PNG to `.vtex`, WAV to `.vsnd` (official) | for textures and sounds | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |
+| MEDIAtoVIRCON | other image and sound formats to `.vtex` / `.vsnd` (community) | only for formats other than PNG and WAV | [github.com/wedge1020/MEDIAtoVIRCON](https://github.com/wedge1020/MEDIAtoVIRCON) |
 | `packrom` | XML, `.vbin`, `.vtex`, `.vsnd` to the `.v32` cartridge (official) | yes | [DevTools](https://github.com/vircon32/ComputerSoftware/releases) |
 | Vircon32 emulator | runs `.v32` cartridges (official) | to play | [Releases](https://github.com/vircon32/ComputerSoftware/releases) |
 | **v32sim** | text-mode simulator and debugger: breakpoints, headless runs, screenshots | recommended | [github.com/wedge1020/v32sim](https://github.com/wedge1020/v32sim) |

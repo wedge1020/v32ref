@@ -93,7 +93,7 @@ The SPU makes a frame's worth of audio, 735 samples, **when the frame begins**, 
 
 ### The WAV files
 
-The cartridge hint is `#sound NAME "path.wav"` ([chapter 4](04-the-build-pipeline.md#the-four-cartridge-hints)): it gives `NAME` the number of the sound and puts the file in the XML, and the generated build converts it with the official `wav2vircon` into a `.vsnd`. Put the hints in one header that every program includes. [`sounds.h`](examples/ch09-sound/sounds.h):
+The cartridge hint is `#sound NAME "path.wav"` ([chapter 4](04-the-build-pipeline.md#the-four-cartridge-hints)): it gives `NAME` the number of the sound and puts the file in the XML, and the generated build converts it with the official `wav2vircon` into a `.vsnd` (MP3, Ogg, FLAC and other formats go to the community converter [MEDIAtoVIRCON](04-the-build-pipeline.md#other-media-formats-mediatovircon)). Put the hints in one header that every program includes. [`sounds.h`](examples/ch09-sound/sounds.h):
 
 ```c
 #sound SND_BEEP      "assets/beep.wav"

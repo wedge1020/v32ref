@@ -34,6 +34,7 @@ You need a terminal and, to build anything from source, a C compiler and `make`.
 | **A Vircon32 emulator** | running the `.v32` | yes, to play; `v32sim` can stand in for testing |
 | **`v32sim`** | text-mode simulator and debugger with a headless runner and screenshots | optional, very useful |
 | **`v32opt`** | an optimized twin of your cartridge | optional |
+| **`MEDIAtoVIRCON`** | converting images and sounds in other formats (community) | only for textures and sounds that are not PNG or WAV |
 | **`compile`** | the official C compiler, which v32cc replaces | no |
 
 You do **not** need the official `compile`, `flex`, `bison` or Python to use v32cc. A C99 compiler (`gcc`, `clang`) and `make` are all it takes to build it: its lexer and parser are written by hand, and Python 3 is only used by its test suite.
@@ -118,7 +119,7 @@ bin/v32cc -c --hosted --null 0 -w libc/arena.c -o build/libc/enhanced/arena.v32o
 ...
 bin/v32cc --archive -o bin/lib/libc-v32nix-std.v32a build/libc/standard/arena.v32o ...
 $ bin/v32cc --version
-v32cc 20261204-dev
+v32cc 20261205-dev
 Vircon32 C compiler
 ```
 
@@ -305,10 +306,11 @@ With both options it is quiet ([Troubleshooting](#troubleshooting)):
 
 ```sh
 $ v32cc --standard game.c -o obj/game.asm --rom-xml obj/game.xml --assembler=assemble
-$ grep -n 'assemble\|v32cc game' Make.sh
-20:need_tool assemble
-38:v32cc game.c --standard -o obj/game.asm --rom-xml obj/game.xml --no-build-scripts || abort_build
-46:assemble  obj/game.asm -o obj/game.vbin || abort_build
+$ grep -n 'assemble\|game\.c' Make.sh
+23:need_tool assemble
+47:"$V32CC" --standard game.c -o obj/game.asm --rom-xml obj/game.xml --no-build-scripts || abort_build
+55:assemble  obj/game.asm -o obj/game.vbin || abort_build
+57:    assemble  obj/gameOpt.asm -o obj/gameOpt.vbin || { echo "warning: the optimized code did not assemble -- skipping the optimized (Opt) build"; HAVE_OPT=0; }
 ```
 
 Chapter [4](04-the-build-pipeline.md) goes through `Make.sh` line by line, and what the optimized twin does with each assembler.
@@ -325,11 +327,22 @@ note: v32opt not used -- skipping the optimized (Opt) build
 
 Build it the same way (`make`, `make install`), or take its release zip. Chapter [18](18-advanced-features.md) says when to trust it.
 
+**MEDIAtoVIRCON, the media converter** ([github.com/wedge1020/MEDIAtoVIRCON](https://github.com/wedge1020/MEDIAtoVIRCON)). A community companion to `png2vircon` and `wav2vircon` for other formats: JPEG, GIF, BMP, TGA, WebP and more to `.vtex`, MP3, Ogg, FLAC and more to `.vsnd`. The generated build scripts call it for such files ([chapter 4](04-the-build-pipeline.md#other-media-formats-mediatovircon)). It needs a C compiler, `pkg-config` and FFmpeg 5.1 or later with its development files; on Debian and Ubuntu: `sudo apt install build-essential pkg-config libavformat-dev libavcodec-dev libswscale-dev libswresample-dev libavutil-dev` (its README lists the packages for other systems, and a CMake build).
+
+```sh
+git clone https://github.com/wedge1020/MEDIAtoVIRCON
+cd MEDIAtoVIRCON
+make                        # writes bin/MEDIAtoVIRCON (BSD: gmake)
+make install                # ~/bin;  or:  sudo make sysinstall   (/usr/local)
+```
+
+This series' assets are all PNG and WAV, so you can skip it.
+
 The other tools in the family are [v32lua](../v32lua/README.md) and [v32cxx](../v32cxx/README.md); you do not need them for this series, though v32cxx writes C that v32cc builds.
 
 ### The v32tools meta project
 
-Building and installing six or seven tools one by one gets tedious. **v32tools** (`github.com/wedge1020/v32tools`) is a meta repository that does it together. It does not contain the tools' code: it **links to them** as git submodules under `tools/`, and gives you one place to build, test, install and uninstall any selection of them, on Linux, BSD, macOS and Windows (MSYS2/MinGW), through either a `Makefile` or CMake. The tools it knows are listed in one manifest, `tools.list`, in build order:
+Building and installing seven or eight tools one by one gets tedious. **v32tools** (`github.com/wedge1020/v32tools`) is a meta repository that does it together. It does not contain the tools' code: it **links to them** as git submodules under `tools/`, and gives you one place to build, test, install and uninstall any selection of them, on Linux, BSD, macOS and Windows (MSYS2/MinGW), through either a `Makefile` or CMake. The tools it knows are listed in one manifest, `tools.list`, in build order:
 
 | Tool | What | Needs, to build |
 |---|---|---|
@@ -340,6 +353,7 @@ Building and installing six or seven tools one by one gets tedious. **v32tools**
 | `v32lua` | Lua-subset translator | C compiler |
 | `v32cxx` | C++-subset transpiler (`v32c++`, `v32c`) | C compiler |
 | `v32io` | the v32io / v32dev libraries, manuals, demos | nothing |
+| `MEDIAtoVIRCON` | media converter (images and sounds to `.vtex` / `.vsnd`) | C compiler, pkg-config, FFmpeg |
 
 A typical session, from the project's README:
 
@@ -434,17 +448,17 @@ Run these in a **new** terminal. Each check should succeed.
 
    ```sh
    $ v32cc --version
-   v32cc 20261204-dev
+   v32cc 20261205-dev
    Vircon32 C compiler
    ```
 
-   Your version may be newer than the `20261204-dev` this series describes.
+   Your version may be newer than the `20261205-dev` this series describes.
 
 2. **The assembler runs.**
 
    ```sh
    $ v32as --version
-   v32as 20261204-dev
+   v32as 20261205-dev
    ```
 
    With the stock assembler instead, `assemble --version` prints `assemble v26.11.05`.
@@ -526,8 +540,8 @@ Run these in a **new** terminal. Each check should succeed.
 
    BUILD SUCCESSFUL
    $ ls -l bin
-   -rw-r--r-- 1 me me 824 Nov 29 11:22 check.v32
-   -rw-r--r-- 1 me me 624 Nov 29 11:22 checkOpt.v32
+   -rw-r--r-- 1 me me 828 Dec  5 11:55 check.v32
+   -rw-r--r-- 1 me me 636 Dec  5 11:55 checkOpt.v32
    ```
 
    `bin/check.v32` is the cartridge. `bin/checkOpt.v32` is its optimized twin, which appears only when `v32opt` is on the `PATH`. The ROM definition the script packed from, `obj/check.xml`, is the one the compiler wrote (a program with no `#texture` or `#sound` has empty lists, but `packrom` insists they be there):
@@ -563,7 +577,7 @@ Every message here was provoked on purpose and copied from a real run.
 | Symptom | Cause and fix |
 |---|---|
 | `v32cc: command not found` | The folder holding it is not on the `PATH`, or the terminal was opened before you changed it. Open a new terminal; check with `echo $PATH` (`echo %PATH%` on Windows). |
-| `ERROR: v32as is needed to build, but was not found in PATH`, then `BUILD FAILED` | `Make.sh` checks its tools first: `v32cc`, the assembler, `packrom`, and `png2vircon` / `wav2vircon` when the program has textures or sounds. Whichever is named is missing or not on the `PATH` ([Step 5](#step-5-put-everything-on-your-path)). The same message names `png2vircon` or `packrom` when those are the ones missing. |
+| `ERROR: v32as is needed to build, but was not found in PATH`, then `BUILD FAILED` | `Make.sh` checks its tools first: `v32cc`, the assembler, `packrom`, and a converter when the program has textures or sounds (`png2vircon` / `wav2vircon`, with MEDIAtoVIRCON as the stand-in). Whichever is named is missing or not on the `PATH` ([Step 5](#step-5-put-everything-on-your-path)). The same message names `png2vircon` or `packrom` when those are the ones missing. |
 | `ERROR: nosuchasm is needed to build, ...` | The assembler named by `--assembler` or by `$V32CC_ASSEMBLER` is not installed ([Step 3](#step-3-the-assembler)). Unset the variable to get `v32as` back. |
 | `note: v32opt not used -- skipping the optimized (Opt) build` | Not an error: `v32opt` is optional, and only `bin/NAME.v32` is built. Install it ([Step 4](#step-4-optional-tools)) for `bin/NAMEOpt.v32` too. |
 | `obj/t.asm:12: lexer error: character '.' is not a valid identifier start`, `assemble: error: assembly terminated` | The stock `assemble` met enhanced syntax (a `.local` label). Compile with `--standard`, or assemble with `v32as` ([Step 3](#step-3-the-assembler)). |

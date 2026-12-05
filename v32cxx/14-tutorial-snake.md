@@ -7,7 +7,7 @@ You need the previous chapters, above all [6. Classes and objects](06-classes-an
 This is Snake written for C++ and v32cxx, not translated from [the Lua](../v32lua/11-tutorial-snake.md) or [the assembly](../v32as/12-tutorial-snake.md) version. Where those keep numbers in arrays and branch on a state variable, this version gives every idea a type: `Cell`, `Grid`, `Snake`, `Board`, `HighScore`, and one `Scene` class per screen.
 
 > [!NOTE]
-> Everything below was built with v32cxx `20261204-dev` and the stock `compile`, and run in [v32sim](https://github.com/wedge1020/v32sim) with scripted input, screenshots and a memory card file.
+> Everything below was built with v32cxx `20261205-dev` and the stock `compile`, and run in [v32sim](https://github.com/wedge1020/v32sim) with scripted input, screenshots and a memory card file.
 
 ## Contents
 

@@ -31,6 +31,7 @@ Installing is the least portable part of any tutorial, so this chapter is explic
 | **`png2vircon`**, **`wav2vircon`** | converting images and sounds (official Dev Tools) | if the cartridge has textures or sounds, so in practice yes |
 | **A Vircon32 emulator** | running the `.v32` | yes, to play; `v32sim` can stand in for testing |
 | **`v32opt`** | an optimized twin of your cartridge | optional |
+| **`MEDIAtoVIRCON`** | converting images and sounds in other formats (community) | only for textures and sounds that are not PNG or WAV |
 | **`v32sim`** | text-mode debugger and headless runner with screenshots | optional, very useful |
 | **`assemble`** | the official assembler, which `v32as` replaces | no (handy for comparing) |
 
@@ -121,7 +122,7 @@ bin/v32as --version
 ```
 
 ```text
-v32as 20261204-dev
+v32as 20261205-dev
 ```
 
 Install it with one of:
@@ -266,6 +267,17 @@ make install                # ~/bin/bin.<arch>/ or ~/bin/
 
 A CMake build works too; on Windows (MSYS2 and MinGW, not Visual C++) it installs to `C:\Program Files\Vircon32\v32tools\v32opt.exe`.
 
+**MEDIAtoVIRCON, the media converter** ([github.com/wedge1020/MEDIAtoVIRCON](https://github.com/wedge1020/MEDIAtoVIRCON)). A community companion to `png2vircon` and `wav2vircon`: it turns JPEG, GIF, BMP, TGA, WebP and other images into `.vtex`, and MP3, Ogg, FLAC and other sounds into `.vsnd`. The build scripts that `v32as` writes call it for such files ([chapter 5](05-build-pipeline.md#other-media-formats-mediatovircon)). It needs a C compiler, `pkg-config` and FFmpeg 5.1 or later with its development files; on Debian and Ubuntu: `sudo apt install build-essential pkg-config libavformat-dev libavcodec-dev libswscale-dev libswresample-dev libavutil-dev` (its README lists the packages for other systems, and a CMake build).
+
+```sh
+git clone https://github.com/wedge1020/MEDIAtoVIRCON
+cd MEDIAtoVIRCON
+make                        # writes bin/MEDIAtoVIRCON (BSD: gmake)
+make install                # ~/bin;  or:  sudo make sysinstall   (/usr/local)
+```
+
+`MEDIAtoVIRCON --version` shows its version and the FFmpeg it was built with. This series' own assets are all PNG and WAV, so you can skip it.
+
 The other community tools (**v32lua**, **v32cc**, **v32cxx**) are the other front ends to the same toolchain; you do not need them here.
 
 ## Step 4: put everything on your PATH
@@ -299,7 +311,7 @@ Run these in a **new** terminal. Each check should succeed.
    ```
 
    ```text
-   v32as 20261204-dev
+   v32as 20261205-dev
    ```
 
    (Your version may be newer than the one this series describes: `20261128-dev`.)
@@ -344,7 +356,7 @@ Run these in a **new** terminal. Each check should succeed.
 
    It prints nothing when all is well and leaves a 16-byte `t.vbin`.
 
-5. **The emulator starts** and can open a `.v32` file. You will have one in a few minutes. `v32sim --version` should print its version (mine: `v32sim 20261204-dev`).
+5. **The emulator starts** and can open a `.v32` file. You will have one in a few minutes. `v32sim --version` should print its version (mine: `v32sim 20261205-dev`).
 
 6. **The full chain works.** This is the real test, and it is the first thing chapter [3](03-hello-world.md) does.
 
