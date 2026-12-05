@@ -391,18 +391,18 @@ The games of chapter 5 at `-O3`, with each pass left out in turn (`levels.sh`, t
 
 | Build | C Pong, v32cc `-O1` | Scroller, v32cc `-O1` | Lua Pong, v32lua |
 |---|---|---|---|
-| `-O2` | 17852 bytes, 2373 / 5074 | 26536 bytes, 10815 / 18241 | 66168 bytes, 4064 / 5053 |
-| `-O3` | 17156, **1724 / 3575** | 26628, **9030 / 15810** | 67376, **4049 / 5003** |
-| `-O3 -fno-inline` | 18016, 2357 / 4937 | 27540, 10383 / 17618 | 67180, 4049 / 5010 |
-| `-O3 -fno-loop-invert` | 16992, 1740 / 3711 | 26212, 9432 / 16393 | 66532, 4064 / 5046 |
-| `-O3 -fno-loop-strength` | 17156, 1724 / 3575 | 26628, 9142 / 15949 | 67376, 4049 / 5003 |
-| `-O3 -fno-loop-unroll-partial` | 17156, 1724 / 3575 | 26028, 9048 / 15831 | 67184, 4049 / 5003 |
-| `-O3 -fno-loop-hoist` | 17156, 1724 / 3576 | 26636, 9031 / 15818 | 67376, 4049 / 5003 |
-| `-Os` | 16992, 1740 / 3712 | 25620, 9569 / 16570 | 66364, 4064 / 5046 |
+| `-O2` | 17852 bytes, 2373 / 5074 | 26488 bytes, 10695 / 18091 | 66168 bytes, 4064 / 5053 |
+| `-O3` | 17156, **1724 / 3575** | 26576, **8908 / 15658** | 67376, **4049 / 5003** |
+| `-O3 -fno-inline` | 18016, 2357 / 4937 | 27492, 10263 / 17468 | 67180, 4049 / 5010 |
+| `-O3 -fno-loop-invert` | 16992, 1740 / 3711 | 26160, 9310 / 16241 | 66532, 4064 / 5046 |
+| `-O3 -fno-loop-strength` | 17156, 1724 / 3575 | 26576, 9020 / 15797 | 67376, 4049 / 5003 |
+| `-O3 -fno-loop-unroll-partial` | 17156, 1724 / 3575 | 25976, 8926 / 15679 | 67184, 4049 / 5003 |
+| `-O3 -fno-loop-hoist` | 17156, 1724 / 3576 | 26584, 8909 / 15666 | 67376, 4049 / 5003 |
+| `-Os` | 16992, 1740 / 3712 | 25568, 9448 / 16418 | 66364, 4064 / 5046 |
 
 (`-fno-loop-unroll`, `-fno-loop-index` and `-fno-peephole-repeat-imm` changed nothing in C Pong and the scroller, and only `-fno-peephole-repeat-imm` changed Lua Pong, by 8 bytes. Every build had its game's signature.)
 
-- **`inline` is most of `-O3`** for the C games: without it, C Pong's frame costs 633 cycles more (37%) and the scroller's 1353 (15%), and both programs are bigger. A C game calls many small functions, and each call it no longer makes saves the `call`, the `ret`, the frame and the argument stores. In Lua Pong it makes the program 196 bytes bigger, saves nothing on the mean and 7 cycles on the worst frame: v32lua's code mostly calls runtime routines, which are rarely small enough to inline.
+- **`inline` is most of `-O3`** for the C games: without it, C Pong's frame costs 633 cycles more (37%) and the scroller's 1355 (15%), and both programs are bigger. A C game calls many small functions, and each call it no longer makes saves the `call`, the `ret`, the frame and the argument stores. In Lua Pong it makes the program 196 bytes bigger, saves nothing on the mean and 7 cycles on the worst frame: v32lua's code mostly calls runtime routines, which are rarely small enough to inline.
 - **`loop-invert` is the second**: 16 cycles a frame in C Pong, 402 in the scroller, 15 in Lua Pong. Every loop has a test, and the pass costs only a test's copy.
 - **The other loop passes do little.** In the scroller, `loop-strength` saves 112 cycles a frame and `loop-unroll-partial` 18, for 600 bytes. `loop-hoist` saves a cycle or so and 8 bytes: the games have little that repeats inside a loop with no call. In the two Pongs, they save nothing, and `loop-unroll-partial` still costs Lua Pong 192 bytes. A game's loops call something (draw, play a sound) in nearly every round, and a loop with a call is not touched by any of them. `loop-unroll` and `loop-index` found nothing at all to change in the three games.
 
@@ -421,7 +421,7 @@ The limits above are options:
 | `-floop-unroll-partial-max-body=N` | 24 | the biggest body unrolled partly |
 | `-floop-invert-max-test=N` | 8 | the longest test copied |
 
-A single loop or function is better served by asking in the source: v32cc's `#pragma unroll N`, `#pragma nounroll`, `#pragma v32cc loop hot`/`cold`, and `inline`/`noinline` on a function. These go to v32opt as `;@loop` and `;@fn` hints, and affect only what they are written on. A profile (`--profile`) tells the loop passes which loops actually run often. Both are in chapters 16 and 18.
+A single loop or function is better served by asking in the source: v32cc's `#pragma unroll N`, `#pragma nounroll`, `#pragma v32cc loop hot`/`cold`, and `inline`/`noinline` on a function. These go to v32opt as `;@loop` and `;@fn` hints, and affect only what they are written on. A profile (`--profile`) tells the loop passes which loops actually run often. Both are in chapters [16](16-what-compilers-tell-the-optimizer.md) and [18](18-tuning-profiles-and-benchmarks.md).
 
 ## Summary
 

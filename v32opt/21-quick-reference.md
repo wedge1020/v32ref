@@ -200,7 +200,11 @@ A hint is a promise: a wrong one makes the twin wrong. Write one by hand only fo
 | [`check.sh`](examples/ch16-hints/check.sh) | builds the hint variants and compares them with the numbers of chapter 16 | [16](16-what-compilers-tell-the-optimizer.md) |
 | [`check.sh`](examples/ch17-shapes/check.sh) | the same for chapter 17, the mixed cartridge included | [17](17-writing-assembly-for-the-optimizer.md) |
 | [`mixed.sh`](examples/ch17-shapes/mixed.sh) | a C and assembly cartridge, optimized object by object, measured and compared | [17](17-writing-assembly-for-the-optimizer.md#mixing-with-compiled-code) |
+| [`check.sh`](examples/ch18-tuning/check.sh) | the same for chapter 18 | [18](18-tuning-profiles-and-benchmarks.md) |
+| [`check.sh`](examples/ch19-debug/check.sh) | the same for chapter 19, the debugger sessions included | [19](19-debugging-optimized-code.md) |
+| [`bisect.sh`](examples/ch20-inside/bisect.sh) `PROGRAM.c [LEVEL]` | the first change that makes a program of the differential harness fail | [20](20-inside-v32opt.md#hunting-a-miscompile) |
+| [`hunt.sh`](examples/ch20-inside/hunt.sh) | the miscompile hunt of chapter 20, from a planted bug to one line (`check.sh` verifies it) | [20](20-inside-v32opt.md#hunting-a-miscompile) |
 
 Set `V32BIOS=/path/to/StandardBios.v32` first if your v32sim needs to be told where the BIOS is.
 
-Previous: The experienced track continues with chapters 18 to 20 (not yet written; [Writing assembly for the optimizer](17-writing-assembly-for-the-optimizer.md) is the last chapter before them) · Up: [Index](README.md)
+Previous: [Inside v32opt](20-inside-v32opt.md) · Up: [Index](README.md)

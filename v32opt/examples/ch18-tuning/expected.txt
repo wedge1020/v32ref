@@ -1,0 +1,19 @@
+job||ok 514287 291
+job|-O1|ok 514022 285
+job|-O2|ok 355053 221
+job|-O3|ok 243556 474
+job|-Os|ok 355053 221
+job|-O3 -fno-loop-unroll-partial|ok 301509 234
+job|-O3 -floop-unroll-partial-factor=2|ok 262866 376
+job|-O3 -floop-unroll-partial-factor=8|ok 234904 670
+job|-O3 -floop-unroll-max-trips=64 -floop-unroll-max-size=512|ok 243308 789
+job|-O3 -fno-inline|ok 243556 474
+job|-O3 -fno-loop-invert|ok 250594 446
+job|-O3 -fno-loop-hoist|ok 249840 476
+job|-O3 -fno-loop-strength|ok 243872 478
+job|-O3 -fno-loop-index|ok 243622 487
+job|-O3 --profile job.prof|ok 235048 522
+job|-O3 --profile job.prof -fprofile-cold=5|ok 236803 327
+job|-Os --profile job.prof|ok 355053 221
+plain|-O3|ok 484361 392
+plain|-O3 --abi=caller-save|ok 243697 428

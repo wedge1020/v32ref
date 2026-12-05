@@ -295,7 +295,7 @@ A `;@loop` line goes before the loop's start label. The second loop of `requests
 
 That is a property of this loop, which only adds up its own counter. A loop that stores forty words keeps forty stores, and grows to match.
 
-`hot` allows twice the growth and eight copies, `cold` keeps both unrolling passes and `loop-invert` away. A measured profile ([chapter 18](README.md)) outranks `hot` and `cold`.
+`hot` allows twice the growth and eight copies, `cold` keeps both unrolling passes and `loop-invert` away. A measured profile ([chapter 18](18-tuning-profiles-and-benchmarks.md#a-profile)) outranks `hot` and `cold`.
 
 ## Rarely run code
 

@@ -18,6 +18,9 @@ One folder per chapter that has files of its own.
 | [ch15-labs/](ch15-labs/) | [15. Labs](../15-labs.md): the seven lab files, their answers in `answers/` and [ANSWERS.md](ch15-labs/ANSWERS.md), and `check.sh`, which runs them all |
 | [ch16-hints/](ch16-hints/) | [16. What compilers tell the optimizer](../16-what-compilers-tell-the-optimizer.md): one program per hint, `facts.c`, `variants.sh`, which adds or changes the hint lines, and `check.sh` |
 | [ch17-shapes/](ch17-shapes/) | [17. Writing assembly for the optimizer](../17-writing-assembly-for-the-optimizer.md): one job written in four shapes, `exact.asm`, `keep.asm`, `variants.sh`, `mixed.sh` (C and assembly linked) and `check.sh` |
+| [ch18-tuning/](ch18-tuning/) | [18. Tuning, profiles and benchmarks](../18-tuning-profiles-and-benchmarks.md): `job.c`, the same job as a `bench.py` suite in `suite/`, and `check.sh` |
+| [ch19-debug/](ch19-debug/) | [19. Debugging optimized code](../19-debugging-optimized-code.md): `score.c`, the debugger sessions in `sessions/`, and `check.sh` |
+| [ch20-inside/](ch20-inside/) | [20. Inside v32opt](../20-inside-v32opt.md): `hunt.sh`, which plants a bug in a copy of v32opt and tracks it down, `bisect.sh`, which finds the first failing change, and `check.sh` |
 
 Outputs go to `obj/` and `bin/` (and `NAMEOpt.asm` beside the input when no `-o` is
 given), with the `Make.sh` / `Make.bat` a compiler writes and the CSV files and

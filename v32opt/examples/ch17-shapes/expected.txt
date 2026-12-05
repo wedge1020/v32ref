@@ -24,10 +24,7 @@ var/lea.asm -O2|ok 1303 66
 var/lea.asm -O3|ok 1175 68
 var/lea-listed.asm|ok 1303 67
 var/lea-listed.asm -O2|ok 1113 62
-var/lea-listed.asm -O3|ok 921 62
-var/lea-r1.asm|ok 1303 67
-var/lea-r1.asm -O2|ok 1113 62
-var/lea-r1.asm -O3|ok 732 98
+var/lea-listed.asm -O3|ok 732 98
 hand.asm|ok 713 34
 hand.asm -O2|ok 713 34
 hand.asm -O3|ok 713 34

@@ -359,7 +359,7 @@ __function_sum:
 ;@var s loc=R3 type=int
 ```
 
-(The `;@src` lines are left out here.) `v32as` turns these into the address ranges that the debugger reads. A variable that goes back to memory before a call gets a `;@home R4 BP-1` there, and one that disappears completely (a fully unrolled loop's counter) is written as `optimized-out`. Debugging an optimized build is [chapter 19](README.md); `--check-vars` checks that the records still agree with the code.
+(The `;@src` lines are left out here.) `v32as` turns these into the address ranges that the debugger reads. A variable that goes back to memory before a call gets a `;@home R4 BP-1` there, and one that disappears completely (a fully unrolled loop's counter) is written as `optimized-out`. Debugging an optimized build is [chapter 19](19-debugging-optimized-code.md); `--check-vars` checks that the records still agree with the code.
 
 ## On real programs
 
@@ -368,7 +368,7 @@ The games of the previous chapters, at `-O3` with and without the promote passes
 | Game | `-O3`, promote off | `-O3` |
 |---|---|---|
 | C Pong, v32cc `-O1` | 17456 bytes, 1738 / 3826 | 17156, 1724 / **3575** |
-| C++ Pong, stock `compile` | 21536 bytes, 2403 / 2980 | 21272, 2403 / 2979 |
+| C++ Pong, stock `compile` | 21528 bytes, 2402 / 2980 | 21264, 2402 / 2979 |
 | Lua Pong, v32lua | 67432 bytes, 4094 / 5048 | 67376, 4049 / 5003 |
 
 (Cycles per frame, mean / max; the promote-off Lua build also had `-fno-lua-loop-var`. Every build had its game's signature.)

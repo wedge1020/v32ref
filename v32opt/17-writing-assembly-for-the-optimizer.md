@@ -124,10 +124,9 @@ A word whose address is taken can be reached by any load or store through a poin
 | | `-O2` | `-O3` |
 |---|---|---|
 | `var/lea.asm` | 1303 cycles | 1175 cycles |
-| `var/lea-listed.asm` | 1113 | 921 |
-| `var/lea-r1.asm` | 1113 | 732 |
+| `var/lea-listed.asm` | 1113 | 732 |
 
-The third row is a limit of `20261205-dev` that is worth knowing. `var/lea-r1.asm` is the listed version with `R1` for the address instead of `R0`, which is the register of the loop's test. With `lea R0` right after the loop, v32opt does not see that the test's value is dead there, and leaves the loop rolled. If a loop that should unroll does not, look at what the first instructions after it do with the test register.
+With the word listed, the other locals move into registers again at `-O2`, and `-O3` unrolls the loop, which it can do only when the sum and the counter are in registers.
 
 ## Registers by hand
 
@@ -259,4 +258,4 @@ Three things to keep in mind:
 
 ---
 
-Previous: [What compilers tell the optimizer](16-what-compilers-tell-the-optimizer.md) · Up: [Index](README.md) · Next: [Tuning, profiles and benchmarks](README.md)
+Previous: [What compilers tell the optimizer](16-what-compilers-tell-the-optimizer.md) · Up: [Index](README.md) · Next: [Tuning, profiles and benchmarks](18-tuning-profiles-and-benchmarks.md)

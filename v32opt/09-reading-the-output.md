@@ -292,7 +292,7 @@ v32opt keeps the compiler's hints in its output, adjusted to what it did:
 
 - The **header** stays: `;@hints 1 abi=caller-save` is still the first line.
 - The **`;@fn` lines** of functions it deleted go with them: `work.asm` has 10, `workO3.asm` has 3, the seven that `dce` removed are gone.
-- **Source markers** (`;@src FILE:LINE`, from v32cc's `-g`) move with the code they describe, which is what lets a debugger show your C line in an optimized program ([chapter 19](README.md)). They make the output easier to read, too. Compiled with `-g` and optimized at `-O3`, `calculation` reads:
+- **Source markers** (`;@src FILE:LINE`, from v32cc's `-g`) move with the code they describe, which is what lets a debugger show your C line in an optimized program ([chapter 19](19-debugging-optimized-code.md)). They make the output easier to read, too. Compiled with `-g` and optimized at `-O3`, `calculation` reads:
 
   ```asm
   .v32opt_loop_2:
@@ -402,7 +402,7 @@ This is the method of the rest of Part III: read the output, count what a change
 
 - **Loop inversion is worth one instruction per round**, and costs the program three words per loop (two of the copied test's instructions carry immediates; the `jmp` it replaces had one). After partial unrolling there is only one jump back per four rounds to save.
 - **Partial unrolling is worth 3.25 instructions per round here** (13 → 9.75: three of every four tests and jumps go), and costs 280 bytes: `-O3 -fno-loop-unroll-partial` gives a 716-byte program, `-O3` a 996-byte one.
-- **The `-O3` loop still does work you can see is unneeded.** The inlined `mix` reads its first argument from `[SP]`, where the loop has just stored R0 (`mov [SP], R0` then `mov R0, [SP+0]`), and the stores to `[SP]` and `[SP+1]` that only passed arguments to `mix` are still there: three of the nine instructions in each copy are left over from the call. [Chapter 13](13-inlining-and-loops.md#inlining-inline), on inlining, comes back to what a pasted call leaves behind, and [Part IV](README.md) asks you to beat the optimizer on loops like this one.
+- **The `-O3` loop still does work you can see is unneeded.** The inlined `mix` reads its first argument from `[SP]`, where the loop has just stored R0 (`mov [SP], R0` then `mov R0, [SP+0]`), and the stores to `[SP]` and `[SP+1]` that only passed arguments to `mix` are still there: three of the nine instructions in each copy are left over from the call. [Chapter 13](13-inlining-and-loops.md#inlining-inline), on inlining, comes back to what a pasted call leaves behind, and [Part IV](15-labs.md) asks you to beat the optimizer on loops like this one.
 
 ## Summary
 

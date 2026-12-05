@@ -555,11 +555,11 @@ Cycles for the whole test, from three builds of the same source: the regular car
 | sum 200 ints, `std::array`, `a[i]` and `a.size()` | 3017 | 2808 | 9231 |
 | sum 200 ints, `std::vector`, `v[i]` and `v.size()` | 3218 | 3009 | 10235 |
 | sum 200 ints, `std::vector`, range-based `for` | 3420 | 3012 | 7454 |
-| 60 `push_back`, no `reserve` | 5392 | 5247 | 5392 |
-| 60 `push_back` after `reserve(60)` | 2955 | 2888 | 2955 |
+| 60 `push_back`, no `reserve` | 5392 | 5246 | 5392 |
+| 60 `push_back` after `reserve(60)` | 2955 | 2887 | 2955 |
 | 60 appends to a fixed array | 1515 | 1447 | 1515 |
-| build `"SCORE " + to_string(1500)` | 896 | 815 | 896 |
-| string by value / by `const &` | 159 / 44 | 152 / 32 | 159 / 44 |
+| build `"SCORE " + to_string(1500)` | 896 | 814 | 896 |
+| string by value / by `const &` | 159 / 44 | 151 / 31 | 159 / 44 |
 
 What the table says:
 

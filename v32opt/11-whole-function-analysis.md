@@ -230,7 +230,7 @@ Before it looks for `BP`, the pass also **shrinks frames**. It removes an `isub 
 
 | Game | `-O1` | `-O2`, promote off | `-O2` |
 |---|---|---|---|
-| C++ Pong, stock `compile` | 25276 bytes, 3581 / 4166 | 21976, 3459 / 4044 | 21748, 3459 / 4044 |
+| C++ Pong, stock `compile` | 25268 bytes, 3581 / 4165 | 21968, 3459 / 4043 | 21740, 3459 / 4043 |
 | C Pong, v32cc `-O1` | 18320 bytes, 2499 / 5322 | 18032, 2398 / 5214 | 17852, 2373 / 5074 |
 | Lua Pong, v32lua | 66400 bytes, 4141 / 5135 | 66208, 4124 / 5113 | 66168, 4064 / 5053 |
 

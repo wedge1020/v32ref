@@ -14,9 +14,7 @@ documented once, in the [assembly language reference](../asmref.md), and the
 chapters link into it.
 
 > [!NOTE]
-> **Status: in progress.** Chapters 1 to 17 and 21 are written and follow v32opt
-> `20261205-dev`. The rest of this index is the plan; a chapter without a link
-> is not written yet.
+> **Status:** all 21 chapters are written and follow v32opt `20261205-dev`.
 
 ## Contents
 
@@ -77,9 +75,9 @@ written so that a game maker can stop after Part II and lose nothing.
 | | **Part V: Working with the optimizer** | experienced | |
 | 16 | [What compilers tell the optimizer](16-what-compilers-tell-the-optimizer.md) | experienced | The `;@` hints: the calling convention, escaping frame words, `noinline`, `volatile`, `inline` and `#pragma unroll`, writing them by hand |
 | 17 | [Writing assembly for the optimizer](17-writing-assembly-for-the-optimizer.md) | experienced | The shapes the passes recognize, what makes them give up, keeping code out of its reach, mixing hand-written and compiled code |
-| 18 | Tuning, profiles and benchmarks | experienced | The loop limits, profile-guided `-O3` with `v32prof.py`, `bench.py`, `--tune`, comparing compilers and languages on one job |
-| 19 | Debugging optimized code | experienced | Source markers and variable records through the passes, `--check-src` and `--check-vars`, stepping an optimized build in v32sim, the control flow graph |
-| 20 | Inside v32opt | experienced | The fixed-point loop and the order of the passes, the test suites (unit, lint, differential), finding a miscompile in the optimizer itself, reporting and contributing |
+| 18 | [Tuning, profiles and benchmarks](18-tuning-profiles-and-benchmarks.md) | experienced | The loop limits, profile-guided `-O3` with `v32prof.py`, `bench.py`, `--tune`, comparing compilers and languages on one job |
+| 19 | [Debugging optimized code](19-debugging-optimized-code.md) | experienced | Source markers and variable records through the passes, `--check-src` and `--check-vars`, stepping an optimized build in v32sim, the control flow graph |
+| 20 | [Inside v32opt](20-inside-v32opt.md) | experienced | The fixed-point loop and the order of the passes, the test suites (unit, lint, differential), finding a miscompile in the optimizer itself, reporting and contributing |
 | 21 | [Quick reference](21-quick-reference.md) | everyone | Every option, level, pass name, setting, hint and exit status on a few pages |
 | | [examples/](examples/) | | The files of the chapters |
 
@@ -158,7 +156,7 @@ chapter.
 | an assembler and `packrom` | turn the optimized assembly into a cartridge: v32as or the stock `assemble` | from Part II on | the v32tools, DevTools |
 | **v32sim** | runs both builds headless, counts their cycles, compares their results | for checking and measuring (chapters 5, 6, 14 and up) | [github.com/wedge1020/v32sim](https://github.com/wedge1020/v32sim) |
 | the Vircon32 emulator | to play both builds | to play | [Emulator](https://github.com/vircon32/ComputerSoftware/releases) |
-| Python 3 | `v32prof.py`, `bench.py` and the test harnesses | chapters 18 and 20 | your system |
+| Python 3 | `v32prof.py`, `bench.py` and the test harnesses | chapters 18 to 20 | your system |
 
 ## Contributing and corrections
 

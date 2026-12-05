@@ -27,7 +27,6 @@ variant clob-mixed var/clob.asm -e 's/\.sum_start/_sum_loop/g'
 # the sum read back through an address after the loop
 variant lea        shapes.asm -e '/^\.sum_end:/{n;s/.*/  lea R0, [BP-2]\n  mov R0, [R0]/}'
 variant lea-listed var/lea.asm -e 's/^__function_total:/;@fn __function_total escapes=-2\n&/'
-variant lea-r1     var/lea-listed.asm -e 's/  lea R0, \[BP-2\]/  lea R1, [BP-2]/' -e 's/  mov R0, \[R0\]/  mov R0, [R1]/'
 
 # the register loop with the counter's step not last, and with the bound in a register
 variant regs-step  regs.asm -e '/^  iadd R1, 1$/{N;s/\(.*\)\n\(  iadd R3, 1\)/\2\n\1/}'

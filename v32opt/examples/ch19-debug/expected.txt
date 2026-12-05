@@ -1,0 +1,62 @@
+$ v32opt obj/score.asm -O3 -o var/scoreOpt.asm --check-src --check-vars
+exit status 0
+$ v32opt var/wrong.asm -O0 --check-src -o var/x.asm
+exit status 3
+v32opt: --check-src: in __function_tally (lines 10..18) an instruction is attributed to score.c:99:   mov R0, [BP-1]
+v32opt: --check-src: in __function_tally (lines 10..18) an instruction is attributed to score.c:99:   mov [BP-3], R0
+v32opt: --check-src: 17 problem(s) with the source markers
+== score, sessions/walk.cmd
+[break] 0x20000020 (score.c:15 in tally)
+[breakpoint] triggered on 0x20000020 (score.c:15 in tally)
+result = 0    (int, @0x00000001)
+hits = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}    (int[16], @0x00000002)
+bonus = 100    (int, BP+2)
+total = 100    (int, BP-1)
+i = 0    (int, BP-2)
+[step] score.c:5 in weight: int weight( int value )
+[step] score.c:7 in weight:     return value * 3 + 1;
+[step] score.c:8 in weight: }
+[breakpoint] triggered on 0x20000020 (score.c:15 in tally)
+[step] score.c:15 in tally:         total += weight( hits[ i ] );
+[until] score.c:17 in tally:     return total;
+total = 476    (int, BP-1)
+[finish] running until tally (score.c:17) returns
+[finish] score.c:31 in main:     result = tally( 100 );
+== scoreOpt, sessions/walk.cmd
+[break] 0x20000011 (score.c:15 in tally)
+[breakpoint] triggered on 0x20000011 (score.c:15 in tally)
+result = 0    (int, @0x00000001)
+hits = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}    (int[16], @0x00000002)
+bonus = 100    (int, BP+2)
+total = 100    (int, R5)
+i = <optimized out>    (int, -, optimized-out)
+[step] score.c:7 in tally:     return value * 3 + 1;
+[step] score.c:15 in tally:         total += weight( hits[ i ] );
+[step] score.c:7 in tally:     return value * 3 + 1;
+[step] score.c:15 in tally:         total += weight( hits[ i ] );
+[until] score.c:17 in tally:     return total;
+total = 476    (int, R5)
+[finish] running until tally (score.c:17) returns
+[finish] score.c:31 in main:     result = tally( 100 );
+== score, sessions/lines.cmd
+[break] 0x20000045 (score.c:22 in reset)
+[break] 0x2000004F (score.c:23 in reset)
+[breakpoint] triggered on 0x20000045 (score.c:22 in reset)
+result = 0    (int, @0x00000001)
+hits = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}    (int[16], @0x00000002)
+k = 201    (int, BP-1)
+== scoreOpt, sessions/lines.cmd
+[break] line 22 has no code; using line 23
+[break] 0x20000051 (score.c:23 in reset)
+[break] 0x20000051 (score.c:23 in reset)
+[breakpoint] triggered on 0x20000051 (score.c:23 in reset)
+result = 0    (int, @0x00000001)
+hits = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}    (int[16], @0x00000002)
+k = <optimized out>    (int, -, optimized-out)
+== stock compiler
+var/stock.asm: 18 source markers, 18 map entries
+[break] 0x2000001C (score.c:15 in tally)
+[breakpoint] triggered on 0x2000001C (score.c:15 in tally)
+[ERROR] no local variable information is loaded (NAME.vbin.vars: v32cc -g or v32lua -g, then v32as -g)
+[step] score.c:7 in tally:     return value * 3 + 1;
+[step] score.c:15 in tally:         total += weight( hits[ i ] );

@@ -234,7 +234,7 @@ For a Lua project write `$(V32OPT) -L lua $(V32OPT_FLAGS) -o $@ $<`: [`../v32lua
 The scripts make the twin in addition to the plain cartridge, never instead of it, and that is the right default. Keep both, at least until you have played the twin:
 
 - **The plain cartridge is the reference.** When the twin misbehaves, the plain one tells you whether the bug is in your game or in the optimization. [Chapter 6](06-is-it-still-my-game.md) compares the two.
-- **Debug the plain one.** The debugger can follow optimized code ([chapter 19](README.md)), but variables are where the source says only in the plain build. [v32cc's debugging chapter](../v32cc/17-debugging.md) builds with `NO_OPT=1` for that reason.
+- **Debug the plain one.** The debugger can follow optimized code ([chapter 19](19-debugging-optimized-code.md)), but variables are where the source says only in the plain build. [v32cc's debugging chapter](../v32cc/17-debugging.md) builds with `NO_OPT=1` for that reason.
 - **Ship the twin once you trust it.** Nothing about the twin is second-class: it runs on the real console, and the title suffix is the only visible difference. To release it under the plain title, copy `obj/pongOpt.xml`, take ` [optimized]` out of the copy's title and pack with it (`packrom obj/release.xml -o bin/pong-release.v32`): the generated XML itself is rewritten on every compile. Or ship both and let players compare.
 
 ## Summary

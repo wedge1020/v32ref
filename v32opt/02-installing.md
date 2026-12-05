@@ -197,7 +197,7 @@ Two Python 3 scripts come with v32opt. Neither is needed to optimize; both need 
 
 `v32prof.py` finds v32as and v32sim through the `V32AS` and `V32SIM` environment variables, else in sibling folders of the v32opt source tree, else on your `PATH`.
 
-The source tree also holds `testing/bench/bench.py`, the benchmark tool of chapter 18. It is not installed: it works on benchmark folders that live beside it.
+The source tree also holds `testing/bench/bench.py`, the benchmark tool of [chapter 18](18-tuning-profiles-and-benchmarks.md#benchpy). It is not installed: it works on benchmark folders that live beside it.
 
 ## Put it on your PATH
 
@@ -233,7 +233,7 @@ The project's other documents are worth knowing about early:
 
 You do not need to test the optimizer to use it. If you build it yourself, or change it, there are two suites.
 
-`ctest` (in a CMake build) runs 216 quick tests that need nothing but v32opt. `make tests` runs the full unit suite, some of which assembles and runs programs and so needs other tools: the official DevTools (`assemble`, `packrom`) for one part, and v32as and v32sim for another. Parts whose tools are missing are skipped with a note, and the rest still run:
+`ctest` (in a CMake build) runs 247 quick tests that need nothing but v32opt. `make tests` runs the full unit suite, some of which assembles and runs programs and so needs other tools: the official DevTools (`assemble`, `packrom`) for one part, and v32as and v32sim for another. Parts whose tools are missing are skipped with a note, and the rest still run:
 
 ```sh
 $ make tests
@@ -244,13 +244,14 @@ PASS: long-lines
 PASS: output-folders (10 checks)
 PASS: promote
 ...
-PASS: callee-save lint (228 runs)
+PASS: callee-save lint (249 runs)
+PASS: trigger-max (632 runs)
 testing: skipped 15 simulator tests (v32as and v32sim not found: set V32AS and V32SIM, build them next to this project, or put them on the PATH)
 PASS: zero-test-comment (2 checks)
 ...
 ```
 
-(Shortened. The skip of the simulator tests is new in `20261204-dev`; before it, the first of those tests failed and `make tests` stopped there. So are the names `make test` and `make check` for the same thing, which is what the v32tools meta project's `make test` calls.) The source-marker suite near the end takes several minutes. Chapter 20 explains what each suite checks.
+(Shortened. The skip of the simulator tests is new in `20261204-dev`; before it, the first of those tests failed and `make tests` stopped there. So are the names `make test` and `make check` for the same thing, which is what the v32tools meta project's `make test` calls.) The source-marker suite near the end takes several minutes. [Chapter 20](20-inside-v32opt.md#the-tests) explains the kinds of test.
 
 ## Verify your setup
 

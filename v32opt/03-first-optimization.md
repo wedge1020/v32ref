@@ -181,7 +181,7 @@ Trigger count: 31 transform(s) applied (no --trigger-max cap set).
 Read it from the top:
 
 - **The configuration.** The 24 passes that `-O2` switches on for C. Those named `peephole-...` (sixteen at the top, `peephole-abs` at the bottom) are the `-O1` passes; the rest are what `-O2` adds. The two Lua passes are listed but do not run on C.
-- **What it found in the file.** The `;@` lines told it that this program uses v32cc's calling convention (`caller-save`: chapter 12 explains why that matters), and that it carries source markers, which v32opt will keep with the code they describe so that a debugger can still find your C lines (chapter 19).
+- **What it found in the file.** The `;@` lines told it that this program uses v32cc's calling convention (`caller-save`: chapter 12 explains why that matters), and that it carries source markers, which v32opt will keep with the code they describe so that a debugger can still find your C lines ([chapter 19](19-debugging-optimized-code.md)).
 - **The passes, round by round.** v32opt runs every enabled pass over the whole program, then does it again, because one change often makes another possible. It stops when a round finds nothing more. Here round 1 made 54 changes and round 2 found two more that round 1 had made possible; the next round found nothing, so it stopped (a round with no changes is not listed).
 - **The totals.** 56 optimizations. The *trigger count*, 31, counts the same work differently: a pass that moves one variable into a register makes one decision but rewrites every instruction that used it, and `promote-regs` reports the instructions (27) where the trigger count counts the decisions. The trigger count is the one that matters when you hunt for a bad change, in chapter 7.
 
@@ -326,7 +326,7 @@ total:64
 
 Twenty instructions of work and three of test for four rounds: about six per round instead of ten. Because ten is not a multiple of four, a second, ordinary copy of the loop follows, to run the rounds that are left over. That is where the extra 62 instructions come from.
 
-This is the trade chapter 1 described. On a game whose frame is too slow, `-O3`'s copies are worth it; on a cartridge that is too big, or a loop that runs once per level, they are not. Chapter 5 is about choosing, and chapter 18 about letting a measurement of your program decide which loops get copied.
+This is the trade chapter 1 described. On a game whose frame is too slow, `-O3`'s copies are worth it; on a cartridge that is too big, or a loop that runs once per level, they are not. Chapter 5 is about choosing, and [chapter 18](18-tuning-profiles-and-benchmarks.md) about letting a measurement of your program decide which loops get copied.
 
 > [!NOTE]
 > **For assembly readers.** Look at the loop test: `MOV R0, R4` / `IGT R0, R3` / `JT`. The first instruction only copies R4 so that the compare has a register it may destroy, and a hand-written loop would arrange to need two instructions here, not three. Reading an optimizer's output critically is a skill of its own: chapter 15's labs practise it, and chapter 17 shows how to write code that leaves less to find.

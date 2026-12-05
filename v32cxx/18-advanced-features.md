@@ -717,9 +717,9 @@ Built four ways, with the stock compiler and with v32cc, each as the regular car
 ```sh
 $ for c in stock stockOpt v32cc v32ccOpt; do echo -n "$c: "; v32sim -B $BIOS --fast -q -r --max-frames=300 --dump=12@0 $c.v32 </dev/null | tr '\n' ' '; echo; done
 stock: 1048576 3145727 1048576 1215 2915 2115 2915 5015 4215 10401 0 536871807
-stockOpt: 1048576 3145727 1048576 1107 2507 1408 2507 4008 4108 10401 0 536871292
+stockOpt: 1048576 3145727 1048576 1107 2507 1407 2507 4008 4107 10401 0 536871292
 v32cc: 0 1048576 3145727 1048576 1213 2513 2213 3013 5313 3913 10401 0
-v32ccOpt: 0 1048576 3145727 1048576 1107 2307 1307 2707 4407 3807 10401 0
+v32ccOpt: 0 1048576 3145727 1048576 1107 2307 1307 2707 4307 3807 10401 0
 ```
 
 (The leading words are the SDK allocator's.) Cycles **per iteration** (the 100-call total divided by 100, which includes the loop's own ~12):
@@ -730,15 +730,15 @@ v32ccOpt: 0 1048576 3145727 1048576 1107 2307 1307 2707 4407 3807 10401 0
 | free function call `plainAdd(sum, i)` | 29 | 25 | 25 | 23 |
 | method call `c.bump()` (`n++`) | 21 | 14 | 22 | 13 |
 | virtual call `b->value()` | 29 | 25 | 30 | 27 |
-| `x = x + y` with a value type and `operator+` | 50 | 40 | 53 | 44 |
+| `x = x + y` with a value type and `operator+` | 50 | 40 | 53 | 43 |
 | `push_back` after `reserve` | 42 | 41 | 39 | 38 |
-| cartridge code size (`.vbin`, bytes) | 6256 | 4064 | 4184 | 3580 |
+| cartridge code size (`.vbin`, bytes) | 6256 | 4052 | 4184 | 3576 |
 
 What follows from it:
 
 - **A call costs about 17 cycles** over the loop (29 against 12), and everything built from calls costs that much plus its body. A **virtual call costs the same as a plain call** in this program (29 against 29 stock): the table lookup is two more loads, which the call and return dwarf. That is the answer to "can I afford `virtual` in a game": yes, per call; see [chapter 7](07-inheritance-and-virtual.md#what-a-virtual-call-costs). What you cannot afford is a *hundred thousand* of anything per frame.
 - **An operator on a value type is a function call** (50 for `x = x + y`: a call for `operator+`, a constructor call for the result, an assignment). Fine for a `Vec2` in an update, expensive in an inner loop over thousands of particles, where plain `x += dx; y += dy` on fields costs a few cycles.
-- **v32opt cuts about 10 to 35% from the cycles and 15 to 35% from the code** here (6256 to 4064 bytes with the stock compiler), and costs nothing in source. It is the cheapest speedup there is. Test the optimized cartridge as much as the regular one: it is a different program to the debugger, and the build prints `Opt` files beside the regular ones.
+- **v32opt cuts about 10 to 35% from the cycles and 15 to 35% from the code** here (6256 to 4052 bytes with the stock compiler), and costs nothing in source. It is the cheapest speedup there is. Test the optimized cartridge as much as the regular one: it is a different program to the debugger, and the build prints `Opt` files beside the regular ones.
 - **The two compilers are close** (within about 15%, in different directions per construct); v32cc's code is smaller (4184 against 6256 bytes before optimizing). Choose by the diagnostics and the debugger, not by speed.
 - **`virtual`, references and `this` are not where the time goes.** The costs that are, in the order measured in this series: building text every frame ([chapter 16](16-containers-strings-and-generics.md#what-it-costs): 896 cycles for one label), copying whole `std::string`s (159 for a by-value copy), growing vectors (twice the cost without `reserve`), a pixel budget overrun ([chapter 10](10-graphics.md#the-pixel-budget): the GPU, not the CPU), and `--yield-points` checks (about 1.5 times on a tight loop). Profile first: `v32sim --profile-by=function --profile-top=8` on a `-g` build names the C++ functions ([chapter 17](17-debugging.md#where-the-time-goes)), and `--frame-stats` gives CPU and GPU percent for every frame.
 

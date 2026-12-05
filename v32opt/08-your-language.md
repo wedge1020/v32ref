@@ -34,7 +34,7 @@ The most important hint is that one, the **calling convention** (`abi`): the rul
 | C++, v32c++ | whatever its C compiler writes | with `--compiler=v32cc --compiler-opt=-O1`, the same as v32cc `-O1` ([below](#c-with-v32c)) | as for that compiler |
 | Lua, v32lua | `;@hints 1 abi=caller-save lang=lua` | each function: escapes, how many values it returns, which registers each runtime routine changes (`clobbers`); the numeric `for` loops; the rarely run code (`;@cold`) | a call may change any register, and the Lua passes are on |
 | assembly, by hand | none, unless you write one | what you write ([chapter 16](16-what-compilers-tell-the-optimizer.md#writing-hints-by-hand)) | the stock rules |
-| v32cc (or v32c++ through it) with `-g` | | where each instruction came from (`;@src FILE:LINE`) | used for debugging, not for speed ([chapter 19](README.md)) |
+| v32cc (or v32c++ through it) with `-g` | | where each instruction came from (`;@src FILE:LINE`) | used for debugging, not for speed ([chapter 19](19-debugging-optimized-code.md)) |
 
 v32opt reads the header itself (`--abi auto`, the default, in its `--help`), and with `-v` it says what it found: `Compiler hints found (calling convention: caller-save).`
 
@@ -115,8 +115,8 @@ v32c++ turns C++ into C and hands it to a C compiler: the stock `compile` by def
 
 | C++ Pong, C compiler | plain | `-O2` | `-O3` | `-Os` |
 |---|---|---|---|---|
-| stock `compile` | 26400 bytes, 3706 / 4303 | 21748, 3459 / 4044 | 21272, 2403 / 2979 | 21172, 2440 / 3120 |
-| v32cc (`--compiler=v32cc`) | 22024 bytes, 3451 / 3995 | 20636, 3281 / 3804 | 20304, 2246 / 2840 | 19984, 2282 / 2946 |
+| stock `compile` | 26400 bytes, 3706 / 4303 | 21740, 3459 / 4043 | 21264, 2402 / 2979 | 21164, 2439 / 3120 |
+| v32cc (`--compiler=v32cc`) | 22024 bytes, 3451 / 3995 | 20632, 3281 / 3804 | 20300, 2246 / 2839 | 19980, 2282 / 2945 |
 
 (Cycles per frame, mean / max.) C++ through the stock compiler gains a lot from the optimizer, a fifth of its size and over a third of its mean time, because the C that v32c++ writes is regular and repetitive, and the stock compiler adds the most to clean up. Through v32cc both builds are smaller and faster, and the twin is still the fastest.
 
@@ -126,7 +126,7 @@ By default v32c++ does not ask v32cc for hints. `--compiler-opt` gives the C com
 v32c++ --compiler=v32cc --compiler-opt=-O1 -o obj/pong.c pong.cpp
 ```
 
-The compile line of its `Make.sh` is then `v32cc -S --target-compat=v32cxx -O1 obj/pong.c -o obj/pong.asm`, and `obj/pong.asm` starts with `;@hints 1 abi=caller-save`. For Pong that gave a `-O3` twin of 19784 bytes (2211 / 2618) and an `-Os` twin of 19368 (2230 / 2637): smaller again, a little faster on average and about 220 cycles faster in the busiest frame, with the same signature. Tried on Pong only; the condition of chapter 7 about `asm` blocks applies to the C++ program too. (`--compiler-opt` is in v32c++ 20261204-dev; `--assembler-opt` does the same for the assembler.)
+The compile line of its `Make.sh` is then `v32cc -S --target-compat=v32cxx -O1 obj/pong.c -o obj/pong.asm`, and `obj/pong.asm` starts with `;@hints 1 abi=caller-save`. For Pong that gave a `-O3` twin of 19780 bytes (2211 / 2618) and an `-Os` twin of 19364 (2230 / 2637): smaller again, a little faster on average and about 220 cycles faster in the busiest frame, with the same signature. Tried on Pong only; the condition of chapter 7 about `asm` blocks applies to the C++ program too. (`--compiler-opt` is in v32c++ 20261204-dev; `--assembler-opt` does the same for the assembler.)
 
 ## Lua with v32lua
 

@@ -507,8 +507,8 @@ What `-O1` is worth in time, for C++ Pong through the stock compiler (`levels.sh
 | C++ Pong, stock `compile` | size | cycles per frame, mean / max | signature |
 |---|---|---|---|
 | plain | 26400 bytes | 3706 / 4303 | 1100798144 |
-| `-O1` | 25276 bytes | 3581 / 4166 | 1100798144 |
-| `-O3` ([chapter 8](08-your-language.md#c-with-v32c)) | 21272 bytes | 2403 / 2979 | 1100798144 |
+| `-O1` | 25268 bytes | 3581 / 4165 | 1100798144 |
+| `-O3` ([chapter 8](08-your-language.md#c-with-v32c)) | 21264 bytes | 2402 / 2979 | 1100798144 |
 
 `-O1` saves 4% of the size and 3% of the time, the same game frame for frame. That is typical: the peephole passes are safe and cheap, but they cannot remove the biggest cost of compiled code, which is that every variable lives in memory. Chapters 11 to 13 are about the passes that can.
 
