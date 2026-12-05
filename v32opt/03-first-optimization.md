@@ -155,7 +155,8 @@ $ v32opt loops.asm -O2 -v -o obj/loopsO2.asm
   - promote-regs
   - peephole-lua-checks (only for Lua: -L lua)
   - lua-loop-var (only for Lua: -L lua)
-    (23 total enabled)
+  - peephole-abs
+    (24 total enabled)
 Compiler hints found (calling convention: caller-save).
 Source markers found.
 Resolved 0 operand(s) to numeric %define values.
@@ -179,7 +180,7 @@ Trigger count: 31 transform(s) applied (no --trigger-max cap set).
 
 Read it from the top:
 
-- **The configuration.** The 23 passes that `-O2` switches on for C. The first sixteen, named `peephole-...`, are the `-O1` passes; the rest are what `-O2` adds. The two Lua passes are listed but do not run on C.
+- **The configuration.** The 24 passes that `-O2` switches on for C. Those named `peephole-...` (sixteen at the top, `peephole-abs` at the bottom) are the `-O1` passes; the rest are what `-O2` adds. The two Lua passes are listed but do not run on C.
 - **What it found in the file.** The `;@` lines told it that this program uses v32cc's calling convention (`caller-save`: chapter 12 explains why that matters), and that it carries source markers, which v32opt will keep with the code they describe so that a debugger can still find your C lines (chapter 19).
 - **The passes, round by round.** v32opt runs every enabled pass over the whole program, then does it again, because one change often makes another possible. It stops when a round finds nothing more. Here round 1 made 54 changes and round 2 found two more that round 1 had made possible; the next round found nothing, so it stopped (a round with no changes is not listed).
 - **The totals.** 56 optimizations. The *trigger count*, 31, counts the same work differently: a pass that moves one variable into a register makes one decision but rewrites every instruction that used it, and `promote-regs` reports the instructions (27) where the trigger count counts the decisions. The trigger count is the one that matters when you hunt for a bad change, in chapter 7.
@@ -284,7 +285,7 @@ Together with the loop counts (from the listings, as above):
 
 ## Why -O3 is bigger
 
-`-t` shows the two passes that `-O3` added here:
+`-t` shows the three passes that `-O3` added here:
 
 ```sh
 $ v32opt -O3 -t loops.asm -o obj/loopsO3.asm
@@ -297,10 +298,11 @@ peephole-copies:11
 promote-regs:27
 loop-invert:4
 loop-unroll-partial:2
-total:62
+loop-hoist:2
+total:64
 ```
 
-`loop-unroll-partial` **copied the body of each loop four times**, so that the test and the jump back run once for every four rounds instead of every round, and `loop-invert` moved each loop's test to the bottom, which saves the `jmp`. The heart of the first loop is now this (from `obj/loopsO3.asm`):
+`loop-unroll-partial` **copied the body of each loop four times**, so that the test and the jump back run once for every four rounds instead of every round, `loop-invert` moved each loop's test to the bottom, which saves the `jmp`, and `loop-hoist` moved work that gives the same answer every round to the front of the loop: here `n - 3`, now computed once, into R4. The heart of the first loop is now this (from `obj/loopsO3.asm`):
 
 ```asm
 .v32opt_loop_1:
@@ -317,18 +319,17 @@ total:62
 .for_1_continue_p3:
     iadd R3, 1
     ...                                    (two more copies)
-    MOV R0, [BP+2]
-    ISUB R0, 3
+    MOV R0, R4                     ; n - 3, computed in front of the loop
     IGT R0, R3
     JT R0, .v32opt_loop_1
 ```
 
-Twenty instructions of work and four of test for four rounds: about six per round instead of ten. Because ten is not a multiple of four, a second, ordinary copy of the loop follows, to run the rounds that are left over. That is where the extra 62 instructions come from.
+Twenty instructions of work and three of test for four rounds: about six per round instead of ten. Because ten is not a multiple of four, a second, ordinary copy of the loop follows, to run the rounds that are left over. That is where the extra 62 instructions come from.
 
 This is the trade chapter 1 described. On a game whose frame is too slow, `-O3`'s copies are worth it; on a cartridge that is too big, or a loop that runs once per level, they are not. Chapter 5 is about choosing, and chapter 18 about letting a measurement of your program decide which loops get copied.
 
 > [!NOTE]
-> **For assembly readers.** Look at the loop test: `MOV R0, [BP+2]` / `ISUB R0, 3` recomputes `n - 3` on every pass round the loop, although `n` never changes. A person would compute it once, before the loop. That is one of the things v32opt does not do yet, and a good example of reading an optimizer's output critically: Part V comes back to it.
+> **For assembly readers.** Look at the loop test: `MOV R0, R4` / `IGT R0, R3` / `JT`. The first instruction only copies R4 so that the compare has a register it may destroy, and a hand-written loop would arrange to need two instructions here, not three. Reading an optimizer's output critically is a skill of its own: chapter 15's labs practise it, and chapter 17 shows how to write code that leaves less to find.
 
 ## The one rule, again
 

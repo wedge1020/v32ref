@@ -1,0 +1,54 @@
+shapes.asm|ok 1302 66
+shapes.asm -O2|ok 984 54
+shapes.asm -O3|ok 651 80
+var/names.asm|ok 1302 66
+var/names.asm -O2|ok 984 54
+var/names.asm -O3|ok 651 80
+var/nofn.asm|ok 1302 66
+var/nofn.asm -O2|ok 1302 65
+var/nofn.asm -O3|ok 1174 67
+var/call.asm|ok 1430 69
+var/call.asm -O2|ok 1430 69
+var/call.asm -O3|ok 1302 71
+var/clob.asm|ok 1430 69
+var/clob.asm -O2|ok 1113 63
+var/clob.asm -O3|ok 1049 66
+var/clob-plain.asm|ok 1430 69
+var/clob-plain.asm -O2|ok 1430 69
+var/clob-plain.asm -O3|ok 1302 71
+var/clob-mixed.asm|ok 1430 69
+var/clob-mixed.asm -O2|ok 1430 69
+var/clob-mixed.asm -O3|ok 1430 69
+var/lea.asm|ok 1303 67
+var/lea.asm -O2|ok 1303 66
+var/lea.asm -O3|ok 1175 68
+var/lea-listed.asm|ok 1303 67
+var/lea-listed.asm -O2|ok 1113 62
+var/lea-listed.asm -O3|ok 921 62
+var/lea-r1.asm|ok 1303 67
+var/lea-r1.asm -O2|ok 1113 62
+var/lea-r1.asm -O3|ok 732 98
+hand.asm|ok 713 34
+hand.asm -O2|ok 713 34
+hand.asm -O3|ok 713 34
+hand-unrolled.asm|ok 569 43
+hand-unrolled.asm -O2|ok 569 43
+hand-unrolled.asm -O3|ok 569 43
+regs.asm|ok 912 46
+regs.asm -O2|ok 912 46
+regs.asm -O3|ok 707 83
+var/regs-step.asm|ok 912 46
+var/regs-step.asm -O2|ok 912 46
+var/regs-step.asm -O3|ok 848 49
+var/regs-bound.asm|ok 913 47
+var/regs-bound.asm -O2|ok 913 47
+var/regs-bound.asm -O3|ok 725 85
+exact.asm|ok 6 10
+exact.asm -O2|ok 3 5
+exact.asm -O3|ok 3 5
+keep.asm|ok 10 18
+keep.asm -O2|ok 10 17
+keep.asm -O3|ok 10 17
+mixed: as compiled: 1075 cycles a frame, same picture
+mixed: C object optimized: 842 cycles a frame, same picture
+mixed: both objects optimized: 772 cycles a frame, same picture

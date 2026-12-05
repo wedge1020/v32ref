@@ -137,7 +137,7 @@ _a_loop:
 
 **Task.** For each function, write down **why** the load stays. For three of them, then change the function so that the load is no longer needed, without changing what the program stores. One of the four must keep its load: say which, and what would go wrong without it.
 
-**Goal.** At most 67 words after `-O1`, with the same nine results.
+**Goal.** At most 68 words after `-O1`, with the same nine results.
 
 ```sh
 sh ../ch14-partner/lab.sh lab3-walls.asm -O1
@@ -224,8 +224,8 @@ $ sh ../ch14-partner/lab.sh lab6-beat.asm
 lab6-beat, as written: results ok, 841 cycles, 136 words
   goal: at most 310 cycles: not met (841)
 $ sh ../ch14-partner/lab.sh lab6-beat.asm -O3
-lab6-beat, -O3: results ok, 395 cycles, 198 words
-  goal: at most 310 cycles: not met (395)
+lab6-beat, -O3: results ok, 345 cycles, 178 words
+  goal: at most 310 cycles: not met (345)
 ```
 
 **Task.** Rewrite `__function_distance` by hand until the program, **as you wrote it**, takes at most 310 cycles. Keep `__function_main` and the two tables.
@@ -233,7 +233,7 @@ lab6-beat, -O3: results ok, 395 cycles, 198 words
 **Hints,** in the order to try them:
 
 1. Read the `-O3` output and find the work in it that the result does not need.
-2. The [instruction set](../asmref.md#vircon32-instruction-set-detailed-view) has something to say about absolute values.
+2. v32opt has already turned the `if` into [`iabs`](../asmref.md#iabs). Which instructions around it are there only because the source keeps `d` in a variable of its own?
 3. How few instructions can the end of a loop take?
 
 ## Lab 7 — The loop the optimizer cannot improve
@@ -257,8 +257,8 @@ lab7-unbeatable, as written: results ok, 1039 cycles, 53 words
 
 - A lab is a whole assembly file with `expect` and `goal` lines; `lab.sh` marks it, and its exit status is the mark.
 - Predict first. The optimizer is there to check your prediction, not to make it.
-- The walls of lab 3 (a label, a call, another store, an unknown address) are the ones every optimizer of this kind meets.
+- The walls of lab 3 (a label, a call, a store through a pointer, an address worked out while running) are the ones every optimizer of this kind meets.
 - The optimizer keeps a program's behaviour, bugs included.
 - Beating it on a loop usually means knowing something it does not: what the result needs, which instruction does the job, how the data may overlap.
 
-Previous: [The optimizer as a lab partner](14-the-optimizer-as-a-lab-partner.md) · Up: [Index](README.md) · Next: What compilers tell the optimizer (chapter 16, not yet written)
+Previous: [The optimizer as a lab partner](14-the-optimizer-as-a-lab-partner.md) · Up: [Index](README.md) · Next: [What compilers tell the optimizer](16-what-compilers-tell-the-optimizer.md)

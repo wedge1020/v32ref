@@ -2,7 +2,7 @@
 
 > **Track:** assembly-aware (and the student and experienced readers who follow). Read [chapter 9](09-reading-the-output.md) first: this chapter uses its tools (`-t`, `-d` and the cost model) on every page. You need v32opt and v32as; the measurements at the end also use v32c++, the stock Vircon32 tools and v32sim.
 
-`-O1` is sixteen passes, and every one of them works the same way. It looks at a few instructions at a time, through a small "peephole", and rewrites a shape it recognizes as a shorter one that does the same thing. None of them needs to understand the whole function. This chapter takes them in five families and shows each one at work: alone, on a small file made for it; together, on the same file; and on real programs. It ends with what a peephole cannot see past, which is where chapters 11 and 12 begin.
+`-O1` is seventeen passes, and every one of them works the same way. It looks at a few instructions at a time, through a small "peephole", and rewrites a shape it recognizes as a shorter one that does the same thing. None of them needs to understand the whole function. This chapter takes them in five families and shows each one at work: alone, on a small file made for it; together, on the same file; and on real programs. It ends with what a peephole cannot see past, which is where chapters 11 and 12 begin.
 
 ## Contents
 
@@ -22,20 +22,21 @@
 
 A peephole pass walks the program from top to bottom and tests every position against its shapes. A shape is a few neighbouring instructions (`ieq` then `cib` on the same register), and usually also a condition the pass has to check: that nothing in between changes the value, or that a register is never read again. The pass rewrites the shapes whose condition holds and leaves the rest as they were.
 
-`-O1` runs its sixteen passes as one **round**, always in this order:
+`-O1` runs its seventeen passes as one **round**, always in this order:
 
 | # | pass | # | pass |
 |---|---|---|---|
-| 1 | `peephole-compiler-myopia` | 9 | `peephole-loads` |
-| 2 | `peephole-forwarding` | 10 | `peephole-immediate-prop` |
-| 3 | `peephole-immediates` | 11 | `peephole-jmp-chain` |
-| 4 | `peephole-reduce` | 12 | `peephole-shifts` |
-| 5 | `peephole-algebra` | 13 | `peephole-zero-test` |
-| 6 | `peephole-pairs` | 14 | `peephole-copies` |
-| 7 | `peephole-movs` | 15 | `peephole-dead-regs` |
-| 8 | `peephole-dead-stores` | 16 | `peephole-jumps` |
+| 1 | `peephole-compiler-myopia` | 10 | `peephole-immediate-prop` |
+| 2 | `peephole-forwarding` | 11 | `peephole-jmp-chain` |
+| 3 | `peephole-immediates` | 12 | `peephole-shifts` |
+| 4 | `peephole-reduce` | 13 | `peephole-zero-test` |
+| 5 | `peephole-algebra` | 14 | `peephole-copies` |
+| 6 | `peephole-pairs` | 15 | `peephole-dead-regs` |
+| 7 | `peephole-movs` | 16 | `peephole-abs` |
+| 8 | `peephole-dead-stores` | 17 | `peephole-jumps` |
+| 9 | `peephole-loads` | | |
 
-It then repeats the round until a round changes nothing (or `-fmax-passes=N` rounds have run). One pass's work often makes a shape for a later one: a copy that `peephole-copies` stops using is a dead write for `peephole-dead-regs`, which comes after it in the same round. `-v` prints each round that did something. C Pong took two rounds (119 changes, then 1); Lua Pong took four (1737, 47, 8, 1). (The order is in v32opt's `main.c`, and Lua programs get a seventeenth pass, `peephole-lua-checks`, before the others: [chapter 8](08-your-language.md#lua-with-v32lua).)
+It then repeats the round until a round changes nothing (or `-fmax-passes=N` rounds have run). One pass's work often makes a shape for a later one: a copy that `peephole-copies` stops using is a dead write for `peephole-dead-regs`, which comes after it in the same round. `-v` prints each round that did something. C Pong took two rounds (119 changes, then 1); Lua Pong took four (1737, 47, 8, 1). (The order is in v32opt's `main.c`, and Lua programs get an eighteenth pass, `peephole-lua-checks`, before the others: [chapter 8](08-your-language.md#lua-with-v32lua).)
 
 ## The lab file
 
@@ -123,6 +124,8 @@ _forwarding:             ; peephole-forwarding
   ret
 ```
 
+The pass keeps what it knows across a store to another word only when it can tell that the two cannot be the same: two offsets from one unchanged register, or two different constant addresses (`mov [global_x], R1` / `mov [global_y], R2` / `mov R3, [global_x]` still reads `R1`).
+
 `mov R2, R1` is the same size as `mov R2, [BP-1]` here, but it does not read memory. The pass also went one step further: the later `mov R0, R2` now reads `R1` directly. On its own that changes no size. Together with the other passes (below) the copy into `R2` disappears.
 
 **`peephole-compiler-myopia`** is the same idea when the load goes back into the register that stored the word:
@@ -178,7 +181,7 @@ All four passes stop at the same things: an instruction that might write the wor
 
 ## Algebra and strength reduction
 
-Five passes simplify arithmetic on a single register.
+Six passes simplify arithmetic on a single register.
 
 **`peephole-algebra`** removes instructions that do nothing, and turns a multiplication by 2 into an addition:
 
@@ -252,6 +255,21 @@ _immediate_prop:         ; peephole-immediate-prop
 ```
 
 Run alone, it also did `peephole-immediates`'s work and dropped `iadd R0, 0`, `imul R2, 1` and `idiv R3, 1` (`peephole-immediate-prop:7`). It never makes an instruction bigger. A fold whose result would not fit in 32 bits is left alone, and `mov R1, 42` / `iadd R2, R1` is not turned into `iadd R2, 42`, because that adds an immediate to the `iadd` and saves nothing unless the `mov` can go. That case belongs to `peephole-copies` ([below](#dead-registers-and-copies)), which checks that it can.
+
+**`peephole-abs`** recognizes an absolute value written the long way, as a compare, a branch and a negation, and replaces the three with `iabs`:
+
+```
+_abs:                    ; peephole-abs
+  mov R0, R1
+; [DEBUG peephole-abs] ilt R0, 0
+; [DEBUG peephole-abs] jf R0, _abs_done
+; [DEBUG peephole-abs] isgn R1
+    IABS R1
+  mov R0, R1
+  ret
+```
+
+This is what `if (x < 0) x = -x;` becomes. Besides two instructions, it removes a branch and the label, so the passes that stop at labels can now see across the spot. The compare's 0 or 1 in `R0` is no longer made, so the pass first proves that `R0` is not read afterwards. The same shape on a variable still in memory (load, compare, branch, load, negate, store) is recognized too. Two shapes are not: an `if`/`else` that computes the two cases separately, and the float version, because negating differs from `fabs` on −0.0 and on NaNs.
 
 ## Jumps
 
@@ -388,7 +406,7 @@ Three rewrites, on straight-line code (no label, jump or call in between):
 
 ## The passes together
 
-`sh onepass.sh -O1` runs all sixteen. The lab file goes from 104 instructions and 62 immediates to 71 and 40 (`v32as -c -T` counts, as in [chapter 9](09-reading-the-output.md#the-cost-model)), with `total:41` in one round. Three functions show the passes handing work to each other:
+`sh onepass.sh -O1` runs all seventeen. The lab file goes from 111 instructions and 65 immediates to 75 and 41 (`v32as -c -T` counts, as in [chapter 9](09-reading-the-output.md#the-cost-model)), with `total:43`: 42 changes in the first round, and one in the second, where `peephole-dead-stores` removes a `mov` that `peephole-abs` left overwritten. Three functions show the passes handing work to each other:
 
 ```
 _movs:                   ; peephole-movs
@@ -464,7 +482,7 @@ _label_between_again:   ; a jump from anywhere may arrive here
 | `peephole-compiler-myopia` | 20 | 35 | 7 |
 | `peephole-forwarding` | | 11 | 38 |
 | `peephole-loads` | 6 | 14 | |
-| `peephole-dead-stores` | 4 | 6 | 55 |
+| `peephole-dead-stores` | 4 | 5 | 55 |
 | `peephole-algebra` | 9 | | |
 | `peephole-reduce` | | 2 | |
 | `peephole-shifts` | | | 12 |
@@ -473,22 +491,22 @@ _label_between_again:   ; a jump from anywhere may arrive here
 | `peephole-jumps` | 5 | 10 | 816 |
 | `peephole-jmp-chain` | 3 | 3 | 4 |
 | `peephole-zero-test` | 10 | 2 | 111 |
-| `peephole-dead-regs` | 3 | 8 | 71 |
+| `peephole-dead-regs` | 3 | 7 | 71 |
 | `peephole-copies` | 40 | 89 | 147 |
 | `peephole-lua-checks` | | | 67 |
-| **total** | **120** | **243** | **1793** |
-| instructions | 2667 → 2575 | 4150 → 3978 | 11121 → 10187 |
-| immediates | 1806 → 1735 | 2342 → 2229 | 5896 → 5585 |
+| **total** | **120** | **241** | **1793** |
+| instructions | 2667 → 2575 | 4148 → 3978 | 11121 → 10187 |
+| immediates | 1806 → 1735 | 2340 → 2229 | 5896 → 5585 |
 
 Each compiler leaves its own kind of waste. The stock compiler writes the reloads and repeated loads of a compiler that sees one statement at a time. v32cc already avoids most of those (it was asked for hints here, so its output is the one chapter 8 recommends), and what is left for `-O1` is mostly copies. v32lua writes spill pairs, zero tests and jumps around every function, and the Lua passes have the most to do.
 
-The counts are not instructions removed. A rewrite counts without removing anything (`imul R0, 2` → `iadd R0, R0`), and one line can be counted by several passes. C++ Pong lost 172 instructions for 243 counts. Lua Pong lost 934 for 1793: its `peephole-jumps` count of 816 is far more than the jumps `-d` shows (92 lines), so read that pass's count as work done, not as lines saved.
+(`peephole-abs` found nothing in these three games.) The counts are not instructions removed. A rewrite counts without removing anything (`imul R0, 2` → `iadd R0, R0`), and one line can be counted by several passes. C++ Pong lost 170 instructions for 241 counts. Lua Pong lost 934 for 1793: its `peephole-jumps` count of 816 is far more than the jumps `-d` shows (92 lines), so read that pass's count as work done, not as lines saved.
 
 What `-O1` is worth in time, for C++ Pong through the stock compiler (`levels.sh` of [chapter 5](05-choosing-a-level.md), input `A@10-12,Down@20-40`, frames 261 to 2000):
 
 | C++ Pong, stock `compile` | size | cycles per frame, mean / max | signature |
 |---|---|---|---|
-| plain | 26416 bytes | 3708 / 4305 | 1100798144 |
+| plain | 26400 bytes | 3706 / 4303 | 1100798144 |
 | `-O1` | 25276 bytes | 3581 / 4166 | 1100798144 |
 | `-O3` ([chapter 8](08-your-language.md#c-with-v32c)) | 21272 bytes | 2403 / 2979 | 1100798144 |
 
@@ -496,10 +514,10 @@ What `-O1` is worth in time, for C++ Pong through the stock compiler (`levels.sh
 
 ## Summary
 
-- `-O1` is sixteen local passes run as one round, in a fixed order, repeated until a round changes nothing.
+- `-O1` is seventeen local passes run as one round, in a fixed order, repeated until a round changes nothing.
 - **Pairs and moves** (`pairs`, `movs`): instructions that undo or repeat their neighbour, also with unrelated code between them.
 - **Forwarding and reloads** (`forwarding`, `compiler-myopia`, `loads`, `dead-stores`): memory read back while the value is still in a register, and writes nobody reads. Stopped by labels and calls.
-- **Algebra and strength reduction** (`algebra`, `reduce`, `shifts`, `immediates`, `immediate-prop`): arithmetic that does nothing or can be done with fewer words. Exact rules only for floats.
+- **Algebra and strength reduction** (`algebra`, `reduce`, `shifts`, `immediates`, `immediate-prop`, `abs`): arithmetic that does nothing or can be done with fewer words. Exact rules only for floats.
 - **Jumps** (`jumps`, `jmp-chain`, `zero-test`): branches over branches, jumps to the next line, unreachable code, chains, and comparisons with zero that `jt`/`jf` already make.
 - **Dead registers and copies** (`dead-regs`, `copies`): writes nobody reads and copies nobody needs, proved by following every path and every call.
 - The passes feed each other, and `-t` counts work, not instructions saved.

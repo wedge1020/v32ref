@@ -128,12 +128,13 @@ $ sh findpass.sh bounce -O2
 -O2 -fno-promote-leaf: DIFFERENT (first at frame 100)
 -O2 -fno-promote-loops: DIFFERENT (first at frame 100)
 -O2 -fno-promote-regs: DIFFERENT (first at frame 100)
+-O2 -fno-peephole-abs: DIFFERENT (first at frame 100)
 no single pass; the families of passes that can stand in for each other:
 -O2 -fno-promote-regs -fno-promote-leaf -fno-promote-loops: same
 -O2 -fno-peephole-dead-regs -fno-peephole-copies: DIFFERENT (first at frame 100)
 ```
 
-(The 23 passes of `-O2` took under two seconds for this small game. A large game takes one build per pass.)
+(The 24 passes of `-O2` took under two seconds for this small game. A large game takes one build per pass.)
 
 No single pass is guilty, and that is a lesson in itself. Some passes do overlapping jobs. `promote-regs`, `promote-leaf` and `promote-loops` all move a variable from memory into a register, each for a different kind of function or loop. With one of them off, another one makes the same move. Only with all three off is the twin right again. So when no single pass shows up, the script tries the families that overlap, the same groups that v32opt's own guide suggests. Here it is the **promote** family: the passes that keep variables in registers.
 

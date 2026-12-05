@@ -366,7 +366,7 @@ Points to know:
   (common subexpressions, dead code, constant folding, frame-pointer
   elimination, keeping locals and loop variables in registers); `-O3`
   adds function inlining and loop passes (inversion, unrolling, index
-  folding, strength reduction). Higher levels make the ROM bigger in
+  folding, strength reduction, moving repeated work out of loops). Higher levels make the ROM bigger in
   some cases (unrolling, inlining) and the program harder to debug.
   `-Os` is reserved for a size-focused tier and currently is `-O3`
   without the loop passes.

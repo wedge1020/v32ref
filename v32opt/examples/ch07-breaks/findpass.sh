@@ -9,7 +9,8 @@
 # try.sh. The last ./Make.sh run is with the last pass off: run ./Make.sh again afterwards.
 [ $# -eq 2 ] || { echo "usage: $0 NAME LEVEL" >&2; exit 2; }
 name=$1 level=$2 here=$(dirname "$0")
-passes=$(v32opt "obj/$name.asm" $level -v -o /dev/null 2>&1 | sed -n 's/^  - \([a-z0-9-]*\)$/\1/p')
+passes=$(v32opt "obj/$name.asm" $level -v -o /dev/null 2>&1 |
+         sed -n 's/^  - \([a-z0-9-]*\)$/\1/p' | awk '!seen[$0]++')      # -v lists them again if it starts over
 found=
 for p in $passes; do
     sh "$here/try.sh" "$name" "$level -fno-$p" && found="$found $p"

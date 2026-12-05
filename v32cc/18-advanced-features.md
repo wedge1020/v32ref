@@ -38,37 +38,38 @@ A game that takes 7,000 cycles of 250,000 does not need any of this. The optimiz
 | `-O0` | none | copies the file |
 | `-O1` | the peephole passes | rewrites short sequences |
 | `-O2` | `-O1` and `cse`, `dce`, `constant-folding`, `omit-frame-pointers`, `promote-regs`, `promote-leaf`, `promote-loops` | removes repeated work; keeps variables in registers |
-| `-O3` | `-O2` and `inline`, `loop-invert`, `loop-unroll`, `loop-index`, `loop-strength`, `loop-unroll-partial`, `peephole-repeat-imm` | restructures calls and loops; the code gets bigger |
+| `-O3` | `-O2` and `inline`, `loop-invert`, `loop-unroll`, `loop-index`, `loop-strength`, `loop-unroll-partial`, `loop-hoist`, `peephole-repeat-imm` | restructures calls and loops; the code gets bigger |
 | `-Os` | `-O3` without the loop passes and `peephole-repeat-imm` | |
 
 `-v` prints which passes fired. For `pairs.c` (the program of the [checklist](#a-performance-checklist)) at `-O3`:
 
 ```text
-Pass 1 applied 235 optimizations:
+Pass 1 applied 253 optimizations:
   - peephole-algebra:        1
-  - peephole-forwarding:     30
-  - peephole-copies:         43
+  - peephole-forwarding:     35
+  - peephole-copies:         44
   - dce:                     19
   - omit-frame-pointers:     6
   - inline:                  20
-  - promote-loops:           7
+  - promote-loops:           15
   - promote-regs:            60
   ...
 --- Starting Optimization Phase 2: Global Data-Flow ---
-  - Global constant folds: 4
+  - Global constant folds: 5
   - Loop indexes folded: 3
-  - Loops partially unrolled: 4
-  - Loops inverted: 14
+  - Loops partially unrolled: 5
+  - Loop-invariant chains hoisted: 5
+  - Loops inverted: 15
   ...
-Optimization complete: 299 total optimizations applied.
+Optimization complete: 335 total optimizations applied.
 ```
 
 Totals of **instructions in the file** (counted; a measure of size, not of speed, since a loop that is unrolled gets longer and faster):
 
 | `pairs.c` | plain | `-O1` | `-O2` | `-O3` |
 |---|---|---|---|---|
-| built with hints (`v32cc -O1`) | 1032 | 999 | 939 | 873 |
-| built without hints | 1032 | 999 | 943 | 878 |
+| built with hints (`v32cc -O1`) | 1039 | 1011 | 957 | 964 |
+| built without hints | 1039 | 1012 | 982 | 970 |
 
 What the passes do, and why each helps on this CPU. The example is the same loop at every level: `b_sum_into_local`, which adds the 64 words of a global array (`pairs.c`).
 
@@ -94,13 +95,14 @@ What the passes do, and why each helps on this CPU. The example is the same loop
   jmp .for_65_start
 ```
 
-- **Peephole passes** (`-O1`: `peephole-copies`, `-forwarding`, `-dead-stores`, `-jumps`, `-loads`, `-movs`, `-algebra`, `-zero-test`, `-reduce`, ...) work on a window of a few instructions: a copy that is only read once is forwarded, a store that nothing reads is dropped, a jump to a jump is shortened, `imul R, 2` becomes `iadd R, R`. They are safe and small: 1032 to 999 instructions in the file.
+- **Peephole passes** (`-O1`: `peephole-copies`, `-forwarding`, `-dead-stores`, `-jumps`, `-loads`, `-movs`, `-algebra`, `-zero-test`, `-reduce`, ...) work on a window of a few instructions: a copy that is only read once is forwarded, a store that nothing reads is dropped, a jump to a jump is shortened, `imul R, 2` becomes `iadd R, R`. They are safe and small: 1039 to 1011 instructions in the file.
 - **`promote-regs`, `promote-leaf`, `promote-loops`** (`-O2`) move a local from its frame slot to a register for the whole function, or for the length of a loop. This is what turns three memory instructions into one: `i` and `sum` become `R3` and `R4`. Parameters are never promoted. A variable whose address is taken (the hint `escapes=` says which frame words something can reach by pointer) stays in memory.
 - **`omit-frame-pointers`** (`-O2`) removes `PUSH BP / MOV BP,SP` and `MOV SP,BP / POP BP` (4 instructions per call) from functions that no longer use BP.
 - **`inline`** (`-O3`) replaces a call to a small function by its body: that saves the argument stores, the `call`, the prologue, the epilogue and the `ret`, and lets the passes see through the call. Only small functions with no loop and no jump in them, and never one marked `noinline`.
 - **`loop-invert`** (`-O3`) turns "test at the top, jump back" into "test at the bottom": one conditional jump per pass instead of a test, a jump out and a jump back.
 - **`loop-index` and `loop-strength`** (`-O3`) fold the base address of `table[ i ]` into the counter, or step a pointer register: the `mov R1, global_table / iadd R1, R3 / mov R1, [R1]` of every element becomes `mov R1, [R3]`.
 - **`loop-unroll`, `loop-unroll-partial`** (`-O3`) repeat the body (completely for a small count, four times at a time otherwise), so that the test and the jump are paid once per four elements.
+- **`loop-hoist`** (`-O3`) computes once, in front of a loop, what would be the same on every pass: a parameter read from the frame, a bound such as `data + count`.
 
 The same function at `-O3` (read from the assembly `v32opt` wrote):
 
@@ -149,16 +151,16 @@ The things v32opt needs and v32cc knows (which frame words escape, which functio
 | `#pragma nounroll` | `;@loop nounroll` | leave this loop alone |
 | `#pragma v32cc loop hot unroll 8` | `;@loop hot unroll=8` | the loop attributes together |
 
-Two rules from `hints.c`. First, **a loop with a call in its body cannot be unrolled** (`v32opt` skips loops with a `CALL`: the registers would have to survive the callee), which is why `spread()` calls an `inline` function `sq`: once inlined there is no call. At `-O3` `spread` went from 47 to 99 instructions: fully unrolled and with `sq` inlined (counted). Second, **the pragma goes in front of the loop**, inside the function, not in front of the function.
+Two rules from `hints.c`. First, **a loop with a call in its body cannot be unrolled** (`v32opt` skips loops with a `CALL`: the registers would have to survive the callee), which is why `spread()` calls an `inline` function `sq`: once inlined there is no call. At `-O3` `spread` went from 47 to 120 instructions: fully unrolled and with `sq` inlined (counted). Second, **the pragma goes in front of the loop**, inside the function, not in front of the function.
 
 The hints are **only comments**: a compiler that ignores them is still correct, and so is v32opt without them. But they matter more than you expect. `bench.c` has two loops over the same 64 words, one marked `#pragma nounroll` and one `#pragma unroll 4`. Built with `-O1` (hints written):
 
 | sum, `data[ i ]` | `-O0` | `-O3` |
 |---|---|---|
-| `#pragma nounroll` | 1053 | 596 |
-| `#pragma unroll 4` | 1053 | 408 |
+| `#pragma nounroll` | 1053 | 532 |
+| `#pragma unroll 4` | 1053 | 393 |
 
-Built **without** `-O1`, the same optimizer prints 412 for **both**: it never saw the `nounroll`, and its own default is to unroll. And without the `;@hints ... abi=caller-save` header v32opt must assume the stock compiler's convention, in which a function saves the registers it uses; so every promoted function gets `PUSH R4`, `PUSH R5`, ..., `POP R5`, `POP R4` (counted: 943 against 939 instructions at `-O2` for `pairs.c`, and measured: each call to a function of `bench.c` costs 4 to 6 cycles more, 258 against 262 for the local sum, 284 against 290, and the twin cartridge 136 bytes bigger). **Build with `-O1` whenever you build the twin.**
+Built **without** `-O1`, the same optimizer prints 399 for **both**: it never saw the `nounroll`, and its own default is to unroll. And without the `;@hints ... abi=caller-save` header v32opt must assume the stock compiler's convention, in which a function saves the registers it uses; so every promoted function gets `PUSH R4`, `PUSH R5`, ..., `POP R5`, `POP R4` (counted: 982 against 957 instructions at `-O2` for `pairs.c`; measured at `-O3` on `bench.c`: 262 against 258 cycles for the local sum, 277 against 269 for the `p < end` loop, 2387 against 2070 for the loop that calls `clamp()`, and a program 36 bytes bigger). **Build with `-O1` whenever you build the twin.**
 
 ## Building the optimized twin
 
@@ -175,7 +177,7 @@ So: `-O1` at the compiler (hints only, **the generated code is the same at every
 
 | `bin/bench.v32` | `bin/benchOpt.v32` |
 |---|---|
-| ![bench plain: empty 8, clamp call 2458, CLAMP macro 1650, sum into a global 982, into a local 984, data[i] 1053, p < data+count 1055, p < end 929, unroll 4 1053](images/ch18-bench-plain.png) | ![bench optimized: empty 2, clamp call 2387, CLAMP macro 827, global 526, local 258, data[i] 596, p < data+count 599, p < end 284, unroll 4 408](images/ch18-bench-opt.png) |
+| ![bench plain: empty 8, clamp call 2458, CLAMP macro 1650, sum into a global 982, into a local 984, data[i] 1053, p < data+count 1055, p < end 929, unroll 4 1053](images/ch18-bench-plain.png) | ![bench optimized: empty 2, clamp call 2070, CLAMP macro 827, global 385, local 258, data[i] 532, p < data+count 407, p < end 269, unroll 4 393](images/ch18-bench-opt.png) |
 
 (`v32sim -r --fast --max-frames=20 --screenshot-at=5 bin/bench.v32`. The numbers are cycles between two readings of the cycle counter; the "empty" row, the cost of the two readings themselves, is 8 cycles plain and 2 optimized.)
 
@@ -189,7 +191,7 @@ A build with `-g` also makes the twin (from v32cc 20261203-dev; older versions s
 - **Declare what changes under the compiler's feet `volatile`.** v32cc marks accesses to volatile objects (`;@v`) and the optimizer neither removes nor reorders them. A word that another part of the system writes (the `v32_yield_deadline` below, a flag of a scheduler) needs it.
 - **Hand-written assembly gains little** and inline `asm` that touches `BP` or `SP` makes the compiler say `escapes=all` for that function: nothing in it is promoted.
 - **The loop passes know one loop shape**: counted, one exit, no `CALL` in the body, bounds that are immediates for `loop-index`. A loop of another shape is left as it is; that is correct, it is just not faster. If a hot loop did not speed up, read its assembly in `obj/xOpt.asm` and look at what is in the way (a call, a pointer parameter reloaded from memory on every pass: see [pointer against index](#pointer-against-index)).
-- **Code grows.** `-O3` unrolls and inlines; ROM and the instruction count of a function go up (`spread`: 47 to 99). Tell it which functions are `cold`.
+- **Code grows.** `-O3` unrolls and inlines; ROM and the instruction count of a function go up (`spread`: 47 to 120). Tell it which functions are `cold`.
 - **Measure.** "It should be faster" is not a result. `bench.c` is a template: two readings of `get_cycle_counter()` around the call, and a screenshot.
 
 ## Inline assembly
@@ -420,33 +422,33 @@ For five or more dense cases `switch` is a **jump table**: 11 instructions to re
 
 | 64 elements | `-O0` cycles | `-O3` cycles |
 |---|---|---|
-| `clamp()` call | 2458 | 2387 |
+| `clamp()` call | 2458 | 2070 |
 | `CLAMP` macro | 1650 | 827 |
 
-The optimizer **does not remove the call**: at `-O3` `clamp` is still called and the time is almost the same, because its inliner refuses any body with a jump in it, and a `?:` is a jump (so `static inline` would not change this; it does for `sq` of [the hints](#the-hints), which has none). In a hot loop write the expression in the loop (a macro, with its three evaluations in mind), or make the function jump-free. And do not put a **call** in a loop you want unrolled.
+The optimizer **does not remove the call**: at `-O3` `clamp` is still called (what it gains comes from the loop around the call, whose variables moved into registers), because its inliner refuses any body with a jump in it, and a `?:` is a jump (so `static inline` would not change this; it does for `sq` of [the hints](#the-hints), which has none). In a hot loop write the expression in the loop (a macro, with its three evaluations in mind), or make the function jump-free. And do not put a **call** in a loop you want unrolled.
 
 ### Global against local
 
 | 64 elements | `-O0` cycles | `-O3` cycles |
 |---|---|---|
-| `a_sum_into_global`: `total += table[ i ]` | 982 | 526 |
+| `a_sum_into_global`: `total += table[ i ]` | 982 | 385 |
 | `b_sum_into_local`: `sum += table[ i ]` | 984 | 258 |
 
-At `-O0` they are **the same**: `mov R0, [global_total]` costs what `mov R0, [BP-1]` does. The difference is what the optimizer is allowed to do: a local that nothing points to can live in a register (and the loop can be unrolled and the sum kept in `R4`), a global cannot, because any call could read it. So: **accumulate in a local, store to the global once, after the loop.** That is the one habit on this list that is worth a factor of two.
+At `-O0` they are **the same**: `mov R0, [global_total]` costs what `mov R0, [BP-1]` does. The difference is what the optimizer is allowed to do: a local that nothing points to can live in a register (the sum stays in `R4`), while the global is still loaded and stored for every element, even in the unrolled loop. So: **accumulate in a local, store to the global once, after the loop.** Here it is worth a third of the time: 258 cycles against 385.
 
 ### Pointer against index
 
 | 64 elements | `-O0` cycles | `-O3` cycles |
 |---|---|---|
-| `a_sum_indexed`: `data[ i ]`, `i < count` | 1053 | 408 (596 with `#pragma nounroll`) |
-| `b_sum_pointer`: `p < data + count` | 1055 | 599 |
-| `c_sum_pointer_end`: `p < end`, `end` computed once | 929 | 284 |
+| `a_sum_indexed`: `data[ i ]`, `i < count` | 1053 | 393 (532 with `#pragma nounroll`) |
+| `b_sum_pointer`: `p < data + count` | 1055 | 407 |
+| `c_sum_pointer_end`: `p < end`, `end` computed once | 929 | 269 |
 
-Written as a pointer or as an index the loops cost the **same** at `-O0` (16 instructions a pass, counted: the pointer saves the `iadd` for the address and pays it back in the test). What matters is whether anything is **recomputed**: `p < data + count` evaluates `data + count` on every pass (two loads and an add), and it is the version the optimizer **cannot** unroll (599, no better than the plain loop): the bound is not a constant it can reason about. Computing `end` once saves 2 instructions a pass at `-O0` (14 against 16, counted; 929 against 1055 measured) and, since the loop is then the shape the optimizer knows, it reaches 284 at `-O3`. **Hoist the bound out of the loop.**
+Written as a pointer or as an index the loops cost the **same** at `-O0` (16 instructions a pass, counted: the pointer saves the `iadd` for the address and pays it back in the test). What matters is whether anything is **recomputed**: `p < data + count` evaluates `data + count` on every pass (two loads and an add). At `-O3`, `loop-hoist` computes it once in front of the loop, but that happens after the unrolling passes have looked at the loop and given up on it, so the loop stays a plain one (407). Computing `end` yourself saves 2 instructions a pass at `-O0` (14 against 16, counted; 929 against 1055 measured) and, since the loop is then the shape the unroller knows, it reaches 269 at `-O3`. **Hoist the bound out of the loop.**
 
 ### Loop unrolling
 
-`#pragma unroll 4` (or the optimizer's default) repeats the body four times per test. For the 64-element sum the measured gain is 596 to 408 cycles (four elements cost 12 instructions plus a three-instruction test: 3.75 an element, against 9 for the register-promoted loop of `-O2`); `full` unrolling of a loop with a small known count removes the loop altogether (`spread`, 47 to 99 instructions); both cost code. Unroll the loop that is hot and short in its body, and nothing else.
+`#pragma unroll 4` (or the optimizer's default) repeats the body four times per test. For the 64-element sum the measured gain is 532 to 393 cycles (here `data` and `count` are parameters: four elements cost 20 instructions plus a three-instruction test, under 6 an element, against 8 for the loop that is not unrolled); `full` unrolling of a loop with a small known count removes the loop altogether (`spread`, 47 to 120 instructions); both cost code. Unroll the loop that is hot and short in its body, and nothing else.
 
 ## Common mistakes
 

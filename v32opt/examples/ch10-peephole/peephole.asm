@@ -15,6 +15,7 @@
   call _immediate_prop
   call _reduce
   call _shifts
+  call _abs
   call _jumps
   call _jmp_chain
   call _zero_test
@@ -98,6 +99,15 @@ _shifts:                 ; peephole-shifts
   shl R0, 0             ; a shift by nothing
   shl R1, 1             ; x << 1 is x + x
   iadd R0, R1
+  ret
+
+_abs:                    ; peephole-abs
+  mov R0, R1
+  ilt R0, 0             ; is x below zero?
+  jf R0, _abs_done
+  isgn R1               ; then negate it
+_abs_done:
+  mov R0, R1
   ret
 
 ; ---- jumps ---------------------------------------------------------------------

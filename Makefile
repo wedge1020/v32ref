@@ -150,7 +150,7 @@ clean:
 	@for d in $(CC_MAKE) $(CXX_MAKE) $(LUA_MAKE); do $(MAKE) -s -C $$d clean >/dev/null 2>&1 || true; done
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) -type f \( -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
-	@find v32opt/examples \( -name obj -o -name bin \) -type d -prune -exec rm -rf {} + 2>/dev/null; find v32opt/examples \( -name '*Opt.asm' -o -name Make.sh -o -name Make.bat -o -name '*.csv' -o -name '*.png' -o -name '*.dot' -o -name '*.svg' -o -name out.asm -o -name 'clob*.asm' -o -name g.asm -o -name gO2.asm \) -exec rm -f {} + 2>/dev/null; rm -f v32opt/examples/ch11-wholefn/work.c v32opt/examples/ch11-wholefn/work.asm; true
+	@find v32opt/examples \( -name obj -o -name bin -o -name var \) -type d -prune -exec rm -rf {} + 2>/dev/null; find v32opt/examples \( -name '*Opt.asm' -o -name Make.sh -o -name Make.bat -o -name '*.csv' -o -name '*.png' -o -name '*.dot' -o -name '*.svg' -o -name out.asm -o -name 'clob*.asm' -o -name g.asm -o -name gO2.asm \) -exec rm -f {} + 2>/dev/null; rm -f v32opt/examples/ch11-wholefn/work.c v32opt/examples/ch11-wholefn/work.asm; true
 	@find . -name '__pycache__' -type d -prune -exec rm -rf {} +
 	@rm -rf v32sim/examples/tests/out v32sim/examples/traces/out v32sim/examples/v32trace/out v32sim/examples/toolbox/out
 	@rm -f *.zip *.patch ../$(PROJ)-project.zip ../$(PROJ)-project-[0-9]*.zip

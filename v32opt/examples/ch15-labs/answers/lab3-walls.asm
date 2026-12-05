@@ -5,7 +5,7 @@
 ;   sh ../ch14-partner/lab.sh lab3-walls.asm -O1
 ;
 ; expect: 0 7 1 7 2 5 11 12 12
-; goal: words 67
+; goal: words 68
 
   call _a
   call _b
@@ -38,9 +38,9 @@ _visit:                         ; adds 1 to 0x1002
 _c:                             ; 2 to 0x1004, 5 to 0x1005, and 0x1004 again into R2
   mov R1, 2
   mov [0x1004], R1
-  mov R2, [0x1004]              ; read back before the other store
   mov R3, 5
-  mov [0x1005], R3
+  mov [0x1005], R3              ; the address written out: -O1 can see it is another word
+  mov R2, [0x1004]
   imul R2, R3
   iadd R2, 1
   mov [0x1006], R2

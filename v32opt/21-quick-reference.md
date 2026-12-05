@@ -26,9 +26,9 @@ Without `-o`, the output is `INOpt.asm` beside the input. Without a level, nothi
 | Level | Adds | Chapter |
 |---|---|---|
 | `-O0` | nothing (the default) | [3](03-first-optimization.md) |
-| `-O1` | the sixteen peephole passes, one round at a time until nothing changes | [10](10-the-peephole-passes.md) |
+| `-O1` | the seventeen peephole passes, one round at a time until nothing changes | [10](10-the-peephole-passes.md) |
 | `-O2` | `-O1` + `cse`, `dce`, `constant-folding`, `omit-frame-pointers`, `promote-regs`, `promote-leaf`, `promote-loops` (and `lua-loop-var` with `-L lua`) | [11](11-whole-function-analysis.md), [12](12-registers-instead-of-memory.md) |
-| `-O3` | `-O2` + `inline`, `loop-invert`, `loop-unroll`, `loop-index`, `loop-strength`, `loop-unroll-partial`, `peephole-repeat-imm` | [13](13-inlining-and-loops.md) |
+| `-O3` | `-O2` + `inline`, `loop-invert`, `loop-unroll`, `loop-index`, `loop-strength`, `loop-unroll-partial`, `loop-hoist`, `peephole-repeat-imm` | [13](13-inlining-and-loops.md) |
 | `-Os` | `-O3` without the loop passes and `peephole-repeat-imm` | [5](05-choosing-a-level.md), [13](13-inlining-and-loops.md) |
 
 Which to use: [chapter 5](05-choosing-a-level.md#which-level). In short, `-O3` for compiled C and C++ games, `-O2` for Lua, `-Os` when size matters, and measure your own game.
@@ -55,6 +55,7 @@ Every pass can be turned on (`-fNAME`) or off (`-fno-NAME`) on top of a level, s
 | `peephole-zero-test` | `-O1` | drops a comparison with 0 before `jt`/`jf`, which already test against zero | [10](10-the-peephole-passes.md) |
 | `peephole-dead-regs` | `-O1` | removes a write to a register that is never read again | [10](10-the-peephole-passes.md) |
 | `peephole-copies` | `-O1` | removes a register copy by using the original register instead | [10](10-the-peephole-passes.md) |
+| `peephole-abs` | `-O1` | an absolute value written as compare, branch and negation becomes `iabs` | [10](10-the-peephole-passes.md) |
 | `peephole-lua-checks` | `-O1`, `-L lua` | removes type checks v32lua's code has already made | [8](08-your-language.md) |
 | `cse` | `-O2` | gives a calculation done twice on the same values the first one's result | [11](11-whole-function-analysis.md) |
 | `dce` | `-O2` | removes code nothing reaches, and functions nobody calls | [11](11-whole-function-analysis.md) |
@@ -71,6 +72,7 @@ Every pass can be turned on (`-fNAME`) or off (`-fno-NAME`) on top of a level, s
 | `loop-index` | `-O3` | makes the counter the address when the body uses `base + i` | [13](13-inlining-and-loops.md) |
 | `loop-strength` | `-O3` | a pointer and its step instead of `base + i` | [13](13-inlining-and-loops.md) |
 | `loop-unroll-partial` | `-O3` | runs a loop of unknown length four rounds at a time, the rest in the original loop | [13](13-inlining-and-loops.md) |
+| `loop-hoist` | `-O3` | computes once, in front of a loop, what is the same in every round | [13](13-inlining-and-loops.md) |
 | `peephole-repeat-imm` | `-O3` | removes a `mov` of a constant into a register that already holds it | [13](13-inlining-and-loops.md) |
 
 Two more switches look like passes but control how the `clobbers=` hints are used: `clobbers-hints` (on: read the lists) and `clobbers-strict` (off; on under `-L lua`: a function's promotions stay inside its own list). See [Hints](#hints).
@@ -195,7 +197,10 @@ A hint is a promise: a wrong one makes the twin wrong. Write one by hand only fo
 | [`lab.sh`](examples/ch14-partner/lab.sh) `[-p] FILE.asm [OPTIONS]` | builds a lab program, checks its results and goals, counts cycles and words (`-p`: per line) | [14](14-the-optimizer-as-a-lab-partner.md) |
 | [`steps.sh`](examples/ch14-partner/steps.sh) `[-q] FILE.asm OPTIONS` | v32opt's changes one at a time, with `--trigger-max` | [14](14-the-optimizer-as-a-lab-partner.md) |
 | [`check.sh`](examples/ch15-labs/check.sh) | runs every lab and answer of chapter 15 | [15](15-labs.md) |
+| [`check.sh`](examples/ch16-hints/check.sh) | builds the hint variants and compares them with the numbers of chapter 16 | [16](16-what-compilers-tell-the-optimizer.md) |
+| [`check.sh`](examples/ch17-shapes/check.sh) | the same for chapter 17, the mixed cartridge included | [17](17-writing-assembly-for-the-optimizer.md) |
+| [`mixed.sh`](examples/ch17-shapes/mixed.sh) | a C and assembly cartridge, optimized object by object, measured and compared | [17](17-writing-assembly-for-the-optimizer.md#mixing-with-compiled-code) |
 
 Set `V32BIOS=/path/to/StandardBios.v32` first if your v32sim needs to be told where the BIOS is.
 
-Previous: The experienced track (chapters 16 to 20, not yet written; [Labs](15-labs.md) is the last chapter before it) · Up: [Index](README.md)
+Previous: The experienced track continues with chapters 18 to 20 (not yet written; [Writing assembly for the optimizer](17-writing-assembly-for-the-optimizer.md) is the last chapter before them) · Up: [Index](README.md)

@@ -280,7 +280,7 @@ __function_sum_twice:
 `sum_twice` itself now changes `R3` to `R5` too, which its own list did not say. v32opt checks this at the end of every run: it compares what each function and its callees change in the output with the input, and widens the lists it writes (the output says `;@fn __function_sum_twice escapes=none clobbers=R0-R5`). If a caller had kept one of its own values in `R3` across a call of `sum_twice`, trusting the old list, that value would now be destroyed. Then v32opt says so and runs itself again without that list (`-v` shows it: `optimizing again with --clobbers-ignore=__function_sum_twice`). Nobody calls `sum_twice` that way here, so there is no second run. On C Pong at `-O3` there is one, which drops the lists of 20 functions. The game is still faster than without lists (below).
 
 > [!NOTE]
-> A `clobbers=` list is a promise, like every hint. A wrong one makes the optimized cartridge wrong. v32cc's lists are checked by its tests. If you write one by hand, for an assembly routine, write it only for code you have read, and look at it again when that code changes. [Chapter 16](README.md) is about writing hints by hand.
+> A `clobbers=` list is a promise, like every hint. A wrong one makes the optimized cartridge wrong. v32cc's lists are checked by its tests. If you write one by hand, for an assembly routine, write it only for code you have read, and look at it again when that code changes. [Chapter 16](16-what-compilers-tell-the-optimizer.md#writing-hints-by-hand) is about writing hints by hand.
 
 ### An address that leaves the function
 
@@ -333,9 +333,9 @@ That combination, v32cc's output without the header, read as callee-save, is the
 
 | Build | `sum` | `sum_twice` | `escapes` |
 |---|---|---|---|
-| stock, `-O3` | 351 | 550 | 992 |
-| v32cc, `-O3` | 348 | **1234** | 983 |
-| v32cc `-O1`, `-O3` | 342 | 471 | 665 |
+| stock, `-O3` | 338 | 550 | 992 |
+| v32cc, `-O3` | 335 | **1234** | 983 |
+| v32cc `-O1`, `-O3` | 327 | 471 | 665 |
 
 The loop passes of `-O3` explain the rest of the gain on `sum` and `escapes`: that is [chapter 13](13-inlining-and-loops.md). What matters here is the middle column. Inlining removed the call from `sum_twice` in all three builds. Promotion then worked where it was allowed to add saves, or did not need any: stock 550, v32cc with hints 471. It did not work in the one build where it could not add them: 1234.
 
@@ -367,13 +367,13 @@ The games of the previous chapters, at `-O3` with and without the promote passes
 
 | Game | `-O3`, promote off | `-O3` |
 |---|---|---|
-| C Pong, v32cc `-O1` | 17456 bytes, 1738 / 3827 | 17156, 1724 / **3576** |
+| C Pong, v32cc `-O1` | 17456 bytes, 1738 / 3826 | 17156, 1724 / **3575** |
 | C++ Pong, stock `compile` | 21536 bytes, 2403 / 2980 | 21272, 2403 / 2979 |
 | Lua Pong, v32lua | 67432 bytes, 4094 / 5048 | 67376, 4049 / 5003 |
 
 (Cycles per frame, mean / max; the promote-off Lua build also had `-fno-lua-loop-var`. Every build had its game's signature.)
 
-On the mean, promotion is worth little in these games: 14 cycles a frame in C Pong, none in C++ Pong, 45 (1%) in Lua Pong. A Pong frame is mostly calls: to draw, to read the gamepad, to play a sound. Loops that run many rounds without a call, where promotion pays as it did for `sum`, are rare. The exception is C Pong's **worst frame**, 251 cycles (7%) faster. Compare [chapter 8](08-your-language.md#c-with-v32cc-and-its--o1): C Pong without v32cc's hints had a worst frame of 3827 at `-O3`, the same as here with promotion off. Without the header, the promotion that makes the difference in that frame does not happen.
+On the mean, promotion is worth little in these games: 14 cycles a frame in C Pong, none in C++ Pong, 45 (1%) in Lua Pong. A Pong frame is mostly calls: to draw, to read the gamepad, to play a sound. Loops that run many rounds without a call, where promotion pays as it did for `sum`, are rare. The exception is C Pong's **worst frame**, 251 cycles (7%) faster. Compare [chapter 8](08-your-language.md#c-with-v32cc-and-its--o1): C Pong without v32cc's hints had a worst frame of 3827 at `-O3`, a cycle from the figure here with promotion off. Without the header, the promotion that makes the difference in that frame does not happen.
 
 So promotion is the pass to think about when your game has a loop of its own that runs many times a frame (a particle system, a collision check over many objects, a tile map). Keep calls out of that loop, or let `-O3` inline the small ones. Compile it with v32cc's `-O1`. Then check with `-d` that its variables went to registers.
 

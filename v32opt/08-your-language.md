@@ -33,7 +33,7 @@ The most important hint is that one, the **calling convention** (`abi`): the rul
 | C, v32cc `-O1` | `;@hints 1 abi=caller-save` | each function: does it call others (`leaf`), do its variables' addresses leave it (`escapes`), which registers a call of it changes (`clobbers`), does it return nothing (`returns=0`), `inline`/`noinline`; loops marked `#pragma unroll` | a call may change any register |
 | C++, v32c++ | whatever its C compiler writes | with `--compiler=v32cc --compiler-opt=-O1`, the same as v32cc `-O1` ([below](#c-with-v32c)) | as for that compiler |
 | Lua, v32lua | `;@hints 1 abi=caller-save lang=lua` | each function: escapes, how many values it returns, which registers each runtime routine changes (`clobbers`); the numeric `for` loops; the rarely run code (`;@cold`) | a call may change any register, and the Lua passes are on |
-| assembly, by hand | none, unless you write one | what you write ([chapter 16](README.md)) | the stock rules |
+| assembly, by hand | none, unless you write one | what you write ([chapter 16](16-what-compilers-tell-the-optimizer.md#writing-hints-by-hand)) | the stock rules |
 | v32cc (or v32c++ through it) with `-g` | | where each instruction came from (`;@src FILE:LINE`) | used for debugging, not for speed ([chapter 19](README.md)) |
 
 v32opt reads the header itself (`--abi auto`, the default, in its `--help`), and with `-v` it says what it found: `Compiler hints found (calling convention: caller-save).`
@@ -101,7 +101,7 @@ On a whole game the effect is smaller, because a game is not one hot loop. The C
 | C Pong | plain | `-O3` twin | `-Os` twin |
 |---|---|---|---|
 | v32cc | 18972 bytes, max 5361 | 17412 bytes, max 3827 | 17248 bytes, max 3975 |
-| v32cc `-O1` | 18972 bytes, max 5361 | 17156 bytes, max 3576 | 16992 bytes, max 3712 |
+| v32cc `-O1` | 18972 bytes, max 5361 | 17156 bytes, max 3575 | 16992 bytes, max 3712 |
 
 (max: the largest number of cycles in a frame, frames 261 to 10,655. The means hardly change, 1738 and 1724 at `-O3`: most of Pong's frames do too little for it to show.)
 
@@ -115,8 +115,8 @@ v32c++ turns C++ into C and hands it to a C compiler: the stock `compile` by def
 
 | C++ Pong, C compiler | plain | `-O2` | `-O3` | `-Os` |
 |---|---|---|---|---|
-| stock `compile` | 26416 bytes, 3708 / 4305 | 21748, 3459 / 4044 | 21272, 2403 / 2979 | 21172, 2440 / 3120 |
-| v32cc (`--compiler=v32cc`) | 22040 bytes, 3453 / 3997 | 20636, 3281 / 3804 | 20304, 2246 / 2840 | 19984, 2282 / 2946 |
+| stock `compile` | 26400 bytes, 3706 / 4303 | 21748, 3459 / 4044 | 21272, 2403 / 2979 | 21172, 2440 / 3120 |
+| v32cc (`--compiler=v32cc`) | 22024 bytes, 3451 / 3995 | 20636, 3281 / 3804 | 20304, 2246 / 2840 | 19984, 2282 / 2946 |
 
 (Cycles per frame, mean / max.) C++ through the stock compiler gains a lot from the optimizer, a fifth of its size and over a third of its mean time, because the C that v32c++ writes is regular and repetitive, and the stock compiler adds the most to clean up. Through v32cc both builds are smaller and faster, and the twin is still the fastest.
 
@@ -156,7 +156,7 @@ The optimizer gains little on careful hand-written assembly: the assembly Pong's
 Two things to know when you do run it:
 
 - **v32as optimizes the preprocessed program.** Macros, `%include` files and conditionals are expanded first (`obj/NAMEPre.asm`), so the twin is built from that, and what you read in `NAMEOpt.asm` is the expanded program ([chapter 4](04-the-optimized-twin.md#what-the-twin-is-made-of)).
-- **Without a header, v32opt assumes the stock rules**, which are the safe assumption for code it knows nothing about. You can write hints by hand, a header included; then your code must keep the promise, as chapter 7 showed for v32cc's. [Chapter 16](README.md) covers the hints, and [chapter 17](README.md) the shapes that give the optimizer something to work with.
+- **Without a header, v32opt assumes the stock rules**, which are the safe assumption for code it knows nothing about. You can write hints by hand, a header included; then your code must keep the promise, as chapter 7 showed for v32cc's. [Chapter 16](16-what-compilers-tell-the-optimizer.md) covers the hints, and [chapter 17](17-writing-assembly-for-the-optimizer.md) the shapes that give the optimizer something to work with.
 
 ## Not a disassembled cartridge
 

@@ -14,7 +14,7 @@ documented once, in the [assembly language reference](../asmref.md), and the
 chapters link into it.
 
 > [!NOTE]
-> **Status: in progress.** Chapters 1 to 15 and 21 are written and follow v32opt
+> **Status: in progress.** Chapters 1 to 17 and 21 are written and follow v32opt
 > `20261205-dev`. The rest of this index is the plan; a chapter without a link
 > is not written yet.
 
@@ -67,7 +67,7 @@ written so that a game maker can stop after Part II and lose nothing.
 | 8 | [Your language and v32opt](08-your-language.md) | game maker | What each compiler tells the optimizer (the `;@hints` header), measured: C through the stock `compile` and through v32cc (and its `-O1`), C++ through v32c++, Lua (`-L lua` and the header), hand-written assembly, and a disassembled cartridge that breaks |
 | | **Part III: Reading the optimizer's work** | assembly-aware, student, experienced | |
 | 9 | [Reading the output](09-reading-the-output.md) | assembly-aware | The cost model (one cycle per instruction, immediates cost a word), `-t`, `-d` and its `[DEBUG pass]` comments, what `-d` does not show, the new labels, the `;@` lines, diffing two levels, counting a loop by hand and checking it in v32sim to the cycle |
-| 10 | [The peephole passes](10-the-peephole-passes.md) | assembly-aware | The sixteen `-O1` passes in families: pairs and moves, forwarding and reloads, algebra and strength reduction, jumps, dead registers and copies, with before-and-after for each |
+| 10 | [The peephole passes](10-the-peephole-passes.md) | assembly-aware | The seventeen `-O1` passes in families: pairs and moves, forwarding and reloads, algebra and strength reduction, jumps, dead registers and copies, with before-and-after for each |
 | 11 | [Whole-function analysis](11-whole-function-analysis.md) | assembly-aware | `-O2`'s control flow graph and liveness, common subexpressions, dead functions, constant folding across blocks, removing the frame pointer, and `--dot` to draw the graph |
 | 12 | [Registers instead of memory](12-registers-instead-of-memory.md) | assembly-aware | Promoting locals and loop variables, the calling convention (whose registers are they?), what keeps a variable in memory, `;@home` |
 | 13 | [Inlining and loops](13-inlining-and-loops.md) | assembly-aware | `-O3`: inlining, loop inversion, full and partial unrolling, index folding, pointer strength reduction, repeated immediates, and why `-O3` can be bigger |
@@ -75,8 +75,8 @@ written so that a game maker can stop after Part II and lose nothing.
 | 14 | [The optimizer as a lab partner](14-the-optimizer-as-a-lab-partner.md) | student | Predict, run, explain: one pass at a time with `-f`, stepping transformations with `--trigger-max`, reading `-d`, measuring with v32sim, beating the optimizer by hand; notes for teachers |
 | 15 | [Labs](15-labs.md) | student | Seven graded exercises from "which instructions go?" to "the loop the optimizer cannot improve", with the files and worked answers in [examples/ch15-labs/](examples/ch15-labs/) |
 | | **Part V: Working with the optimizer** | experienced | |
-| 16 | What compilers tell the optimizer | experienced | The `;@` hints: the calling convention, escaping frame words, `noinline`, `volatile`, `inline` and `#pragma unroll`, writing them by hand |
-| 17 | Writing assembly for the optimizer | experienced | The shapes the passes recognize, what makes them give up, keeping code out of its reach, mixing hand-written and compiled code |
+| 16 | [What compilers tell the optimizer](16-what-compilers-tell-the-optimizer.md) | experienced | The `;@` hints: the calling convention, escaping frame words, `noinline`, `volatile`, `inline` and `#pragma unroll`, writing them by hand |
+| 17 | [Writing assembly for the optimizer](17-writing-assembly-for-the-optimizer.md) | experienced | The shapes the passes recognize, what makes them give up, keeping code out of its reach, mixing hand-written and compiled code |
 | 18 | Tuning, profiles and benchmarks | experienced | The loop limits, profile-guided `-O3` with `v32prof.py`, `bench.py`, `--tune`, comparing compilers and languages on one job |
 | 19 | Debugging optimized code | experienced | Source markers and variable records through the passes, `--check-src` and `--check-vars`, stepping an optimized build in v32sim, the control flow graph |
 | 20 | Inside v32opt | experienced | The fixed-point loop and the order of the passes, the test suites (unit, lint, differential), finding a miscompile in the optimizer itself, reporting and contributing |

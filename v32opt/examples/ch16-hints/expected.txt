@@ -1,0 +1,44 @@
+sum.asm|ok 783 86
+sum.asm -O2|ok 623 75
+sum.asm -O3|ok 494 103
+var/sum-hinted.asm|ok 783 86
+var/sum-hinted.asm -O2|ok 583 71
+var/sum-hinted.asm -O3|ok 454 99
+var/sum-tight.asm -O2|ok 583 71
+var/sum-tight.asm -O3|ok 454 99
+var/sum-clobbers.asm -O2|ok 536 65
+var/sum-clobbers.asm -O3|ok 417 94
+var/sum-lie.asm|ok 793 88
+var/sum-lie.asm -O1|ok 783 86
+var/sum-lie.asm -O2|WRONG 546 67
+var/sum-lie.asm -O3|WRONG 427 96
+var/sum-lie.asm -O2 -fno-clobbers-hints|ok 583 71
+escapes.asm -O2|ok 292 66
+escapes.asm -O3|ok 246 60
+var/escapes-listed.asm -O2|ok 191 53
+var/escapes-listed.asm -O3|ok 104 76
+var/escapes-wide.asm -O2|ok 252 61
+var/escapes-wide.asm -O3|ok 206 55
+var/escapes-none.asm -O2|ok 292 66
+var/escapes-none.asm -O3|ok 246 60
+volatile.asm|ok 11 19
+volatile.asm -O1|ok 11 17
+volatile.asm -O3|ok 11 19
+requests.asm -O3|ok 559 124
+var/mix-inline.asm -O3|ok 363 135
+var/forty-full.asm -O3|ok 443 89
+var/forty-eight.asm -O3|ok 544 136
+var/forty-nounroll.asm -O3|ok 646 102
+requests.asm -O3 -finline-max=16|ok 363 135
+var/mix-noinline.asm -O3 -finline-max=16|ok 559 124
+requests.asm -O3 -finline-max=0|ok 559 124
+var/mix-alwaysinline.asm -O3 -finline-max=0|ok 363 135
+cold.asm|ok 1424 62
+cold.asm -O2|ok 1424 61
+cold.asm -O3|ok 1224 63
+var/cold-hinted.asm|ok 1424 62
+var/cold-hinted.asm -O2|ok 928 57
+var/cold-hinted.asm -O3|ok 828 60
+var/cold-clobbers.asm|ok 1424 62
+var/cold-clobbers.asm -O2|ok 927 55
+var/cold-clobbers.asm -O3|ok 827 58

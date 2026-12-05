@@ -304,7 +304,7 @@ region_defs                455.29     588    3186     455.29     588    3186    
 C gives v32opt more to work with. The v32cc series' scroller, in `v32cc/examples/scroller`, with its own input (START, then A held, with some steering) for 1500 frames:
 
 ```text
-cycles                   10740.32   20185   20739    8773.79   17105   17608    -18.3%
+cycles                   10740.32   20185   20739    8773.79   17105   17604    -18.3%
 draws                       62.36     101     105      62.36     101     105     +0.0%
 gpu_pixels              636613.05  864754  866306  636613.05  864754  866306     +0.0%
 ```

@@ -45,7 +45,7 @@ The label `_next` stays. It takes no space and no time.
 | 5 | `peephole-immediate-prop` (10) | `mov R3, 1` and change 2's result become `MOV R3, 6` |
 | 6 | `peephole-copies` (14) | the store of `R2` stores `R1` instead |
 | 7 | `peephole-copies` (14) | `MOV R2, R1`, now unread, goes |
-| 8 | `peephole-jumps` (16) | F goes |
+| 8 | `peephole-jumps` (17) | F goes |
 
 All eight happen in the first round: whatever a change needs has been made by then, by a pass that comes earlier in the
 round or by the same pass. Change 5 needs change 2, change 6 needs change 1, and change 7 needs change 6. The program goes from 26 words and 14 cycles to 15 words
@@ -53,7 +53,7 @@ and 9.
 
 ## Lab 3 — Why did it stay?
 
-[`answers/lab3-walls.asm`](answers/lab3-walls.asm): after `-O1`, 73 words and 49 cycles become 67 words and 43.
+[`answers/lab3-walls.asm`](answers/lab3-walls.asm): after `-O1`, 74 words and 50 cycles become 67 words and 43.
 
 **`_a`: a label.** The jump back arrives at `_a_loop`, and a peephole pass carries nothing across a label that something
 jumps to. The promote passes of `-O2` do not help either: they move **frame** words (`[BP-n]`) into registers, and
@@ -84,9 +84,17 @@ Read it back before the call, where forwarding can turn the load into `MOV R2, R
 You have added a fact v32opt did not use: `_visit` leaves `R2` and `0x1001` alone. If someone changes `_visit`, this
 line of reasoning has to be made again.
 
-**`_c`: another store in between.** `mov [0x1005], R3` stores to a different address, and you can see that it is
-different. `-O1` forgets the stored word at a store anyway. Move the load above the other store. This is the third kind
-of "kept" from chapter 14: not unsafe to remove, just not looked for.
+**`_c`: a store through a pointer.** `mov [R6], R3` might store anywhere, `0x1004` included. `main` always passes
+`0x1005` in `R6`, but a peephole pass reads one function at a time and cannot know that. If you can promise it, write
+the address out:
+
+```asm
+  mov [0x1005], R3
+```
+
+Now the two stores have two different constant addresses, `-O1` knows that they cannot be the same word, and the load
+becomes a constant. `main`'s `mov R6, 0x1005` can go too. Moving the load above the other store also meets the goal,
+at one word more.
 
 **`_d`: the one that must stay.** The address in `R2` is worked out while the program runs, from a word of memory, and
 it turns out to be `0x1007`: the store through `R2` changes the very word that is read back. Without the load, `0x1008`
@@ -138,7 +146,7 @@ The optimizer keeps what a program does. A bug is something it does.
 
 ## Lab 6 — Beat `-O3`
 
-[`answers/lab6-beat.asm`](answers/lab6-beat.asm): 298 cycles, against 841 as written and 395 at `-O3`.
+[`answers/lab6-beat.asm`](answers/lab6-beat.asm): 298 cycles, against 841 as written and 345 at `-O3`.
 
 ```asm
 __function_distance:            ; R0 sum, R1 and R2 walk the tables, R5 counts down
@@ -161,12 +169,26 @@ __distance_start:
 
 Nine instructions per value: 32 × 9 = 288, and 10 for everything else.
 
-`-O3` gets a long way: the variables go to registers, two pointers walk the tables, and the loop is unrolled four
-times. Each copy of the body still takes 10 instructions, 11 when the difference is negative, because:
+`-O3` gets a long way: the variables go to registers, two pointers walk the tables, the source's `if( d < 0 )` becomes
+`iabs`, and the loop is unrolled four times. Each copy of the body still takes 9 instructions, and the loop's test 3
+more for every four copies:
 
-- it keeps the source's `if( d < 0 )`: a copy, a compare, a jump and sometimes a negation, where `iabs` does the job.
-  No pass recognizes an absolute value written as a branch;
-- it keeps `i` up to date in every copy, although with two pointers only the loop test still reads it.
+```asm
+    mov R0, [R7]
+    mov R1, [R8]
+  isub R0, R1
+    mov R4, R0                  ; d has a register of its own
+    IABS R4
+    iadd R6, R4
+    IADD R7, 1
+    IADD R8, 1
+    iadd R5, 1                  ; i, which only the test still reads
+```
+
+- `d` is a variable of the source, so the value is copied into its register before `iabs`, although nothing reads `d`
+  after the sum;
+- `i` is kept up to date in every copy, although with two pointers only the loop test reads it;
+- the saved registers and the frame cost a few instructions around the loop.
 
 The hand version has no frame, counts down so that `jt` is the whole test, and can still be unrolled by hand if you
 want to go further.

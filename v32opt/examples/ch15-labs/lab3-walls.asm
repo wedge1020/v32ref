@@ -5,10 +5,11 @@
 ;   sh ../ch14-partner/lab.sh lab3-walls.asm -O1
 ;
 ; expect: 0 7 1 7 2 5 11 12 12
-; goal: words 67
+; goal: words 68
 
   call _a
   call _b
+  mov R6, 0x1005                ; _c's second address
   call _c
   call _d
   hlt
@@ -41,7 +42,7 @@ _c:                             ; 2 to 0x1004, 5 to 0x1005, and 0x1004 again int
   mov R1, 2
   mov [0x1004], R1
   mov R3, 5
-  mov [0x1005], R3
+  mov [R6], R3                  ; main passes 0x1005 in R6
   mov R2, [0x1004]              ; <- this load
   imul R2, R3
   iadd R2, 1

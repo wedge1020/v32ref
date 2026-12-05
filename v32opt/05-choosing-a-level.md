@@ -23,9 +23,9 @@ Each level does everything the one before it does, and more ([chapter 1](01-intr
 | Level | What it adds | In one phrase |
 |---|---|---|
 | `-O0` | nothing | v32opt's own default: nothing is optimized |
-| `-O1` | 16 peephole passes: small, local rewrites of a few neighbouring instructions | safe and quick |
+| `-O1` | 17 peephole passes: small, local rewrites of a few neighbouring instructions | safe and quick |
 | `-O2` | whole-function analysis: common values computed once, dead code removed, constants folded, frame pointers omitted, variables kept in registers | the usual choice for compiler output |
-| `-O3` | inlining small functions, and loop transformations (inverting, unrolling, strength reduction) | the fastest, and can be bigger |
+| `-O3` | inlining small functions, and loop transformations (inverting, unrolling, strength reduction, moving repeated work out) | the fastest, and can be bigger |
 | `-Os` | `-O3` without the loop passes and `peephole-repeat-imm` | as small as possible, nearly as fast |
 
 `-L lua` adds the passes that know v32lua's runtime; it is not a level, and v32lua's scripts always add it.
@@ -91,7 +91,7 @@ The three Pongs of the language series, and the scroller of the v32cc series, a 
 | Pong, assembly | 834 / 1438 | 834 / 1438 | 834 / 1438 | 833 / 1316 | 834 / 1438 |
 | Pong, Lua | 4406 / 5463 | 4141 / 5135 | 4064 / 5053 | 4049 / 5003 | 4064 / 5046 |
 | Pong, C | 2538 / 5361 | 2499 / 5322 | 2398 / 5214 | **1738 / 3827** | 1766 / 3975 |
-| Scroller, C | 12509 / 20739 | 11933 / 19839 | 11852 / 19741 | **10281 / 17608** | 10690 / 18200 |
+| Scroller, C | 12509 / 20739 | 11933 / 19839 | 11852 / 19741 | **10281 / 17604** | 10690 / 18200 |
 
 Every build of every game had the same signature as its plain cartridge. (The assembly and the Lua Pong also have the same signature as each other: they are ports of one design and draw the same frames.)
 
