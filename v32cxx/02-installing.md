@@ -85,10 +85,10 @@ bin/v32c++ --version
 ```
 
 ```text
-v32c++ 20261129-dev
+v32c++ 20261207-release
 ```
 
-(This was run on a copy of the source: the build took about three seconds. The series describes v32cxx `20261205-dev`.) `make test` transpiles every sample in `tests/`; `make realcheck` goes further and runs the output through the real Vircon32 toolchain.
+(This was run on a copy of the source: the build took about three seconds. The series describes v32cxx `20261207-release`.) `make test` transpiles every sample in `tests/`; `make realcheck` goes further and runs the output through the real Vircon32 toolchain.
 
 Install it with one of:
 
@@ -219,12 +219,12 @@ Run these in a **new** terminal. Each check should succeed.
 
    ```sh
    $ v32c++ --version
-   v32c++ 20261129-dev
+   v32c++ 20261207-release
    C/C++ Transpiler for Vircon32 (v32cxx) by Matthew Haas
      github: https://github.com/wedge1020/v32cxx
    ```
 
-   Your version may be newer than the `20261129-dev` this series describes.
+   Your version may be newer than the `20261207-release` this series describes.
 
 2. **The tools are on the PATH.**
 

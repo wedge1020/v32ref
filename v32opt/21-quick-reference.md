@@ -1,6 +1,6 @@
 # 21. Quick reference
 
-> **Track:** everyone. Nothing to read first; every line points to the chapter that explains it. Written for v32opt `20261205-dev`: `v32opt --help` and `man v32opt` are the final word for the version you have.
+> **Track:** everyone. Nothing to read first; every line points to the chapter that explains it. Written for v32opt `20261207-release`: `v32opt --help` and `man v32opt` are the final word for the version you have.
 
 ## Contents
 

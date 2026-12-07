@@ -18,7 +18,7 @@ piece is recalled where it is used. The finished game is [`examples/pong/pong.cp
 in [`examples/pong/steps/`](examples/pong/steps/).
 
 > [!NOTE]
-> Everything below was built with v32cxx `20261205-dev`, compiled by the stock
+> Everything below was built with v32cxx `20261207-release`, compiled by the stock
 > `compile`, packed with the official `packrom`, and run in v32sim with scripted input on both gamepads. The
 > screenshots, cycle counts and sound traces come from those runs.
 

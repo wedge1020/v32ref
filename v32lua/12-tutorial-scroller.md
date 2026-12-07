@@ -35,9 +35,9 @@ allocation question in
 is the one this chapter answers.
 
 > [!NOTE]
-> Everything below was built with v32lua `20261205-dev` (every step and
+> Everything below was built with v32lua `20261207-release` (every step and
 > the finished game compile without warnings, also with `--gc-check`) and
-> run in v32sim `20261205-dev` with scripted input: the screenshots and
+> run in v32sim `20261207-release` with scripted input: the screenshots and
 > the measurements come from those runs. The sound was not listened to;
 > what is said about it comes from the code and from the SPU activity
 > that v32sim counts.
@@ -1505,8 +1505,8 @@ title.
 
 ## Checking it against the spec
 
-The finished game was built and run in v32sim `20261205-dev` (cartridge
-built with v32lua `20261205-dev`, `v32sim -r --fast --seed=1 --input=...`).
+The finished game was built and run in v32sim `20261207-release` (cartridge
+built with v32lua `20261207-release`, `v32sim -r --fast --seed=1 --input=...`).
 What was looked at:
 
 | Spec item | How it was checked |

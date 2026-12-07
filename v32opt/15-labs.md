@@ -45,7 +45,7 @@ That is a lab not yet done. Edit the file until the goals are met **and** the re
 | ★★★ | 6, 7 | writing code that is better than the optimizer's |
 
 > [!IMPORTANT]
-> The goals and numbers of these labs are those of v32opt `20261205-dev`. A newer v32opt may find more. `sh check.sh` in the folder runs every lab and every answer and says what has changed.
+> The goals and numbers of these labs are those of v32opt `20261207-release`. A newer v32opt may find more. `sh check.sh` in the folder runs every lab and every answer and says what has changed.
 
 ## Lab 1 — Which instructions go?
 

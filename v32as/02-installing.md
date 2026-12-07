@@ -122,7 +122,7 @@ bin/v32as --version
 ```
 
 ```text
-v32as 20261205-dev
+v32as 20261207-release
 ```
 
 Install it with one of:
@@ -311,10 +311,10 @@ Run these in a **new** terminal. Each check should succeed.
    ```
 
    ```text
-   v32as 20261205-dev
+   v32as 20261207-release
    ```
 
-   (Your version may be newer than the one this series describes: `20261128-dev`.)
+   (Your version may be newer than the one this series describes: `20261207-release`.)
 
 2. **The build tools are on the PATH.**
 
@@ -356,7 +356,7 @@ Run these in a **new** terminal. Each check should succeed.
 
    It prints nothing when all is well and leaves a 16-byte `t.vbin`.
 
-5. **The emulator starts** and can open a `.v32` file. You will have one in a few minutes. `v32sim --version` should print its version (mine: `v32sim 20261205-dev`).
+5. **The emulator starts** and can open a `.v32` file. You will have one in a few minutes. `v32sim --version` should print its version (mine: `v32sim 20261207-release`).
 
 6. **The full chain works.** This is the real test, and it is the first thing chapter [3](03-hello-world.md) does.
 
@@ -377,7 +377,7 @@ Run these in a **new** terminal. Each check should succeed.
 | `cmake` says in-source builds are not supported | Run `cmake -S . -B build-cmake` from the project root. Delete the `CMakeCache.txt` and `CMakeFiles/` that were just created in the root. |
 | `make` on OpenBSD says "don't know how to make" or similar | The Makefile needs GNU make: install `gmake` and run that. |
 | The emulator reports it cannot load the cartridge or BIOS | Check that you pass a `.v32` (not `.vbin` or `.asm`) and that the emulator's BIOS setting points to `StandardBios.v32` (the default setting is that file next to the emulator). |
-| The version string differs from this series (`20261128-dev`) | The documents describe that version; newer builds may differ in small ways. See the [CHANGES](https://github.com/wedge1020/v32as/blob/main/CHANGES.md). |
+| The version string differs from this series (`20261207-release`) | The documents describe that version; newer builds may differ in small ways. See the [CHANGES](https://github.com/wedge1020/v32as/blob/main/CHANGES.md). |
 
 If you hit something this table does not cover, run the failing command again with `-v` (v32as then traces the encoding of every instruction) and open an issue on the [v32as repository](https://github.com/wedge1020/v32as/issues) with the output.
 

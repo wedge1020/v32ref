@@ -14,7 +14,7 @@ documented once, in the [assembly language reference](../asmref.md), and the
 chapters link into it.
 
 > [!NOTE]
-> **Status:** all 21 chapters are written and follow v32opt `20261205-dev`.
+> **Status:** all 21 chapters are written and follow v32opt `20261207-release`.
 
 ## Contents
 
@@ -124,7 +124,7 @@ chapter.
 
 ## Conventions
 
-- **Version.** The series describes **v32opt `20261205-dev`**. Run
+- **Version.** The series describes **v32opt `20261207-release`**. Run
   `v32opt --version` to see what you have; what changed between versions is in
   the project's [CHANGES](https://github.com/wedge1020/v32opt/blob/main/CHANGES.md).
 - **Source of truth.** These chapters teach; the project's own documents are the

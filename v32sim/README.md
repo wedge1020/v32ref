@@ -15,7 +15,7 @@ chapters link into it.
 
 > [!NOTE]
 > **Status: complete.** All 18 chapters are written, and follow v32sim
-> `20261205-dev`.
+> `20261207-release`.
 
 ## Who it is for
 
@@ -117,9 +117,9 @@ chapter.
 
 ## Conventions
 
-- **Version.** The series describes **v32sim `20261205-dev`**, with v32as
-  `20261205-dev` building the assembly examples, v32cc and v32opt
-  `20261205-dev` the C ones, v32lua `20261205-dev` the Lua ones, and v32io
+- **Version.** The series describes **v32sim `20261207-release`**, with v32as
+  `20261207-release` building the assembly examples, v32cc and v32opt
+  `20261207-release` the C ones, v32lua `20261207-release` the Lua ones, and v32io
   `20261105-dev` the v32dev library of chapter 15. Run `v32sim --version` to see what you
   have; what changed between versions is in the project's
   [CHANGELOG](https://github.com/wedge1020/v32sim/blob/main/CHANGELOG.md).

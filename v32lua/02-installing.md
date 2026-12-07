@@ -170,7 +170,7 @@ folder:
 
 ```sh
 sudo mkdir -p /usr/local/Vircon32/v32tools
-sudo unzip v32lua-20261205-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
+sudo unzip v32lua-20261207-release-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
 ```
 
 Then      put       `v32tools`      on      your       `PATH`      ([Step
@@ -470,7 +470,7 @@ Run these in a **new** terminal. Each check should succeed.
    ```
 
    ```text
-   v32lua 20261205-dev
+   v32lua 20261207-release
    Lua Compiler for Vircon32 (v32lua) by Matthew Haas
      github: https://github.com/wedge1020/v32lua
    ```

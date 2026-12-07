@@ -113,7 +113,7 @@ next chapter.
 
 ## Conventions
 
-- **Version.** The series describes **v32as `20261205-dev`** and the
+- **Version.** The series describes **v32as `20261207-release`** and the
   official development tools **v26.11.05**. Run `v32as --version` to see what you have; what
   changed between versions is in the project's
   [CHANGES](https://github.com/wedge1020/v32as/blob/main/CHANGES.md).
