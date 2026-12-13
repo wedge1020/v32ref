@@ -530,12 +530,16 @@ void change_state( Game* g, enum State next )
             break;
 
         case STATE_SERVE:
-            ball_reset( &g->ball );
-            g->timer = SERVE_FRAMES;
+            if( g->state != STATE_PAUSED )          // coming back from a pause: the countdown goes on
+            {
+                ball_reset( &g->ball );
+                g->timer = SERVE_FRAMES;
+            }
             break;
 
         case STATE_PLAY:
-            ball_serve( &g->ball, g->serve_dir );
+            if( g->state != STATE_PAUSED )          // coming back from a pause: the ball keeps flying
+                ball_serve( &g->ball, g->serve_dir );
             break;
 
         case STATE_POINT:
@@ -556,7 +560,7 @@ void change_state( Game* g, enum State next )
 }
 ```
 
-Everything that must happen *once, on entry* is here: resetting the paddles when the title appears, putting the ball in the middle for a serve, launching it when play starts, and (in the finished game) the point sound and the shake. Written at the places that change state instead, each of these would be repeated, and forgotten at one of them. **`game_update` is a `switch`** with one small function per state:
+Everything that must happen *once, on entry* is here: resetting the paddles when the title appears, putting the ball in the middle for a serve, launching it when play starts, and (in the finished game) the point sound and the shake. (The two `if( g->state != STATE_PAUSED )` tests belong to the pause of step 4, [below](#pause): `pong3.c` has no pause and does without them.) Written at the places that change state instead, each of these would be repeated, and forgotten at one of them. **`game_update` is a `switch`** with one small function per state:
 
 ```c
 // one frame of the game: read the pads, then do what the current state says (draws nothing)
@@ -867,6 +871,8 @@ void update_paused( Game* g )
         change_state( g, g->paused_from );
 }
 ```
+
+Leaving the pause goes through `change_state` like every other change, and that is a trap: `change_state( g, STATE_PLAY )` is how a rally *starts*, and entering play serves the ball. An early version of this program did exactly that on every resume: the ball lost its speed, took a new random angle towards the side that last received a serve (often straight back the way it came), and the rally counter went back to 0; a pause during the serve started its countdown over. Resuming is not entering, so `change_state` skips the entry work of serve and play when the state it is leaving is `STATE_PAUSED` (the two tests in its listing [above](#the-state-machine)); everything else about the ball and the timer was simply left where it was. The snake of [chapter 11](11-tutorial-snake.md) does the same for its play state.
 
 `start_pressed` is a *press* (`== 1`, [chapter 8](08-input.md#held-pressed-released)), so the START that pauses cannot also resume on the next frame. START on the first gamepad always pauses, so a demo can be paused too; the second gamepad's START counts only in a two-player match. (Nothing runs in `STATE_PAUSED` but the wait for START: the ball, the paddles and the serve timer all stand still. A sound that is playing finishes, which is the right behaviour for a blip.)
 

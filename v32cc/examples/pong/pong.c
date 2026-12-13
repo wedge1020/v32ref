@@ -4,7 +4,7 @@
 //   serve      the ball waits in the middle for a moment, then goes to the player who lost the last point
 //   play       the pad moves the paddle; where the ball meets it decides the angle; every hit speeds it up
 //   point      a short freeze with a flash and a shake; the score changes
-//   paused     START pauses and resumes
+//   paused     START pauses; START resumes where it stopped (the ball keeps flying, a serve keeps counting)
 //   game over  the first side to WIN_SCORE wins; START returns to the title
 //
 // Player 1 plays the left paddle with gamepad 1, player 2 the right paddle with gamepad 2. Any paddle
@@ -305,12 +305,16 @@ void change_state( Game* g, enum State next )
             break;
 
         case STATE_SERVE:
-            ball_reset( &g->ball );
-            g->timer = SERVE_FRAMES;
+            if( g->state != STATE_PAUSED )          // coming back from a pause: the countdown goes on
+            {
+                ball_reset( &g->ball );
+                g->timer = SERVE_FRAMES;
+            }
             break;
 
         case STATE_PLAY:
-            ball_serve( &g->ball, g->serve_dir );
+            if( g->state != STATE_PAUSED )          // coming back from a pause: the ball keeps flying
+                ball_serve( &g->ball, g->serve_dir );
             break;
 
         case STATE_POINT:
