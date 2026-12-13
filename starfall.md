@@ -1,9 +1,9 @@
 # Starfall: the scroller every series builds
 
 The scroller tutorials of the v32ref series ([v32cxx](v32cxx/15-tutorial-scroller.md),
-[v32lua](v32lua/12-tutorial-scroller.md), [v32cc](v32cc/12-tutorial-scroller.md) and
-[v32as](v32as/13-tutorial-scroller.md)) are written in different languages and in the style each language
-suggests: classes, parallel arrays, structs of arrays, hand-laid pools. They are meant to be **the same
+[v32lua](v32lua/12-tutorial-scroller.md), [v32cc](v32cc/12-tutorial-scroller.md),
+[v32basic](v32basic/12-tutorial-scroller.md) and [v32as](v32as/13-tutorial-scroller.md)) are written in different languages and in the style each language
+suggests: classes, parallel arrays, structs of arrays, arrays of records, hand-laid pools. They are meant to be **the same
 game**. This page is the agreement they are held to: the numbers, the rules and the screens. If you can
 tell two builds apart by playing them, one of them has a bug, and this page says which.
 
@@ -244,4 +244,4 @@ When you write or change a build, play the first level and check:
 
 ---
 
-[v32ref overview](README.md) · the tutorial series: [v32as](v32as/README.md), [v32cc](v32cc/README.md), [v32cxx](v32cxx/README.md), [v32lua](v32lua/README.md), [v32sim](v32sim/README.md)
+[v32ref overview](README.md) · the tutorial series: [v32as](v32as/README.md), [v32cc](v32cc/README.md), [v32cxx](v32cxx/README.md), [v32lua](v32lua/README.md), [v32basic](v32basic/README.md), [v32sim](v32sim/README.md)

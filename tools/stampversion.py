@@ -20,7 +20,7 @@ does a version that history words lead up to ("since v32sim `20261203-dev`", "Be
 "before v32as, v32cc and v32lua 20261204-dev").  For DevTools
 ("DevTools", "Dev Tools", "devtools-") only the version recorded in TOOLVERSIONS is replaced, so
 "Dev Tools v26.04.24 was the newest" (history) stays.  Files: every *.md, plus the comment lines
-of example sources (.asm .inc .lua .c .h .cpp .hpp .py .sh); obj/ bin/ .git/ tools/ and the generated
+of example sources (.asm .inc .lua .c .h .cpp .hpp .py .sh .bas .bi); obj/ bin/ .git/ tools/ and the generated
 Make.sh/Make.bat are skipped.  After a stamp, remaining occurrences of the replaced version that
 were not tied to the name are listed so that you can check them by hand.  Exit 1 on a malformed
 version or an unknown tool, 2 on a file error.
@@ -29,11 +29,11 @@ import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TV = os.path.join(ROOT, 'TOOLVERSIONS')
-TOOLS = ['v32as', 'v32cc', 'v32cxx', 'v32lua', 'v32opt', 'v32sim', 'v32io', 'MEDIAtoVIRCON', 'devtools']
+TOOLS = ['v32as', 'v32basic', 'v32cc', 'v32cxx', 'v32lua', 'v32opt', 'v32sim', 'v32io', 'MEDIAtoVIRCON', 'devtools']
 SKIP_DIRS = {'.git', 'obj', 'bin', '__pycache__', 'node_modules', 'tools'}
 SKIP_FILES = {'Make.sh', 'Make.bat'}
-SRC_EXT = {'.asm', '.inc', '.lua', '.c', '.h', '.cpp', '.hpp', '.py', '.sh'}
-COMMENT = re.compile(r'^\s*(;|#|//|/\*|\*)')
+SRC_EXT = {'.asm', '.inc', '.lua', '.c', '.h', '.cpp', '.hpp', '.py', '.sh', '.bas', '.bi'}
+COMMENT = re.compile(r"^\s*(;|#|//|/\*|\*|'|REM\b)")
 
 TOOL_VER = r'\d{8}-[A-Za-z][A-Za-z0-9]*'
 DEV_VER = r'v\d{1,2}\.\d{1,2}\.\d{1,2}'
@@ -42,7 +42,7 @@ THRESHOLD = r'(?![`*]*\s+(?:and|or)\s+(?:later|newer|above|higher))'
 # a version named as a point in history ("since v32sim `X`", "Before v32cc X", "This needs v32cc X",
 # "new in v32lua X", "from v32cc X") is not the version the documents describe: it stays
 HISTORY = re.compile(r'(?i)\b(?:since|before|until|till|up\s+to|prior\s+to|as\s+of|needs?|requires?|new\s+in|from|older\s+than)'
-                     r'(?:[\s*`(]+v32(?:as|cc|cxx|c\+\+|lua|opt|sim|io)(?![A-Za-z0-9_])[\s*`),]*(?:\band\b)?)*'
+                     r'(?:[\s*`(]+v32(?:as|basic|cc|cxx|c\+\+|lua|opt|sim|io)(?![A-Za-z0-9_])[\s*`),]*(?:\band\b)?)*'
                      r'[\s*`(]*$')
 
 
@@ -61,7 +61,7 @@ def pattern(tool):
         name = r'(?<![\w.\-/])' + re.escape(tool) + r'(?![A-Za-z0-9_])'
         ver = TOOL_VER
     return re.compile(name + '(?P<sep>' + FILLER + ')(?P<ver>' + ver + r')(?![A-Za-z0-9])' + THRESHOLD,
-                      re.I if tool == 'devtools' else 0)
+                      re.I if tool in ('devtools', 'v32basic') else 0)
 
 
 PATTERNS = {t: pattern(t) for t in TOOLS}
