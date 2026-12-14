@@ -146,6 +146,23 @@ So the Lua passes are worth about 500 bytes and 1% of the time here, and `-L lua
 
 [Chapter 5](05-choosing-a-level.md#what-the-numbers-say) found that for Lua, `-O2` already gets nearly everything, and `-O3` makes the largest twin. That is a property of the runtime, so it holds for most Lua games: try `V32OPT_FLAGS=-O2` (the script adds `-L lua` itself).
 
+### Lua in integer mode (`--int`)
+
+v32lua 20261214-dev can make every number a 32-bit integer (`v32lua --int`, or `--#int` in the program). Its header then ends in `num=int`, and v32opt 20261214-dev reads it. Two things change for the optimizer:
+
+- **The number check is a different test.** Before every arithmetic operation v32lua checks that the value is a number, and turns a numeric string into one in a rarely run block (`;@cold`). In integer mode a number is any word up to `0x7EFFFFFF` (`math.maxinteger`), and the boxed values (tables, strings, `nil`) sit above it, at `0x7F000000`-`0x7FFFFFFF`. `peephole-lua-checks` follows the range of each value and removes a check when the range proves a number: a small constant, a value checked just before, a `for` counter with known bounds, or `x & 0xFF`.
+- **The CPU's integer arithmetic wraps.** `2130706431 + 1` is no longer a number: it is the tag of a function. So by default v32opt keeps the check on a result that *could* wrap into the tags. In `for i = 1, 10 do g = i + 1 end` the check on `g` goes; in `for i = 1, n do g = i + 1 end` it stays, because nothing says how big `n` is.
+
+If your program never leaves `math.mininteger`..`math.maxinteger` (no hash or random generator that counts on wrap-around), say so with `-fint-assume-no-tag-wrap`; the option is off at every level, so add it yourself: `V32OPT_FLAGS="-O3 -fint-assume-no-tag-wrap" ./Make.sh`. For the Breakout demo in integer mode, v32opt's own count of number checks in the whole cartridge (the runtime included) at `-O3`:
+
+| Breakout `--int` at `-O3` | number checks |
+|---|---|
+| v32opt 20261207 | 313 |
+| v32opt 20261214-dev | 303 |
+| ... with `-fint-assume-no-tag-wrap` | 289 |
+
+These counts come from the assembly; the twins were not timed on the console for this chapter.
+
 ## Assembly by hand
 
 The optimizer gains little on careful hand-written assembly: the assembly Pong's twin is 4 bytes *larger* at `-O3`, and its busiest frame 8% faster ([chapter 5](05-choosing-a-level.md#four-games-five-builds-each)). Two reasons, and neither is a fault of yours:

@@ -134,6 +134,7 @@ Two more switches look like passes but control how the `clobbers=` hints are use
 | `-fno-clobbers-hints` | ignore every `clobbers=` list |
 | `-fclobbers-strict` | promotions stay inside each function's own list |
 | `--clobbers-ignore=F,G` | ignore these functions' lists (what v32opt adds when it runs itself again) |
+| `-fint-assume-no-tag-wrap` | (`-L lua`, `v32lua --int` output; off at every level) integer arithmetic never wraps into the boxed values, so more number checks go ([8](08-your-language.md#lua-in-integer-mode---int)) |
 
 ## The generated build scripts
 
@@ -169,6 +170,7 @@ Comments that start with `;@` tell v32opt what the compiler knows. The assembler
 |---|---|---|
 | `;@hints 1 abi=caller-save` | the first line: no register survives a call (v32cc's and v32lua's convention) | v32cc `-O1`, v32lua |
 | `;@hints 1 ... lang=lua` | the file is v32lua output (as `-L lua`) | v32lua |
+| `;@hints 1 ... num=int` | the numbers are 32-bit integers (`v32lua --int`): integer number checks and loop constants | v32lua 20261214-dev |
 | `;@fn F leaf` | `F` calls nothing (recorded; no pass uses it yet) | v32cc `-O1` |
 | `;@fn F escapes=none\|-2,+3..+4\|all` | which frame words a pointer can reach | v32cc `-O1`, v32lua |
 | `;@fn F clobbers=R0-R2` | the registers a call of `F` may change, its callees' included; v32opt keeps the lists true | v32cc `-O1`, v32lua |

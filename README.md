@@ -10,7 +10,7 @@ Everything here is plain markdown, meant to be read on GitHub: the tables,
 diagrams (mermaid) and notes render there. The example programs of every
 tutorial are in the series' `examples/` folders, complete and buildable.
 
-**v32ref version:** `20261213-dev`
+**v32ref version:** `20261214-dev`
 
 ## Contents
 
