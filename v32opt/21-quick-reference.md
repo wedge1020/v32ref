@@ -28,8 +28,8 @@ Without `-o`, the output is `INOpt.asm` beside the input. Without a level, nothi
 | `-O0` | nothing (the default) | [3](03-first-optimization.md) |
 | `-O1` | the seventeen peephole passes, one round at a time until nothing changes | [10](10-the-peephole-passes.md) |
 | `-O2` | `-O1` + `cse`, `dce`, `constant-folding`, `omit-frame-pointers`, `promote-regs`, `promote-leaf`, `promote-loops` (and `lua-loop-var` with `-L lua`) | [11](11-whole-function-analysis.md), [12](12-registers-instead-of-memory.md) |
-| `-O3` | `-O2` + `inline`, `loop-invert`, `loop-unroll`, `loop-index`, `loop-strength`, `loop-unroll-partial`, `loop-hoist`, `peephole-repeat-imm` | [13](13-inlining-and-loops.md) |
-| `-Os` | `-O3` without the loop passes and `peephole-repeat-imm` | [5](05-choosing-a-level.md), [13](13-inlining-and-loops.md) |
+| `-O3` | `-O2` + `inline`, `loop-invert`, `loop-unroll`, `loop-index`, `loop-strength`, `loop-unroll-partial`, `loop-hoist`, `peephole-repeat-imm` (and `lua-loop-version` with `-L lua`) | [13](13-inlining-and-loops.md), [8](08-your-language.md) |
+| `-Os` | `-O3` without the loop passes, `lua-loop-version` and `peephole-repeat-imm` | [5](05-choosing-a-level.md), [13](13-inlining-and-loops.md) |
 
 Which to use: [chapter 5](05-choosing-a-level.md#which-level). In short, `-O3` for compiled C and C++ games, `-O2` for Lua, `-Os` when size matters, and measure your own game.
 
@@ -66,6 +66,7 @@ Every pass can be turned on (`-fNAME`) or off (`-fno-NAME`) on top of a level, s
 | `promote-loops` | `-O2` | the same for a loop: one load before it, one store after | [12](12-registers-instead-of-memory.md) |
 | `promote-loops-calls` | with `promote-loops` | lets `promote-loops` take loops with calls when `clobbers=` lists say which registers survive | [12](12-registers-instead-of-memory.md) |
 | `lua-loop-var` | `-O2`, `-L lua` | keeps v32lua's numeric `for` variables in registers | [8](08-your-language.md) |
+| `lua-loop-version` | `-O3`, `-L lua` | copies a loop over global tables: their table checks (and, with `--int`, the bounds test of a counted loop) made once, before it | [8](08-your-language.md) |
 | `inline` | `-O3` | pastes a small function into the places that call it | [13](13-inlining-and-loops.md) |
 | `loop-invert` | `-O3` | copies a loop's test to its bottom: one jump fewer per round | [13](13-inlining-and-loops.md) |
 | `loop-unroll` | `-O3` | removes a loop of few, known rounds by copying its body | [13](13-inlining-and-loops.md) |

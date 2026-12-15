@@ -163,6 +163,14 @@ If your program never leaves `math.mininteger`..`math.maxinteger` (no hash or ra
 
 These counts come from the assembly; the twins were not timed on the console for this chapter.
 
+### Loops over global tables (`-O3`)
+
+A Lua game keeps much of its state in global tables (`tiles`, `enemies`), and walks them in loops: `for i = 1, n do total = total + tiles[i] end`. v32lua checks, at every `tiles[i]`, that `tiles` holds a table and, in integer mode, that `i` is inside the table's array part. In a loop that check runs every round, because a call or a store in the loop could have put something else in `tiles`.
+
+At `-O3`, v32opt 20261214-dev adds `lua-loop-version`, which **copies** such a loop. In front of the copy it checks once that the globals hold tables; in integer mode, for a counted `for` loop indexed by its own variable, it also checks once that the whole range `1..n` fits the array part. The copy runs without those checks, and if a test fails, the original loop runs instead. Where the loop might change one of the globals (an assignment to it, or a call to a function that may assign globals), the copy goes on in the original loop from that point, so the result is always the same. `-d` marks every copied loop (`; [DEBUG lua-loop-version] loop ... copied`), and `-fno-lua-loop-version` turns the pass off; `-Os` leaves it out, because the copy makes the cartridge bigger.
+
+On the integer-mode game ARCAVITA (in the simulator, a 4400-frame session, the same game state with and without the pass) the CPU use went from 22.76% to 21.75% per frame, and in the busiest scene from 34.12% to 31.94%; its code grew by 2.8%. Breakout ran 3.6% fewer cycles in integer mode and 3.8% fewer in float mode over 3000 frames. So for a Lua game that walks global tables, `-O3` is now worth trying against `-O2`.
+
 ## Assembly by hand
 
 The optimizer gains little on careful hand-written assembly: the assembly Pong's twin is 4 bytes *larger* at `-O3`, and its busiest frame 8% faster ([chapter 5](05-choosing-a-level.md#four-games-five-builds-each)). Two reasons, and neither is a fault of yours:

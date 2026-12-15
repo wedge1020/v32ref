@@ -41,7 +41,7 @@ Then come three phases.
 **Phase 1** is a loop. Each round runs every enabled pass of this list, in this order, over the whole program:
 
 1. `inline`
-2. `peephole-lua-checks`, `lua-loop-var` (Lua only)
+2. `peephole-lua-checks`, `lua-loop-var`, `lua-loop-version` (Lua only)
 3. `promote-regs`, `promote-leaf`, `promote-loops`
 4. the peephole passes: `compiler-myopia`, `forwarding`, `immediates`, `reduce`, `algebra`, `pairs`, `movs`, `dead-stores`, `loads`, `immediate-prop`, `repeat-imm`, `jmp-chain`, `shifts`, `zero-test`, `copies`, `dead-regs`, `abs`, `jumps`
 5. `cse`, `dce`, `omit-frame-pointers`
