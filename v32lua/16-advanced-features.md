@@ -3,12 +3,12 @@
 The last chapter of the guide collects the tools you reach for once a
 game is working and you want to understand it better, debug it, make it
 faster, or push the compiler past its normal path: inline assembly, the
-debugging tools, the `v32opt` optimizer, BIOS builds, the function
-override options, the planned C interop, performance habits grounded in
+debugging tools, the `v32opt` optimizer, integer mode, BIOS builds, the
+function override options, the planned C interop, performance habits grounded in
 what the compiler actually generates, how values are represented, and the
 limits you should know about.
 
-It describes v32lua `20261207-release`. Several of these areas move quickly;
+It describes v32lua `20261216-dev`. Several of these areas move quickly;
 where behaviour is plausibly in flux the text says "at the time of
 writing".
 
@@ -17,6 +17,7 @@ writing".
 - [Inline assembly](#inline-assembly)
 - [Debugging](#debugging)
 - [The v32opt optimizer](#the-v32opt-optimizer)
+- [Integer mode (`--int`)](#integer-mode---int)
 - [BIOS builds](#bios-builds)
 - [`--skip-fn` and `--hook-fn`](#--skip-fn-and---hook-fn)
 - [C interop (V32FFI)](#c-interop-v32ffi)
@@ -148,7 +149,8 @@ end
 `CIF R0` converts the raw word to a float so Lua can use it as a number
 (the heap top is below 2^22, so it is exact). The other `%define` names
 the compiler writes at the top of the `.asm` file (`HEAP_START`,
-`RET_COUNT`, `FREE_MASK`, `ARENA_FLOOR`, ...) are available the same way;
+`RET_COUNT`, `FREE_MASK`, `ARENA_FLOOR`, with the collector `GC_LIVE` and
+`GC_COUNT`, ...) are available the same way;
 read your own `.asm` to see them.
 
 ### `__rawasm__`
@@ -230,7 +232,9 @@ example `x / 0` gives a large finite number instead of faulting.
 * `__global_scope_initialization:` is the start-up code (top-level
   statements run here, in order) before `init()` and the loop.
 * Runtime routines are named `__builtin_*` and `__*`; they are appended
-  after your code, and only the ones your program uses.
+  after your code, and only the ones your program can reach are kept
+  (since `20261213-dev`). A comment above them says how many.
+  `--no-runtime-trim` keeps them all, for reading.
 * With `-g`, every source line is marked with a `;@src FILE:LINE`
   comment, so you can find the instructions for a line of Lua.
 
@@ -366,7 +370,9 @@ Points to know:
   (common subexpressions, dead code, constant folding, frame-pointer
   elimination, keeping locals and loop variables in registers); `-O3`
   adds function inlining and loop passes (inversion, unrolling, index
-  folding, strength reduction, moving repeated work out of loops). Higher levels make the ROM bigger in
+  folding, strength reduction, moving repeated work out of loops) and,
+  since v32opt `20261214-dev`, a copy of loops over global tables with the
+  table checks taken out. Higher levels make the ROM bigger in
   some cases (unrolling, inlining) and the program harder to debug.
   `-Os` is reserved for a size-focused tier and currently is `-O3`
   without the loop passes.
@@ -388,7 +394,7 @@ Points to know:
 
 | Hint line | Meaning |
 | --- | --- |
-| `;@hints 1 abi=caller-save lang=lua` | once at the top: calling convention and language |
+| `;@hints 1 abi=caller-save lang=lua` | once at the top: calling convention and language; `num=int` is added in [integer mode](#integer-mode---int) |
 | `;@fn __function_f escapes=none` | no frame address is taken in `f` (so locals can live in registers) |
 | `;@fn __function_f returns=N` | `f` returns at most `N` values (callers need not read `R2`/`R3`) |
 | `;@fn LABEL clobbers=R0,R6-R13` | the registers a runtime routine may change |
@@ -402,6 +408,137 @@ The full list is in
 the optimizer's side (levels, individual passes, the hint contract) is in
 the [v32opt README](https://github.com/wedge1020/v32opt) and its
 `doc/hints.md`.
+
+## Integer mode (`--int`)
+
+In every chapter so far a number is a 32-bit float. `v32lua --int` (or the
+hint `--#int`) compiles the whole program with **32-bit integers** instead,
+and a float exists only where the program asks for one. It is new in v32lua
+`20261213-dev`, off by default, and for the native API only: PICO-8 and
+TIC-80 programs need float numbers and are refused. `--float` on the command
+line overrides the hint.
+
+Why you would want it:
+
+* **All 32 bits count.** Float mode is exact up to 2^24. Integers are exact
+  from -2,147,483,648 to 2,130,706,431, and the bitwise operators lose
+  nothing, so hashes, packed fields and big scores work.
+* **Integer work is faster.** Adding up the 2,000 numbers of a table took
+  88,000 cycles instead of 98,000, and a loop of `s = s + (i & 7)` 48,000
+  instead of 88,000 (v32sim, not optimized).
+* **[Garbage collections](13-memory-and-arenas.md#what-a-collection-costs) are
+  shorter** when the live data is mostly arrays of numbers.
+
+Why you would not: smooth motion, angles, scaling and volume are fractions,
+and here you have to ask for each one.
+
+### What changes
+
+| | Float mode | Integer mode |
+| --- | --- | --- |
+| `-7 / 2` | `-3.5` | `-3`: `/` truncates toward zero, as in C |
+| `-7 // 2` | `-4` | `-4` |
+| `-7 % 3` | `2` | `2` |
+| `x / 0` | plus or minus `math.huge` | `math.maxinteger`, or `math.mininteger` when `x` is negative |
+| `0xDEADBEEF & 0xFFFF` | `48896` (the literal was rounded) | `48879` |
+| `math.huge` | about 3.4e15 | the same as `math.maxinteger`, 2,130,706,431 |
+| `collectgarbage("count")` | with a fraction | whole KB |
+
+### Where floats come from
+
+A value is a float when it is:
+
+* a float literal (`1.5`, `2.0`, `1e3`), or `float(x)`;
+* the result of `math.sin`, `math.sqrt` and the other float functions,
+  `math.pi`, or `math.random()` with no argument;
+* read from a float port (`ioports.gpu.scaleX`, `ioports.gpu.angle`,
+  `ioports.spu.volume`, ...);
+* the result of arithmetic with a float operand (`n * 0.5`);
+* in a **local** that was given a float (`local speed = 1.5`), or the counter
+  of a `for` loop with a float bound.
+
+> [!WARNING]
+> **Everything else truncates, without a word.** A float stored in a
+> global, a table, an integer local, an argument or a return value loses its
+> fraction: with `--int`, the global `speed = 2.5` is `2`, and a function
+> that ends in `return x * 0.5` returns `2` for `5`. A game written for
+> float mode, like Pong in this series with its `SPEED_STEP = 0.4`, compiles
+> and plays wrong.
+
+The usual answer is **fixed point**: keep positions and speeds in sixteenths
+or 256ths of a pixel, as integers, and divide when you draw.
+
+Four more functions exist in this mode: `float(x)` makes a float, `int(x)`
+truncates one, `asint(x)` gives a float's bit pattern as an integer, and
+`asfloat(n)` goes the other way.
+
+[`examples/ch16-advanced/int_demo.lua`](examples/ch16-advanced/int_demo.lua)
+shows the differences on screen. Remove the `--#int` line and compile again
+to compare:
+
+<details>
+<summary>int_demo.lua</summary>
+
+```lua
+--#title "Ch16: integer mode"
+--#int
+
+-- With --#int (or v32lua --int) a number is a 32-bit integer.  A float
+-- exists only where the program asks for one: here, two locals.
+
+frames = 0                      -- a global: always an integer in this mode
+seven, two, three = -7, 2, 3
+word = 0xDEADBEEF               -- all 32 bits are kept
+
+function main()
+    local x    = 100.0          -- a float local keeps its fraction
+    local step = 1.5
+
+    while true do
+        frames = frames + 1
+        x = x + step
+        if x > 500 or x < 100 then step = -step end
+
+        ioports.gpu.clear("black")
+        rectfill(x, 200, x + 15, 215, rgba(255, 200, 0))
+
+        print(8,   8, "-7 / 2")          -- / truncates toward zero, as in C
+        print(120, 8, seven / two)
+        print(8,   28, "-7 // 2")        -- // floors
+        print(120, 28, seven // two)
+        print(8,   48, "-7 % 3")         -- % floors too
+        print(120, 48, seven % three)
+        print(8,   68, "LOW BITS")       -- 0xBEEF; float mode gives 48896
+        print(120, 68, word & 0xFFFF)
+        print(8,   88, "X")              -- printed with its fraction
+        print(120, 88, x)
+        print(8,   108, "FRAME")
+        print(120, 108, frames)
+        system.wait()
+    end
+end
+```
+
+</details>
+
+### Things to know
+
+* The words `0x7F000000` to `0x7FFFFFFF` hold strings, tables, functions,
+  `nil` and booleans in this mode, so an integer in that range does not read
+  back as a number. A literal there draws a warning. Arithmetic wraps on 32
+  bits and is not checked.
+* The drawing, sound and input functions take your integers as they are
+  (exact up to 2^24).
+* Inline assembly sees integers, so the `FADD` of
+  [`asm_demo.lua`](#__asm__) would be wrong here: use `IADD`, and no `CFI`
+  or `CIF`.
+* `v32opt` recognises the mode by itself, from `num=int` on the `;@hints`
+  line. Use version `20261214-dev` or later: older ones break integer `for`
+  loops. What it does with integer code is in [the v32opt
+  series](../v32opt/08-your-language.md).
+
+The complete rules are in
+[USAGE.md section 8](https://github.com/wedge1020/v32lua/blob/main/doc/USAGE.md#8-integer-mode---int).
 
 ## BIOS builds
 
@@ -603,7 +740,8 @@ is what method lookup is). Pre-size and reuse tables
 
 **Allocation is the main hidden cost.** Every `..`, `tostring`,
 constructor `{...}`, closure and string method allocates, takes the
-allocator's time, and never gives the memory back (outside arenas). The
+allocator's time, and by default never gives the memory back (an arena or
+the [collector](13-memory-and-arenas.md#choosing-a-heap-mode) does). The
 fix is the same as for memory: allocate in `init()`, reuse, and give
 `print` the number instead of building a string.
 
@@ -655,6 +793,11 @@ RAM strings share a tag with `nil`/`false`/`true`; a payload below 4 is a
 constant, 4 and above is a real string address (the allocator never hands
 out addresses below 4).
 
+The table is for float mode. In [integer mode](#integer-mode---int) a
+number is the integer itself and the tags move to `0x7F000000` (function),
+`0x7F400000` (ROM string), `0x7F800000` (table) and `0x7FC00000` (RAM
+string, `nil`, `false`, `true`), with the same payloads.
+
 What this gives you:
 
 * **A value is a word.** It moves in one `MOV` into a register, a stack
@@ -680,7 +823,8 @@ What follows from it (the limits):
   near this. Tilemaps count: a tilemap is data in the program ROM, one
   word per cell.
 * **Numbers are float32.** 24 significant bits: integers are exact up to
-  2^24 = 16,777,216, and there is no separate integer type. Frame
+  2^24 = 16,777,216, and there is no separate integer type (`--int` trades
+  float32 for 32-bit integers in the whole program). Frame
   counters, scores and memory-card words past that lose precision, and
   `0xDEADBEEF` is rounded.
 * **Raw words that look like values.** Packed colours from `rgba()`,
@@ -724,10 +868,11 @@ writing. These are known, deliberate gaps, not bugs:
   result with more than 24 significant bits is rounded, `x << 32` and
   wider differ from Lua's 64-bit integers, and `>>` of a negative number
   differs.
-* **Garbage collection:** none. The heap is a bump allocator that
-  recycles only blocks a growing table outgrows. `--gc arena` is the
-  opt-in tool ([Chapter 13](13-memory-and-arenas.md)); `--gc marksweep`
-  is reserved.
+* **Garbage collection** is opt-in. The default heap is a bump allocator
+  that recycles only blocks a growing table outgrows; `--gc arena` and `--gc
+  marksweep` free more ([Chapter 13](13-memory-and-arenas.md)). The
+  collector stops the program while it works (there is no incremental mode),
+  and there are no weak tables and no `__gc` finalizers.
 * **The C interop** is specified, not implemented (above).
 * **A scoping diagnostic** is still missing: a `local` declared in a
   block outside any function at chunk level (a bare `do ... end`, or an

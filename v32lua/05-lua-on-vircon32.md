@@ -4,7 +4,7 @@ v32lua compiles Lua to Vircon32 assembly language, which the assembler
 turns into the cartridge's code. There is no
 interpreter and no bytecode, so the Lua you write behaves like Lua in
 most respects but differs in a handful of places that matter for games:
-every number is a 32-bit float, nothing is ever garbage collected by
+every number is a 32-bit float, nothing is garbage collected by
 default, a few standard functions are missing, and many names you type
 (`spr`, `btn`, `ioports.gpu.x`, ...) are not functions at all but
 shorthand the compiler turns into hardware instructions.
@@ -14,7 +14,7 @@ for game development and, more importantly, what is different here. If
 you have never seen Lua, read a short tutorial first (the "Programming
 in Lua" book is free online) and come back.
 
-This document describes v32lua `20261207-release`. The language subset is
+This document describes v32lua `20261216-dev`. The language subset is
 still growing, so where something is likely to change it says "at the
 time of writing".
 
@@ -56,9 +56,9 @@ Three facts explain most of what follows.
    `music.play(...)` and friends are likewise recognized by name and
    turned into inline code or a call to a built-in routine. These are
    called *intrinsics* (see below).
-3. **The heap only grows.** Tables, runtime-built strings and closures
-   are carved from RAM by a bump allocator. By default nothing is ever
-   freed. That is fine for a game that allocates its tables up front and
+3. **By default, the heap only grows.** Tables, runtime-built strings and
+   closures are carved from RAM by a bump allocator, and nothing is freed
+   unless you turn on a [heap mode](13-memory-and-arenas.md#choosing-a-heap-mode). That is fine for a game that allocates its tables up front and
    reuses them, and fatal for one that builds new tables and strings
    every frame. See [A word about memory](#a-word-about-memory).
 
@@ -110,7 +110,7 @@ Two details to remember:
 |---|---|---|
 | `nil` | `nil` | Absent value. Storing `nil` in a table deletes the key. |
 | `boolean` | `true`, `false` | Only `nil` and `false` are false. |
-| `number` | `3`, `-0.5`, `0xFF`, `1e-3` | Always float32. No integer subtype. |
+| `number` | `3`, `-0.5`, `0xFF`, `1e-3` | Float32. No integer subtype. ([Integer mode](16-advanced-features.md#integer-mode---int) makes them all integers.) |
 | `string` | `"hi"`, `'hi'`, `[[long]]` | Immutable; see [Strings](#strings). |
 | `table` | `{}`, `{1, 2}`, `{x = 1}` | The only data structure. |
 | `function` | `function() end` | First-class; closures supported. |
@@ -143,6 +143,12 @@ coordinates, health, scores and frame counters, and not enough for
 timestamps in milliseconds or for packing a 32-bit value in a Lua
 number.
 
+> [!NOTE]
+> This chapter describes the default, **float mode**. The option `--int`
+> compiles a program with 32-bit integers instead, which keeps all 32 bits
+> and changes what `/` does. It is described in
+> [chapter 16](16-advanced-features.md#integer-mode---int).
+
 **Operators.** `+ - * /` map directly to the CPU's float instructions.
 The others have Lua's meanings, which differ from C:
 
@@ -160,8 +166,9 @@ The others have Lua's meanings, which differ from C:
 those bit patterns would collide with the tags used for strings and
 tables, and the Vircon32 CPU raises a hardware error on a divide by
 zero, so the compiler substitutes finite answers: `x / 0` and `x // 0`
-give plus or minus `math.huge` (which here is the largest finite
-float32, about 3.4e38, not a true infinity), `x % 0` gives `0`, and
+give plus or minus `math.huge` (which here is a large finite number,
+about 3.4e15, not a true infinity; a float32 can hold larger ones),
+`x % 0` gives `0`, and
 `math.log(0)`, `math.sqrt(-4)` and similar cases give finite
 stand-ins. The full table is in upstream
 [NaN_boxing.md](https://github.com/wedge1020/v32lua/blob/main/doc/NaN_boxing.md#arithmetic-with-no-boxable-answer).
@@ -238,7 +245,8 @@ a second. Three habits avoid it:
   print(90, 10, score)         -- no allocation
   ```
 * Use `--gc arena` and wrap the frame in `arena.mark()` /
-  `arena.release(m)` (chapter 13).
+  `arena.release(m)`, or let the collector of `--gc marksweep` clean up
+  (chapter 13).
 
 `#s` is the length. There is no `s[i]`; use `string.sub(s, i, i)` or
 `string.byte(s, i)`. Characters are codes in the BIOS font's
@@ -450,7 +458,7 @@ an error, so you find out immediately.
 | `require`, `dofile`, `load` | Use `--#include "file.lua"`, a compile-time paste (chapter 15). |
 | `__add`, `__eq`, `__lt`, `__concat`, ... | Use named methods. |
 | `("%d"):format(x)` | A compile error when the receiver is a string literal; use `string.format("%d", x)`. |
-| Garbage collection (`collectgarbage`) | None by default; see [chapter 13](13-memory-and-arenas.md). |
+| `collectgarbage()` | A compile error unless the program is compiled with `--gc marksweep`; see [chapter 13](13-memory-and-arenas.md#the-garbage-collector---gc-marksweep). |
 
 The reads of the `os`, `io`, `coroutine`, `debug`, `utf8` and `package` libraries
 are compile errors, with a message that names the replacement (the `debug`,
@@ -578,7 +586,9 @@ chapter 7.
   reach this in a normal game; the start-up code checks it and shows a
   `CART ERROR` screen if you do.
 * **No integer type.** `3` and `3.0` are the same number. Table keys
-  `1` and `1.0` are the same key.
+  `1` and `1.0` are the same key. (In [integer
+  mode](16-advanced-features.md#integer-mode---int) there are only integers,
+  plus the floats you ask for.)
 * **Reserved RAM.** Address 0 is the heap pointer, 1 and 2 are scratch,
   globals start at 3. You never touch these unless you write assembly
   (chapter 16).
@@ -596,8 +606,10 @@ The consequence for style is simple: allocate in `init()` or at level
 load, reuse objects in the frame loop, and do not build strings or
 tables per frame. If you need per-frame temporary data, the opt-in
 `--gc arena` mode lets you mark the heap, allocate freely, and free
-everything since the mark in one step. All of it, with the numbers, the
-`arena.*` API and the `--gc-check` debugging aid, is in
+everything since the mark in one step. The other opt-in mode, `--gc
+marksweep`, is a garbage collector: it needs no change to the program and
+costs a pause now and then. All of it, with the numbers, the `arena.*` API,
+`collectgarbage()` and the `--gc-check` debugging aid, is in
 [chapter 13](13-memory-and-arenas.md).
 
 ## Putting it together

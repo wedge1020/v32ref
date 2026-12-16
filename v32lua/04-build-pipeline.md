@@ -8,7 +8,7 @@ rewritten, other media formats, project layouts, writing your own
 Makefile, and how command-line options, hints
 and defaults combine.
 
-Everything here describes v32lua `20261207-release`. Details such as
+Everything here describes v32lua `20261216-dev`. Details such as
 default values may change; `v32lua --help` and the project's
 [USAGE.md](https://github.com/wedge1020/v32lua/blob/main/doc/USAGE.md)
 are the final word for the version you have.
@@ -115,7 +115,9 @@ They are listed in full by `v32lua --help`.
 | `--build-script-dir DIR` | none | Write the build scripts into `DIR` |
 | `-MD`, `-MF FILE` | none | Write a make dependency file, by default the output with `.d` |
 | `--no-build-scripts` | none | Write no build scripts |
-| `--gc none\|arena`, `--gc-check` | `--#gc`, `--#gc-check` | Heap management (chapter [13](13-memory-and-arenas.md)) |
+| `--gc none\|arena\|marksweep`, `--gc-check` | `--#gc`, `--#gc-check` | Heap management (chapter [13](13-memory-and-arenas.md)) |
+| `--int`, `--float` | `--#int`, `--#float` | Integer numbers instead of float32 ones; `--float` (the default) overrides an `--#int` hint (chapter [16](16-advanced-features.md#integer-mode---int)) |
+| `--assembler NAME`, `--v32as` | `--#assembler "NAME"` | The assembler the build scripts run; default `assemble` ([below](#choosing-the-assembler)) |
 | `--keyboard N`, `--mouse N` | `--#keyboard`, `--#mouse` | Gamepad port (0 to 3) of a v32io keyboard or mouse (chapter [8](08-input.md)) |
 | `--allow-float-as-clearcolor` | same | Old behaviour for numeric clear colours |
 | `--skip-fn NAMES`, `--hook-fn FN=HOOK` | `--#skip-fn`, `--#hook-fn` | Replace function bodies, or hook them (chapter [16](16-advanced-features.md)) |
@@ -130,6 +132,9 @@ For debugging the compiler or the optimiser, not for everyday use:
 | `--no-direct-calls` | Call named functions through the general `__builtin_exec` instead of directly |
 | `--no-inline` | Never expand a call of a tiny `return <expr>` function in place |
 | `--no-hints` | Leave out the `;@` comment lines that tell `v32opt` facts about the code |
+| `--no-runtime-trim` | Keep the whole runtime library in the `.asm`, not only the routines the program can reach |
+| `--runtime-trim-stats` | Print how much of the runtime was kept, for example `v32lua: runtime kept 288 of 841 routines/labels, 2120 of 6972 lines` |
+| `--gc-stress` | With `--gc marksweep`: collect before every allocation (very slow) |
 
 ## The hints
 
@@ -165,7 +170,7 @@ no effect at run time.
   ```text
   [Semantic Warning] on line 1: --#title: expected the text in double quotes, e.g. --#title "My Game"; hint ignored (got '--#title Foo')
   [Semantic Warning] on line 2: --#rate: missing value; hint ignored
-  [Semantic Warning] on line 3: unknown hint '--#foo' ignored (known hints: api, p8, title, titleopt, version, texture, sound, tilemap, include, rate, bezel, keyboard, mouse, gc, gc-check, fast-circles, skip-fn, hook-fn, bdr-step, allow-float-as-clearcolor, no-diff-opt-title); to write a plain comment, put a space after the dashes: -- #...
+  [Semantic Warning] on line 3: unknown hint '--#foo' ignored (known hints: api, p8, title, titleopt, version, texture, sound, tilemap, include, rate, bezel, keyboard, mouse, gc, gc-check, int, float, fast-circles, skip-fn, hook-fn, bdr-step, allow-float-as-clearcolor, no-diff-opt-title, assembler); to write a plain comment, put a space after the dashes: -- #...
   ```
 
   (The warnings are shortened here: each also prints the source line.)
@@ -181,7 +186,7 @@ no effect at run time.
 
 | Hint | What it does | Why you would use it |
 |---|---|---|
-| `--#title "Text"` | The cartridge's title, up to 127 characters. | It is shown in menus and on the memory card. Without it the title is the source file name without its extension |
+| `--#title "Text"` | The cartridge's title, up to 63 characters, the most `packrom` accepts; a longer one is cut, with a warning. | It is shown in menus and on the memory card. Without it the title is the source file name without its extension |
 | `--#version "1.0"` | The cartridge version string in the XML. Default `1.0`. | Mark releases |
 | `--#titleopt "Text"` | The title of the optimised twin. Default: the title plus ` [optimized]`. | Tell the two builds apart |
 | `--#no-diff-opt-title` | The twin keeps exactly the same title. An explicit `--#titleopt` still wins. | When you do not want the suffix |
@@ -216,8 +221,10 @@ messages report the right file and line.
 
 | Hint | What it does |
 |---|---|
-| `--#gc none\|arena` | Heap management; `arena` adds `arena.mark()` and `arena.release()` |
+| `--#gc none\|arena\|marksweep` | Heap management; `arena` adds `arena.mark()` and `arena.release()`, `marksweep` adds a garbage collector and `collectgarbage()` (chapter [13](13-memory-and-arenas.md)) |
 | `--#gc-check` | With `arena`: catch stores that would outlive an arena (for development builds) |
+| `--#int`, `--#float` | Compile the program with 32-bit integer numbers, or with the default float32 ones (chapter [16](16-advanced-features.md#integer-mode---int)). Native API only |
+| `--#assembler "NAME"` | The assembler the build scripts run ([below](#choosing-the-assembler)) |
 | `--#keyboard 0..3`, `--#mouse 0..3` | Gamepad port of the v32io keyboard or mouse (defaults 2 and 3) |
 | `--#allow-float-as-clearcolor` | A number given to `ioports.gpu.clear` keeps its float bits as the colour (old behaviour) |
 | `--#skip-fn names`, `--#hook-fn fn=hook` | Compile functions with an empty body, or call a hook first (chapter [16](16-advanced-features.md)) |
@@ -470,11 +477,11 @@ The script is built as a plan, then written in this order:
 | # | Step | What is written |
 |---|---|---|
 | 1 | Header and `cd` | the script changes into its own folder (`cd /d "%~dp0"` in the batch file): so every path is relative to it and it runs from anywhere |
-| 2 | Check the tools | `v32lua`, `assemble`, `packrom` and, if there are assets, the converters; a missing one stops the build with `ERROR: NAME is needed to build, but was not found in PATH` |
+| 2 | Check the tools | `v32lua`, the assembler (`assemble`), `packrom` and, if there are assets, the converters; a missing one stops the build with `ERROR: NAME is needed to build, but was not found in PATH` |
 | 3 | Is the optimizer there? | `v32opt` found and `NO_OPT` not set; otherwise `note: v32opt not used -- skipping the optimized (Opt) build` |
 | 4 | Create folders | `mkdir -p bin`, `obj`, and any folder an asset is converted into; an old `bin/gameOpt.v32` is deleted |
 | 5 | Compile the Lua code | `"$V32LUA" --no-build-scripts [your options] -o obj/game.asm src/game.lua`, then, for the twin, `"$V32OPT" -L lua $V32OPT_FLAGS -o obj/gameOpt.asm obj/game.asm` (by default `v32opt -L lua -O3 ...`) |
-| 6 | Assemble the ASM code | `assemble obj/game.asm -o obj/game.vbin`, and the same for the twin |
+| 6 | Assemble the ASM code | `"$ASSEMBLER" obj/game.asm -o obj/game.vbin`, and the same for the twin |
 | 7 | Convert the textures and sounds | `"$TEXCONV" src/assets/ship.png -o obj/ship.vtex` for each `--#texture`, `"$SNDCONV" src/sounds/beep.wav -o obj/beep.vsnd` for each `--#sound` |
 | 8 | Pack the ROM | `"$PACKROM" obj/game.xml -o bin/game.v32`, and the twin from `obj/gameOpt.xml` |
 | 9 | Report | `BUILD SUCCESSFUL`, or `BUILD FAILED` and exit status 1 |
@@ -493,6 +500,7 @@ v32as, v32cc and v32c++ read:
 | Variable | Effect |
 |---|---|
 | `V32LUA`, `PACKROM` | the compiler and the packer to run |
+| `ASSEMBLER` | the assembler to run (default `assemble`, or the one [chosen](#choosing-the-assembler) at compile time) |
 | `PNG2VIRCON`, `WAV2VIRCON`, `MEDIACONV` | the converters (by default `png2vircon`, `wav2vircon`, `MEDIAtoVIRCON`) |
 | `FORCE_MEDIACONV` | any value: [MEDIAtoVIRCON](#other-media-formats-mediatovircon) converts PNG and WAV too |
 | `NO_OPT` | any value skips the optimized build |
@@ -513,7 +521,7 @@ A script for the `src/` and `obj/` layout above contains, in its middle
 ```sh
 "$V32LUA" --no-build-scripts -o obj/game.asm src/game.lua || abort_build
 
-assemble obj/game.asm -o obj/game.vbin || abort_build
+"$ASSEMBLER" obj/game.asm -o obj/game.vbin || abort_build
 
 "$TEXCONV" src/assets/ship.png -o obj/ship.vtex || abort_build
 "$SNDCONV" src/sounds/beep.wav -o obj/beep.vsnd || abort_build
@@ -526,7 +534,7 @@ folders instead and packs the XML from the project root:
 
 ```sh
 "$V32LUA" --no-build-scripts --xml-preserve-paths -o obj/game.asm src/game.lua || abort_build
-assemble obj/game.asm -o obj/game.vbin || abort_build
+"$ASSEMBLER" obj/game.asm -o obj/game.vbin || abort_build
 "$TEXCONV" src/assets/ship.png -o src/assets/ship.vtex || abort_build
 "$SNDCONV" src/sounds/beep.wav -o src/sounds/beep.vsnd || abort_build
 "$PACKROM" game.xml -o bin/game.v32 || abort_build
@@ -535,9 +543,11 @@ assemble obj/game.asm -o obj/game.vbin || abort_build
 **Options carry over.** The `v32lua` line in the script repeats the
 options you gave: `--api`, `--title`, `--titleopt`, `--no-diff-opt-title`,
 `--rate`, `--bezel`, `--no-bezel`, `--fast-circles`, `--gc`, `--gc-check`,
+`--gc-stress`, `--int`, `--float`, `--no-runtime-trim`,
 `--allow-float-as-clearcolor`, `--keyboard`, `--mouse`,
 `--xml-preserve-paths`, `--skip-fn`, `--hook-fn`, `--tic80-commit`,
-`--bdr-step`, `--no-direct-calls`, `--no-inline` and `-w`. With `-g` the
+`--bdr-step`, `--no-direct-calls`, `--no-inline` and `-w`. `--assembler`
+becomes the default of the `ASSEMBLER` variable. With `-g` the
 compile line gets `-g` and the assemble line gets `-g program` (so the
 assembler writes the address map the debugger reads). With `-b` both
 `v32lua` and `assemble` get `-b`, and so does MEDIAtoVIRCON (as `--bios`) for the sounds it converts. (`-v`, `-d` and `--no-hints` are not
@@ -546,6 +556,27 @@ when it was written.
 
 **Limits.** Tiled maps (`tiled2vircon`) are not covered by the generated
 scripts; use `--#tilemap`, or add the conversion line to your own copy.
+
+### Choosing the assembler
+
+The scripts run the official `assemble` unless you say otherwise. (The
+choice is new in v32lua `20261214-dev`.) `v32as`, the drop-in replacement,
+can be chosen in three places:
+
+```sh
+v32lua --v32as -o obj/game.asm src/game.lua    # short for --assembler v32as
+ASSEMBLER=v32as ./Make.sh                      # for one build
+```
+
+```lua
+--#assembler "v32as"
+```
+
+The option wins over the hint, and `ASSEMBLER` in the environment wins over
+both. The scripts use the command line that `assemble` takes (`-o`, `-b`, `-g
+program`), so any program you name has to accept it, as `v32as` does. With
+`-g` and `v32as` the debugger also gets
+[local variables](16-advanced-features.md#-g-and-source-level-debugging).
 
 ### Regeneration rules
 
@@ -564,7 +595,7 @@ The exact rules (from `src/buildscript.c`):
    prints a warning:
 
    ```text
-   [Internal Compiler Warning]: /home/me/hello/Make.sh exists and was not generated by v32lua; leaving it alone (--no-build-scripts silences this)
+   [Semantic Warning]: /home/me/hello/Make.sh exists and was not generated by v32lua; leaving it alone (--no-build-scripts silences this)
    ```
 
    Your version is never touched.
@@ -588,14 +619,14 @@ the mark:
 
 1. Run `v32lua game.lua` once to get a script that fits your project.
 2. Open `Make.sh`, and change the line `# Generated by v32lua
-   20261207-release for game.lua.` to anything else (for example `# Based on
-   output of v32lua 20261207-release, edited by hand.`).
+   20261216-dev for game.lua.` to anything else (for example `# Based on
+   output of v32lua 20261216-dev, edited by hand.`).
 3. Edit the rest. From now on a compile leaves it alone (and warns once
    per compile unless you pass `--no-build-scripts`).
 
 Do the same for `Make.bat` if you build on Windows. Typical edits are to
-use `v32as` in place of `assemble`, to add a copy step for extra files,
-to add `-g`, or to run the emulator at the end.
+add a copy step for extra files, to add `-g`, or to run the emulator at the end. (For
+another assembler there is [a setting](#choosing-the-assembler).)
 
 > [!TIP]
 > Put `--no-build-scripts` into your own scripts' compile line (the
@@ -618,6 +649,12 @@ such a file, and the generated scripts and Makefile do the rest:
   program). A project that uses only PNG and WAV does not need it.
 - A hint that names `a.jpg` converts the JPEG, even if an `a.png` is
   beside it.
+- A hint may name a media file that **does not exist yet**. If a `.wav` (or
+  `.png`) of the same name is there, the build uses that until the file
+  arrives: with `--#sound theme "assets/theme.m4a"` and only
+  `assets/theme.wav` on disk, `Make.sh` tests for the `.m4a` at every build,
+  and so does the generated `Makefile`. Nothing has to be regenerated when
+  you drop the `.m4a` in (since v32lua `20261214-dev`).
 - In a BIOS build (`-b`) the sounds it converts get `--bios`, which
   enforces the BIOS sound limit.
 
@@ -673,11 +710,12 @@ v32lua -o obj/game.asm src/game.lua --build-scripts=sh,bat,make
 <details><summary>Makefile</summary>
 
 ```make
-# Generated by v32lua 20261207-release for src/game.lua.
+# Generated by v32lua 20261216-dev for src/game.lua.
 # Edit freely: v32lua leaves a Makefile it did not write alone, and
 # --no-build-scripts stops it writing these.
 
 V32LUA ?= v32lua
+ASSEMBLER ?= assemble
 PACKROM ?= packrom
 # stop with a message when a program is missing
 need = @command -v $(1) >/dev/null 2>&1 || { echo "ERROR: $(1) is needed to build, but was not found in PATH"; exit 1; }
@@ -737,8 +775,8 @@ endif
 v32-compile-again:
 
 obj/game.vbin: obj/game.asm
-	$(call need,assemble)
-	assemble obj/game.asm -o obj/game.vbin
+	$(call need,$(ASSEMBLER))
+	$(ASSEMBLER) obj/game.asm -o obj/game.vbin
 
 obj/ship.vtex: src/assets/ship.png
 	$(call need,$(TEXCONV))
@@ -761,7 +799,7 @@ bin/gameOpt.v32: obj/game.asm obj/gameOpt.xml obj/ship.vtex obj/beep.vsnd
 	@rm -f bin/gameOpt.v32
 	@run() { echo "$$*"; "$$@"; }; \
 	if ! run $(V32OPT) -L lua $(V32OPT_FLAGS) -o obj/gameOpt.asm obj/game.asm; then echo "warning: v32opt failed -- skipping the optimized (Opt) build"; \
-	elif ! run assemble obj/gameOpt.asm -o obj/gameOpt.vbin; then echo "warning: the optimized code did not assemble -- skipping the optimized (Opt) build"; \
+	elif ! run $(ASSEMBLER) obj/gameOpt.asm -o obj/gameOpt.vbin; then echo "warning: the optimized code did not assemble -- skipping the optimized (Opt) build"; \
 	elif ! run $(PACKROM) obj/gameOpt.xml -o bin/gameOpt.v32; then echo "warning: the optimized cartridge was not packed"; rm -f bin/gameOpt.v32; \
 	fi
 
@@ -875,8 +913,9 @@ bin/$(GAME).v32: obj/$(GAME).vbin $(TEXTURES) $(SOUNDS) | bin
 > The recipes use only POSIX tools (`mkdir -p`, `rm -f`).
 
 To use `v32as` instead of `assemble`, override the tool:
-`make ASSEMBLE=v32as`. (`v32as FILE.asm -o FILE.vbin` does what
-`assemble` does.)
+`make ASSEMBLE=v32as` with this Makefile, `make ASSEMBLER=v32as` with the
+one v32lua generates. (`v32as FILE.asm -o FILE.vbin` does what `assemble`
+does.)
 
 ## Precedence: options, hints and defaults
 

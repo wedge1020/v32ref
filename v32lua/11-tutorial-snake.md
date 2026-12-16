@@ -15,7 +15,7 @@ done [Pong](10-tutorial-pong.md), read its first section on the frame
 model first; this chapter assumes `game_loop()` and `rectfill()`.
 
 > [!NOTE]
-> Everything below was checked by compiling with v32lua `20261207-release`.
+> Everything below was checked by compiling with v32lua `20261216-dev`.
 
 ## Contents
 
@@ -721,13 +721,16 @@ The rules the final game follows, and which are worth adopting:
    cartridge runs (`v32sim --heap=PROG.asm PROG.v32`; see the USAGE
    document). A `used` figure that climbs frame after frame is a leak.
 
-There is also a second, opt-in tool: compiling with `--gc arena` gives
+There are also opt-in tools: compiling with `--gc arena` gives
 you `arena.mark()` and `arena.release(m)`, which free *everything*
 allocated between the two calls in one step, so a game could build
 temporary strings freely inside a frame and release them at the end.
 That is the subject of
 [13-memory-and-arenas.md](13-memory-and-arenas.md), and the scroller
-chapter uses it per level.
+chapter uses it per level. A third way is `--gc marksweep`, a [garbage
+collector](13-memory-and-arenas.md#the-garbage-collector---gc-marksweep):
+with it even `move_bad` runs for ever, at the price of a pause whenever it
+collects. A snake that allocates nothing needs neither.
 
 **You should now see** the score in the corner counting up as you eat,
 and the snake getting steadily faster.

@@ -74,7 +74,7 @@ into a cartridge.
 It was written to  sit beside the official C compiler, not  on top of it.
 In the  official toolchain you  pick a language, C  or Lua, and  from the
 assembly stage onward  the build is the  same either way. At  the time of
-writing (v32lua  `20261207-release`) it is  a work in progress:  the language
+writing (v32lua  `20261216-dev`) it is  a work in progress:  the language
 subset  is large,  but not  complete (chapter  [5](05-lua-on-vircon32.md)
 lists what is missing).
 
@@ -118,7 +118,9 @@ What this means for you:
 
 - **Numbers are `float32`.** There is  no separate integer type. Integers
   are exact up to 2^24 (16,777,216); above that you lose low digits. Loop
-  counters, coordinates and scores are fine.
+  counters, coordinates and scores are fine. (The option `--int` compiles
+  a whole program with 32-bit integers instead: [chapter
+  16](16-advanced-features.md#integer-mode---int).)
 
 - **Arithmetic is  fast.** A number is  stored as itself, so  addition is
   the CPU's own float add, with no unwrapping.
@@ -320,8 +322,10 @@ is the full one):
   `table`  are  available  in  part; `os`,  `io`,  `coroutine`,  `pcall`,
   `error`, `assert` and `select` are not.
 
-- **No garbage collector by default.** There is an opt-in arena allocator
-  (`--gc arena`) for frame-scoped allocation.
+- **No garbage collector by default.** Two opt-in modes free memory:
+  arenas (`--gc arena`), for frame-scoped allocation, and a mark-and-sweep
+  collector (`--gc marksweep`). Both are in [chapter
+  13](13-memory-and-arenas.md).
 
 - **Keyboard  and  mouse need  extra  hardware.**  The console  only  has
   gamepads. v32lua can read a keyboard or mouse through a *v32io* adapter

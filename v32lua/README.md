@@ -22,7 +22,7 @@ work. The  goal is for  you to get a  cartridge running quickly  *and* to
 understand the moving  parts, so that when something goes  wrong you know
 where to  look. It  is not a  Lua course: it  teaches *Lua  on Vircon32*,
 meaning what  is the same as  ordinary Lua and what  differs (numbers are
-32-bit floats, there is no  garbage collector by default, hardware access
+32-bit floats by default, the garbage collector is opt-in, hardware access
 is through intrinsics, `pcall` and coroutines are absent, and so on).
 
 ## Reading order
@@ -45,10 +45,10 @@ projects, and the rest go deeper.
 | 10 | [Tutorial: Pong](10-tutorial-pong.md) | A complete two-player Pong |
 | 11 | [Tutorial: Snake](11-tutorial-snake.md) | A complete Snake |
 | 12 | [Tutorial: a scroller](12-tutorial-scroller.md) | Starfall, a side-scrolling shooter: camera, parallax, tile maps, pools, enemies that aim, music, screens and arenas |
-| 13 | [Memory and arenas](13-memory-and-arenas.md) | The heap model, the bump allocator, `--gc arena`, mark and release patterns, `--gc-check` |
+| 13 | [Memory, arenas and the garbage collector](13-memory-and-arenas.md) | The heap model, the bump allocator, `--gc arena`, mark and release patterns, `--gc-check`, `--gc marksweep` and what a collection costs |
 | 14 | [Tilemaps and saves](14-tilemaps-and-saves.md) | `--#tilemap` and `tilemap.*`, the memory card and `memcard.*` |
 | 15 | [Libraries and project structure](15-libraries-and-structure.md) | `--#include`, the `lib/*.lua` library, multi-file projects, metatable and object patterns |
-| 16 | [Advanced features](16-advanced-features.md) | Inline assembly, debugging with `-g` and `v32sim`, `v32opt`, BIOS builds, `--skip-fn` and `--hook-fn`, C interop, performance, NaN boxing, limits |
+| 16 | [Advanced features](16-advanced-features.md) | Inline assembly, debugging with `-g` and `v32sim`, `v32opt`, integer mode (`--int`), BIOS builds, `--skip-fn` and `--hook-fn`, C interop, performance, NaN boxing, limits |
 | | **Reference** | |
 | A | [Native API](api/native-api.md) | The native Vircon32 API, function by function |
 | B | [PICO-8 API](api/pico8-api.md) | The PICO-8 compatibility layer and a porting guide |
@@ -87,7 +87,7 @@ next chapter.
 
 ## Conventions
 
-- **Version.**   The   series    describes   **v32lua   `20261207-release`**.
+- **Version.**   The   series    describes   **v32lua   `20261216-dev`**.
   Where   behaviour  is   likely  to   change  it   says  "at   the  time
   of   writing".  Run   `v32lua  --version`   to  see   what  you   have;
   differences   based  on   project  versions   can  be   found  in   its

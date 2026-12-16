@@ -10,7 +10,7 @@ how sound is made, the memory model, the build options specific to TIC-80
 (`--tic80-commit`, `--bdr-step`, `--hook-fn`, `--skip-fn`), what is missing,
 and how to write new TIC-80-style programs.
 
-It describes v32lua `20261207-release`, checked against the compiler source
+It describes v32lua `20261216-dev`, checked against the compiler source
 (`src/intrinsics/tic80.c`, `src/intrinsics/core.c`, `src/runtime/tic80.s`,
 `src/generator.c`) and upstream's
 [doc/TIC80.md](https://github.com/wedge1020/v32lua/blob/main/doc/TIC80.md).
@@ -478,8 +478,9 @@ file instead.
   frame runs below full speed (the upstream roadmap lists this).
 * **A `BDR` in Lua** is one call per row; use `--bdr-step`.
 * **Flicker** is a frame-length problem; try `--tic80-commit`.
-* **No garbage collection.** `print("t=" .. t)` per frame allocates; use
-  `--gc arena` (see [chapter 13](../13-memory-and-arenas.md)).
+* **No garbage collection by default.** `print("t=" .. t)` per frame
+  allocates; use `--gc arena`, or the collector of `--gc marksweep`, which
+  needs no change to the cart (see [chapter 13](../13-memory-and-arenas.md)).
 
 ## Unsupported and different
 

@@ -1,14 +1,15 @@
-# 13. Memory and arenas
+# 13. Memory, arenas and the garbage collector
 
 Every Lua program that runs for more than a few minutes has to answer
 one question: where does the memory go? Real Lua answers with a garbage
-collector. v32lua does not have one. This chapter explains how the
-Vircon32's RAM is laid out, what allocates and what does not, what the
-default allocator does, and how the opt-in **arena** mode (`--gc arena`)
-lets you free whole groups of objects in a few instructions. It ends with
-the habits that keep a game's heap flat.
+collector. v32lua does not run one unless you ask for it. This chapter
+explains how the Vircon32's RAM is laid out, what allocates and what does
+not, what the default allocator does, how the opt-in **arena** mode
+(`--gc arena`) lets you free whole groups of objects in a few
+instructions, and what the opt-in **garbage collector** (`--gc marksweep`)
+does and costs. It ends with the habits that keep a game's heap flat.
 
-It describes v32lua `20261207-release`. Heap management is an area that
+It describes v32lua `20261216-dev`. Heap management is an area that
 changes between versions, so the exact word counts below are "at the
 time of writing"; the rules are stable.
 
@@ -17,7 +18,7 @@ time of writing"; the rules are stable.
 - [The RAM map](#the-ram-map)
 - [What allocates and what does not](#what-allocates-and-what-does-not)
 - [The default allocator](#the-default-allocator)
-- [Why there is no garbage collector](#why-there-is-no-garbage-collector)
+- [Choosing a heap mode](#choosing-a-heap-mode)
 - [Running out of memory](#running-out-of-memory)
 - [Arena mode](#arena-mode)
 - [Pattern: one arena per frame](#pattern-one-arena-per-frame)
@@ -26,6 +27,7 @@ time of writing"; the rules are stable.
 - [The dangling-reference hazard](#the-dangling-reference-hazard)
 - [What the runtime protects for you](#what-the-runtime-protects-for-you)
 - [`--gc-check`](#--gc-check)
+- [The garbage collector: `--gc marksweep`](#the-garbage-collector---gc-marksweep)
 - [Measuring the heap](#measuring-the-heap)
 - [Strategies that keep the heap flat](#strategies-that-keep-the-heap-flat)
 - [Quick reference](#quick-reference)
@@ -48,7 +50,8 @@ v32lua lays RAM out like this:
                        multi-value return buffer, caches ...)
                        your globals: one word each
                        the free-list words (23) and, in arena mode,
-                       the arena words (19)
+                       the arena words (19), in marksweep mode
+                       the collector's words (7)
 HEAP_START  ------------------------------------------------------
             the heap, growing UP    tables, RAM strings, closures
                   |
@@ -65,7 +68,7 @@ HEAP_START  ------------------------------------------------------
 flowchart TB
     A["0x00000000: HEAP_POINTER, scratch words"]
     B["runtime state and your globals"]
-    C["free-list words, arena words (--gc arena)"]
+    C["free-list words, arena or collector words (--gc)"]
     D["HEAP_START: heap grows up"]
     E["free space"]
     F["stack grows down"]
@@ -80,7 +83,8 @@ A few facts that follow from this:
   is promoted to a global, so it lives here too. `HEAP_START` is
   computed after all code has been generated; a small program has it at
   roughly 150 to 170 words (for example `0x9A` for `pool_demo.lua` and
-  `0xAA` for `frame_arena.lua`, which also has the arena words).
+  `0xAA` for `frame_arena.lua`, which also has the arena words). With
+  `--gc marksweep` it is at least word 256.
 * **Locals and call frames live on the stack**, not the heap. They are
   freed automatically when the function returns.
 * **The heap and the stack grow towards each other.** The allocator
@@ -125,6 +129,10 @@ The heap holds three kinds of object: **tables**, **RAM strings** and
 | `memcard.title()`, `memcard.load_table()` | yes | A fresh table every call. |
 | `setmetatable(t, mt)` | no | It stores a pointer in the header's fifth word. |
 | Growing a table | yes, but see below | The new, bigger block is allocated and the old block is handed back to the free list. |
+
+(The word counts are those of `--gc none` and `--gc arena`. With
+[`--gc marksweep`](#the-garbage-collector---gc-marksweep) every block takes
+2 words more.)
 
 Two consequences are worth stating plainly.
 
@@ -179,8 +187,8 @@ about 75 heap words instead of about 128, because the 8-, 16- and
 has been freed.
 
 What is **not** recycled: a table, string or closure that you simply stop
-referencing. v32lua cannot know it is dead, so it stays on the heap until
-the console is reset.
+referencing. In this mode nothing looks for it, so it stays on the heap
+until the console is reset.
 
 ```mermaid
 flowchart LR
@@ -194,30 +202,28 @@ flowchart LR
     C -- no --> R["return the old HEAP_POINTER"]
 ```
 
-## Why there is no garbage collector
+## Choosing a heap mode
 
-A tracing collector (mark and sweep) would be the obvious answer, and the
-name `--gc marksweep` is reserved for one. It is not implemented. The
-upstream documents do not argue the case, so these are my reasons from
-reading the design, not a statement of the author's:
+`--gc none`, the allocator described above, is one of three modes. A
+program uses one of them, chosen with `--gc MODE` or a `--#gc MODE` hint
+(the command line wins over the hint):
 
-* **Cost.** A mark phase walks every live object. With no type table
-  (values are bare words; the type is in the bits), it must test each
-  word to see whether it looks like a heap pointer. On a 250,000 cycle
-  frame budget that is a lot of the frame.
-* **Determinism.** A game wants every frame to cost about the same. A
-  collector's pause lands on an arbitrary frame.
-* **Addressing.** Tables, RAM strings and closures are plain RAM
-  addresses stored inside NaN-boxed words, and a RAM string payload
-  starts at 4 because 0 to 3 are `nil`, `false`, `true` and a reserved
-  tombstone. A moving or compacting collector would have to find and
-  patch every such word, including ones on the stack and in registers.
-* **Words, not bytes.** Strings are one word per character, so the
-  objects a collector would free are often large.
+| Mode | What it frees | What it costs | Good for |
+| --- | --- | --- | --- |
+| `none` (the default) | blocks a growing table has outgrown | nothing | games that allocate at start-up and reuse |
+| [`arena`](#arena-mode) | everything made since a mark, when *you* say so | a few instructions per mark and release, whatever the amount; a rule to follow | garbage with a known lifetime: a frame, a level |
+| [`marksweep`](#the-garbage-collector---gc-marksweep) | whatever the program can no longer reach, by itself | a pause now and then, 2 words per block | programs where lifetimes are hard to follow, ports, prototypes |
+
+The default is not a collector for two reasons that follow from the
+machine. A collector has to look at every live word, and 250,000 cycles
+per frame do not go far when the live data is large. And the pause lands
+on a frame that you did not choose, while a game wants every frame to
+cost about the same.
 
 What a console game usually has instead is *structure*: things are born
 at known points (a level starts, a frame starts) and die together (the
-level ends, the frame ends). That is exactly what an arena exploits.
+level ends, the frame ends). That is exactly what an arena exploits. When
+your data does not have that shape, use the collector.
 
 ## Running out of memory
 
@@ -235,7 +241,8 @@ RUNTIME ERROR: OUT OF MEMORY -- HEAP WORDS USED:
 and then waits forever (`WAIT` in a loop). The number is the current
 `HEAP_POINTER` value, an absolute RAM address, so it includes the
 words below `HEAP_START`. If you see this screen in a game that has been
-running for a while, you have a leak (allocation in a per-frame path); if
+running for a while, you have a leak (allocation in a per-frame path; with
+`--gc marksweep`, something that keeps growing and is still referenced); if
 you see it at the start of a level, you built something too big.
 
 The same style of screen is used for the other runtime errors:
@@ -822,13 +829,179 @@ prints whatever happens to be in the freed words.
 > the assignment. A pattern that cannot pass `--gc-check` is a pattern
 > you cannot verify, so prefer the shape that passes.
 
+## The garbage collector: `--gc marksweep`
+
+`--gc marksweep` (or `--#gc marksweep`) gives v32lua what ordinary Lua
+has: strings, tables and closures that nothing refers to any more are
+freed, and the program does not change. It is new in v32lua `20261213-dev`
+and works in every API mode.
+
+[`examples/ch13-arenas/gc_demo.lua`](examples/ch13-arenas/gc_demo.lua)
+makes garbage on purpose: a new table and several strings every frame,
+with no mark and no release.
+
+<details>
+<summary>gc_demo.lua</summary>
+
+```lua
+--#title "Ch13: the garbage collector"
+--#gc marksweep
+
+-- Per-frame garbage, as in frame_arena.lua, but with no arena.mark() and
+-- arena.release(): the collector finds the dead strings and tables by
+-- itself and frees them at the end of some frame.
+
+frames  = 0
+trail   = {}            -- live data: reachable from a global, so it is kept
+last_kb = 0
+runs    = 0             -- collections seen so far
+
+function init()
+    for i = 1, 60 do trail[i] = { x = 0, y = 0 } end
+end
+
+function game_loop()
+    frames = frames + 1
+    ioports.gpu.clear("black")
+
+    -- garbage on purpose: a new table every frame replaces an old one ...
+    trail[frames % 60 + 1] = { x = frames * 3 % 640, y = 120 + frames % 100 }
+    for i = 1, #trail do
+        local p = trail[i]
+        rectfill(p.x, p.y, p.x + 4, p.y + 4, rgba(255, 200, 80))
+    end
+
+    -- ... and every ".." makes a new string
+    local kb = collectgarbage("count")           -- heap in use, in KB
+    if kb < last_kb then runs = runs + 1 end     -- it shrank: the collector ran
+    last_kb = kb
+    print(8,  8, "FRAME " .. frames)
+    print(8, 28, "HEAP KB " .. math.floor(kb))
+    print(8, 48, "COLLECTIONS " .. runs)
+end
+```
+
+</details>
+
+In the default mode this program would lose nearly 60 words a frame for
+ever. Here the heap fills up for a while and is then cleaned.
+
+### When it runs
+
+* **At the end of a frame** (after `game_loop()`, in `system.wait()`,
+  after `_update`/`_draw` or `TIC()`), once the program has allocated as
+  many words since the last collection as were still in use after it, and
+  at least 65,536 words. A program that allocates little is collected
+  rarely: `gc_demo.lua` about every 940 frames, which is every 16 seconds.
+* **When an allocation finds no room.** One collection, then the
+  allocation is tried again. Only if that fails too does the red
+  [out-of-memory screen](#running-out-of-memory) appear.
+* **When you ask**, with `collectgarbage()`.
+
+### `collectgarbage`
+
+| Call | Effect |
+| --- | --- |
+| `collectgarbage()`, `collectgarbage("collect")` | a full collection now; returns 0 |
+| `collectgarbage("count")` | heap in use, in KB of 1,024 bytes (256 words); free blocks do not count. A number with a fraction, or whole KB in [integer mode](16-advanced-features.md#integer-mode---int) |
+| `collectgarbage("step")` | also a full collection; returns `true` |
+| `collectgarbage("stop")` | no more collections at the end of a frame (an allocation that finds no room still collects) |
+| `collectgarbage("restart")` | frame-end collections again |
+| `collectgarbage("isrunning")` | `false` after `"stop"`, otherwise `true` |
+
+The option must be a string literal, and Lua's other options
+(`"incremental"`, `"generational"`, `"setpause"`, ...) are compile errors.
+Without the collector the call itself is one:
+
+```text
+[Semantic Error] on line 1: collectgarbage() needs the collector: compile with --gc marksweep or add a --#gc marksweep hint
+```
+
+### How it works
+
+The collector **marks** and **sweeps**. Marking starts from the *roots*,
+which are every fixed RAM word below the heap (your globals, the
+runtime's own words) and the whole stack (locals, and the registers,
+which it pushes first). A word that looks like a reference to a heap block
+marks that block, and the words of a marked block are looked at in the
+same way. Sweeping then walks the heap once: runs of unmarked blocks
+become free blocks that later allocations reuse, and a run at the very top
+lowers the heap top.
+
+Three things follow:
+
+* **Nothing moves.** A table keeps its address for life, so references
+  stay valid.
+* **It is conservative.** It does not know which words are references, so
+  a word that happens to look like a block's address keeps that block
+  alive. That can keep some garbage; it never frees something in use.
+* **Every block has a 2-word header** in this mode, which the collector
+  needs to walk the heap. An empty table takes 7 words instead of 5. The
+  heap starts at word 256 or higher.
+
+### What a collection costs
+
+It depends on the **live** data much more than on the garbage. Measured in
+v32sim with `collectgarbage()` in a test program, not optimized:
+
+| Live data | Float mode | Integer mode (`--int`) |
+| --- | --- | --- |
+| almost nothing | 9,100 cycles | 10,700 cycles |
+| 10,000 small numbers in 50 arrays (52 KB) | 348,000 cycles, 1.4 frames | 107,000 cycles, 0.4 frames |
+| 500 tables `{x, y, on}` (60 KB) | 429,000 cycles, 1.7 frames | 350,000 cycles, 1.4 frames |
+
+In `gc_demo.lua` an ordinary frame takes about 21,000 cycles and a frame
+with a collection at most 162,000, so no frame is late. With the live data
+of the last two rows, a collection in float mode makes the game skip a
+frame or two.
+
+The big difference in the second row is an integer-mode shortcut, new in
+v32lua `20261215-dev`: a block is looked at eight words at a time, and a
+group whose largest word is too small to be a reference is skipped. A tile
+map or any other array of numbers is passed over quickly. Tables with
+string keys hold references to look at, so they gain much less. In float
+mode a number's bits can be as large as a reference's, so nothing can be
+skipped.
+
+### Choosing the moment
+
+To keep a pause out of the action, switch the frame-end collections off
+while it matters and collect where nobody notices a late frame:
+
+```lua
+--#gc marksweep
+
+function play_level(n)
+    collectgarbage("stop")
+    run_level(n)                  -- the level's own frame loop
+    collectgarbage("restart")
+    collectgarbage()              -- between two screens
+end
+```
+
+While collections are stopped the garbage piles up. There is room for
+millions of words, and if it does run out the allocator collects anyway.
+
+The habits of the next sections still pay. Less garbage means fewer
+collections, and less live data means shorter ones.
+
+### What does not mix
+
+* **Arenas.** `--gc` takes one mode: `arena.*` is a compile error with
+  `marksweep`.
+* **`--gc-check`** belongs to arenas and is ignored here, with a warning.
+* **`--gc-stress`** is a switch for testing the collector itself: with
+  `--gc marksweep` it collects before *every* allocation. It is extremely
+  slow. Without `marksweep` it is ignored, with a warning.
+
 ## Measuring the heap
 
 You do not have to guess how much a frame allocates.
 
 **From inside the program.** `arena.used()` (arena mode only) is the heap
 in use. Print it before and after a piece of code, or compare it
-against a baseline taken in `init()`, as `frame_arena.lua` does. In the
+against a baseline taken in `init()`, as `frame_arena.lua` does. With the
+collector, `collectgarbage("count")` is the heap in use in KB. In the
 default mode there is no `arena.used()`, but a program can still read the
 heap top in a limited way, by reading RAM word 0 with inline assembly
 (see [Chapter 16](16-advanced-features.md#inline-assembly)); `v32sim`
@@ -879,6 +1052,22 @@ HEAP END ptr=0x0000031F used=531 peak=531 free=73 blocks=11 frame=420 floor=0x00
   inside an arena.
 * `peak` tells you how much heap a level or a menu needs.
 
+With `--gc marksweep` read `used - free`, not `used`. These are the lines of
+`gc_demo.lua` around its first collection:
+
+```text
+HEAP F931 ptr=0x000100A6 used=65446 peak=65446 free=2 blocks=1
+HEAP F932 ptr=0x000100EB used=65515 peak=65515 free=63614 blocks=64
+HEAP F933 ptr=0x000100EB used=65515 peak=65515 free=63549 blocks=63
+```
+
+The collection at the end of frame 932 freed 63,612 words, and `used - free`
+fell from 65,444 to 1,901. `used` did not move, because a live block sits
+near the top of the heap and the collector moves nothing. From then on new
+objects go into the free blocks. `used` includes the 2-word block headers. A
+leak in this mode is a `used - free` that is higher after each collection
+than after the one before.
+
 > [!TIP]
 > To find **which line** allocates, stop the program when the heap top (RAM word 0) passes a value and ask for a backtrace: the [v32sim tutorial's chapter 16](../v32sim/16-language-aids-and-traces.md#who-allocated-it) does it step by step, and shows Lua values in memory with `-L lua`. It needs v32lua `20261204-dev` or later for the backtrace to name the right line.
 
@@ -890,7 +1079,8 @@ HEAP END ptr=0x0000031F used=531 peak=531 free=73 blocks=11 frame=420 floor=0x00
 
 ## Strategies that keep the heap flat
 
-Arenas are a safety net. The best memory management is not allocating.
+Arenas and the collector are safety nets. The best memory management is
+not allocating.
 
 **Preallocate in `init()`.** Build every table the game will ever need
 once, before the first frame. A `bullets` table of 32 prepared slots
@@ -1020,7 +1210,8 @@ return a new table every time.
 **Use arenas for what is left.** Once the hot loops are allocation-free,
 wrap what remains (menu screens, level setup, text rendering) in arenas.
 Together with `--gc-check` in development, that is a very small price for
-a game that can run for hours.
+a game that can run for hours. Where lifetimes are too tangled for an
+arena, `--gc marksweep` does the job at the price of a pause.
 
 ## Quick reference
 
@@ -1028,14 +1219,17 @@ a game that can run for hours.
 | --- | --- |
 | How big is RAM? | 4,194,304 words. The heap starts at `HEAP_START` (about 150 to 170 words in a small program) and grows up; the stack starts at the top and grows down. |
 | What does an allocation cost? | Empty table 5 words; array block 8+ words; hash block 18+ words; string = length + 1 words; closure 2 + captured words. |
+| Which heap modes are there? | `--gc none` (default), `arena`, `marksweep`; the hint is `--#gc MODE`. |
 | Does the default mode ever free? | Only blocks a growing table has outgrown (and unused number-text tails). Dead tables, strings and closures stay. |
-| Is there a GC? | No. `--gc marksweep` is reserved and rejected. |
+| Is there a GC? | Yes, opt-in: `--gc marksweep`. Mark and sweep, conservative, nothing moves. |
+| When does it collect? | At the end of a frame after enough allocation (65,536 words at least), when memory runs out, and on `collectgarbage()`. |
+| What does a collection cost? | It grows with the live data: 9,000 cycles for next to nothing, 1.4 to 1.7 frames for 50 to 60 KB in float mode. `--int` is quicker, above all for arrays of numbers. |
 | How do I get arenas? | `--gc arena` or `--#gc arena`. |
 | Maximum open marks? | 16. |
 | What is a mark? | The heap top, as a plain number. |
 | What must not cross a release? | A reference from a global, an older table, an older upvalue or an outer function's local to a value made inside the arena. |
 | How do I find violations? | `--gc-check` (development builds only). |
-| How do I measure? | `arena.used()` in the program; `v32sim --heap` outside. |
+| How do I measure? | `arena.used()` or `collectgarbage("count")` in the program; `v32sim --heap` outside. |
 | What is protected automatically? | An older table that grows inside an arena (pinning), and the runtime's own long-lived buffers. |
 
 ---

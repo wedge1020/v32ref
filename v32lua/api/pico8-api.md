@@ -10,7 +10,7 @@ every supported function does on this hardware, what it costs, and what
 is missing, and ends with how to write *new* PICO-8-style programs for the
 console.
 
-It describes v32lua `20261207-release`, checked against the compiler source
+It describes v32lua `20261216-dev`, checked against the compiler source
 (`src/intrinsics/pico8*.c`, `src/pico8_*.c`, `src/runtime/pico8.s`,
 `src/generator.c`) and upstream's
 [doc/PICO8.md](https://github.com/wedge1020/v32lua/blob/main/doc/PICO8.md).
@@ -502,11 +502,13 @@ What helps, and why:
 * **Literal comparisons.** `x == "literal"` is decided inline (string
   literals are interned), so chains such as `if obj.name == "ant"` cost
   almost nothing; a string built at run time needs a content compare.
-* **Do not allocate per frame.** The heap has no garbage collector. A cart
+* **Do not allocate per frame.** The default heap has no garbage collector. A cart
   that builds text every frame (`print("score "..score)`) leaks a little
   each frame; compile with `--gc arena` and wrap `_draw()` in
-  `arena.mark()` / `arena.release(m)` (see
-  [chapter 13](../13-memory-and-arenas.md)).
+  `arena.mark()` / `arena.release(m)`, or compile with `--gc marksweep`,
+  which needs no change to the cart and collects now and then (see
+  [chapter 13](../13-memory-and-arenas.md)). Carts written for
+  PICO-8 count on its collector, so this mode suits them.
 * **Watch the GPU budget**, not just the CPU: off-canvas drawing is still
   charged.
 * Measure with `stat(1)` (CPU fraction) and `stat(0)` (heap).

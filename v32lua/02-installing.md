@@ -173,6 +173,12 @@ sudo mkdir -p /usr/local/Vircon32/v32tools
 sudo unzip v32lua-20261207-release-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
 ```
 
+> [!IMPORTANT]
+> The garbage collector (`--gc marksweep`), integer mode (`--int`) and
+> `--assembler` came after `20261207-release`. If the newest release you
+> find is that one, [build v32lua from source](#option-b-build-from-source-with-make)
+> to use them.
+
 Then      put       `v32tools`      on      your       `PATH`      ([Step
 4](#step-4-put-everything-on-your-path)),  or  link  the  binary  into  a
 folder that already is:
@@ -413,10 +419,10 @@ make
 make install PREFIX=$HOME/.local    # or: sudo make sysinstall
 ```
 
-The   generated   `Make.sh`  calls   `assemble`.   To   use  `v32as`   in
-its   place,  make   a  copy   of  the   script  for   yourself  (chapter
-[4](04-build-pipeline.md#taking-over-the-build-script))  and change  that
-one line.
+The generated `Make.sh` calls `assemble`. To use `v32as` in its place, pass
+`--v32as` when you compile, or put `--#assembler "v32as"` in the source, or
+run `ASSEMBLER=v32as ./Make.sh` (chapter
+[4](04-build-pipeline.md#choosing-the-assembler)).
 
 The C compilers, **v32cc** and **v32cxx**, are not needed to compile Lua;
 they are the other front ends to the same toolchain.
@@ -470,7 +476,7 @@ Run these in a **new** terminal. Each check should succeed.
    ```
 
    ```text
-   v32lua 20261207-release
+   v32lua 20261216-dev
    Lua Compiler for Vircon32 (v32lua) by Matthew Haas
      github: https://github.com/wedge1020/v32lua
    ```
@@ -529,7 +535,7 @@ Run these in a **new** terminal. Each check should succeed.
 | CMake complains about the compiler on Windows | MSVC is not supported. Use an MSYS2 MINGW64 shell and `-G "MSYS Makefiles"` ([above](#windows-building-with-msys2-and-mingw)). |
 | After `cmake --install --prefix X`, `--#include` still looks in `/usr/local/...` | The library path is fixed when you *configure*. Re-run `cmake` with `-DCMAKE_INSTALL_PREFIX=X`. |
 | The emulator reports it cannot load the cartridge or BIOS | Check that you pass a `.v32` (not `.vbin` or `.asm`), and that the emulator's BIOS path is set; see its own documentation. |
-| The version string differs from this series (`20261128-dev`) | The documents describe that version; newer builds may differ in small ways. The [CHANGELOG](https://github.com/wedge1020/v32lua/blob/main/CHANGELOG.md) lists what changed. |
+| The version string differs from this series (`20261216-dev`) | The documents describe that version; newer builds may differ in small ways. The [CHANGELOG](https://github.com/wedge1020/v32lua/blob/main/CHANGELOG.md) lists what changed. |
 
 If you hit  something this table does not cover,  run the failing command
 with `-v` (v32lua prints each stage as  it runs) and open an issue on the

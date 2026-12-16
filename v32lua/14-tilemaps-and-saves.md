@@ -889,4 +889,4 @@ table they return is a value made inside the open arena like any other.
 
 ---
 
-← [13. Memory and arenas](13-memory-and-arenas.md) · [Index](README.md) · [15. Libraries and project structure](15-libraries-and-structure.md) →
+← [13. Memory, arenas and the garbage collector](13-memory-and-arenas.md) · [Index](README.md) · [15. Libraries and project structure](15-libraries-and-structure.md) →

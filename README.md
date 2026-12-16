@@ -10,7 +10,7 @@ Everything here is plain markdown, meant to be read on GitHub: the tables,
 diagrams (mermaid) and notes render there. The example programs of every
 tutorial are in the series' `examples/` folders, complete and buildable.
 
-**v32ref version:** `20261214-dev`
+**v32ref version:** `20261216-dev`
 
 ## Contents
 
@@ -71,7 +71,7 @@ The tutorials link into it rather than repeating it.
 | Series | Tool | What it covers |
 | --- | --- | --- |
 | [v32as/](v32as/README.md) | [v32as], the assembler | Making games in Vircon32 assembly: obtaining and installing the tools, a first cartridge built by hand and then automatically, just enough assembly, the build pipeline (generated ROM XML and build scripts), the preprocessor and macro libraries, the game loop and timing, graphics (textures, regions, drawing, text), gamepad input, sound, three complete games (Pong, Snake, a scroller), data and tilemaps, the memory card, debugging with v32sim, and advanced features (objects and linking, `--standard`, self-patching code, mixing with compiler output) |
-| [v32lua/](v32lua/README.md) | [v32lua], the Lua compiler | Making games in Lua: installing, the build pipeline and its hints, Lua as it works on this machine, the game loop, graphics, input, sound, the same three games, memory and arenas, tilemaps and saves, libraries, advanced features, and the native, PICO-8 and TIC-80 API references |
+| [v32lua/](v32lua/README.md) | [v32lua], the Lua compiler | Making games in Lua: installing, the build pipeline and its hints, Lua as it works on this machine, the game loop, graphics, input, sound, the same three games, memory, arenas and the garbage collector, tilemaps and saves, libraries, advanced features (integer mode among them), and the native, PICO-8 and TIC-80 API references |
 | [v32basic/](v32basic/README.md) | [v32basic], the BASIC to C translator (V32BASIC) | Making games in BASIC: what V32BASIC is and why it writes C, installing, a first cartridge, the build pipeline (metacommands, generated ROM XML and build scripts), BASIC on the word machine (32-bit integers, strings without a garbage collector, records), the game loop, graphics with textures and sprites, input, sound, the same three games, `DATA` and include files and the memory card, and memory, inline assembly and debugging |
 | [v32cxx/](v32cxx/README.md) | [v32cxx], the C++ to C transpiler | Making games in C++ (and C): installing, the build pipeline and its directives, the language as v32cxx gives it, classes and RAII, inheritance and `virtual`, memory and allocators, the game loop and scenes, graphics, input, sound, the same three games, containers and strings, debugging, and advanced features (mixing C and C++, libraries, inline assembly, native types, v32io, the v32cc backend) |
 | [v32cc/](v32cc/README.md) | [v32cc], the C compiler | Making games in C: obtaining and installing, a first cartridge by hand and then automatically, the build pipeline (cartridge hints, generated ROM XML and build scripts), C on the word machine, the game loop, graphics, input, sound, the same three games, data and the memory card, multi-file projects, the C library, replacing the stock `compile`, debugging, optimization |

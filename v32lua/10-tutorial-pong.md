@@ -13,7 +13,7 @@ effects. The finished game is in
 [`examples/pong/pong.lua`](examples/pong/pong.lua).
 
 > [!NOTE]
-> Everything below was checked by compiling with v32lua `20261207-release`.
+> Everything below was checked by compiling with v32lua `20261216-dev`.
 
 ## Contents
 
@@ -25,7 +25,7 @@ effects. The finished game is in
 - [Step 5: states, serving and scoring](#step-5-states-serving-and-scoring)
 - [Step 6: a computer opponent](#step-6-a-computer-opponent)
 - [Step 7: sound effects](#step-7-sound-effects)
-- [Step 8: housekeeping, or why print(score) leaks a little](#step-8-housekeeping-or-why-printscore-leaks-a-little)
+- [Step 8: housekeeping, or what a score costs](#step-8-housekeeping-or-what-a-score-costs)
 - [The complete listing](#the-complete-listing)
 - [Build it](#build-it)
 - [Ideas to extend](#ideas-to-extend)
@@ -798,7 +798,7 @@ true)` is for looping sounds; we use it in the scroller.)
 **You should now see**, and hear, a short high blip on a paddle hit, a
 lower blip on a wall bounce, and a falling tone when a point is scored.
 
-## Step 8: housekeeping, or why print(score) leaks a little
+## Step 8: housekeeping, or what a score costs
 
 The program is complete and correct, but there is one thing worth
 knowing about. By default v32lua's heap is a *bump allocator with no
@@ -809,16 +809,24 @@ console is reset. Look at the score drawing:
     print(260, 16, score[1])
 ```
 
-`print()` converts the number to a string first, and that string lives
-on the heap. The USAGE document puts the cost of `tostring(number)` at
-about 5 heap words. Two scores at 60 frames a second is roughly 600
-words per second, a slow leak that adds up over a long session, until
-the red "out of memory" screen appears. The string literals we print
-elsewhere (`"PRESS START"`) are different: they live in the cartridge
-ROM and cost nothing.
+This line is safe. `print()` turns a number into text in a small buffer
+that it reuses, so nothing is added to the heap, however long the game
+runs. The tempting variant is the one that leaks:
 
-The remedy for a score is to print a literal that already exists. A
-table of the digit strings is enough:
+```lua
+    print(260, 16, "P1 " .. score[1])     -- a new string every frame
+```
+
+Every `..` makes a new string, one word per character plus one, and at 60
+frames a second the old ones add up until the red "out of memory" screen
+appears. The string literals we print elsewhere (`"PRESS START"`) live in
+the cartridge ROM and cost nothing.
+
+What `print(number)` does cost is time: the conversion runs every frame. A
+Pong score has one digit, so we can skip it and print a literal that
+already exists, about 135 CPU cycles instead of 225. That is a
+drop in a budget of 250,000, but the idea, *look it up instead of making
+it*, is worth seeing once. A table of the digit strings is enough:
 
 ```lua
 -- Score digits as string literals: they live in ROM, so printing them
@@ -833,12 +841,13 @@ function draw_scores()
 end
 ```
 
-Now nothing is allocated per frame. This is the main habit to take from
-this chapter into the next two: **on a no-GC heap, do your allocating
+Nothing is allocated per frame, here or anywhere else in the game. This is
+the main habit to take from this chapter into the next two: **on a no-GC heap, do your allocating
 once, at startup, and keep the per-frame path free of `..`,
 `tostring()`, `{}` and closures.** Snake shows the same idea with
 tables, and [13-memory-and-arenas.md](13-memory-and-arenas.md) covers
-the whole memory model and the `--gc arena` alternative.
+the whole memory model and the two modes that do free memory, `--gc arena`
+and the garbage collector of `--gc marksweep`.
 
 ## The complete listing
 

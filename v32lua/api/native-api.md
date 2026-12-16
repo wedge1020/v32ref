@@ -8,7 +8,7 @@ what it does, and what it costs), a handful of gotchas where the compiler
 or the hardware surprised somebody, and links to the tutorial chapters
 that teach each area.
 
-It describes v32lua `20261207-release`, and was checked against the compiler
+It describes v32lua `20261216-dev`, and was checked against the compiler
 source (`src/intrinsics/*.c`, `src/runtime/*.s`) as well as against
 upstream's [doc/API.md](https://github.com/wedge1020/v32lua/blob/main/doc/API.md).
 Where the two disagree, the source wins and the difference is noted in
@@ -34,6 +34,7 @@ hardware behind the ports, see the [hardware reference](../../asmref.md).
 - [Tilemaps](#tilemaps)
 - [Memory card](#memory-card)
 - [Arenas](#arenas)
+- [Garbage collector](#garbage-collector)
 - [Language builtins and standard library](#language-builtins-and-standard-library)
 - [Inline assembly](#inline-assembly)
 - [Library modules](#library-modules)
@@ -788,7 +789,7 @@ arena.used()      -> number    heap words in use
 
 Needs `--gc arena` (or `--#gc arena`); without it, using `arena.*` is a
 compile error. They work under every API. By default the heap is a bump
-allocator with no collector, so every string you build with `..`, every
+allocator that frees nothing by itself, so every string you build with `..`, every
 table and closure stays until reset. An arena is the cheap cure: allocate
 freely, then `release` in a few instructions, independent of how much was
 allocated.
@@ -811,10 +812,32 @@ Chapter [13](../13-memory-and-arenas.md) explains the model; the
 upstream write-up is
 [USAGE.md section 7](https://github.com/wedge1020/v32lua/blob/main/doc/USAGE.md#7-heap-management---gc).
 
+## Garbage collector
+
+```text
+collectgarbage([option])       option: a string literal, default "collect"
+```
+
+| Call | Returns | Effect |
+|---|---|---|
+| `collectgarbage()`, `collectgarbage("collect")` | 0 | A full mark-and-sweep collection now. |
+| `collectgarbage("count")` | number | Heap in use in KB, free blocks not counted; whole KB under `--int`. |
+| `collectgarbage("step")` | `true` | A full collection now. |
+| `collectgarbage("stop")` | 0 | No collections at frame ends (an allocation that finds no room still collects). |
+| `collectgarbage("restart")` | 0 | Frame-end collections again. |
+| `collectgarbage("isrunning")` | boolean | `false` after `"stop"`. |
+
+Needs `--gc marksweep` (or `--#gc marksweep`); without it, or with another
+option, the call is a compile error. A program that defines its own
+`collectgarbage` function keeps it. The time of a collection grows with the
+live data; see [chapter
+13](../13-memory-and-arenas.md#the-garbage-collector---gc-marksweep).
+
 ## Language builtins and standard library
 
 Everything here is compiled in; none of it needs a file. Numbers are
-float32 (24 significant bits) and strings holding numbers are converted in
+float32 (24 significant bits; 32-bit integers with
+[`--int`](../16-advanced-features.md#integer-mode---int)) and strings holding numbers are converted in
 arithmetic (`"5" + 1` is 6). Chapter [5](../05-lua-on-vircon32.md) covers
 the language; this is what the library surface looks like and where it
 departs from real Lua.
@@ -856,14 +879,17 @@ Cost and deviations worth knowing:
   tagged value. `sqrt` of a negative is 0. Division by zero likewise gives
   a finite (saturated) result. See
   [NaN-boxing](https://github.com/wedge1020/v32lua/blob/main/doc/NaN_boxing.md).
-* `math.fmod(x, y)` is documented in the source as `x - y * floor(x / y)`,
-  i.e. the result takes the sign of `y`; real Lua's `math.fmod` takes the
-  sign of `x`.
+* `math.fmod(x, y)` takes the sign of `x`, as in real Lua
+  (`math.fmod(-7, 3)` is -1); the `%` operator takes the sign of `y` (2).
 * `math.random()` is in [0, 1); `math.random(n)` is an integer in
   [1, n]; `math.random(m, n)` in [m, n]. `math.randomseed(x)` takes one
   argument; a negative number seeds like its absolute value (`-5` like `5`), and a
   non-number (a string, `nil`) seeds from the clock. There is
-  **no** `math.tointeger`, `math.type`, `math.ult`, `math.maxinteger`.
+  **no** `math.tointeger`, `math.type` or `math.ult`; `math.maxinteger` and
+  `math.mininteger` exist only with `--int`. Reading a `math` name that does
+  not exist compiles, and stops the cartridge with `ATTEMPT TO INDEX A
+  NON-TABLE VALUE`; calling one is a compile error.
+* `math.huge` is about 3.4e15, not the largest float32 (3.4e38).
 * `modf` and `frexp` return two values.
 
 ### `string`
@@ -1065,8 +1091,10 @@ and the hint is ignored.
 | `--#rate` | `11025`, `22050`, `44100` | PICO-8, TIC-80 | `--rate` | Sample rate of synthesised sound. `--#p8rate` is the old name. |
 | `--#bezel` | `off`, `on` or `"art.png"` | PICO-8 | `--bezel`, `--no-bezel` | Side panels. |
 | `--#fast-circles` | none | PICO-8, TIC-80 | `--fast-circles` | |
-| `--#gc` | `none` or `arena` | all | `--gc` | `marksweep` is reserved and rejected. |
+| `--#gc` | `none`, `arena` or `marksweep` | all | `--gc` | [Arenas](#arenas) or the [garbage collector](#garbage-collector). |
 | `--#gc-check` | none | all | `--gc-check` | Needs `arena`. |
+| `--#int`, `--#float` | none | native | `--int`, `--float` | [Integer mode](../16-advanced-features.md#integer-mode---int); float is the default. |
+| `--#assembler` | `"v32as"` | all | `--assembler`, `--v32as` | The assembler the build scripts run. |
 | `--#allow-float-as-clearcolor` | none | native, TIC-80 | `--allow-float-as-clearcolor` | |
 | `--#keyboard` | `0`-`3` | all | `--keyboard` | Keyboard gamepad port; default 2. |
 | `--#mouse` | `0`-`3` | all | `--mouse` | Mouse gamepad port; default 3. |
@@ -1078,19 +1106,20 @@ Command-line only (no hint): `-o`, `-b` (BIOS build, native API only),
 `-g`, `-v`, `-w`, `--titleopt`, `--xml-preserve-paths`,
 `--build-scripts`, `--build-script-dir`, `-MD`, `-MF`,
 `--no-build-scripts`, `--tic80-commit`, `--no-hints`, `--no-inline`,
-`--no-direct-calls`. Run the compiler with `--help` for the full list.
+`--no-direct-calls`, `--no-runtime-trim`, `--runtime-trim-stats`,
+`--gc-stress`. Run the compiler with `--help` for the full list.
 
 ## What is not available
 
 | Missing | What happens | Instead |
 |---|---|---|
 | `printf` | Compile error naming the replacement. | `print(x, y, string.format(...))` |
-| `pcall`, `error`, `assert`, `select`, `next`, `unpack`, `exit`, `collectgarbage`, `load`, `dofile`, `require` | `Undeclared function` compile error. | Return error codes; `table.unpack`; `system.halt()`; `--#include` |
+| `pcall`, `error`, `assert`, `select`, `next`, `unpack`, `exit`, `load`, `dofile`, `require` | `Undeclared function` compile error. | Return error codes; `table.unpack`; `system.halt()`; `--#include` |
 | `string.match`, `string.gmatch`, other unknown `string.*`, `math.*` | Compile error ("Unknown string method" / "Unknown math function"). | `string.find` / `string.sub` loops |
 | metamethods `__add`, `__eq`, `__lt`, `__concat`, `__unm` | Silently ignored. | Named methods |
 | `os.*`, `io.*`, `coroutine.*`, `debug.*`, `utf8.*`, `package.*` | Compile error naming the replacement (a program that defines its own global of that name is not affected). | `system.*`, `print`, `memcard.*`; restructure as state machines |
-| Garbage collection | None by default. | Reuse tables, or [arenas](#arenas) |
-| Integers | Every number is float32; integers above 2^24 are inexact. | Split large values |
+| Garbage collection | None by default; `collectgarbage()` is then a compile error. | Reuse tables, [arenas](#arenas), or the [collector](#garbage-collector) of `--gc marksweep` |
+| Integers | Every number is float32; integers above 2^24 are inexact. | Split large values, or compile with [`--int`](../16-advanced-features.md#integer-mode---int) |
 
 The compiler reports reads of `os`, `io`, `coroutine`, `debug`, `utf8` and
 `package` (the last three since `20261128-dev`), including a bare `if os then`,

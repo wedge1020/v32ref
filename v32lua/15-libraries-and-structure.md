@@ -332,9 +332,11 @@ belongs.
    hash block (18 words for up to four fields, 34 for up to eight; see
    [Chapter 13](13-memory-and-arenas.md#what-allocates-and-what-does-not)).
    A class with six fields costs 5 + 34 = 39 words per object. With no
-   garbage collector, you create objects once (in `init()`, or per level
-   in an arena) and reuse them. Do not call `Entity.new` per bullet per
-   frame.
+   garbage collector by default, you create objects once (in `init()`, or
+   per level in an arena) and reuse them. Do not call `Entity.new` per
+   bullet per frame. (With [`--gc
+   marksweep`](13-memory-and-arenas.md#the-garbage-collector---gc-marksweep)
+   you may, but the collector then has that much more to do.)
 2. **Method calls.** `obj:method()` is not a direct call. It looks the
    name up on the instance (a miss, because the method lives on the
    class), then in the metatable chain, then calls through the function
@@ -359,7 +361,7 @@ Other patterns that work, with the same cost model:
   each component is another table; count the words.
 
 What does *not* make sense here: operator overloading (not supported),
-`__gc` (no collector), and deep inheritance chains in hot paths (each
+`__gc` (not supported; the collector of `--gc marksweep` runs no finalizers), and deep inheritance chains in hot paths (each
 level is another lookup).
 
 > [!TIP]

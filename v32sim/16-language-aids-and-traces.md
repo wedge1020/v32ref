@@ -162,7 +162,7 @@ F,__strcat_alloc,0x20001336,11,,
 
 ## An arena
 
-v32lua has two ways out. `--#gc arena` turns on **arenas**: `arena.mark()` records the heap pointer, and `arena.release(m)` moves it back, freeing everything allocated since. [`hud_arena.lua`](examples/hud/hud_arena.lua) puts each frame's work between the two:
+v32lua has more than one way out. `--#gc arena` turns on **arenas**: `arena.mark()` records the heap pointer, and `arena.release(m)` moves it back, freeing everything allocated since. [`hud_arena.lua`](examples/hud/hud_arena.lua) puts each frame's work between the two:
 
 ```lua
 --#gc arena
@@ -190,7 +190,9 @@ HEAP END ptr=0x0000011F used=119 peak=138 free=0 blocks=0 frame=600 floor=0x0000
 
 `used` is the same at the end of every frame, because each frame gives back what it took. `peak` is what a frame needs at its busiest. It grows by one word twice: at frame 11, when the score reaches 10, and at frame 101, when it reaches 100, because the string is one character longer each time. `HEAP PEAK` names the frame where that happened. The arena build also shows the arena's own state: `floor` and `pin` (the lowest point a release may go back to) and `depth` (how many marks are open). A `depth` that keeps growing means a `mark` without its `release`.
 
-The other way out is not to build the string every frame: make `"BEST " .. best.name` once, outside `game_loop`, and build the score text only when the score changes. `--heap` tells you whether a change like that worked.
+Another way out is not to build the string every frame: make `"BEST " .. best.name` once, outside `game_loop`, and build the score text only when the score changes. `--heap` tells you whether a change like that worked.
+
+The third is v32lua's garbage collector, `--#gc marksweep` (v32lua `20261213-dev` and later). `--heap` works there too, but follow `used - free`: a collection turns dead blocks into free ones and `used` often stays where it was. The [v32lua series](../v32lua/13-memory-and-arenas.md#measuring-the-heap) shows the lines around a collection.
 
 ## C symbols
 

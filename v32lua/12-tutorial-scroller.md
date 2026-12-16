@@ -35,7 +35,7 @@ allocation question in
 is the one this chapter answers.
 
 > [!NOTE]
-> Everything below was built with v32lua `20261207-release` (every step and
+> Everything below was built with v32lua `20261216-dev` (every step and
 > the finished game compile without warnings, also with `--gc-check`) and
 > run in v32sim `20261207-release` with scripted input: the screenshots and
 > the measurements come from those runs. The sound was not listened to;
@@ -542,7 +542,7 @@ Fly into the ground and it jumps back to the start and blinks.
 The ship fires while A is held, at most once every 7 frames. Each shot
 needs a position and an "in use" flag. The first idea is to create a table
 for every shot and throw it away when it leaves the screen. **Do not do
-this.** There is no garbage collector (see
+this.** There is no garbage collector in the default mode (see
 [Snake step 7](11-tutorial-snake.md#step-7-score-speed-and-the-allocation-question)):
 every discarded table is lost for good, and a shooter makes hundreds of
 shots a minute.
@@ -936,7 +936,7 @@ level name right-aligned to x = 630.
 Look at the comment on the `string.format` line. It builds a **new string
 every frame**: seven words of heap (six digits and a terminator, by the
 rule of [chapter 13](13-memory-and-arenas.md#what-allocates-and-what-does-not))
-that nothing ever frees. At 60 frames a second that is about 420 words a
+that nothing frees in the default mode. At 60 frames a second that is about 420 words a
 second, which a 4-million-word heap survives for hours, but it is a leak,
 and step 9 cures it with a frame arena rather than by caching.
 
@@ -1186,7 +1186,11 @@ Now the game gets its shape. Look at what it allocates, and *when*:
 | the **waves** of a level, and its name `"SECTOR 1"` | when the level starts | until it ends |
 | the HUD's score string | every frame | until the frame ends |
 
-On the default heap, the last two are leaks. v32lua's answer to *scoped*
+On the default heap, the last two are leaks. (The [garbage
+collector](13-memory-and-arenas.md#the-garbage-collector---gc-marksweep) of
+`--gc marksweep` would free them too, but a collection pauses the game at a
+moment it chooses, and here we know exactly when each thing dies.) v32lua's
+answer to *scoped*
 data is **arenas**: compile with `--gc arena` (here, the hint `--#gc
 arena`) and `arena.mark()` notes the top of the heap, `arena.release(m)`
 frees everything allocated since the mark in one step, and `arena.used()`
@@ -1506,7 +1510,7 @@ title.
 ## Checking it against the spec
 
 The finished game was built and run in v32sim `20261207-release` (cartridge
-built with v32lua `20261207-release`, `v32sim -r --fast --seed=1 --input=...`).
+built with v32lua `20261216-dev`, `v32sim -r --fast --seed=1 --input=...`).
 What was looked at:
 
 | Spec item | How it was checked |
@@ -2440,4 +2444,4 @@ files.
 
 ---
 
-← [11. Tutorial: Snake](11-tutorial-snake.md) · [Index](README.md) · [13. Memory and arenas](13-memory-and-arenas.md) →
+← [11. Tutorial: Snake](11-tutorial-snake.md) · [Index](README.md) · [13. Memory, arenas and the garbage collector](13-memory-and-arenas.md) →
