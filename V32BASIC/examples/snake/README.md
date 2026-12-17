@@ -4,8 +4,8 @@ Companion to [chapter 11, Tutorial: Snake](../../11-tutorial-snake.md).
 
 ```sh
 $ python3 -I make_assets.py                                                      # assets/ (committed)
-$ v32basic snake.bas -o obj/snake.vbin --rom-xml=obj/snake.xml && ./Make.sh     # bin/snake.v32
-$ python3 .../v32basic/tests/mkcart.py --blank-card card.memc                    # an empty memory card
+$ V32BASIC snake.bas -o obj/snake.vbin --rom-xml=obj/snake.xml && ./Make.sh     # bin/snake.v32
+$ python3 .../V32BASIC/tests/mkcart.py --blank-card card.memc                    # an empty memory card
 $ v32sim -M card.memc bin/snake.v32                                              # play, with the high scores kept
 ```
 

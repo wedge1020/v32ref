@@ -4,7 +4,7 @@ Companion to [chapter 12, Tutorial: a scroller](../../12-tutorial-scroller.md). 
 
 ```sh
 $ python3 -I make_assets.py                                                      # assets/ (committed)
-$ v32basic scroller.bas -o obj/scroller.vbin --rom-xml=obj/scroller.xml && ./Make.sh   # bin/scroller.v32
+$ V32BASIC scroller.bas -o obj/scroller.vbin --rom-xml=obj/scroller.xml && ./Make.sh   # bin/scroller.v32
 $ v32sim -r --fast --max-frames=6000 --input='START@100-102,A@110-6000,START@700-701,START@760-761' \
          --screenshot-at=100-5900/50,705,740 --screenshot-file=/tmp/bas-%d.png bin/scroller.v32
 ```

@@ -37,7 +37,7 @@ The game is the same one that the [v32cc](../v32cc/10-tutorial-pong.md) and [v32
 Each step is a complete program in [examples/pong/](examples/pong/): `pong1.bas`, `pong2.bas` and `pong.bas`. The chapter shows each step's new parts and explains them; open the file beside it to see the whole. Build any of them with:
 
 ```sh
-$ v32basic pong1.bas -o obj/pong1.vbin --rom-xml=obj/pong1.xml && ./Make.sh
+$ V32BASIC pong1.bas -o obj/pong1.vbin --rom-xml=obj/pong1.xml && ./Make.sh
 ```
 
 The first two steps are for two players (gamepads 1 and 2), since there is no computer yet.
@@ -534,7 +534,7 @@ The start is the one heavy frame: it defines the sprites, sets up the menu and d
 ```sh
 $ cd examples/pong
 $ python3 make_assets.py                                            # assets/ (already there)
-$ v32basic pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml && ./Make.sh
+$ V32BASIC pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml && ./Make.sh
 $ Vircon32 bin/pong.v32
 ```
 

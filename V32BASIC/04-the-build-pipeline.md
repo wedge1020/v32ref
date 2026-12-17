@@ -1,6 +1,6 @@
 # 4. The build pipeline
 
-[Chapter 3](03-hello-world.md) built a cartridge by hand and then with a script. This chapter goes through the build properly: what the program itself tells the build, the cartridge definition and its path rules, the build scripts line by line, textures and sounds, and the options of `v32basic`. At the end you know how to keep your own script or Makefile instead of the generated ones.
+[Chapter 3](03-hello-world.md) built a cartridge by hand and then with a script. This chapter goes through the build properly: what the program itself tells the build, the cartridge definition and its path rules, the build scripts line by line, textures and sounds, and the options of `V32BASIC`. At the end you know how to keep your own script or Makefile instead of the generated ones.
 
 The examples use [examples/pong/](examples/pong/), the game of [chapter 10](10-tutorial-pong.md), because it has a texture and four sounds.
 
@@ -17,7 +17,7 @@ The examples use [examples/pong/](examples/pong/), the game of [chapter 10](10-t
   - [Variables that change the scripts](#variables-that-change-the-scripts)
 - [Project layouts](#project-layouts)
 - [Your own script or Makefile](#your-own-script-or-makefile)
-- [The options of v32basic](#the-options-of-v32basic)
+- [The options of V32BASIC](#the-options-of-v32basic)
 - [Building for tests: mkcart.py](#building-for-tests-mkcartpy)
 
 ## What the program tells the build
@@ -54,7 +54,7 @@ The translator passes the list on to v32cc, which writes it into the cartridge d
 `--rom-xml=FILE` asks for the definition. For Pong:
 
 ```sh
-$ v32basic pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml
+$ V32BASIC pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml
 $ cat obj/pong.xml
 ```
 
@@ -83,7 +83,7 @@ Three rules explain everything in it:
 
 ## The build scripts
 
-With `--rom-xml`, `v32basic` also writes `Make.sh` and `Make.bat` next to the `.bas`. They are rewritten on every such run, so do not edit them: change the program, or keep your own script ([below](#your-own-script-or-makefile)).
+With `--rom-xml`, `V32BASIC` also writes `Make.sh` and `Make.bat` next to the `.bas`. They are rewritten on every such run, so do not edit them: change the program, or keep your own script ([below](#your-own-script-or-makefile)).
 
 ### Make.sh, part by part
 
@@ -92,7 +92,7 @@ It starts by moving to its own folder, so it works from anywhere, and by checkin
 ```sh
 cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" || exit 1
 ...
-V32BASIC="${V32BASIC:-v32basic}"
+V32BASIC="${V32BASIC:-V32BASIC}"
 need_tool "$V32BASIC"
 need_tool v32as
 PACKROM="${PACKROM:-packrom}"
@@ -106,7 +106,7 @@ mkdir -p bin
 mkdir -p obj
 ```
 
-The four steps follow. Translation and compiling are one `v32basic` call, writing assembly; `--no-build-scripts` stops it rewriting the script that is running:
+The four steps follow. Translation and compiling are one `V32BASIC` call, writing assembly; `--no-build-scripts` stops it rewriting the script that is running:
 
 ```sh
 echo Translate and compile the BASIC code
@@ -161,7 +161,7 @@ When `v32opt` is on `PATH`, the scripts build a second cartridge from the same p
 
 | Variable | Default | Changes |
 |---|---|---|
-| `V32BASIC` | `v32basic` | the translator to run |
+| `V32BASIC` | `V32BASIC` | the translator to run |
 | `PACKROM` | `packrom` | the packer |
 | `PNG2VIRCON`, `WAV2VIRCON` | `png2vircon`, `wav2vircon` | the converters |
 | `MEDIACONV` | `MEDIAtoVIRCON` | the converter used when the official ones are missing |
@@ -169,7 +169,7 @@ When `v32opt` is on `PATH`, the scripts build a second cartridge from the same p
 | `V32OPT`, `V32OPT_FLAGS` | `v32opt`, `-O3` | the optimizer and its options |
 | `NO_OPT` | unset | `1`: no optimized twin |
 
-v32cc and v32as are found by `v32basic` itself, through `$V32CC` and `$V32AS` ([chapter 2](02-installing.md#where-v32basic-finds-its-run-time-and-its-tools)).
+v32cc and v32as are found by `V32BASIC` itself, through `$V32CC` and `$V32AS` ([chapter 2](02-installing.md#where-v32basic-finds-its-run-time-and-its-tools)).
 
 ## Project layouts
 
@@ -182,7 +182,7 @@ pong/
 ├── assets/
 │   ├── pong.png
 │   └── hit.wav ...
-├── Make.sh, Make.bat   written by v32basic
+├── Make.sh, Make.bat   written by V32BASIC
 ├── obj/                everything made on the way
 └── bin/                the cartridge
 ```
@@ -194,7 +194,7 @@ The scroller of [chapter 12](12-tutorial-scroller.md) adds include files under `
 A project with several programs (the examples folders have the full game and its steps side by side) needs a build of its own. `--no-build-scripts` leaves the generated scripts alone, and the whole build is four commands:
 
 ```sh
-v32basic pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml --no-build-scripts
+V32BASIC pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml --no-build-scripts
 png2vircon assets/pong.png -o obj/pong.vtex
 for s in hit wall point over; do wav2vircon assets/$s.wav -o obj/$s.vsnd; done
 packrom obj/pong.xml -o bin/pong.v32
@@ -212,7 +212,7 @@ bin/pong.v32: obj/pong.vbin obj/pong.vtex $(VSND)
 
 obj/pong.vbin: pong.bas
 	@mkdir -p obj
-	v32basic pong.bas -o $@ --rom-xml=obj/pong.xml --no-build-scripts
+	V32BASIC pong.bas -o $@ --rom-xml=obj/pong.xml --no-build-scripts
 
 obj/%.vtex: assets/%.png
 	@mkdir -p obj
@@ -228,7 +228,7 @@ clean:
 
 If the program `'$INCLUDE`s other files, list them as prerequisites of `obj/pong.vbin` too.
 
-## The options of v32basic
+## The options of V32BASIC
 
 What the output file's extension asks for:
 
@@ -247,7 +247,7 @@ The options, by what they are for:
 | `-g` | off | `#line` markers to the `.bas`, and `-g` for v32cc and v32as: v32sim then reports `pong.bas:LINE` ([chapter 14](14-memory-and-assembly.md#debugging)) |
 | `--no-line-markers` | | C without `#line` lines, for reading |
 | `--keep-c` | | keep the C when the output is `.asm` or `.vbin` |
-| `--cc=PATH`, `--as=PATH` | `$V32CC`, `$V32AS`, beside v32basic, `PATH` | the compiler and assembler |
+| `--cc=PATH`, `--as=PATH` | `$V32CC`, `$V32AS`, beside V32BASIC, `PATH` | the compiler and assembler |
 | `--cc-opt=OPT` | | one more option for v32cc (repeat for more) |
 | `--bounds-check` / `--no-bounds-check` | checked | array subscripts checked (`Subscript out of range`) or not; unchecked is about three times faster in array-heavy loops |
 | `--tmp-words=N` | 16384 | the string scratch space, in words ([chapter 5](05-basic-on-vircon32.md#strings-without-a-garbage-collector)) |
@@ -262,10 +262,10 @@ Keep `--bounds-check` on while a game is being written: an index off by one then
 The V32BASIC package has a small packer for its tests, `tests/mkcart.py`. It reads a `.vbin` and the PNG and WAV files in the program's order, converts them itself (8-bit PNGs, and 16-bit WAVs at 44100 Hz), and writes a cartridge good enough for v32sim. It is how the examples of this series were checked on a machine without the DevTools:
 
 ```sh
-$ v32basic pong.bas -o obj/pong.vbin --no-build-scripts
-$ python3 .../v32basic/tests/mkcart.py obj/pong.vbin bin/pong.v32 \
+$ V32BASIC pong.bas -o obj/pong.vbin --no-build-scripts
+$ python3 .../V32BASIC/tests/mkcart.py obj/pong.vbin bin/pong.v32 \
       assets/pong.png assets/hit.wav assets/wall.wav assets/point.wav assets/over.wav
-$ python3 .../v32basic/tests/mkcart.py --blank-card card.memc       # an empty memory card for v32sim -M
+$ python3 .../V32BASIC/tests/mkcart.py --blank-card card.memc       # an empty memory card for v32sim -M
 ```
 
 Use `packrom` and the official converters for cartridges you give to anyone.

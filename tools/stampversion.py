@@ -29,7 +29,7 @@ import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TV = os.path.join(ROOT, 'TOOLVERSIONS')
-TOOLS = ['v32as', 'v32basic', 'v32cc', 'v32cxx', 'v32lua', 'v32opt', 'v32sim', 'v32io', 'MEDIAtoVIRCON', 'devtools']
+TOOLS = ['v32as', 'V32BASIC', 'v32cc', 'v32cxx', 'v32lua', 'v32opt', 'v32sim', 'v32io', 'MEDIAtoVIRCON', 'devtools']
 SKIP_DIRS = {'.git', 'obj', 'bin', '__pycache__', 'node_modules', 'tools'}
 SKIP_FILES = {'Make.sh', 'Make.bat'}
 SRC_EXT = {'.asm', '.inc', '.lua', '.c', '.h', '.cpp', '.hpp', '.py', '.sh', '.bas', '.bi'}
@@ -61,7 +61,7 @@ def pattern(tool):
         name = r'(?<![\w.\-/])' + re.escape(tool) + r'(?![A-Za-z0-9_])'
         ver = TOOL_VER
     return re.compile(name + '(?P<sep>' + FILLER + ')(?P<ver>' + ver + r')(?![A-Za-z0-9])' + THRESHOLD,
-                      re.I if tool in ('devtools', 'v32basic') else 0)
+                      re.I if tool in ('devtools', 'V32BASIC') else 0)
 
 
 PATTERNS = {t: pattern(t) for t in TOOLS}

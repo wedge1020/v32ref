@@ -35,7 +35,7 @@ Read the first four chapters in order. After that, chapters 5 to 9 are the toolb
 | 13 | [Data, includes and saves](13-data-includes-and-saves.md) | `DATA`, `READ` and `RESTORE`, `'$INCLUDE`, the memory card in depth |
 | 14 | [Memory and assembly](14-memory-and-assembly.md) | `VARPTR`, `PEEK`, `POKE`, `SADD`, I/O ports, `ASM`, a `FUNCTION` written in assembly, debugging |
 | | **Reference** | |
-| | V32BASIC usage and dialect (`docs/USAGE.md` and `man v32basic` in the V32BASIC package) | Every statement, function, option and difference from QBasic, on one page |
+| | V32BASIC usage and dialect (`docs/USAGE.md` and `man V32BASIC` in the V32BASIC package) | Every statement, function, option and difference from QBasic, on one page |
 | | [examples/](examples/) | The complete source of every program in the chapters, with assets and the scripts that generate them |
 
 ## How to read the code blocks

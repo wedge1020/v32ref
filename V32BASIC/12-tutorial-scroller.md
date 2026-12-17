@@ -55,7 +55,7 @@ The steps are cut from the finished program, procedure by procedure, so a proced
 
 ```sh
 $ cd examples/scroller
-$ v32basic scroller2.bas -o obj/scroller2.vbin --rom-xml=obj/scroller2.xml && ./Make.sh
+$ V32BASIC scroller2.bas -o obj/scroller2.vbin --rom-xml=obj/scroller2.xml && ./Make.sh
 ```
 
 ## The design
@@ -649,7 +649,7 @@ The difference with C is mostly in the arrays. V32BASIC checks every subscript, 
 ```sh
 $ cd examples/scroller
 $ python3 make_assets.py                                     # assets/: already there
-$ v32basic scroller.bas -o obj/scroller.vbin --rom-xml=obj/scroller.xml && ./Make.sh
+$ V32BASIC scroller.bas -o obj/scroller.vbin --rom-xml=obj/scroller.xml && ./Make.sh
 $ Vircon32 bin/scroller.v32
 ```
 

@@ -296,7 +296,7 @@ There is no `ON ERROR` to catch them. Ask first instead: `CARDSTATE` before any 
 v32sim can play the maze game, card and all. `--blank-card` in the V32BASIC package's `tests/mkcart.py` makes an empty card, `-M` puts it in the slot, and `--input` presses the buttons on given frames. A path through the first maze, one press every 8 frames:
 
 ```sh
-$ python3 .../v32basic/tests/mkcart.py --blank-card card.memc
+$ python3 .../V32BASIC/tests/mkcart.py --blank-card card.memc
 $ v32sim -r -q --fast --max-frames=300 -M card.memc \
       --input='DOWN@20,DOWN@28,DOWN@36,DOWN@44,DOWN@52,DOWN@60,RIGHT@68,...,DOWN@228' \
       --screenshot-at=10,240 bin/data.v32

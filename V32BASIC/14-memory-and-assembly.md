@@ -225,7 +225,7 @@ The [v32sim tutorial](../v32sim/README.md) covers the debugger for every languag
 ### Building with -g
 
 ```sh
-$ v32basic -g bug.bas -o obj/bug.vbin --rom-xml=obj/bug.xml && ./Make.sh
+$ V32BASIC -g bug.bas -o obj/bug.vbin --rom-xml=obj/bug.xml && ./Make.sh
 ```
 
 `-g` makes V32BASIC write `#line` markers that tie every line of the C to a line of the `.bas`, and pass `-g` to v32cc and v32as. Next to `bug.vbin` come `bug.vbin.debug` (addresses to lines), `bug.vbin.sym` (labels) and `bug.vbin.vars` (variables, their types and where they are). v32sim finds them next to the cartridge's `.vbin` in `obj/`, or next to the `.v32`.

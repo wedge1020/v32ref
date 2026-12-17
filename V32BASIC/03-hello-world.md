@@ -1,6 +1,6 @@
 # 3. Hello, world
 
-In this chapter you build a cartridge that prints "Hello, world!", and you build it twice so that you see every step once. First **by hand**: translate the BASIC to C, compile the C, assemble it, write the cartridge definition yourself, pack the cartridge and run it. Then you let `v32basic` do the paperwork: the cartridge definition and a build script come out of the source. After that you read the C that V32BASIC wrote, and finish with a second program, a frame loop that moves text with the d-pad.
+In this chapter you build a cartridge that prints "Hello, world!", and you build it twice so that you see every step once. First **by hand**: translate the BASIC to C, compile the C, assemble it, write the cartridge definition yourself, pack the cartridge and run it. Then you let `V32BASIC` do the paperwork: the cartridge definition and a build script come out of the source. After that you read the C that V32BASIC wrote, and finish with a second program, a frame loop that moves text with the d-pad.
 
 You need the tools from [chapter 2](02-installing.md) with its [checklist](02-installing.md#verify-your-setup) passing. The finished sources are in [examples/hello/](examples/hello/). The commands and their output are real; absolute paths are shortened to `.../`.
 
@@ -15,7 +15,7 @@ You need the tools from [chapter 2](02-installing.md) with its [checklist](02-in
   - [4. Describe the cartridge](#4-describe-the-cartridge)
   - [5. Pack the cartridge](#5-pack-the-cartridge)
   - [6. Run it](#6-run-it)
-- [Let v32basic do the paperwork](#let-v32basic-do-the-paperwork)
+- [Let V32BASIC do the paperwork](#let-v32basic-do-the-paperwork)
 - [Reading the C](#reading-the-c)
 - [Making it move](#making-it-move)
   - [What the frame loop became](#what-the-frame-loop-became)
@@ -53,20 +53,20 @@ When the last line has run, the program ends, as `END` would end it: the screen 
 ### 1. Translate: BASIC to C
 
 ```sh
-$ v32basic hello.bas -o obj/hello.c
+$ V32BASIC hello.bas -o obj/hello.c
 $ wc -l obj/hello.c
 28 obj/hello.c
 ```
 
-`v32basic` checks the whole program first. If anything is wrong it prints `FILE:LINE: error: ...` and writes nothing; otherwise it writes one C file. The [Reading the C](#reading-the-c) section below looks inside.
+`V32BASIC` checks the whole program first. If anything is wrong it prints `FILE:LINE: error: ...` and writes nothing; otherwise it writes one C file. The [Reading the C](#reading-the-c) section below looks inside.
 
 ### 2. Compile: C to assembly
 
 ```sh
-$ v32cc --hosted -I .../v32basic/lib/v32basic obj/hello.c -o obj/hello.asm
+$ v32cc --hosted -I "$(V32BASIC --print-runtime-dir)" obj/hello.c -o obj/hello.asm
 ```
 
-`--hosted` links v32cc's C library, which the run time needs. `-I` names the folder that holds `basrt.h` and `basrt.c`, the BASIC run time: the C file includes the header at its top and the code at its end, so the whole cartridge is one translation unit.
+`--hosted` links v32cc's C library, which the run time needs. `-I` names the folder that holds `basrt.h` and `basrt.c`, the BASIC run time (`V32BASIC --print-runtime-dir` prints the one V32BASIC itself uses; in the source tree it is `lib/V32BASIC`): the C file includes the header at its top and the code at its end, so the whole cartridge is one translation unit.
 
 ### 3. Assemble
 
@@ -83,10 +83,10 @@ $ ls -l obj
 Steps 1 to 3 are one command when the output ends in `.vbin`:
 
 ```sh
-$ v32basic hello.bas -o obj/hello.vbin
+$ V32BASIC hello.bas -o obj/hello.vbin
 ```
 
-`v32basic` runs v32cc and v32as itself, with the `-I` already filled in. That is how you will always do it; the long way is only to show what happens.
+`V32BASIC` runs v32cc and v32as itself, with the `-I` already filled in. That is how you will always do it; the long way is only to show what happens.
 
 ### 4. Describe the cartridge
 
@@ -138,13 +138,13 @@ Press any key to continue
 
 `-r` runs at once, `-q` keeps the simulator quiet, and `--max-frames=10` stops after ten frames. This series uses v32sim to check every example; [chapter 6](06-game-loop-and-timing.md#measuring) adds its frame statistics and screenshots.
 
-## Let v32basic do the paperwork
+## Let V32BASIC do the paperwork
 
 Writing the definition by hand gets old quickly, and a game names textures and sounds that must be listed in it. Ask for it with `--rom-xml`:
 
 ```sh
 $ rm -rf obj bin
-$ v32basic hello.bas -o obj/hello.vbin --rom-xml=obj/hello.xml
+$ V32BASIC hello.bas -o obj/hello.vbin --rom-xml=obj/hello.xml
 $ ls . obj
 Make.bat  Make.sh  hello.bas  move.bas  obj
 
@@ -180,7 +180,7 @@ hello.v32
 Make.bat
 ```
 
-From now on the cycle is: edit the `.bas`, run `./Make.sh`, run the cartridge. Run the `v32basic ... --rom-xml` line again only when the program starts naming new files, since the script is written from what the program names. [Chapter 4](04-the-build-pipeline.md) reads the script line by line.
+From now on the cycle is: edit the `.bas`, run `./Make.sh`, run the cartridge. Run the `V32BASIC ... --rom-xml` line again only when the program starts naming new files, since the script is written from what the program names. [Chapter 4](04-the-build-pipeline.md) reads the script line by line.
 
 ## Reading the C
 
@@ -259,10 +259,10 @@ The loop never ends, so the program never reaches "Press any key". Every frame i
 Build it the same way:
 
 ```sh
-$ v32basic move.bas -o obj/move.vbin --rom-xml=obj/move.xml && ./Make.sh
+$ V32BASIC move.bas -o obj/move.vbin --rom-xml=obj/move.xml && ./Make.sh
 ```
 
-(The `v32basic` line rewrote `Make.sh` for `move.bas`: the scripts build the program they were last written for.) In v32sim, a script of buttons stands in for your hands. `--input='RIGHT@1-25'` holds RIGHT from frame 1 to frame 25, and `--screenshot-at` saves a picture:
+(The `V32BASIC` line rewrote `Make.sh` for `move.bas`: the scripts build the program they were last written for.) In v32sim, a script of buttons stands in for your hands. `--input='RIGHT@1-25'` holds RIGHT from frame 1 to frame 25, and `--screenshot-at` saves a picture:
 
 ```sh
 $ v32sim -r -q --max-frames=40 --input='RIGHT@1-25' --screenshot-at=30 --screenshot-file=move.png bin/move.v32
@@ -272,7 +272,7 @@ $ v32sim -r -q --max-frames=40 --input='RIGHT@1-25' --screenshot-at=30 --screens
 
 ### What the frame loop became
 
-The C of the loop (from `v32basic --no-line-markers move.bas -o obj/move.c`) is what you would have written in C:
+The C of the loop (from `V32BASIC --no-line-markers move.bas -o obj/move.c`) is what you would have written in C:
 
 ```c
     gX_s = 260.0;
