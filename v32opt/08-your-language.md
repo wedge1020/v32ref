@@ -148,7 +148,7 @@ So the Lua passes are worth about 500 bytes and 1% of the time here, and `-L lua
 
 ### Lua in integer mode (`--int`)
 
-v32lua 20261214-dev can make every number a 32-bit integer (`v32lua --int`, or `--#int` in the program). Its header then ends in `num=int`, and v32opt 20261214-dev reads it. Two things change for the optimizer:
+v32lua 20261217-dev can make every number a 32-bit integer (`v32lua --int`, or `--#int` in the program). Its header then ends in `num=int`, and v32opt 20261214-dev reads it. Two things change for the optimizer:
 
 - **The number check is a different test.** Before every arithmetic operation v32lua checks that the value is a number, and turns a numeric string into one in a rarely run block (`;@cold`). In integer mode a number is any word up to `0x7EFFFFFF` (`math.maxinteger`), and the boxed values (tables, strings, `nil`) sit above it, at `0x7F000000`-`0x7FFFFFFF`. `peephole-lua-checks` follows the range of each value and removes a check when the range proves a number: a small constant, a value checked just before, a `for` counter with known bounds, or `x & 0xFF`.
 - **The CPU's integer arithmetic wraps.** `2130706431 + 1` is no longer a number: it is the tag of a function. So by default v32opt keeps the check on a result that *could* wrap into the tags. In `for i = 1, 10 do g = i + 1 end` the check on `g` goes; in `for i = 1, n do g = i + 1 end` it stays, because nothing says how big `n` is.

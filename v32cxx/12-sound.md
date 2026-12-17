@@ -15,6 +15,7 @@ SPU in full is in [v32as chapter 10](../v32as/10-sound.md) and the [assembly ref
 - [The SPU model](#the-spu-model)
 - [A sound class](#a-sound-class)
 - [Music and looping](#music-and-looping)
+- [Music as notes: V32SYNTH](#music-as-notes-v32synth)
 - [Putting it together](#putting-it-together)
 
 ## The SPU model
@@ -422,6 +423,116 @@ A few practical notes:
 * **The global volume** (`set_global_volume`, 0 to 2) is the master control; v32cxx's `<v32/audio.hpp>` has typed wrappers (`v32::set_master_volume`,
   `v32::Channel`) for those who prefer them.
 
+## Music as notes: V32SYNTH
+
+A recording costs 176,400 bytes a second of cartridge, whatever it holds. Most game music is a few instruments playing
+notes, and a note is a pitch, a length and an instrument. **V32SYNTH**, a small tone synth shared by every language of the
+v32 tools, keeps music that way: a `.tone` text file holds instruments and songs in MML (the note language of old
+computers), v32c++ turns it into a table of notes in ROM plus one short looped sound per waveform, and a player called
+once a frame starts those sounds and bends their volume and speed on SPU channels 4 to 15. The SPU still does the
+mixing; the synth only does what `startOnChannel` does, sixty times a second.
+
+[`examples/ch12-sound/synth/`](examples/ch12-sound/synth/) plays one tune two ways, as V32SYNTH notes and as a
+recording made from the same file; A switches between them, so you can hear that they match and compare the costs.
+
+### The .tone file
+
+`tune.tone` (shortened) has instruments, one looping song and two effects:
+
+```text
+tempo 140
+
+instrument lead  wave=pulse25  vol=0.40 adsr=1,8,0.6,8 vibrato=0.15,6,14
+instrument bass  wave=nestri   vol=0.60 adsr=0,4,0.8,3
+instrument kick  wave=sine     vol=0.70 adsr=0,10,0,0 slide=-1.6 pitch=c3
+
+song theme loop
+1: @lead o5 l8 e g >c4< b g e d | c d e g a4 g e | f a >c4< a f e d | d e f g b4 a g
+3: @bass o2 l8 [[c c >c< c]2 [a a >a< a]2 [f f >f< f]2 [g g >g< g]2]2
+4: @kick l4 [c r c r]8
+end
+
+sfx coin
+1: @chime o6 l32 b >e8
+end
+```
+
+An instrument is a waveform (`sine`, `triangle`, `nestri`, `saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`),
+a volume and an envelope (`adsr=1,8,0.6,8`: rise in 1 frame, fall in 8 to 60%, hold, fade in 8 after the note), with
+`vibrato`, `slide` and a fixed `pitch` for drums. In a channel line, `c d e f g a b` are notes, `8` an eighth, `>` `<` an
+octave up and down, `l8` the default length and `[ ... ]2` a repeat. The full format is in `docs/SYNTH.md` of the v32c++
+project.
+
+### #tone and the synth calls
+
+```cpp
+#tone tunes "tune.tone"
+
+class SynthScene : public Scene {
+    void enter()  { synth_play(tunes_theme); }          // the song, on the music voices
+    void update() {
+        Gamepad &pad = game->pad1;
+        if (pad.pressed(BtnB)) synth_sfx(tunes_coin);    // an effect, over the music
+        synth_update();                                  // advance every voice by one frame
+    }
+    // ...
+};
+```
+
+The hint reads the file (an error names it and the line), writes the waveforms as `v32synth_<wave>.wav` beside it and
+adds a `#sound` for each, puts the notes in a ROM table, brings in the player (`v32/synth.hpp`) and defines a name for
+every song, effect and instrument: `tunes_theme`, `tunes_coin`, `tunes_lead`. The calls are plain C functions, outside
+`namespace v32`: `synth_play`, `synth_sfx`, `synth_stop(cue)`, `synth_stop_music()`, `synth_playing(cue)`,
+`synth_volume(0..15)`, `synth_note(voice, inst, note, frames, volume)`, and `synth_update()`, which must run once a frame
+(the scene's `update()` is a good place); without it nothing moves after the first notes.
+
+The synth owns **channels 4 to 15**. `Music` stays on channel 0. The library's `Sound` takes the first free channel of
+1 to 15, so it uses 1 to 3 first, but when those are busy it takes an idle synth channel, and the synth's next note
+there cuts the effect. In a game that uses both, play `Sound` effects through the synth or keep them to three at once.
+
+### The same tune, recorded
+
+`MEDIAtoVIRCON`, which converts images and WAVs for the cartridge, also plays `.tone` files, and its output is the
+synth's own audio, sample for sample:
+
+```sh
+$ MEDIAtoVIRCON -o obj/tune.wav tune.tone          # the first song, one pass: 13.72 s
+$ MEDIAtoVIRCON -o tune.vsnd tune.tone             # or straight to VSND
+$ MEDIAtoVIRCON --song theme --loops 2 -o long.wav tune.tone
+```
+
+`synth.cpp` loads it with `#sound Tune "obj/tune.wav"` and plays it with `Music recording(Tune, 1.0)`: the whole sound
+loops, and one pass of a looping song joins its own start cleanly. The folder's `Makefile` makes `obj/tune.wav`, then
+runs `v32c++` and `./Make.sh` (`make`; without `MEDIAtoVIRCON`, `make MEDIA_WAV='v32tone render tune.tone theme
+obj/tune.wav'`).
+
+### What each costs
+
+Measured with this example (CPU in `v32sim --frame-stats`, against the same program with the synth idle):
+
+| | V32SYNTH | recorded |
+|---|---|---|
+| the song | 3,000 bytes of notes | 2,419,632 bytes (13.72 s) |
+| the waveforms | 21,600 bytes (16,400 of it `noise`) | none |
+| the cartridge, with one or the other | about 40 KB | about 2.43 MB |
+| CPU a frame | about 1,400 cycles (0.6% of 250,000) | none: the SPU plays it |
+| change tempo, instruments | edit the `.tone` | record it again |
+| what it can sound like | chiptune: nine waveforms | anything |
+
+The synth tune is about **60 times smaller**, and a longer song adds only its notes. Its price is a little CPU and the
+sound itself: square waves and noise, not an orchestra. A game can have both, recordings for a voice or a jingle on
+channels 0 to 3 and the synth for the rest.
+
+### MIDI
+
+```sh
+$ MEDIAtoVIRCON song.mid                           # song.tone (song "main"), next to song.mid
+$ MEDIAtoVIRCON --grid 32 --voices 6 song.mid      # finer grid, at most 6 channels
+```
+
+A Standard MIDI File becomes a `.tone` you can edit: notes rounded to the grid, chords spread over channels, a starting
+instrument from each note's General MIDI program (the drum channel becomes kick, snare, hat and tom).
+
 ## Putting it together
 
 | | Class | Channel(s) | Typical use |
@@ -430,6 +541,7 @@ A few practical notes:
 | Pitch-varied effect | `Sound` | first free of 1..15 | `coin.playAtSpeed(0.7 + random.unit() * 0.8)` |
 | Music | `Music` | 0 | `theme.play()` in `enter()`, `theme.stop()` in `leave()` |
 | Reserved effect | `startOnChannel` | your choice | a jingle that must never be dropped |
+| Music as notes | V32SYNTH (`#tone`) | 4..15 | `synth_play(tunes_theme)`, `synth_update()` every frame |
 
 You now have all the pieces: a loop and scenes ([chapter 9](09-game-loop-and-scenes.md)), sprites and text ([chapter 10](10-graphics.md)), input
 ([chapter 11](11-input.md)) and sound. The next three chapters use them to build [Pong](13-tutorial-pong.md), [Snake](14-tutorial-snake.md) and [a scroller](15-tutorial-scroller.md).

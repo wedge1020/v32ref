@@ -122,7 +122,7 @@ bin/v32as --version
 ```
 
 ```text
-v32as 20261207-release
+v32as 20261217-dev
 ```
 
 Install it with one of:
@@ -311,7 +311,7 @@ Run these in a **new** terminal. Each check should succeed.
    ```
 
    ```text
-   v32as 20261207-release
+   v32as 20261217-dev
    ```
 
    (Your version may be newer than the one this series describes: `20261207-release`.)

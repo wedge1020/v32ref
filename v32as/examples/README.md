@@ -21,7 +21,7 @@ A file whose first line ends in `; v32ref: expect-fail` is a diagnostics demo th
 | [`ch07-loop/`](ch07-loop/) | the main loop, the cycle budget, overrunning a frame, the RNG | [7](../07-game-loop-and-timing.md) |
 | [`ch08-graphics/`](ch08-graphics/) | textures, regions (also with the TextureRegionEditor), drawing, tinting, blending | [8](../08-graphics.md) |
 | [`ch09-input/`](ch09-input/) | gamepad monitor and logger, held, pressed and released | [9](../09-input.md) |
-| [`ch10-sound/`](ch10-sound/) | a sound effect, channels, looping music, probing the SPU | [10](../10-sound.md) |
+| [`ch10-sound/`](ch10-sound/) | a sound effect, channels, looping music, probing the SPU, V32SYNTH notes against a recording (`synth/`, `make`) | [10](../10-sound.md) |
 | [`pong/`](pong/) | Pong: the finished game and `steps/` (one complete program per step) | [11](../11-tutorial-pong.md) |
 | [`snake/`](snake/) | Snake: the finished game and `steps/` | [12](../12-tutorial-snake.md) |
 | [`scroller/`](scroller/) | the side-scroller, split into modules, and `steps/` | [13](../13-tutorial-scroller.md) |

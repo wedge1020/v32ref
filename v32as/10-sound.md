@@ -4,12 +4,14 @@ Vircon32 sound is as simple as its graphics and follows the same pattern: a **so
 cartridge (plain samples, like a texture is plain pixels), and a **channel** is a player that you point at a sound and
 start, with a volume, a speed and an optional loop. There are 16 channels, so up to 16 sounds can overlap, and the
 whole of the audio programming is a handful of port writes. This chapter covers the model, how to prepare sounds, how to play an effect, how to loop
-music with an intro, and how to share the 16 channels between music and effects.
+music with an intro, how to share the 16 channels between music and effects, and how V32SYNTH plays music written as notes
+for a small part of the cartridge space.
 
 The Lua version is [v32lua chapter 9](../v32lua/09-sound.md); the ports are in the
 [assembly reference](../asmref.md#spu). The programs are in
 [`examples/ch10-sound/`](examples/ch10-sound/): `sound.asm` (a jukebox: music on one channel, effects on the others),
-`probe.asm` (logs what the SPU ports report while sounds play) and `make_assets.py` (writes the three WAV files).
+`probe.asm` (logs what the SPU ports report while sounds play), `make_assets.py` (writes the three WAV files) and
+`synth/` (one tune played as V32SYNTH notes and as a recording).
 
 > [!NOTE]
 > **How the claims were checked.** Every claim in this chapter was checked in v32sim by reading **state** (`SPU_ChannelState`, `SPU_ChannelPosition`)
@@ -22,6 +24,7 @@ The Lua version is [v32lua chapter 9](../v32lua/09-sound.md); the ports are in t
 - [Playing a sound effect](#playing-a-sound-effect)
 - [Music and looping](#music-and-looping)
 - [Channels](#channels)
+- [Music as notes: V32SYNTH](#music-as-notes-v32synth)
 - [Putting it together](#putting-it-together)
 
 ## The SPU model
@@ -242,6 +245,120 @@ Things to remember about the SPU in a real game:
 * **Many of one sound** need many channels, or a deliberate cut: the allocation above gives the effect that overlaps instead of one that stutters.
 * **Check the state, do not keep a "playing" flag**: the channel is the truth (it stops by itself), a flag in RAM goes out of date.
 * **Reset on a game restart**: `StopAllChannels`, and the volume and speed of every channel you changed (they persist like every SPU setting).
+
+## Music as notes: V32SYNTH
+
+Every sound so far is samples, and samples cost 176,400 bytes a second of cartridge (16-bit stereo at 44.1 kHz, whatever
+the WAV was). Most game music is a few instruments playing notes. **V32SYNTH**, a tone synth shared by all the v32 tools,
+keeps it that way: a `.tone` text file holds instruments and songs written in MML, `%tone` turns it into a bank of notes
+(2 words a note) plus one short looped sound per waveform, and a player of about 800 words, called once a frame, starts
+those sounds on channels 4 to 15 and writes their volume (the envelope) and speed (the pitch, with vibrato and slides)
+every frame. It uses nothing but the ports of this chapter: a note is Stop, assign the wave, volume, speed, Play.
+
+[`examples/ch10-sound/synth/`](examples/ch10-sound/synth/) plays one tune two ways, as V32SYNTH notes and as a recording
+made from the same file, and A switches between them.
+
+### The .tone file
+
+`tune.tone` (shortened):
+
+```text
+tempo 140
+
+instrument lead  wave=pulse25  vol=0.40 adsr=1,8,0.6,8 vibrato=0.15,6,14
+instrument bass  wave=nestri   vol=0.60 adsr=0,4,0.8,3
+instrument kick  wave=sine     vol=0.70 adsr=0,10,0,0 slide=-1.6 pitch=c3
+
+song theme loop
+1: @lead o5 l8 e g >c4< b g e d | c d e g a4 g e | f a >c4< a f e d | d e f g b4 a g
+3: @bass o2 l8 [[c c >c< c]2 [a a >a< a]2 [f f >f< f]2 [g g >g< g]2]2
+4: @kick l4 [c r c r]8
+end
+
+sfx coin
+1: @chime o6 l32 b >e8
+end
+```
+
+An instrument is a waveform (`sine`, `triangle`, `nestri`, `saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`),
+a volume and an envelope (`adsr=1,8,0.6,8`: up in 1 frame, down in 8 to 60%, hold, fade in 8). A channel line is MML:
+`c d e f g a b` notes, `8` an eighth, `>` `<` an octave up and down, `l8` the default length, `[ ... ]2` a repeat. Each
+waveform is one sound of P + 1 samples looped from 0 to P (P = 256 for the tones), so the loop period is exactly P (the
+[loop length rule](#music-and-looping) again), and a note's pitch is just `SPU_ChannelSpeed`. The full format is v32as's
+`docs/SYNTH.md`.
+
+### %tone and the calls
+
+```asm
+%sound   SND_TUNE "obj/tune.wav"        ; sound 0: the waves of %tone are numbered after it
+
+_main:
+    mov   R0, _tunes_theme              ; a song: a label of the bank
+    call  _synth_play
+_frame:
+    PRESSED R0, INP_GamepadButtonB
+    jf    R0, _no_b
+    mov   R0, _tunes_coin               ; an effect, over the music
+    call  _synth_sfx
+_no_b:
+    call  _synth_update                 ; advance every voice by one frame, before the wait
+    ; ... draw ...
+    wait
+    jmp   _frame
+
+%include "../../lib/text.asm"
+%tone tunes "tune.tone"                 ; the bank and the player: after the code, like the libraries
+```
+
+`%tone` reads the file (an error names it and the line), writes the waves as `v32synth_<wave>.wav` beside it and adds
+them to the cartridge's sounds as `%sound` would, places the player and the bank where the line stands, and gives each
+song, effect and instrument a label: `_tunes_theme`, `_tunes_coin`, `_tunes_lead`. The calls keep every register but R0:
+`_synth_play` and `_synth_sfx` (R0 = a song or effect), `_synth_stop` (R0 = a cue, or 0 for the music),
+`_synth_playing`, `_synth_volume` (R0 = 0..15) and `_synth_note` (R0 voice, R1 instrument, R2 MIDI note, R3 frames,
+R4 volume). The player keeps 243 words of RAM at 0x3F0000 (`%define V32SYNTH_RAM` before the `%tone` moves it), clear at
+power-on, so there is nothing to set up.
+
+The synth owns **channels 4 to 15**, and it selects channels as it goes: after any `_synth_*` call, select your channel
+again before you touch a `SPU_Channel*` port. Keep your own sounds on channels 0 to 3; the jukebox's `_alloc_channel`,
+which hands out 1 to 15, would need its range cut to 1 to 3 in a program with a `%tone`.
+
+### The same tune, recorded
+
+`MEDIAtoVIRCON`, which converts images and WAVs for the cartridge, also plays `.tone` files; its output is exactly what
+the player makes, sample for sample:
+
+```sh
+$ MEDIAtoVIRCON -o obj/tune.wav tune.tone          # the first song, one pass: 13.72 s
+$ MEDIAtoVIRCON -o tune.vsnd tune.tone             # or straight to VSND
+$ MEDIAtoVIRCON --song theme --loops 2 -o long.wav tune.tone
+```
+
+`synth.asm` loops it on channel 0 with `SPU_SoundLoopStart` 0 (one pass of a looping song joins its own start). The
+folder's `Makefile` makes `obj/tune.wav`, then runs `v32as --build-scripts` and `./Make.sh` (`make`; without
+`MEDIAtoVIRCON`, `make MEDIA_WAV='v32tone render tune.tone theme obj/tune.wav'`).
+
+Checked in v32sim (`--spu-trace`, rendered to audio): the cartridge's output is the same, sample for sample, whether the
+synth plays or the recording does, and the same as the v32cc, v32c++, v32lua and V32BASIC versions of the example.
+
+### What each costs
+
+| | V32SYNTH | recorded |
+|---|---|---|
+| the song | 3,000 bytes of notes | 2,419,632 bytes (13.72 s) |
+| the waveforms | 21,600 bytes (16,400 of it `noise`) | none |
+| the cartridge, with one or the other | 30,244 bytes | about 2.42 MB |
+| CPU a frame (`v32sim --frame-stats`) | about 520 cycles (0.2% of 250,000) | none: the SPU plays it |
+| change tempo, instruments | edit the `.tone` | record it again |
+| what it can sound like | chiptune: nine waveforms | anything |
+
+About **80 times smaller**, and a longer song adds only its notes. The price is a few hundred cycles a frame and the sound
+itself; a game can keep recordings for what must sound real, on channels 0 to 3.
+
+### MIDI
+
+`MEDIAtoVIRCON song.mid` writes `song.tone` (song `main`) from a Standard MIDI File: notes rounded to a grid (`--grid`,
+16 = sixteenths), chords spread over channels (`--voices`, at most 8), and a starting instrument from each note's General
+MIDI program, the drum channel as kick, snare, hat and tom. Edit it, then `%tone` it.
 
 ## Putting it together
 

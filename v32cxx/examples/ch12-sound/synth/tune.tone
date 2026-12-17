@@ -1,0 +1,30 @@
+# tune.tone -- the music of the V32SYNTH section of the sound chapter.
+# One looping song (8 bars, about 13.7 s) and two sound effects.
+# The same file is used by every language series of v32ref.
+tempo 140
+
+instrument lead  wave=pulse25  vol=0.40 adsr=1,8,0.6,8 vibrato=0.15,6,14
+instrument harm  wave=square   vol=0.20 adsr=0,10,0.4,6
+instrument bass  wave=nestri   vol=0.60 adsr=0,4,0.8,3
+instrument kick  wave=sine     vol=0.70 adsr=0,10,0,0 slide=-1.6 pitch=c3
+instrument snare wave=noise    vol=0.35 adsr=0,8,0,0 pitch=c6
+instrument hat   wave=noise    vol=0.15 adsr=0,3,0,0 pitch=c8
+instrument chime wave=triangle vol=0.60 adsr=0,6,0.5,10
+
+song theme loop
+1: @lead o5 l8 e g >c4< b g e d | c d e g a4 g e | f a >c4< a f e d | d e f g b4 a g
+1: @lead o5 l8 e g >c4< b g e d | c d e g a4 g >c< | b a g f e d c e | d e f d g2
+2: @harm o4 l4 [c e c e a >c< a >c< f a f a g b g b]2
+3: @bass o2 l8 [[c c >c< c]2 [a a >a< a]2 [f f >f< f]2 [g g >g< g]2]2
+4: @kick l4 [c r c r]8
+5: @snare l4 [r c r c]8
+6: @hat l8 [c c c c c c c c]8
+end
+
+sfx coin
+1: @chime o6 l32 b >e8
+end
+
+sfx jump
+1: @lead o4 l32 c e g >c e g
+end

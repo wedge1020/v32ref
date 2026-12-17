@@ -54,4 +54,4 @@ Read the first four chapters in order. After that, chapters 5 to 9 are the toolb
 
 ## The versions this series describes
 
-V32BASIC 20261213-dev, with v32cc, v32as and v32sim of the same series. Every program under [examples/](examples/) was built and run with them, and the pictures in [images/](images/) are screenshots of those runs.
+V32BASIC 20261217-dev, with v32cc, v32as and v32sim of the same series. Every program under [examples/](examples/) was built and run with them, and the pictures in [images/](images/) are screenshots of those runs.

@@ -35,6 +35,12 @@ You need [chapter 4](04-the-build-pipeline.md) (the `#sound` hint and the build)
   - [Scene changes and fades](#scene-changes-and-fades)
 - [A sound manager](#a-sound-manager)
 - [What sound costs: ROM](#what-sound-costs-rom)
+- [Music with V32SYNTH](#music-with-v32synth)
+  - [The .tone file](#the-tone-file)
+  - [#tone and the player](#tone-and-the-player)
+  - [The same tune, recorded](#the-same-tune-recorded)
+  - [What each costs](#what-each-costs)
+  - [MIDI](#midi)
 - [Common mistakes](#common-mistakes)
 - [Summary](#summary)
 
@@ -566,6 +572,114 @@ Sound is the largest part of a cartridge's size. A `.vsnd` is a 12-byte header a
 
 and the cartridge of `beep.c`, which plays only the beep, is 832,352 bytes (`bin/beep.v32`), of which the program is 3,100 bytes (`obj/beep.vbin`): the cartridge is the sounds. Two lessons. First, **every `#sound` goes into the ROM, used or not**: `beep.c` includes `sounds.h`, so it carries the music it never plays; keep a program's hints to the sounds it uses. Second, **a minute of music is 10.6 MB**. A cartridge may hold up to 256 million samples (about 97 minutes), so the limit is not the console's but your download size, and the usual levers are short loops, repeating a short phrase instead of recording a long one, effects kept to a fraction of a second, and one sound reused at several speeds (a low-speed explosion and a high-speed one are one asset).
 
+## Music with V32SYNTH
+
+The last section ended on the cost of recorded music: 176,400 bytes a second. Most game music is a few instruments playing notes, and a note is a pitch, a length and an instrument: a handful of bytes, not a second of samples. **V32SYNTH** is a small tone synth, shared by every language of the v32 tools, that plays music that way. You write the music in a text file, a **`.tone`** file; the compiler turns it into a table of notes in ROM plus one short looped sound per waveform; and a player of about 3 KB, called once a frame, plays the notes on SPU channels. The SPU still does all the mixing: the synth only starts sounds and sets their volume and speed, like the programs of this chapter, but sixty times a second.
+
+The example is in [`examples/ch09-sound/synth/`](examples/ch09-sound/synth/): `tune.tone`, `synth.c` and a `Makefile`. It plays one tune two ways, as V32SYNTH notes and as a recorded `.vsnd` made from the same file, and switches between them with A, so you can hear that they are the same and see what each costs.
+
+### The .tone file
+
+`tune.tone` has seven instruments, one looping song of eight bars and two sound effects:
+
+```
+tempo 140
+
+instrument lead  wave=pulse25  vol=0.40 adsr=1,8,0.6,8 vibrato=0.15,6,14
+instrument bass  wave=nestri   vol=0.60 adsr=0,4,0.8,3
+instrument kick  wave=sine     vol=0.70 adsr=0,10,0,0 slide=-1.6 pitch=c3
+instrument hat   wave=noise    vol=0.15 adsr=0,3,0,0 pitch=c8
+...
+
+song theme loop
+1: @lead o5 l8 e g >c4< b g e d | c d e g a4 g e | f a >c4< a f e d | d e f g b4 a g
+2: @harm o4 l4 [c e c e a >c< a >c< f a f a g b g b]2
+3: @bass o2 l8 [[c c >c< c]2 [a a >a< a]2 [f f >f< f]2 [g g >g< g]2]2
+4: @kick l4 [c r c r]8
+...
+end
+
+sfx coin
+1: @chime o6 l32 b >e8
+end
+```
+
+An **instrument** is a waveform (sine, triangle, the NES-style 4-bit triangle `nestri`, saw, square, two narrow pulses and two noises) with a volume and an envelope: `adsr=1,8,0.6,8` rises in 1 frame, falls in 8 to 60%, holds while the note lasts and fades in 8 frames after it. `vibrato`, `slide` (the kick drum is a sine that slides down fast) and `pitch` (every note of the hi-hat plays at `c8`, so a drum line is just a rhythm) shape it further. A **song** is up to eight channel lines in **MML**, the note language of old computers: `c d e f g a b` are notes, `8` an eighth, `>` and `<` an octave up and down, `l8` sets the default length, `[ ... ]2` repeats, `|` is only for reading. A **sfx** is the same, played on its own voices over the music. The whole format, every key and MML command, is in `docs/SYNTH.md` of the v32cc project.
+
+### #tone and the player
+
+One hint brings the file in:
+
+```c
+#tone tunes "tune.tone"
+```
+
+The compiler reads `tune.tone` (an error names the file and line), writes the waveforms it uses as `v32synth_<wave>.wav` next to it and adds a `#sound` for each, puts the notes in a table in ROM, includes `<v32synth.h>`, and defines a name for each song, effect and instrument: `tunes_theme`, `tunes_coin`, `tunes_jump`, `tunes_lead` and so on. Then:
+
+```c
+int main( void )
+{
+    synth_play( tunes_theme );               // start the song on the music voices
+    while( 1 )
+    {
+        select_gamepad( 0 );
+        if( gamepad_button_b() == 1 ) synth_sfx( tunes_coin );   // an effect, over the music
+        if( gamepad_button_x() == 1 ) synth_sfx( tunes_jump );
+        synth_update();                      // advance every voice by one frame
+        // ... draw ...
+        end_frame();
+    }
+}
+```
+
+`synth_update()` is the player: once a frame it moves each voice on by one frame, starts the notes that begin, and writes the envelope's volume and the pitch (with vibrato and slides) to its channel. Forget it and nothing plays after the first note. The other calls are `synth_stop(cue)`, `synth_stop_music()`, `synth_playing(cue)` and `synth_music_playing()` for state, `synth_volume(0..15)` for an options screen, and `synth_note(voice, instrument, note, frames, volume)` to play one note from code.
+
+The player owns **channels 4 to 15**: eight voices for music, four for effects (an effect takes the next of the four, so effects overlap like those of a [channel for each kind of effect](#a-channel-for-each-kind-of-effect)). Channels 0 to 3 are yours, so keep `play_sound_in_channel` on them; `play_sound` takes the first stopped channel, so it uses 0 to 3 first, but when those are busy it takes an idle synth channel, and the synth's next note there stops your sound. In a program that uses both, give every recorded sound a channel of 0 to 3.
+
+### The same tune, recorded
+
+The recorded twin is made from the same file. `MEDIAtoVIRCON`, which converts images and WAVs for the cartridge, also plays `.tone` files (and imports MIDI, below):
+
+```sh
+$ MEDIAtoVIRCON -o obj/tune.wav tune.tone        # the first song, one pass: 13.72 s
+$ MEDIAtoVIRCON -o tune.vsnd tune.tone           # or straight to the cartridge format
+$ MEDIAtoVIRCON --song theme --loops 2 -o long.wav tune.tone
+```
+
+The output is the synth's own audio, sample for sample: the WAV is what the player would make on the console. `synth.c` loads it with `#sound SND_TUNE "obj/tune.wav"` and loops it on channel 0 with loop start 0, since one pass of a looping song joins its own start cleanly. The `Makefile` makes `obj/tune.wav` first, then builds as usual:
+
+```sh
+$ cd examples/ch09-sound/synth && make          # obj/tune.wav, then v32cc and ./Make.sh: bin/synth.v32
+```
+
+(Without `MEDIAtoVIRCON`, v32lua's `v32tone` makes the same file: `make MEDIA_WAV='v32tone render tune.tone theme obj/tune.wav'`.)
+
+### What each costs
+
+Measured on this example: the cartridge with only the synth tune, with only the recording, and the CPU time per frame in `v32sim` (`--frame-stats`):
+
+| | V32SYNTH | recorded `.vsnd` |
+|---|---|---|
+| the song in ROM | 3,000 bytes of notes | 2,419,632 bytes (13.72 s) |
+| the waveforms | 21,600 bytes (16,400 of it the noise wave) | none |
+| the cartridge (`synth.c` with one or the other) | 34,392 bytes | about 2.42 MB |
+| CPU a frame | about 1,000 cycles (0.4% of 250,000) | none: the SPU plays it |
+| change tempo, volume, instruments | in the `.tone`, or at run time | record it again |
+| what it can sound like | chiptune: the nine waveforms | anything: voices, real instruments |
+
+The synth tune is about **70 times smaller**, and a longer song costs only its notes: twice the music is a few more KB, against another 2.4 MB recorded. Its price is the 1,000 cycles a frame (the text on the example's screen costs more than ten times as much) and the sound: square waves and noise, not an orchestra. A game can have both: the synth for music and effects, a recording for a voice or a jingle that must sound real, on channels 0 to 3.
+
+### MIDI
+
+Music written in a sequencer can come in as a Standard MIDI File. `MEDIAtoVIRCON` turns it into a `.tone` you can edit:
+
+```sh
+$ MEDIAtoVIRCON song.mid                         # song.tone, song "main", next to song.mid
+$ MEDIAtoVIRCON --grid 32 --voices 6 song.mid    # finer note grid, at most 6 channels
+```
+
+Notes are rounded to the grid (16 = sixteenths), chords are spread over channels (one note at a time each), and each note gets a starting instrument guessed from its General MIDI program (the drum channel becomes kick, snare, hat and tom); open the `.tone`, pick better waves and envelopes, and `#tone` it like any other. `MEDIAtoVIRCON song.mid -o song.wav` previews it.
+
 ## Common mistakes
 
 **Playing on every frame a button is down.** The gamepad reports the *number of frames* the button has been down ([chapter 8](08-input.md#what-a-read-returns)), so `if( gamepad_button_a() > 0 )` is true for the whole press. `held.c` does it on purpose, in a mode you can switch with B. Hold A for twenty frames in the wrong mode:
@@ -603,6 +717,7 @@ For a sound that *should* repeat while held (a machine gun), count frames and pl
 - `stop_channel`, `pause_channel`, `play_channel` (resumes), and the three `_all_channels` functions control playback; `get_channel_state` returns `0x40` stopped, `0x41` paused or `0x42` playing, and **selects the channel as a side effect**.
 - Effects: trigger on the **event**, vary the pitch a little with `rand`, and give each **kind** of effect a channel, set in a table. Music: a looping sound on its own channel, started and faded at scene changes.
 - A `sfx.h` of an effect table, `sfx_play` and music functions keeps channels and levels out of game code. Sound costs 176,400 bytes per second of ROM.
+- **V32SYNTH** plays music as notes: `#tone NAME "file.tone"`, `synth_play`/`synth_sfx`, and `synth_update()` once a frame, on channels 4 to 15. A 13.7 s song is 3 KB of notes plus 22 KB of waveforms instead of 2.4 MB, for about 1,000 cycles a frame. `MEDIAtoVIRCON` records a `.tone` to a WAV or VSND and imports MIDI.
 
 Next: three complete games. [Chapter 10](10-tutorial-pong.md) builds Pong, with a bounce, a score jingle and a pause, on this chapter's manager.
 

@@ -1,8 +1,8 @@
 # 9. Sound
 
-The console's sound chip plays recorded sounds from the cartridge, up to 16 at once. V32BASIC names a WAV file with `SOUNDFILE`, plays it with `PLAYSOUND`, and controls the 16 channels with a handful of statements. QBasic's `PLAY` and `SOUND` are not there: music and effects are WAV files, which is how every console game does it.
+The console's sound chip plays recorded sounds from the cartridge, up to 16 at once. V32BASIC names a WAV file with `SOUNDFILE`, plays it with `PLAYSOUND`, and controls the 16 channels with a handful of statements. QBasic's `PLAY` and `SOUND` are not there: music and effects are WAV files, which is how most console games do it. The end of the chapter shows the other way, [music written as notes](#music-as-notes-v32synth) and played by V32SYNTH, for a small part of the cartridge space.
 
-The example is [examples/ch09-sound/sound.bas](examples/ch09-sound/sound.bas): music on a channel of its own, effects on whatever channel is free, and the 16 channels drawn as boxes that light while they play.
+The example is [examples/ch09-sound/sound.bas](examples/ch09-sound/sound.bas): music on a channel of its own, effects on whatever channel is free, and the 16 channels drawn as boxes that light while they play. A second one, [examples/ch09-sound/synth/](examples/ch09-sound/synth/), plays the same tune as notes and as a recording.
 
 ![A line of controls, the volume at 100%, and sixteen boxes numbered 0 to 15: box 0 green (an effect playing), box 15 amber (the music, paused)](images/ch09-sound.png)
 
@@ -18,6 +18,7 @@ The example is [examples/ch09-sound/sound.bas](examples/ch09-sound/sound.bas): m
 - [Volume and speed](#volume-and-speed)
 - [What a channel is doing](#what-a-channel-is-doing)
 - [Small touches](#small-touches)
+- [Music as notes: V32SYNTH](#music-as-notes-v32synth)
 - [Making the WAV files](#making-the-wav-files)
 
 ## Sound files
@@ -144,11 +145,86 @@ PLAYSOUND SNDHIT, CHHIT, .7, 1 + .06 * RandomSigned!  ' within 6%
 
 Keep effects quieter than 1 (most of the games use 0.4 to 0.8), so that several at once do not clip, and the music a little quieter still.
 
+## Music as notes: V32SYNTH
+
+QBasic's `PLAY "o3 l8 c e g"` played music written as notes, in a little language called MML. V32BASIC has no `PLAY`, but it has something close: **V32SYNTH**, a small tone synth shared by all the v32 tools. You write the music in a text file, a `.tone` file, in the same kind of MML; V32BASIC turns it into a table of notes in the cartridge plus one short looped sound per waveform, and the synth plays the notes on channels 4 to 15 while your program runs. It matters because a recorded song costs a lot of cartridge (the last section has the numbers), and notes cost almost none.
+
+The example is [examples/ch09-sound/synth/](examples/ch09-sound/synth/): one tune played two ways, as V32SYNTH notes and as a recording made from the same file, with A switching between them so that you can hear they match.
+
+### The .tone file
+
+`tune.tone` (shortened):
+
+```text
+tempo 140
+
+instrument lead  wave=pulse25  vol=0.40 adsr=1,8,0.6,8 vibrato=0.15,6,14
+instrument bass  wave=nestri   vol=0.60 adsr=0,4,0.8,3
+instrument kick  wave=sine     vol=0.70 adsr=0,10,0,0 slide=-1.6 pitch=c3
+
+song theme loop
+1: @lead o5 l8 e g >c4< b g e d | c d e g a4 g e | f a >c4< a f e d | d e f g b4 a g
+3: @bass o2 l8 [[c c >c< c]2 [a a >a< a]2 [f f >f< f]2 [g g >g< g]2]2
+4: @kick l4 [c r c r]8
+end
+
+sfx coin
+1: @chime o6 l32 b >e8
+end
+```
+
+An **instrument** is a waveform (`sine`, `triangle`, `nestri`, `saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`), a volume and an envelope: `adsr=1,8,0.6,8` rises in 1 frame, falls in 8 to 60%, holds, and fades in 8 frames when the note ends. A **song** has up to eight channel lines played together, in MML as in `PLAY`: `c d e f g a b` are notes, `8` an eighth, `o5` an octave, `>` and `<` one up and down, `l8` the length of the notes that follow, `[ ... ]2` a repeat. A **sfx** is a short song that plays over the music. The whole format is in the V32SYNTH documents of the v32 tools (`docs/SYNTH.md` with v32cc).
+
+### '$TONE and the SYNTH statements
+
+```basic
+'$TONE: 'tune.tone'
+theme = TONE("theme")                   ' a song, effect or instrument, by name
+SYNTHPLAY theme                         ' the song, on the music voices
+DO
+    IF PADPRESSED(BB) THEN SYNTHSFX TONE("coin")     ' an effect, over the music
+    ' ... draw ...
+    VSYNC                               ' the synth advances once a frame
+LOOP
+```
+
+`'$TONE` reads the file when the program is translated (a mistake in it is an error that names the `.tone` file and the line) and writes the waveforms as WAV files beside it, which become cartridge sounds like any `SOUNDFILE`. `TONE("name")` gives a song, effect or instrument as a number. `SYNTHPLAY` starts a song (the one playing stops), `SYNTHSFX` an effect (several overlap), `SYNTHSTOP` stops the music, `SYNTHPLAYING` is -1 while it plays, `SYNTHVOLUME` sets the volume from 0 to 15, and `SYNTHNOTE voice, instrument, note` plays one note from the program. The synth moves on by one frame at every `VSYNC` (and `SLEEP`, `INPUT`, `END`): a loop without `VSYNC` holds the music still.
+
+The synth uses **channels 4 to 15**. With a `'$TONE` in the program, `PLAYSOUND` with no channel picks from 0 to 3, and `STOPSOUND`, `PAUSESOUND` and `RESUMESOUND` with no channel act on those four, so your sounds and the synth's notes never meet. A sound you put on a channel yourself should be on 0 to 3 too: the example plays its recording on channel 0.
+
+### The same tune, recorded
+
+The recording comes from the same file. `MEDIAtoVIRCON`, the tool that converts pictures and WAV files for the cartridge, also plays `.tone` files, and what it writes is exactly what the synth plays:
+
+```sh
+$ MEDIAtoVIRCON -o obj/tune.wav tune.tone          # the first song, once round: 13.72 seconds
+$ MEDIAtoVIRCON --song theme --loops 2 -o long.wav tune.tone
+```
+
+`synth.bas` names it with `SOUNDFILE("obj/tune.wav")` and plays it looped on channel 0. The folder has a `Makefile` that makes `obj/tune.wav` first and then translates and builds as usual: type `make` there. (Without `MEDIAtoVIRCON`, v32lua's `v32tone` makes the same file: `make MEDIA_WAV='v32tone render tune.tone theme obj/tune.wav'`.)
+
+### What each costs
+
+| | V32SYNTH | recorded |
+|---|---|---|
+| the song | about 3 KB of notes | 2,419,632 bytes (13.72 seconds) |
+| the waveforms | 21,600 bytes | none |
+| the cartridge, with one or the other | 59,924 bytes | about 2.45 MB |
+| time a frame | about 1,200 cycles, 0.5% of a frame | none: the sound chip plays it |
+| change the tempo or an instrument | edit the `.tone` | record it again |
+| what it can sound like | the nine waveforms: chiptune | anything |
+
+The synth tune is about **40 times smaller**, and a longer song adds only its notes. Its price is a little time each frame and the sound itself: square waves and noise, not an orchestra. A game can have both: the synth for music and effects, a recording on channels 0 to 3 for a voice or a sound that must be real.
+
+### From MIDI
+
+Music made in a sequencer can come in as a MIDI file: `MEDIAtoVIRCON song.mid` writes `song.tone` (its song is called `main`), with the notes rounded to sixteenths (`--grid 32` for finer), the chords spread over channels, and a starting instrument for each part. Change the instruments to taste and `'$TONE` it.
+
 ## Making the WAV files
 
 The console plays 16-bit sound at 44100 samples a second; `wav2vircon` takes WAV files in that format, mono or stereo. Any sound editor can export them. The examples generate theirs with a short Python script (`make_assets.py` in [examples/pong/](examples/pong/), [snake/](examples/snake/) and [scroller/](examples/scroller/)), which builds each sound from tones and noise, so that every sound can be changed by changing a number. The sounds of this chapter are the scroller's.
 
-The cost of sound to the program is small: `PLAYSOUND` is a few writes to the sound chip, and the chip does the rest. The cost to the cartridge is size: a second of 16-bit sound at 44100 Hz is 88 KB in mono, so a long piece of music is most of a cartridge. Short loops are the console's way.
+The cost of sound to the program is small: `PLAYSOUND` is a few writes to the sound chip, and the chip does the rest. The cost to the cartridge is size: the console keeps every sound as 16-bit stereo at 44100 samples a second, 176,400 bytes a second even when the WAV was mono, so a long piece of music is most of a cartridge. Short loops are the console's way, or [notes](#music-as-notes-v32synth): the 13.7-second song of the V32SYNTH example is 2,419,632 bytes recorded and about 3 KB as notes.
 
 ---
 

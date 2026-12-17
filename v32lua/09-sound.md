@@ -9,10 +9,12 @@ exposes the raw ports for when you need full control.
 
 This chapter covers the SPU model, how to prepare and register sounds,
 the `music`/`sfx` API and its channel conventions, looping and loop
-points, volume and pitch, and the raw port interface including the write
-order rules that make it easy to get wrong.
+points, volume and pitch, the raw port interface including the write
+order rules that make it easy to get wrong, and V32SYNTH, a small tone
+synth in software that plays music written as notes for a fraction of
+the cartridge space of a recording.
 
-This document describes v32lua `20261216-dev`.
+This document describes v32lua `20261217-dev`.
 
 ## Contents
 
@@ -26,6 +28,7 @@ This document describes v32lua `20261216-dev`.
 - [Pause, stop and play state](#pause-stop-and-play-state)
 - [The raw SPU ports](#the-raw-spu-ports)
 - [The audio helper library](#the-audio-helper-library)
+- [Music with V32SYNTH](#music-with-v32synth)
 - [Putting it together](#putting-it-together)
 
 ## The SPU model
@@ -429,6 +432,143 @@ It also defines `sound_channels` (16) and the three state constants
 `play_sound()` will happily use channel 0; if you also use `music.play`,
 keep channel 0 for music yourself. For game code, `sfx.play()` is the
 cheaper choice on a hot path.
+
+## Music with V32SYNTH
+
+This chapter began by saying the SPU has no synthesizer: music is a long
+recording, and a recording costs 176,400 bytes a second of cartridge.
+**V32SYNTH** changes the second half of that. It is a small tone synth,
+shared by every language of the v32 tools, that keeps music as *notes*: you
+write a `.tone` text file (instruments, and songs in MML, the note language
+of old computers), the compiler turns it into a table of notes plus one
+short looped sound per waveform, and a player in the runtime starts and
+bends those sounds on SPU channels 4 to 15, a frame at a time. The SPU
+still does the mixing; the synth only does what `sfx.play` and
+`ioports.spu.chanspeed` do, sixty times a second.
+
+[`examples/ch09-sound/synth/`](examples/ch09-sound/synth/) plays one tune
+two ways, as V32SYNTH notes and as a recording made from the same file,
+and A switches between them, so you can hear that they match and see what
+each costs.
+
+### The .tone file
+
+`tune.tone` has seven instruments, one looping song of eight bars and two
+effects (shortened here):
+
+```text
+tempo 140
+
+instrument lead  wave=pulse25  vol=0.40 adsr=1,8,0.6,8 vibrato=0.15,6,14
+instrument bass  wave=nestri   vol=0.60 adsr=0,4,0.8,3
+instrument kick  wave=sine     vol=0.70 adsr=0,10,0,0 slide=-1.6 pitch=c3
+instrument hat   wave=noise    vol=0.15 adsr=0,3,0,0 pitch=c8
+
+song theme loop
+1: @lead o5 l8 e g >c4< b g e d | c d e g a4 g e | f a >c4< a f e d | d e f g b4 a g
+3: @bass o2 l8 [[c c >c< c]2 [a a >a< a]2 [f f >f< f]2 [g g >g< g]2]2
+4: @kick l4 [c r c r]8
+end
+
+sfx coin
+1: @chime o6 l32 b >e8
+end
+```
+
+An instrument is a waveform (`sine`, `triangle`, the NES-style `nestri`,
+`saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`), a volume and an
+envelope: `adsr=1,8,0.6,8` rises in 1 frame, falls in 8 to 60%, holds, and
+fades in 8 frames when the note ends. `vibrato`, `slide` (the kick is a
+sine that slides down) and `pitch` (every hi-hat note is a `c8`) shape it.
+A channel line is MML: `c d e f g a b` are notes, `8` an eighth, `>` `<` an
+octave up and down, `l8` the default length, `[ ... ]2` a repeat, `|` only
+for reading. The full format is v32lua's `doc/V32SYNTH.md`;
+`v32tone check tune.tone` checks a file and `v32tone render tune.tone
+theme theme.wav` plays it without a cartridge.
+
+### --#tone and synth.*
+
+```lua
+--#tone tunes "tune.tone"
+
+function init()
+    synth.play(tunes.theme)                 -- the song, on the music voices
+end
+
+function game_loop()
+    if btnp(6) then synth.sfx(tunes.coin) end   -- an effect, over the music
+    if btnp(7) then synth.sfx(tunes.jump) end
+    -- ... draw ...
+end
+```
+
+The hint reads the file (an error names the file and line), writes the
+waveforms as `.vsnd` files next to the XML and lists them in it (no
+`wav2vircon` step), and gives every song, effect and instrument a name:
+`tunes.theme`, `tunes.coin`, `tunes.lead`. They are numbers the compiler
+fills in; there is no `tunes` table at run time. The player advances by
+itself at the end of each `game_loop()` (or at each `system.wait()`), so
+there is no update call to forget. The rest of the API is
+`synth.stop([cue])`, `synth.playing([cue])`, `synth.volume(0..15)` and
+`synth.note(voice, tunes.lead, note [, frames [, vol]])` for one note from
+code.
+
+The synth owns **channels 4 to 15**. With `--#tone` in the program,
+`music.play` still defaults to channel 0 and `sfx.play()` without a channel
+goes round robin over **1 to 3** only, so the two never meet; a channel you
+name yourself should be one of 0 to 3.
+
+### The same tune, recorded
+
+The recording comes from the same file. `MEDIAtoVIRCON`, which converts
+images and WAVs for the cartridge, also plays `.tone` files, and its output
+is the synth's own audio, sample for sample:
+
+```sh
+$ MEDIAtoVIRCON -o obj/tune.wav tune.tone          # the first song, one pass: 13.72 s
+$ MEDIAtoVIRCON -o tune.vsnd tune.tone             # or straight to VSND
+$ MEDIAtoVIRCON --song theme --loops 2 -o long.wav tune.tone
+```
+
+`synth.lua` loads it with `--#sound TUNE "obj/tune.wav"` and plays it with
+`music.play(TUNE, 0, true)`: one pass of a looping song joins its own start
+cleanly. The folder's `Makefile` makes `obj/tune.wav` and then builds as
+usual (`make`; without `MEDIAtoVIRCON`, `make MEDIA_WAV='v32tone render
+tune.tone theme obj/tune.wav'`).
+
+### What each costs
+
+Measured with this example: the cartridge built with only one of the two,
+and the CPU time a frame in `v32sim` (`--frame-stats`), against the same
+program with no synth at all:
+
+| | V32SYNTH | recorded |
+|---|---|---|
+| the song | notes and player: 7,352 bytes of program | 2,419,632 bytes (13.72 s) |
+| the waveforms | 21,600 bytes (16,400 of it `noise`) | none |
+| the cartridge | 48,136 bytes | 2,438,816 bytes |
+| CPU a frame | about 660 cycles (0.26% of 250,000) | none: the SPU plays it |
+| change tempo, instruments | edit the `.tone` | record it again |
+| what it can sound like | chiptune: nine waveforms | anything |
+
+The synth tune is about **50 times smaller**, and a longer song adds only
+its notes. Its price is a few hundred cycles a frame and the sound itself:
+square waves and noise. Both can live in one game: the synth for music and
+effects, recordings for a voice or a jingle, on channels 0 to 3.
+
+### MIDI
+
+Music written in a sequencer can come in as a Standard MIDI File:
+
+```sh
+$ MEDIAtoVIRCON song.mid                           # song.tone (song "main"), next to song.mid
+$ MEDIAtoVIRCON --grid 32 --voices 6 song.mid      # finer grid, at most 6 channels
+```
+
+Notes are rounded to the grid, chords spread over channels, and each note
+gets a starting instrument from its General MIDI program (the drum channel
+becomes kick, snare, hat and tom). Edit the `.tone` to taste and
+`--#tone` it. `v32tone midi song.mid` does the same.
 
 ## Putting it together
 

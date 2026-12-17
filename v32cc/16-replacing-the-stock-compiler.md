@@ -51,7 +51,7 @@ v32cc looks at the name it was started under. Started as `compile` (`compile.exe
 $ mkdir -p ~/bin && ln -s "$(command -v v32cc)" ~/bin/compile      # Linux, macOS
 $ export PATH="$HOME/bin:$PATH"                                    # ahead of the stock compiler
 $ compile --version
-v32cc 20261207-release
+v32cc 20261217-dev
 Vircon32 C compiler
 ```
 

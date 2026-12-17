@@ -171,7 +171,7 @@ Comments that start with `;@` tell v32opt what the compiler knows. The assembler
 |---|---|---|
 | `;@hints 1 abi=caller-save` | the first line: no register survives a call (v32cc's and v32lua's convention) | v32cc `-O1`, v32lua |
 | `;@hints 1 ... lang=lua` | the file is v32lua output (as `-L lua`) | v32lua |
-| `;@hints 1 ... num=int` | the numbers are 32-bit integers (`v32lua --int`): integer number checks and loop constants | v32lua 20261214-dev |
+| `;@hints 1 ... num=int` | the numbers are 32-bit integers (`v32lua --int`): integer number checks and loop constants | v32lua 20261217-dev |
 | `;@fn F leaf` | `F` calls nothing (recorded; no pass uses it yet) | v32cc `-O1` |
 | `;@fn F escapes=none\|-2,+3..+4\|all` | which frame words a pointer can reach | v32cc `-O1`, v32lua |
 | `;@fn F clobbers=R0-R2` | the registers a call of `F` may change, its callees' included; v32opt keeps the lists true | v32cc `-O1`, v32lua |

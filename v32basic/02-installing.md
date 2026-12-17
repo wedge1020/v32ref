@@ -65,7 +65,7 @@ $ make
 cc -O2 -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -std=gnu99 -Iinc -c src/util.c -o build/util.o
 ...
 $ bin/v32basic --version
-V32BASIC 20261213-dev
+V32BASIC 20261217-dev
 ```
 
 (On FreeBSD and OpenBSD, use `gmake`.) To install it with its run time and manual page:
@@ -124,7 +124,7 @@ The page lists the options. The whole dialect, statement by statement, is in `do
 Run each line; the comment says what to expect.
 
 ```sh
-$ v32basic --version                 # V32BASIC 20261213-dev
+$ v32basic --version                 # V32BASIC 20261217-dev
 $ v32cc --version                    # v32cc 20261208-dev or later
 $ v32as --version                    # v32as 20261207-release or later
 $ command -v packrom png2vircon wav2vircon    # three paths

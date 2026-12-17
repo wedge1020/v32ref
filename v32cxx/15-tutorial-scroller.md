@@ -18,7 +18,7 @@ The finished game is [`examples/scroller/`](examples/scroller/) and every step b
 program in [`examples/scroller/steps/`](examples/scroller/steps/).
 
 > [!NOTE]
-> Everything here was built with v32cxx `20261207-release` (no warnings from v32c++, and from the stock
+> Everything here was built with v32cxx `20261217-dev` (no warnings from v32c++, and from the stock
 > `compile` only the harmless `variable "Layer_vtable_instance" is not used`, the vtable of the abstract `Layer`; it also builds with `--compiler=v32cc`), run in v32sim `20261207-release` with scripted input,
 > and measured there. The screenshots and every number come from those runs.
 

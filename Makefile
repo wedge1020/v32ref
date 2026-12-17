@@ -4,7 +4,8 @@
 #   make check      check every relative link and #anchor in the markdown files (needs python3)
 #   make examples   build every v32as, v32sim, v32cc, v32cxx, v32lua and v32basic example with its generated Make.sh (needs v32as,
 #                   v32cc, v32c++, v32lua, v32basic, the official compile/assemble/packrom/png2vircon/wav2vircon on the PATH;
-#                   v32sim/examples/visits also needs v32io: V32IO=/path/to/v32io when it is not ../v32io)
+#                   v32sim/examples/visits also needs v32io: V32IO=/path/to/v32io when it is not ../v32io; the V32SYNTH
+#                   examples of the sound chapters, the synth/ folders, also need MEDIAtoVIRCON 20261217-dev or later)
 #   make test       after make examples: the game tests and smoke run of the v32sim tutorial's chapter 12,
 #                   v32sim/12-testing-a-game.md (needs v32sim, python3)
 #   make clean      remove the examples' build products (what make examples and Make.sh write) and old
@@ -60,13 +61,15 @@ ARCHIVE   = ../$(PROJ)-project-$(ARCHDATE).zip
 # folders with a Makefile of their own are built with it (and their sources are not built one by one).
 # v32lua examples: every .lua with a `--#title` is built `v32lua -o obj/NAME.asm NAME.lua && ./Make.sh`.
 # v32basic examples: every .bas under v32basic/examples is a program (include files are .bi), built
-# `v32basic NAME.bas -o obj/NAME.vbin --rom-xml=obj/NAME.xml && ./Make.sh`.
+# `v32basic NAME.bas -o obj/NAME.vbin --rom-xml=obj/NAME.xml && ./Make.sh`; folders with a Makefile of their own are built
+# with it (and their .bas files are not built one by one).
 CXX_ROOT    = v32cxx/examples
 CC_ROOT     = v32cc/examples
 CC_MAKE     = $(patsubst %/Makefile,%,$(shell find $(CC_ROOT) -name Makefile ! -path '*/obj/*' 2>/dev/null | sort))
 LUA_ROOT    = v32lua/examples
 BAS_ROOT    = v32basic/examples
-EXAMPLE_BAS = $(shell find $(BAS_ROOT) -name '*.bas' ! -path '*/obj/*' 2>/dev/null | sort)
+BAS_MAKE    = $(patsubst %/Makefile,%,$(shell find $(BAS_ROOT) -name Makefile ! -path '*/obj/*' 2>/dev/null | sort))
+EXAMPLE_BAS = $(filter-out $(addsuffix /%,$(BAS_MAKE)),$(shell find $(BAS_ROOT) -name '*.bas' ! -path '*/obj/*' 2>/dev/null | sort))
 CXX_MAKE    = $(patsubst %/Makefile,%,$(shell find $(CXX_ROOT) -name Makefile 2>/dev/null | sort))
 LUA_MAKE    = $(patsubst %/Makefile,%,$(shell find $(LUA_ROOT) -name Makefile 2>/dev/null | sort))
 CXX_SPECIAL = $(CXX_ROOT)/ch18-advanced/c/libmain.c $(CXX_ROOT)/ch18-advanced/mixlib/main.cpp \
@@ -147,7 +150,8 @@ examples:
 	    ( cd $$dir && v32basic $$name.bas -o obj/$$name.vbin --rom-xml=obj/$$name.xml >/dev/null && \
 	      $(if $(OPT),,NO_OPT=1) bash ./Make.sh >/dev/null ) || { echo "FAILED: $$src"; exit 1; }; \
 	done; \
-	echo "all examples built: v32as $(words $(EXAMPLE_ASM)) programs, $(words $(MAKE_DIRS)) Makefile folders; v32cc $(words $(EXAMPLE_CC)) programs + $(words $(CC_MAKE)) Makefile folders; v32cxx $(words $(EXAMPLE_CXX)) programs + 3 special + $(words $(CXX_MAKE)) Makefile folders; v32lua $(words $(EXAMPLE_LUA)) programs + $(words $(LUA_MAKE)) Makefile folders; v32basic $(words $(EXAMPLE_BAS)) programs"
+	for d in $(BAS_MAKE); do echo "== $$d (make)"; $(MAKE) -s -C $$d >/dev/null || { echo "FAILED: $$d"; exit 1; }; done; \
+	echo "all examples built: v32as $(words $(EXAMPLE_ASM)) programs, $(words $(MAKE_DIRS)) Makefile folders; v32cc $(words $(EXAMPLE_CC)) programs + $(words $(CC_MAKE)) Makefile folders; v32cxx $(words $(EXAMPLE_CXX)) programs + 3 special + $(words $(CXX_MAKE)) Makefile folders; v32lua $(words $(EXAMPLE_LUA)) programs + $(words $(LUA_MAKE)) Makefile folders; v32basic $(words $(EXAMPLE_BAS)) programs + $(words $(BAS_MAKE)) Makefile folders"
 
 clean:
 	@for d in $(MAKE_DIRS); do $(MAKE) -s -C $$d clean >/dev/null 2>&1 || true; done
@@ -156,7 +160,7 @@ clean:
 	    -o -name '*.v32ob' -o -name '*.debug' -o -name '*.sym' -o -name '*.vars' -o -name '*.d' \
 	    -o -name '*Pre.asm' -o -name '*Opt.asm' -o -name '*.sav' -o -name '*.memc' -o -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
 	@find v32as/examples v32sim/examples -type f -name '*.xml' -exec sh -c 'for f; do [ -f "$${f%.xml}.asm" ] && rm -f "$$f"; done; true' sh {} +
-	@for d in $(CC_MAKE) $(CXX_MAKE) $(LUA_MAKE); do $(MAKE) -s -C $$d clean >/dev/null 2>&1 || true; done
+	@for d in $(CC_MAKE) $(CXX_MAKE) $(LUA_MAKE) $(BAS_MAKE); do $(MAKE) -s -C $$d clean >/dev/null 2>&1 || true; done
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) $(BAS_ROOT) \( -name bin -o -name obj \) -type d -prune -exec rm -rf {} +
 	@find $(CC_ROOT) $(CXX_ROOT) $(LUA_ROOT) $(BAS_ROOT) -type f \( -name 'Make.sh' -o -name 'Make.bat' \) -exec rm -f {} +
 	@find $(BAS_ROOT) -type f \( -name '*.memc' -o -name 's.cmd' \) -exec rm -f {} +

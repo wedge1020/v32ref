@@ -9,7 +9,7 @@ not, what the default allocator does, how the opt-in **arena** mode
 instructions, and what the opt-in **garbage collector** (`--gc marksweep`)
 does and costs. It ends with the habits that keep a game's heap flat.
 
-It describes v32lua `20261216-dev`. Heap management is an area that
+It describes v32lua `20261217-dev`. Heap management is an area that
 changes between versions, so the exact word counts below are "at the
 time of writing"; the rules are stable.
 
