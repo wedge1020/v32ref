@@ -14,6 +14,7 @@ v32opt was made to read what compilers write. It optimizes hand-written assembly
 - [Pointers into the frame](#pointers-into-the-frame)
 - [Registers by hand](#registers-by-hand)
 - [Keeping code out of its reach](#keeping-code-out-of-its-reach)
+- [Macros and include files](#macros-and-include-files)
 - [Mixing with compiled code](#mixing-with-compiled-code)
 - [Summary](#summary)
 
@@ -197,6 +198,7 @@ What you can do, from the narrowest to the surest:
 | one load or store, exactly as often as written | `;@v` on it ([chapter 16](16-what-compilers-tell-the-optimizer.md#volatile-accesses)) |
 | one kind of change away, in the whole build | `-fno-NAME` ([chapter 7](07-when-something-breaks.md)) |
 | a routine's instructions, whatever the level | put it in a file of its own, assemble it to an object, and never give that file to v32opt (below) |
+| a few lines, in a file v32opt is given unexpanded | write them as a `%macro` and call it: v32opt leaves every call, and the body of a macro defined in the file, as written ([below](#macros-and-include-files); not when the build expands macros first, as the generated scripts do) |
 
 There is no hint that says "leave these lines alone".
 
@@ -212,6 +214,39 @@ An address that your program computes, say a routine's label plus an offset into
 
 > [!NOTE]
 > Before `20261205-dev`, a `global` line written next to its routine, after another unused routine, was missed, and the exported routine was removed. Lines at the top of the file, where compilers put them, were always read.
+
+## Macros and include files
+
+v32opt has no preprocessor. It reads the one file you give it and does not open its `%include` files, so a line that calls a macro defined in one is a line it cannot see into. [`score.asm`](examples/ch17-shapes/score.asm) shows three numbers through `SHOW`, a macro in [`score.inc`](examples/ch17-shapes/score.inc) that passes its second argument to a routine in `R0`:
+
+```asm
+_start:
+    mov   R1, [0x1000]
+    SHOW  0, R1
+    mov   R1, [0x1001]
+    SHOW  10, R1
+    mov   R1, [0x1002]
+    SHOW  20, R1
+    hlt
+```
+
+From v32opt `20261218-dev` on, a macro call is **unknown code**. Like a `call` to a routine v32opt cannot see, it may read and change every register and every memory word, and no pass rewrites the line. `-O2` leaves `_start` as written, and `-v` says why:
+
+```text
+3 macro call line(s) treated as unknown code (first: "SHOW  0, R1"); expanding them first (v32as -E -P) lets v32opt optimize around them.
+```
+
+The body of a `%rep` block is unknown code too, and the body of a `%macro` defined in the file v32opt is given is left exactly as written.
+
+> [!WARNING]
+> Versions before `20261218-dev` took a macro call for a line of data, which uses no register. At `-O2`, v32opt `20261215-dev` deletes `mov R1, [0x1000]` and `mov R1, [0x1001]` from `_start`, because nothing it can see reads `R1` before the next load, and the program shows the wrong numbers. With those versions, give v32opt only the expanded file.
+
+Unknown code is safe, but v32opt learns nothing from it. To let it see every instruction, expand the file first, as the generated build scripts do ([chapter 4](04-the-optimized-twin.md#what-the-twin-is-made-of)):
+
+```sh
+v32as -E -P --keep-locals -c score.asm -o obj/scorePre.asm
+v32opt obj/scorePre.asm -O2 -o obj/scoreOpt.asm
+```
 
 ## Mixing with compiled code
 
@@ -256,6 +291,7 @@ Three things to keep in mind:
 - One `lea` keeps every local in memory unless `escapes=` lists the words.
 - A tight hand-written loop may pass through unchanged. Compiler-shaped code gains more.
 - Peepholes apply to all code. The sure way to keep instructions as written is an object that v32opt never sees.
+- v32opt does not expand macros. A macro call is unknown code that may use any register; expand the file first (`v32as -E -P`) to let v32opt see inside.
 - In a mixed cartridge, follow the calling convention strictly, and keep the `global` lines.
 
 ---

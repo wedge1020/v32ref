@@ -23,6 +23,8 @@ v32opt IN.asm [-o OUT.asm] [OPTIONS]
 
 Sin `-o`, la salida es `INOpt.asm` junto a la entrada. Sin un nivel, no se optimiza nada (`-O0`): la salida es la entrada, traducida. [Capítulo 3](03-first-optimization.es.md).
 
+v32opt lee ese único archivo. No expande macros ni abre archivos `%include`: desde `20261218-dev`, una llamada a una macro es código desconocido que puede leer y cambiar cualquier registro. Expande antes el archivo (`v32as -E -P --keep-locals -c IN.asm -o INPre.asm`) para que vea su interior ([capítulo 17](17-writing-assembly-for-the-optimizer.es.md#macros-y-archivos-de-inclusión)).
+
 ## Niveles
 
 | Nivel | Añade | Capítulo |

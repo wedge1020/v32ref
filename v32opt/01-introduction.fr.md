@@ -144,7 +144,7 @@ v32opt est optionnel à chaque étape : une cartouche construite sans lui est un
 
 - **Il ne change pas votre algorithme.** Il retire le gaspillage du code écrit par le compilateur ; il ne peut pas transformer une façon lente de faire quelque chose en une façon rapide. Si une trame dépasse largement son budget, la correction est d'abord dans votre source.
 - **Il ne compile ni n'assemble.** Il lit du texte d'assembleur et écrit du texte d'assembleur. Il vous faut toujours un compilateur (pour tout ce qui n'est pas de l'assembleur), un assembleur et `packrom`.
-- **Il ne lit pas les macros.** `%macro`, `%if` et `%rep` sont des constructions du préprocesseur ; les scripts de compilation donnent à v32opt le fichier prétraité (chapitre 4).
+- **Il ne développe pas les macros.** `%macro`, `%if`, `%rep` et `%include` sont des constructions du préprocesseur. Si on les lui donne telles qu'écrites, v32opt traite chaque appel de macro comme du code qu'il ne voit pas, ce qui est sûr mais laisse le code autour de l'appel tel quel ; les scripts de compilation donnent à v32opt le fichier prétraité (chapitres 4 et 17).
 - **Il ne devine pas les intentions.** Il ne change que ce dont il peut prouver que l'effet reste inchangé. Là où il ne peut pas le prouver (un saut calculé, de la mémoire qu'un pointeur pourrait atteindre, un registre qu'un appel pourrait modifier), il laisse le code tranquille. Manquer une optimisation est un échec délibéré et sûr ; le fichier `ISSUES` du projet recense ceux qui sont connus.
 - **Il ne déplace pas les données.** Il ne relocalise jamais les adresses écrites sous forme de nombres, ce qui explique pourquoi les programmes désassemblés, où chaque adresse de donnée est un nombre, cassent dès que le code change de taille (chapitre 8).
 

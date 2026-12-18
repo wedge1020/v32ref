@@ -14,6 +14,7 @@ v32opt a été fait pour lire ce qu'écrivent les compilateurs. Il optimise auss
 - [Des pointeurs dans le cadre](#des-pointeurs-dans-le-cadre)
 - [Les registres à la main](#les-registres-à-la-main)
 - [Mettre du code hors de sa portée](#mettre-du-code-hors-de-sa-portée)
+- [Macros et fichiers d'inclusion](#macros-et-fichiers-dinclusion)
 - [Mélanger avec du code compilé](#mélanger-avec-du-code-compilé)
 - [Résumé](#résumé)
 
@@ -197,6 +198,7 @@ Ce que vous pouvez faire, du plus étroit au plus sûr :
 | un chargement ou un stockage, exactement aussi souvent qu'écrit | `;@v` dessus ([chapitre 16](16-what-compilers-tell-the-optimizer.fr.md#les-accès-volatils)) |
 | un genre de changement à l'écart, dans toute la compilation | `-fno-NAME` ([chapitre 7](07-when-something-breaks.fr.md)) |
 | les instructions d'une routine, quel que soit le niveau | mettez-la dans un fichier à part, assemblez-le en fichier objet, et ne donnez jamais ce fichier à v32opt (voir plus bas) |
+| quelques lignes, dans un fichier que v32opt reçoit non développé | écrivez-les comme une `%macro` et appelez-la : v32opt laisse tels qu'écrits chaque appel et le corps d'une macro définie dans le fichier ([plus bas](#macros-et-fichiers-dinclusion) ; pas quand la compilation développe d'abord les macros, comme le font les scripts générés) |
 
 Il n'existe pas d'indication qui dise « laissez ces lignes tranquilles ».
 
@@ -212,6 +214,39 @@ Une adresse que votre programme calcule, par exemple l'étiquette d'une routine 
 
 > [!NOTE]
 > Avant `20261205-dev`, une ligne `global` écrite à côté de sa routine, après une autre routine inutilisée, était manquée, et la routine exportée était supprimée. Les lignes en haut du fichier, là où les compilateurs les placent, ont toujours été lues.
+
+## Macros et fichiers d'inclusion
+
+v32opt n'a pas de préprocesseur. Il lit le seul fichier qu'on lui donne et n'ouvre pas ses fichiers `%include` : une ligne qui appelle une macro définie dans l'un d'eux est donc une ligne dont il ne voit pas l'intérieur. [`score.asm`](examples/ch17-shapes/score.asm) affiche trois nombres avec `SHOW`, une macro de [`score.inc`](examples/ch17-shapes/score.inc) qui passe son deuxième argument à une routine dans `R0` :
+
+```asm
+_start:
+    mov   R1, [0x1000]
+    SHOW  0, R1
+    mov   R1, [0x1001]
+    SHOW  10, R1
+    mov   R1, [0x1002]
+    SHOW  20, R1
+    hlt
+```
+
+Depuis v32opt `20261218-dev`, un appel de macro est du **code inconnu**. Comme un `call` vers une routine que v32opt ne voit pas, il peut lire et modifier n'importe quel registre et n'importe quel mot de mémoire, et aucune passe ne réécrit la ligne. `-O2` laisse `_start` tel qu'écrit, et `-v` dit pourquoi :
+
+```text
+3 macro call line(s) treated as unknown code (first: "SHOW  0, R1"); expanding them first (v32as -E -P) lets v32opt optimize around them.
+```
+
+Le corps d'un bloc `%rep` est aussi du code inconnu, et le corps d'une `%macro` définie dans le fichier que reçoit v32opt est laissé exactement tel qu'écrit.
+
+> [!WARNING]
+> Les versions antérieures à `20261218-dev` prenaient un appel de macro pour une ligne de données, qui n'utilise aucun registre. À `-O2`, v32opt `20261215-dev` supprime `mov R1, [0x1000]` et `mov R1, [0x1001]` de `_start`, car rien de ce qu'il voit ne lit `R1` avant le chargement suivant, et le programme affiche des nombres faux. Avec ces versions, donnez à v32opt uniquement le fichier développé.
+
+Le code inconnu est sûr, mais v32opt n'en apprend rien. Pour qu'il voie chaque instruction, développez d'abord le fichier, comme le font les scripts de compilation générés ([chapitre 4](04-the-optimized-twin.fr.md#de-quoi-est-fait-le-jumeau)) :
+
+```sh
+v32as -E -P --keep-locals -c score.asm -o obj/scorePre.asm
+v32opt obj/scorePre.asm -O2 -o obj/scoreOpt.asm
+```
 
 ## Mélanger avec du code compilé
 
@@ -256,6 +291,7 @@ Trois choses à garder en tête :
 - Un seul `lea` garde toutes les variables locales en mémoire, sauf si `escapes=` liste les mots.
 - Une boucle serrée écrite à la main peut passer sans changement. Le code en forme de compilateur gagne davantage.
 - Les passes à lucarne s'appliquent à tout le code. Le moyen sûr de garder des instructions telles qu'écrites est un fichier objet que v32opt ne voit jamais.
+- v32opt ne développe pas les macros. Un appel de macro est du code inconnu qui peut utiliser n'importe quel registre ; développez d'abord le fichier (`v32as -E -P`) pour que v32opt en voie l'intérieur.
 - Dans une cartouche mixte, suivez strictement la convention d'appel, et gardez les lignes `global`.
 
 ---

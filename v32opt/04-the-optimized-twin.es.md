@@ -73,7 +73,7 @@ Así que todo el trabajo del optimizador en una compilación es la primera líne
 Dos detalles cambian de una herramienta a otra:
 
 - **v32lua** añade `-L lua` (`v32opt -L lua -O3 ...`), que le dice a v32opt que el código viene de v32lua y activa las pasadas que conocen su entorno de ejecución (la salida actual de v32lua también lo dice en su primera línea: [capítulo 8](08-your-language.es.md#lua-con-v32lua)).
-- **v32as** no puede darle a v32opt el código fuente tal como lo escribiste: primero hay que expandir las macros, los archivos `%include` y los condicionales. Su script ejecuta `v32as -E -P --keep-locals` para escribir el programa preprocesado, `obj/pongPre.asm`, y optimiza ese. El cartucho normal se sigue ensamblando directamente desde `pong.asm`.
+- **v32as** no le da a v32opt el código fuente tal como lo escribiste. v32opt no expande macros ni abre archivos `%include`, así que solo podría tratar cada llamada a una macro como código que no puede ver ([capítulo 17](17-writing-assembly-for-the-optimizer.es.md#macros-y-archivos-de-inclusión)); primero se expanden las macros, los archivos `%include` y los condicionales. Su script ejecuta `v32as -E -P --keep-locals` para escribir el programa preprocesado, `obj/pongPre.asm`, y optimiza ese. El cartucho normal se sigue ensamblando directamente desde `pong.asm`.
 
 ## Pong de tres maneras
 

@@ -144,7 +144,7 @@ v32opt is optional at every point: a cartridge built without it is a correct car
 
 - **It does not change your algorithm.** It removes waste from the code the compiler wrote; it cannot turn a slow way of doing something into a fast one. If a frame is far over budget, the fix is in your source first.
 - **It does not compile or assemble.** It reads assembly text and writes assembly text. You still need a compiler (for anything but assembly), an assembler and `packrom`.
-- **It does not read macros.** `%macro`, `%if` and `%rep` are preprocessor constructs; the build scripts give v32opt the preprocessed file (chapter 4).
+- **It does not expand macros.** `%macro`, `%if`, `%rep` and `%include` are preprocessor constructs. Given them as written, v32opt treats each macro call as code it cannot see, which is safe but leaves the code around the call as it is; the build scripts give v32opt the preprocessed file (chapters 4 and 17).
 - **It does not guess intent.** It changes only what it can prove is unchanged in effect. Where it cannot prove that (a computed jump, memory that a pointer might reach, a register a call might change), it leaves the code alone. Missing an optimization is a deliberate, safe failure; the project's `ISSUES` file lists the known ones.
 - **It does not move data.** It never relocates addresses written as numbers, which is why disassembled programs, where every data address is a number, break as soon as code changes size (chapter 8).
 

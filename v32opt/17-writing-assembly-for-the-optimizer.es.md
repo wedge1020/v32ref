@@ -14,6 +14,7 @@ v32opt se hizo para leer lo que escriben los compiladores. También optimiza ens
 - [Punteros al marco](#punteros-al-marco)
 - [Registros a mano](#registros-a-mano)
 - [Mantener el código fuera de su alcance](#mantener-el-código-fuera-de-su-alcance)
+- [Macros y archivos de inclusión](#macros-y-archivos-de-inclusión)
 - [Mezclar con código compilado](#mezclar-con-código-compilado)
 - [Resumen](#resumen)
 
@@ -197,6 +198,7 @@ Lo que puedes hacer, de lo más limitado a lo más seguro:
 | una carga o un guardado, exactamente tantas veces como está escrito | `;@v` en él ([capítulo 16](16-what-compilers-tell-the-optimizer.es.md#accesos-volátiles)) |
 | un tipo de cambio fuera, en toda la compilación | `-fno-NAME` ([capítulo 7](07-when-something-breaks.es.md)) |
 | las instrucciones de una rutina, sea cual sea el nivel | ponla en un archivo propio, ensámblala a un archivo objeto y no le pases nunca ese archivo a v32opt (ver más abajo) |
+| unas pocas líneas, en un archivo que v32opt recibe sin expandir | escríbelas como una `%macro` y llámala: v32opt deja tal como están escritas cada llamada y el cuerpo de una macro definida en el archivo ([más abajo](#macros-y-archivos-de-inclusión); no cuando la compilación expande antes las macros, como hacen los scripts generados) |
 
 No hay ninguna pista que diga «deja estas líneas en paz».
 
@@ -212,6 +214,39 @@ Una dirección que tu programa calcula, por ejemplo la etiqueta de una rutina m�
 
 > [!NOTE]
 > Antes de `20261205-dev`, una línea `global` escrita junto a su rutina, después de otra rutina sin usar, se pasaba por alto, y la rutina exportada se eliminaba. Las líneas al principio del archivo, donde las ponen los compiladores, siempre se leían.
+
+## Macros y archivos de inclusión
+
+v32opt no tiene preprocesador. Lee el único archivo que le das y no abre sus archivos `%include`, así que una línea que llama a una macro definida en uno de ellos es una línea en cuyo interior no puede ver. [`score.asm`](examples/ch17-shapes/score.asm) muestra tres números mediante `SHOW`, una macro de [`score.inc`](examples/ch17-shapes/score.inc) que pasa su segundo argumento a una rutina en `R0`:
+
+```asm
+_start:
+    mov   R1, [0x1000]
+    SHOW  0, R1
+    mov   R1, [0x1001]
+    SHOW  10, R1
+    mov   R1, [0x1002]
+    SHOW  20, R1
+    hlt
+```
+
+Desde v32opt `20261218-dev`, una llamada a una macro es **código desconocido**. Como una `call` a una rutina que v32opt no puede ver, puede leer y cambiar cualquier registro y cualquier palabra de memoria, y ninguna pasada reescribe la línea. `-O2` deja `_start` tal como está escrito, y `-v` dice por qué:
+
+```text
+3 macro call line(s) treated as unknown code (first: "SHOW  0, R1"); expanding them first (v32as -E -P) lets v32opt optimize around them.
+```
+
+El cuerpo de un bloque `%rep` también es código desconocido, y el cuerpo de una `%macro` definida en el archivo que recibe v32opt se deja exactamente como está escrito.
+
+> [!WARNING]
+> Las versiones anteriores a `20261218-dev` tomaban una llamada a una macro por una línea de datos, que no usa ningún registro. Con `-O2`, v32opt `20261215-dev` borra `mov R1, [0x1000]` y `mov R1, [0x1001]` de `_start`, porque nada de lo que ve lee `R1` antes de la siguiente carga, y el programa muestra números equivocados. Con esas versiones, dale a v32opt solo el archivo expandido.
+
+El código desconocido es seguro, pero v32opt no aprende nada de él. Para que vea cada instrucción, expande antes el archivo, como hacen los scripts de compilación generados ([capítulo 4](04-the-optimized-twin.es.md#de-qué-está-hecho-el-gemelo)):
+
+```sh
+v32as -E -P --keep-locals -c score.asm -o obj/scorePre.asm
+v32opt obj/scorePre.asm -O2 -o obj/scoreOpt.asm
+```
 
 ## Mezclar con código compilado
 
@@ -256,6 +291,7 @@ Tres cosas que tener en cuenta:
 - Un solo `lea` mantiene en memoria todas las variables locales, salvo que `escapes=` enumere las palabras.
 - Un bucle compacto escrito a mano puede pasar sin cambios. El código con forma de compilador gana más.
 - Las pasadas de mirilla se aplican a todo el código. La forma segura de conservar las instrucciones tal como están escritas es un archivo objeto que v32opt nunca ve.
+- v32opt no expande macros. Una llamada a una macro es código desconocido que puede usar cualquier registro; expande antes el archivo (`v32as -E -P`) para que v32opt vea su interior.
 - En un cartucho mixto, sigue la convención de llamada al pie de la letra y conserva las líneas `global`.
 
 ---

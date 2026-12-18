@@ -73,7 +73,7 @@ So the optimizer's whole job in a build is the first line of the right-hand colu
 Two details differ from tool to tool:
 
 - **v32lua** adds `-L lua` (`v32opt -L lua -O3 ...`), which tells v32opt that the code came from v32lua and turns on the passes that know its runtime (current v32lua output also says so in its first line: [chapter 8](08-your-language.md#lua-with-v32lua)).
-- **v32as** cannot hand v32opt the source as you wrote it: macros, `%include` files and conditionals have to be expanded first. Its script runs `v32as -E -P --keep-locals` to write the preprocessed program, `obj/pongPre.asm`, and optimizes that. The plain cartridge is still assembled straight from `pong.asm`.
+- **v32as** does not hand v32opt the source as you wrote it. v32opt does not expand macros or open `%include` files, so it could only treat each macro call as code it cannot see ([chapter 17](17-writing-assembly-for-the-optimizer.md#macros-and-include-files)); macros, `%include` files and conditionals are expanded first. Its script runs `v32as -E -P --keep-locals` to write the preprocessed program, `obj/pongPre.asm`, and optimizes that. The plain cartridge is still assembled straight from `pong.asm`.
 
 ## Pong three ways
 
