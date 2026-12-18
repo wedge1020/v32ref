@@ -1,3 +1,5 @@
+**English** | [Español](08-your-language.es.md) | [Français](08-your-language.fr.md)
+
 # 8. Your language and v32opt
 
 > **Track:** game maker. You need the tools of [chapter 4](04-the-optimized-twin.md) for your language, and v32sim to measure. No assembly reading is required; the boxes marked *for assembly readers* can be skipped.

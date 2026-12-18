@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # ch05-language: the programs of chapter 5
 
 Companion to [chapter 5, C on Vircon32](../../05-c-on-vircon32.md).

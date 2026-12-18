@@ -1,3 +1,5 @@
+**English** | [Español](13-data-tilemaps-and-saves.es.md) | [Français](13-data-tilemaps-and-saves.fr.md)
+
 # 13. Data, tilemaps and the memory card
 
 A game is code and **data**, and on Vircon32 the difference between the two matters more than on a PC: the cartridge is read-only memory that holds both, RAM is small and cleared at power-on, and nothing survives a power cycle except what you put on the **memory card**. This chapter is about the data. It starts with *where* each kind of data lives and how to tell (`const`, `embedded`, `static`, a plain global), moves to **tables** as a way of writing games (animation, curves, levels, text), explains `embedded` and `#embed` exactly as v32cc defines them, builds a **tile map** in four storage formats behind one function (with attributes, collision by lookup and drawing only the visible columns), and ends with the memory card in depth: the hardware, the two ways to use it (`memcard.h` and the C library's files), and how to **design a save format** that survives new versions, damage, several slots, a missing card and another game's card.

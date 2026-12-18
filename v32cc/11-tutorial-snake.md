@@ -1,3 +1,5 @@
+**English** | [Español](11-tutorial-snake.es.md) | [Français](11-tutorial-snake.fr.md)
+
 # 11. Tutorial: Snake
 
 Snake is a different game from Pong in the way that matters for a programmer: its world is a **grid**, its main object is a **list that grows and shrinks at both ends**, and it asks what a game does when it is over. This chapter builds it in four steps, each a complete, buildable program, and explains the *why* of the decisions that make it plain C: a **ring buffer** for the snake and an **occupancy grid** beside it, so that a step costs the same for a snake of three cells and of three hundred; a **queue of two turns**, so that a quick pair of taps is neither lost nor deadly; a **step timer** that runs the snake slower than the frame; a **state machine** with a dying phase; and, at the end, the part Pong did not have: a **high-score table kept on the memory card**, with a signature, a version and a checksum, that survives from one run of the console to the next.

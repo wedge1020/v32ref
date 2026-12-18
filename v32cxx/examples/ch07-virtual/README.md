@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # ch07-virtual: the programs of chapter 7
 
 Companion to [chapter 7, Inheritance and virtual functions](../../07-inheritance-and-virtual.md). Tested in v32sim.

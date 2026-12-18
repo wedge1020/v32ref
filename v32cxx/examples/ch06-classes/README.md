@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # ch06-classes: the programs of chapter 6
 
 Companion to [chapter 6, Classes and objects](../../06-classes-and-objects.md). Tested in v32sim.

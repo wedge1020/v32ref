@@ -1,3 +1,5 @@
+**English** | [Español](04-the-build-pipeline.es.md) | [Français](04-the-build-pipeline.fr.md)
+
 # 4. The build pipeline
 
 [Chapter 3](03-hello-world.md) walked a cartridge through the toolchain once, by hand, and then let v32cc write the paperwork. This chapter explains the paperwork: the four **cartridge hints** you put in your source, the **ROM definition** v32cc writes from them, the **build scripts** (`Make.sh`, `Make.bat`, or a `Makefile`) that run the tools in order, the **optimized twin**, the choice between the community assembler and the stock one, and how to lay out a project. It ends with a Makefile you write yourself, and a table of the mistakes that cost people time, each one provoked here for real.

@@ -1,3 +1,5 @@
+**English** | [Español](11-whole-function-analysis.es.md) | [Français](11-whole-function-analysis.fr.md)
+
 # 11. Whole-function analysis
 
 > **Track:** assembly-aware (and the student and experienced readers who follow). Read [chapter 10](10-the-peephole-passes.md) first. You need v32opt, v32as and v32cc; Graphviz (`dot`) to draw graphs; and, for the measurements, the tools of [chapter 8](08-your-language.md).

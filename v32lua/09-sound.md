@@ -1,3 +1,5 @@
+**English** | [Español](09-sound.es.md) | [Français](09-sound.fr.md)
+
 # 9. Sound
 
 Vircon32 plays sampled audio: you give it recordings (WAV files), and a

@@ -1,3 +1,5 @@
+**English** | [Español](03-hello-world.es.md) | [Français](03-hello-world.fr.md)
+
 # 3. Hello, world
 
 In this chapter you build a cartridge that writes "HELLO, WORLD" on a blue screen, and you build it three ways so that you see every step once. First **by hand**: compile the C to assembly, assemble it, write the cartridge definition yourself, pack the cartridge and run it. Then with the **stock assembler**, to see why there are two assembly syntaxes. Then you let v32cc do the paperwork: the cartridge definition and a build script come out of the source. After that you read the assembly v32cc wrote for `main`, find out what happens when `main` returns, and finish with a second program that moves the text with the D-pad.

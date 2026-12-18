@@ -1,3 +1,5 @@
+**English** | [Español](08-memory.es.md) | [Français](08-memory.fr.md)
+
 # 8. Memory
 
 C++ makes it easy to allocate: `new Enemy`, `std::vector`, a string that grows. On a console with 4 million words of RAM, a fixed 250,000-cycle frame and

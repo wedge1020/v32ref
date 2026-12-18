@@ -1,3 +1,5 @@
+**English** | [Español](01-introduction.es.md) | [Français](01-introduction.fr.md)
+
 # 1. Introduction
 
 This chapter explains what you are building for, what `v32cxx` is and how a C++ file becomes a Vircon32 cartridge, why object-oriented programming is a good fit for a console this small, which part of C++ you get and which you do not, and that plain C works too. There is almost no code to type yet; chapter [3](03-hello-world.md) is where you build something. If you already know Vircon32 and want to get going, skip to [Installing](02-installing.md).

@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # Shared include files for the v32sim examples
 
 Copies of three files of the [v32as examples' `lib/`](../../../v32as/examples/lib/), so that the v32sim examples build on their own.

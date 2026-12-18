@@ -1,3 +1,5 @@
+**English** | [Español](01-introduction.es.md) | [Français](01-introduction.fr.md)
+
 # 1. Introduction
 
 This chapter explains what v32sim is, what it models of the console and what it leaves out, how far you can trust it, the three ways you will use it, and two details that every later chapter relies on: which BIOS runs before your cartridge, and the two ways of counting frames. There is one command to type, at the end; chapter [3](03-first-session.md) is where the real work starts. If you already know what a simulator is and want to get going, skip to [Installing](02-installing.md).

@@ -1,3 +1,5 @@
+**English** | [Español](13-tutorial-pong.es.md) | [Français](13-tutorial-pong.fr.md)
+
 # 13. Tutorial: Pong
 
 Pong is the smallest complete game, which makes it the right place to see what object-oriented design buys you on a

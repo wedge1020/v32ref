@@ -1,3 +1,5 @@
+**English** | [Español](03-hello-world.es.md) | [Français](03-hello-world.fr.md)
+
 # 3. Hello, world
 
 In this chapter you build four small cartridges, each a little more than the last, and follow the first one through the whole toolchain **by hand**: assemble it, write the cartridge's XML definition yourself, pack it, look at every file that comes out. Then you let `v32as` do the paperwork (`--rom-xml`, then `--build-scripts`), and carry on with the others: text drawn with the console's built-in font, a square you move with the D-pad, and a sprite from a PNG image.

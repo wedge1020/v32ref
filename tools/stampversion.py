@@ -37,12 +37,20 @@ COMMENT = re.compile(r"^\s*(;|#|//|/\*|\*|'|REM\b)")
 
 TOOL_VER = r'\d{8}-[A-Za-z][A-Za-z0-9]*'
 DEV_VER = r'v\d{1,2}\.\d{1,2}\.\d{1,2}'
-FILLER = r'(?:[\s*`():,>|\-]|\b(?:version|release|is|was|tag|build)\b){0,40}'
-THRESHOLD = r'(?![`*]*\s+(?:and|or)\s+(?:later|newer|above|higher))'
+FILLER = (r'(?:[\s*`():,>|\-]|\b(?:version|release|is|was|tag|build)\b'
+          # the same filler words in the Spanish (.es.md) and French (.fr.md) translations
+          r'|\b(?:versión|es|era|la|el|etiqueta|oficiales|oficial|est|était|étiquette|officielle|officiel|officielles|officiels)\b){0,40}')
+THRESHOLD = (r'(?![`*]*\s+(?:(?:and|or)\s+(?:later|newer|above|higher)'
+             r'|[yo]\s+(?:las\s+)?(?:versiones\s+)?(?:posterior(?:es)?|superior(?:es)?|más\s+recientes?|siguientes)|(?:ou|et)\s+(?:les\s+)?(?:versions?\s+)?(?:plus\s+récente?s?|ultérieure?s?|suivante?s?|supérieure?s?)))')
 # a version named as a point in history ("since v32sim `X`", "Before v32cc X", "This needs v32cc X",
 # "new in v32lua X", "from v32cc X") is not the version the documents describe: it stays
-HISTORY = re.compile(r'(?i)\b(?:since|before|until|till|up\s+to|prior\s+to|as\s+of|needs?|requires?|new\s+in|from|older\s+than)'
-                     r'(?:[\s*`(]+v32(?:as|basic|cc|cxx|c\+\+|lua|opt|sim|io)(?![A-Za-z0-9_])[\s*`),]*(?:\band\b)?)*'
+HISTORY = re.compile(r'(?i)\b(?:since|before|until|till|up\s+to|prior\s+to|as\s+of|needs?|requires?|new\s+in|from|older\s+than'
+                     # the same history words in the Spanish (.es.md) and French (.fr.md) translations
+                     r'|desde|antes\s+de(?:\s+(?:la|el))?|hasta|a\s+partir\s+de(?:\s+(?:la|el))?|necesita(?:n|s)?|requiere(?:n|s)?'
+                     r'|nuev[oa]s?\s+en|novedad(?:es)?\s+de|anteriores?\s+a'
+                     r'|depuis|avant|jusqu\'à|à\s+partir\s+de|nécessite(?:nt)?|exige(?:nt)?|requiert|demande(?:nt)?|il\s+faut|nouvelles?\s+dans|nouveau(?:té)?s?\s+(?:dans|de)'
+                     r'|apparu(?:e|s)?\s+dans|antérieure?s?\s+à)'
+                     r'(?:[\s*`(]+v32(?:as|basic|cc|cxx|c\+\+|lua|opt|sim|io)(?![A-Za-z0-9_])[\s*`),]*(?:\b(?:and|y|et)\b)?)*'
                      r'[\s*`(]*$')
 
 

@@ -1,3 +1,5 @@
+**English** | [Español](15-libraries-and-structure.es.md) | [Français](15-libraries-and-structure.fr.md)
+
 # 15. Libraries and project structure
 
 A first game fits in one file. A second one does not. This chapter is

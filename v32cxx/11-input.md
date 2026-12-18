@@ -1,3 +1,5 @@
+**English** | [Español](11-input.es.md) | [Français](11-input.fr.md)
+
 # 11. Input
 
 A Vircon32 gamepad is eleven controls (the d-pad's four directions, Start, A, B, X, Y, L, R) and the console

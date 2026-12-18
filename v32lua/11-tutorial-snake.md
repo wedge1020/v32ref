@@ -1,3 +1,5 @@
+**English** | [Español](11-tutorial-snake.es.md) | [Français](11-tutorial-snake.fr.md)
+
 # Tutorial: Snake
 
 Snake is the classic exercise in *grid logic*: everything happens on a

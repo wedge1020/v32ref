@@ -1,3 +1,5 @@
+**English** | [Español](15-labs.es.md) | [Français](15-labs.fr.md)
+
 # 15. Labs
 
 > **Track:** student (and the teacher). Read [chapter 14](14-the-optimizer-as-a-lab-partner.md) first: the labs use its two scripts, `lab.sh` and `steps.sh`. You need v32opt, v32as, `packrom` and v32sim.

@@ -1,3 +1,5 @@
+**English** | [Español](13-performance.es.md) | [Français](13-performance.fr.md)
+
 # 13. Performance
 
 A Vircon32 frame has two budgets. The CPU gets **250,000 cycles** a frame; a program that has not reached `wait` by then is cut off, and the frame ends without it ([How a frame runs](../asmref.md#how-a-frame-runs)). The GPU gets **2,073,600 pixels** a frame, nine screens' worth; a draw that does not fit in what is left is dropped ([GPU pixel budget](../asmref.md#gpu-pixel-budget)). A game that stays inside both runs at 60 frames a second on every emulator. One that does not stutters or loses sprites, and often only in the busiest moment of the busiest level.

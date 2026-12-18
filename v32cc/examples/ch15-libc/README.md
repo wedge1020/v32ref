@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # ch15-libc: the programs of chapter 15
 
 Companion to [chapter 15, The C library](../../15-the-c-library.md). Every program here is **hosted**: it is built with `--hosted`, which adds the C library's headers and links `libc.v32a`.

@@ -1,3 +1,5 @@
+**English** | [Español](01-introduction.es.md) | [Français](01-introduction.fr.md)
+
 # 1. Introduction
 
 This chapter says what you are about to use: the Vircon32 console, the V32BASIC language, and the chain of tools that turns a `.bas` file into a cartridge. Nothing here needs to be typed in; [chapter 2](02-installing.md) installs the tools and [chapter 3](03-hello-world.md) builds the first cartridge.

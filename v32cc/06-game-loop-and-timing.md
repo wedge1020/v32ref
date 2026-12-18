@@ -1,3 +1,5 @@
+**English** | [Español](06-game-loop-and-timing.es.md) | [Français](06-game-loop-and-timing.fr.md)
+
 # 6. Game loop and timing
 
 A Vircon32 game is a loop that runs once per **frame**, sixty times a second, and does the same four things each time: read the pad, change the state of the game, draw it, and tell the console it is done. This chapter is about that loop and about **time**: what the console does at the frame boundary and what `end_frame()` asks of it, how much a program can do in a frame and how to measure it, what happens when it does too much, how to count frames and turn them into seconds, how to get random numbers, and how to organize a whole game (title, play, game over) as a state machine. It ends with a complete small game that uses all of it, and a list of the mistakes people make.

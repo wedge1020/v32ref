@@ -1,3 +1,5 @@
+**English** | [Español](05-stopping-where-you-want.es.md) | [Français](05-stopping-where-you-want.fr.md)
+
 # 5. Stopping where you want
 
 A breakpoint stops the program at a *place*. Many bugs are easier to find by stopping at an *event* instead: a variable becomes wrong, the ball turns left, the frame counter reaches 100, some text appears on the screen. This chapter covers every way to stop v32sim: the breakpoint forms not yet seen, breakpoints from the command line, watchpoints on memory, registers and ports, watching for an instruction, `run` and `until`. It finishes with how they behave when more than one applies. It also finds a real bug with them.

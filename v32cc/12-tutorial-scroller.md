@@ -1,3 +1,5 @@
+**English** | [Español](12-tutorial-scroller.es.md) | [Français](12-tutorial-scroller.fr.md)
+
 # 12. Tutorial: a scroller
 
 Pong had two paddles and a ball, Snake had one growing list on a grid. A **side-scrolling shooter** has a world wider than the screen and *dozens of things that come and go*: shots, saucers, tanks, enemy bullets, explosions. This chapter builds one, **Starfall**, in steps that each compile and run, and spends its words on what plain C makes natural for such a game: **structs and fixed arrays of structs as pools** with an `alive` flag, functions that take a pointer to a pool or to one slot, **constant tables in ROM** for the waves and the tile map, a **camera** that is just a number, **parallax** layers, a **tile map** that is read as data, boxes that overlap, aiming with a **normalised vector**, a sound manager with **music that loops on its own channel and pauses with the game**, and a state machine for the screens.

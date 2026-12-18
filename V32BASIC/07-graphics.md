@@ -1,3 +1,5 @@
+**English** | [Español](07-graphics.es.md) | [Français](07-graphics.fr.md)
+
 # 7. Graphics
 
 The console draws pictures in one way: it copies rectangles out of textures onto the screen, scaled, turned and tinted on the way. V32BASIC gives that a BASIC shape. A **texture** is a PNG in the cartridge, a **sprite** is a rectangle of a texture with a point to hold it by, and `SPRITE` draws one anywhere. The QBasic shapes (`LINE`, `CIRCLE`, `PSET`) and text in the console's font (`DRAWTEXT`) complete the set.

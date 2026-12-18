@@ -1,3 +1,5 @@
+**English** | [Español](08-input.es.md) | [Français](08-input.fr.md)
+
 # 8. Input
 
 The Vircon32 console has exactly one kind of input device: the

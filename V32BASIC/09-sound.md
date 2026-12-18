@@ -1,3 +1,5 @@
+**English** | [Español](09-sound.es.md) | [Français](09-sound.fr.md)
+
 # 9. Sound
 
 The console's sound chip plays recorded sounds from the cartridge, up to 16 at once. V32BASIC names a WAV file with `SOUNDFILE`, plays it with `PLAYSOUND`, and controls the 16 channels with a handful of statements. QBasic's `PLAY` and `SOUND` are not there: music and effects are WAV files, which is how most console games do it. The end of the chapter shows the other way, [music written as notes](#music-as-notes-v32synth) and played by V32SYNTH, for a small part of the cartridge space.

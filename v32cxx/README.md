@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # Making Vircon32 games with v32cxx
 
 A tutorial and reference series for writing games for the [Vircon32](http://www.vircon32.com/) fantasy console in **C++** (and C), using **v32cxx**, a transpiler that turns a practical subset of C++ into the C that Vircon32's own toolchain already knows how to build. The series is about the **object-oriented programming** v32cxx makes possible: classes, constructors and destructors and RAII, references, operator overloading, inheritance and `virtual`, namespaces, strings and containers, `new` and `delete` and the allocators. It explains what each feature costs on a 32-bit word machine, shows the C it becomes, and says when a game should use it. It also shows that **plain standard C works too**: v32cxx accepts C, and C++ code can mix it in freely.

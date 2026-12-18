@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # Making Vircon32 games with v32cc
 
 A tutorial and reference series for writing games for the [Vircon32](http://www.vircon32.com/) fantasy console in **C**, using **v32cc**, a C compiler written for the console that takes the place of the stock `compile` tool. It reads the Vircon32 C dialect the stock compiler reads, unchanged and with the stock headers, and a great deal of standard C beyond it: `static`, `unsigned`, `?:`, `switch` jump tables, structs passed and returned by value, designated initializers, compound literals, variadic functions, `_Static_assert`, `_Generic`, and more. Around the language it adds what a game project needs: **cartridge hints** in the source (`#title`, `#texture`, `#sound`) from which it writes the **ROM definition XML** and **build scripts** for you, **separate compilation** with objects, archives and dependency files, an optional **C library** (`printf`, `malloc`, files on the memory card), **debug information** for v32sim, and **hints for the v32opt optimizer**.

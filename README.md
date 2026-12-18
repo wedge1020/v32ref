@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # v32ref: Vircon32 references and tutorials
 
 **v32ref** is a collection of reference documents and step-by-step tutorial
@@ -10,7 +12,7 @@ Everything here is plain markdown, meant to be read on GitHub: the tables,
 diagrams (mermaid) and notes render there. The example programs of every
 tutorial are in the series' `examples/` folders, complete and buildable.
 
-**v32ref version:** `20261217-dev`
+**v32ref version:** `20261218-dev`
 
 ## Contents
 
@@ -163,7 +165,8 @@ starfall.md      the shared spec of the scroller game (identical in every series
 v32cc/           the v32cc tutorial series and its examples/
 v32opt/          the v32opt tutorial series and its examples/
 v32sim/          the v32sim tutorial series and its examples/
-tools/           checklinks.py: checks every relative link and #anchor
+tools/           checklinks.py (links and #anchors), checki18n.py (translations)
+*.es.md *.fr.md  the Spanish and French translation beside every page
 Makefile         version, archive, check
 VERSION          the version of this repository
 ```
@@ -202,6 +205,16 @@ old version that it did not touch, for you to check by hand. For `devtools`
 only the recorded version is replaced, so history such as "Dev Tools
 vOLD was the newest" stays. A malformed version is refused. Running
 `python3 -I tools/stampversion.py --dry-run v32lua=...` does the same as `DRY=1`.
+
+Every page has a Spanish translation (`NAME.es.md`) and a French one
+(`NAME.fr.md`) beside it, and a language line at its top links the three.
+Links in a translation point to pages in the same language. When you
+change a page, carry the change over to both translations: `make check`
+runs `tools/checki18n.py`, which reports a missing translation, a wrong
+language line, and a translation whose headings or code blocks no longer
+match the English page. `make version` stamps the version line of all three
+READMEs, and `tools/stampversion.py` also recognizes the Spanish and French
+wording around a tool's version.
 
 Corrections and new material are welcome as issues or pull requests.
 Keeping every example compiling against the current tools is the best

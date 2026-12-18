@@ -1,3 +1,5 @@
+**English** | [Español](05-cpp-on-vircon32.es.md) | [Français](05-cpp-on-vircon32.fr.md)
+
 # 5. C++ on Vircon32
 
 The first four chapters got a program running. This one is about the **language** you write it in:

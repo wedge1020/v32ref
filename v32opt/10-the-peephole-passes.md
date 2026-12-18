@@ -1,3 +1,5 @@
+**English** | [Español](10-the-peephole-passes.es.md) | [Français](10-the-peephole-passes.fr.md)
+
 # 10. The peephole passes
 
 > **Track:** assembly-aware (and the student and experienced readers who follow). Read [chapter 9](09-reading-the-output.md) first: this chapter uses its tools (`-t`, `-d` and the cost model) on every page. You need v32opt and v32as; the measurements at the end also use v32c++, the stock Vircon32 tools and v32sim.

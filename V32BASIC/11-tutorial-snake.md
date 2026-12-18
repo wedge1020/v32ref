@@ -1,3 +1,5 @@
+**English** | [Español](11-tutorial-snake.es.md) | [Français](11-tutorial-snake.fr.md)
+
 # 11. Tutorial: Snake
 
 The second game: Snake on a grid, with apples that make the snake longer and faster, a computer that plays a demo, a pause, and a table of high scores with three initials, kept on the memory card. Pong was about movement in fractions of a pixel; Snake is about data: a grid, a ring buffer, a queue and a table that has to survive the console being switched off.

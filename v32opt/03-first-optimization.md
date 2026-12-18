@@ -1,3 +1,5 @@
+**English** | [Español](03-first-optimization.es.md) | [Français](03-first-optimization.fr.md)
+
 # 3. A first optimization
 
 > **Track:** everyone. You need only v32opt ([chapter 2](02-installing.md)): the assembly is supplied, so no compiler, assembler or simulator is required. The boxes marked *for assembly readers* can be skipped.

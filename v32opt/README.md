@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # Optimizing Vircon32 programs with v32opt
 
 A tutorial and reference series for **v32opt**, the assembly optimizer for the

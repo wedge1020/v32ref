@@ -1,3 +1,5 @@
+**English** | [Español](10-tutorial-pong.es.md) | [Français](10-tutorial-pong.fr.md)
+
 # 10. Tutorial: Pong
 
 The first complete game: Pong for one or two players, with a computer that can be beaten, a title screen, a pause, sounds, and a flash and a shake when a point is scored. It is built in three programs, each a working cartridge: the court and two paddles, then a ball and the score, then the whole game.

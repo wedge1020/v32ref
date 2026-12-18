@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # ch06-loop: the programs of chapter 6
 
 Companion to [chapter 6, Game loop and timing](../../06-game-loop-and-timing.md).

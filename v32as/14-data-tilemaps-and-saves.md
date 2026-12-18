@@ -1,3 +1,5 @@
+**English** | [Español](14-data-tilemaps-and-saves.es.md) | [Français](14-data-tilemaps-and-saves.fr.md)
+
 # 14. Data, tilemaps and saves
 
 A game is code and *data*: level layouts, lookup tables, sprite rectangles, high scores. This chapter is about the data. You will see how tables are written and read in v32as (`integer`, `float`, `pointer` and `string`), how to pull a binary file made by a script into the cartridge (`datafile`), how to have the assembler *compute* a table for you with `%rep` and `%eval` (a sine table), a **tilemap** format with a camera that draws only what is on screen, how to copy ROM data into RAM with `movs` when you need to change it, and how to keep a save on the **memory card** safely.

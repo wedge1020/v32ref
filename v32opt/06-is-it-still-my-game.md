@@ -1,3 +1,5 @@
+**English** | [Español](06-is-it-still-my-game.es.md) | [Français](06-is-it-still-my-game.fr.md)
+
 # 6. Is it still my game?
 
 > **Track:** game maker. You need the tools of [chapter 4](04-the-optimized-twin.md) and v32sim. No assembly reading is required.

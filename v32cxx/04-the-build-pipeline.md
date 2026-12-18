@@ -1,3 +1,5 @@
+**English** | [Español](04-the-build-pipeline.es.md) | [Français](04-the-build-pipeline.fr.md)
+
 # 4. The build pipeline
 
 Chapter 3 built cartridges with a recipe you typed. This chapter opens the recipe: the **cartridge directives** (`#title`, `#titleopt`, `#version`, `#texture`, `#sound`) that replace the paperwork, the cartridge definition (XML) they produce, the **generated build scripts** `Make.sh` and `Make.bat` step by step (and the generated `Makefile`), the optimized build, **choosing the C compiler** (the official `compile` or the community `v32cc`), the preprocessor options `-I` and `-D`, **project layouts** (flat, or `src/` and `obj/`, with several source files), writing **your own Makefile**, and the portable `--target=standard` output.

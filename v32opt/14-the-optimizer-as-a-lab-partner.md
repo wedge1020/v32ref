@@ -1,3 +1,5 @@
+**English** | [Español](14-the-optimizer-as-a-lab-partner.es.md) | [Français](14-the-optimizer-as-a-lab-partner.fr.md)
+
 # 14. The optimizer as a lab partner
 
 > **Track:** student (and the teacher). Read [chapters 9](09-reading-the-output.md) and [10](10-the-peephole-passes.md) first. You need v32opt, v32as, `packrom` and v32sim. No compiler: everything here is assembly written by hand.

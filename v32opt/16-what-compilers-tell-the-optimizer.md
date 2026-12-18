@@ -1,3 +1,5 @@
+**English** | [Español](16-what-compilers-tell-the-optimizer.es.md) | [Français](16-what-compilers-tell-the-optimizer.fr.md)
+
 # 16. What compilers tell the optimizer
 
 > **Track:** experienced (and the assembly-aware reader). Read [chapters 11](11-whole-function-analysis.md), [12](12-registers-instead-of-memory.md) and [13](13-inlining-and-loops.md) first. You need v32opt, v32as, `packrom` and v32sim; v32cc for one section.

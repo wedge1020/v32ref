@@ -1,0 +1,9 @@
+@@ -171,7 +174,7 @@
+ ## Maintaining this repository
+ 
+ ```sh
+-make check        # every relative link and #anchor resolves (python3)
++make check        # every relative link and #anchor resolves, and the translations are in step (python3)
+ make examples     # build every v32as, v32cc, v32cxx, v32lua and v32basic example (needs the tools of each series on the PATH)
+ make clean        # remove the examples' build products
+ make version      # stamp v32ref's version (VERSION) and report the tool versions the documents describe

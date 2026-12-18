@@ -1,3 +1,5 @@
+**English** | [Español](02-installing.es.md) | [Français](02-installing.fr.md)
+
 # 2. Installing
 
 This chapter gets a working toolchain on your computer: the official Vircon32 Dev Tools and emulator, `v32as` itself, and the optional extras (`v32opt`, `v32sim`). It ends with a checklist that proves everything is in place, and a troubleshooting section.

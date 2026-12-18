@@ -1,3 +1,5 @@
+**English** | [Español](07-inheritance-and-virtual.es.md) | [Français](07-inheritance-and-virtual.fr.md)
+
 # 7. Inheritance and virtual functions
 
 A game is full of *kinds* of things that are handled the same way: every entity updates and draws, but a walker

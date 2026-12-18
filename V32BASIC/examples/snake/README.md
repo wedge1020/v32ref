@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # snake: the program of chapter 11
 
 Companion to [chapter 11, Tutorial: Snake](../../11-tutorial-snake.md).

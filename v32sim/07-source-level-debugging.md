@@ -1,3 +1,5 @@
+**English** | [Español](07-source-level-debugging.es.md) | [Français](07-source-level-debugging.fr.md)
+
 # 7. Source-level debugging
 
 So far every stop has been an instruction: `[2000003D] MOV R0, 0x00000000`, with a source line beside it when you asked for one. That is the right view for assembly. For a program written in C, C++ or Lua, the machine instructions are the compiler's business, and you want to stop at **lines**, step **by line**, see the **calls** that led to where you are, and read **variables** by name. v32sim does all of that when the program was built with debug information. This chapter shows how, on a small C game, and what changes for assembly.

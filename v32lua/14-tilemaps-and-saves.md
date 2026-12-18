@@ -1,3 +1,5 @@
+**English** | [Español](14-tilemaps-and-saves.es.md) | [Français](14-tilemaps-and-saves.fr.md)
+
 # 14. Tilemaps and saves
 
 Two features that most games need sooner or later, and that v32lua

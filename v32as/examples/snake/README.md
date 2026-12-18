@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # Snake (v32as)
 
 The program of [chapter 12](../../12-tutorial-snake.md).

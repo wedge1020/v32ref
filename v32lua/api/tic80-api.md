@@ -1,3 +1,5 @@
+**English** | [Español](tic80-api.es.md) | [Français](tic80-api.fr.md)
+
 # TIC-80 layer reference and porting guide
 
 v32lua can compile **TIC-80** programs for Vircon32. As with the

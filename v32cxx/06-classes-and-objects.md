@@ -1,3 +1,5 @@
+**English** | [Español](06-classes-and-objects.es.md) | [Français](06-classes-and-objects.fr.md)
+
 # 6. Classes and objects
 
 A class is the unit of design in a v32cxx game: a `Vec2` that adds like a number, a `Health` that cannot go

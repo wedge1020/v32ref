@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # ch08-memory: the programs of chapter 8
 
 Companion to [chapter 8, Memory](../../08-memory.md). Tested in v32sim.

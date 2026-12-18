@@ -1,3 +1,5 @@
+**English** | [Español](16-language-aids-and-traces.es.md) | [Français](16-language-aids-and-traces.fr.md)
+
 # 16. Language aids and traces
 
 Up to now v32sim has shown words: registers, RAM, ports. Chapter 7 added source lines and C variables. This chapter covers the rest of what v32sim knows about the language a cartridge was written in, and three ways of recording a run so it can be studied afterwards.

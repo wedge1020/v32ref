@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # pong: the program of chapter 10
 
 Companion to [chapter 10, Tutorial: Pong](../../10-tutorial-pong.md).

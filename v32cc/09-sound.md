@@ -1,3 +1,5 @@
+**English** | [Español](09-sound.es.md) | [Français](09-sound.fr.md)
+
 # 9. Sound
 
 Vircon32 has a sound chip, the **SPU**, that does one job: it mixes up to sixteen **channels**, each playing one **sound** from the cartridge, into a stereo stream at 44,100 samples per second. A program never produces samples. It chooses a sound, sets a channel's volume and speed, and says *play*; the SPU does the rest, frame after frame, with no further help. This chapter explains that model and the functions of `audio.h` that drive it, then builds on it: one-shot effects with a little pitch variation, a channel for each kind of effect so that they do not cut each other, music that loops and fades between scenes, a **sound-test cartridge**, and a small **sound manager** in C that the games later in the series use. It ends with what sound costs in ROM and the mistakes that everyone makes once.

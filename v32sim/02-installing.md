@@ -1,3 +1,5 @@
+**English** | [Español](02-installing.es.md) | [Français](02-installing.fr.md)
+
 # 2. Installing
 
 This chapter installs v32sim, makes sure it finds a BIOS, and checks that it can run a cartridge. v32sim is one program with no dependencies beyond GNU readline, and it brings its own BIOS, so this is a short chapter; most of it is about choices you will want to know about later (which BIOS, where the helper scripts go, which manual page).

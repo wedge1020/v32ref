@@ -1,3 +1,5 @@
+**English** | [Español](18-advanced-features.es.md) | [Français](18-advanced-features.fr.md)
+
 # 18. Advanced features
 
 The previous chapters used v32cxx the way most programs will: C++ classes, the SDK, one source file, the stock compiler. This chapter covers everything around that: plain **C** input and how C and C++ meet, **several files** and **libraries**, **inline assembly**, **`native` types** for the C headers' structs, **`--yield-points`** for long computations, building a **BIOS** instead of a cartridge, **keyboard and mouse** support (v32io), the **v32cc** backend, and what the C++ constructs cost.

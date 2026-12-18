@@ -1,3 +1,5 @@
+**English** | [Español](09-reading-the-output.es.md) | [Français](09-reading-the-output.fr.md)
+
 # 9. Reading the output
 
 > **Track:** assembly-aware (and the student and experienced readers who follow). You should know what a register, a load, a store and a jump are; [chapter 4 of the v32as series](../v32as/04-assembly-essentials.md), or the [assembly reference](../asmref.md), is enough. You need v32cc, v32opt, v32as and v32sim.

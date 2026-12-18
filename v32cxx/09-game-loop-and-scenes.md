@@ -1,3 +1,5 @@
+**English** | [Español](09-game-loop-and-scenes.es.md) | [Français](09-game-loop-and-scenes.fr.md)
+
 # 9. Game loop and scenes
 
 A Vircon32 game is one loop that runs sixty times a second: read the input, move things, draw, hand the rest of

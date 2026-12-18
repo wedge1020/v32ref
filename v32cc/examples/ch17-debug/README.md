@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # ch17-debug: the programs of chapter 17
 
 Companion to [chapter 17, Debugging](../../17-debugging.md). No assets: the programs draw with the BIOS font.

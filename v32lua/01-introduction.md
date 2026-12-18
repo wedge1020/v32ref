@@ -1,3 +1,5 @@
+**English** | [Español](01-introduction.es.md) | [Français](01-introduction.fr.md)
+
 # 1. Introduction: Vircon32, v32lua and the moving parts
 
 This chapter explains  what you are building for, what  v32lua is and why

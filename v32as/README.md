@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # Making Vircon32 games with v32as
 
 A tutorial and reference series for writing games for the

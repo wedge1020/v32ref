@@ -1,3 +1,5 @@
+**English** | [Español](02-installing.es.md) | [Français](02-installing.fr.md)
+
 # 2. Installing
 
 This chapter gets V32BASIC working on your computer. V32BASIC stands on the C toolchain, so most of the work is installing what the [v32cc series](../v32cc/02-installing.md) installs, and then adding one command and its run-time library. The chapter ends with a checklist and a table of the failures you are most likely to meet (each message in it was provoked and copied from a real run).

@@ -1,3 +1,5 @@
+**English** | [Español](10-tutorial-pong.es.md) | [Français](10-tutorial-pong.fr.md)
+
 # 10. Tutorial: Pong
 
 Pong is the smallest complete game, and building it is the quickest way to see the parts of the previous four chapters work together: the frame and the state machine of [chapter 6](06-game-loop-and-timing.md), regions and rectangles from [chapter 7](07-graphics.md), a gamepad snapshot per player from [chapter 8](08-input.md), and a sound manager from [chapter 9](09-sound.md). This chapter builds it in four steps, each one a complete, buildable program, and explains the *why* of every design decision: why the state is one struct, why update and draw are separate, why the ball is a float and a paddle moves by what its controller *asks for*, how the bounce angle falls out of one subtraction, and how a computer opponent can be slow, fallible and still fun.

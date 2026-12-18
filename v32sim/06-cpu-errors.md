@@ -1,3 +1,5 @@
+**English** | [Español](06-cpu-errors.es.md) | [Français](06-cpu-errors.fr.md)
+
 # 6. CPU errors
 
 Some mistakes the Vircon32 CPU does not let pass: dividing by zero, writing where nothing can be written, pushing the stack off the bottom of RAM. It stops the program and hands control to the BIOS, which puts an error screen up and halts. On the console that screen is all you get. In v32sim you also get the machine as it was, a prompt to look at it, a way to stop *before* the error, and a way for scripts to notice.

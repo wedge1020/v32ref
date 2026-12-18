@@ -1,3 +1,5 @@
+**English** | [Español](14-memory-and-assembly.es.md) | [Français](14-memory-and-assembly.fr.md)
+
 # 14. Memory and assembly
 
 Under the BASIC is a machine of 32-bit words, and V32BASIC lets a program reach it. `VARPTR` and `SADD` say where things are, `PEEK` and `POKE` read and write words, and `ASM` puts Vircon32 instructions in the middle of the program. This chapter shows what a program looks like in memory, how to use these with care, and then how to find out what a program is doing when it does something wrong: the debugger and the profiler, at the level of the BASIC lines.

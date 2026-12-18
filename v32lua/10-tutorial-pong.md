@@ -1,3 +1,5 @@
+**English** | [Español](10-tutorial-pong.es.md) | [Français](10-tutorial-pong.fr.md)
+
 # Tutorial: Pong
 
 Pong is the gentlest complete game there is: two paddles, one ball, a

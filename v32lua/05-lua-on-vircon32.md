@@ -1,3 +1,5 @@
+**English** | [Español](05-lua-on-vircon32.es.md) | [Français](05-lua-on-vircon32.fr.md)
+
 # 5. Lua on Vircon32
 
 v32lua compiles Lua to Vircon32 assembly language, which the assembler

@@ -1,3 +1,5 @@
+**English** | [Español](12-sound.es.md) | [Français](12-sound.fr.md)
+
 # 12. Sound
 
 The Vircon32 sound chip (the SPU) has a simple model: **sounds** are data in the cartridge, **channels** play them,

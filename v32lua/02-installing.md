@@ -1,3 +1,5 @@
+**English** | [Español](02-installing.es.md) | [Français](02-installing.fr.md)
+
 # 2. Installing the tools
 
 This  chapter gets  a working  toolchain on  your computer:  the official

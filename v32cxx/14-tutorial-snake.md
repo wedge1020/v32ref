@@ -1,3 +1,5 @@
+**English** | [Español](14-tutorial-snake.es.md) | [Français](14-tutorial-snake.fr.md)
+
 # 14. Tutorial: Snake
 
 Snake is a game of grid logic, and it is a pleasant first game for C++ because everything in it is a small thing with rules: a *position*, a *board*, a *snake*, a *score on a card*. In this chapter you build it in six steps, each a program that builds and runs: a sprite sheet with a `Cell` value type and a `Grid` class, a body kept in a **ring buffer**, a `Snake` class with a queue of pending turns, a `Board` that owns the rules (food from the random number generator, growth, score, speed), three **scenes** (title, play, game over) on the library's `Game` loop, and a `HighScore` class that keeps the best score on the **memory card**, behind a signature check, so that it survives a power cycle.

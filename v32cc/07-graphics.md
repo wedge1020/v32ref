@@ -1,3 +1,5 @@
+**English** | [Español](07-graphics.es.md) | [Français](07-graphics.fr.md)
+
 # 7. Graphics
 
 The Vircon32 screen is not a grid of pixels your program writes into. It is a **GPU** that your program sends **commands** to: "clear to this colour", "draw this rectangle of that image here, turned this way". This chapter is about that model and everything built on it: **textures** (the images in the cartridge), **regions** (the rectangles of them you can draw) and their **hotspots**, the four ways of drawing a region (plain, zoomed, rotated, rotozoomed), animation by switching regions, tint and blending, rectangles, text (the BIOS font and a font of your own), draw order, a sprite as a C struct, and the **pixel budget** the GPU gives you each frame and what happens when you spend it. It ends with a complete demo.

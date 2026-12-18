@@ -1,3 +1,5 @@
+**English** | [Español](06-preprocessor-and-macros.es.md) | [Français](06-preprocessor-and-macros.fr.md)
+
 # 6. The preprocessor and macros
 
 The Vircon32 assembler has no expressions: `mov R0, 640 - 16` is a syntax error, a

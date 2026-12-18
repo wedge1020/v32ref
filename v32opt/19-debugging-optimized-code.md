@@ -1,3 +1,5 @@
+**English** | [Español](19-debugging-optimized-code.es.md) | [Français](19-debugging-optimized-code.fr.md)
+
 # 19. Debugging optimized code
 
 > **Track:** experienced. Read [chapter 12](12-registers-instead-of-memory.md) first, and the v32sim series' [chapter 7](../v32sim/07-source-level-debugging.md) for the debugger's commands. You need v32cc, v32opt, v32as, `packrom` and v32sim.

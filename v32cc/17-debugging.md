@@ -1,3 +1,5 @@
+**English** | [Español](17-debugging.es.md) | [Français](17-debugging.fr.md)
+
 # 17. Debugging
 
 A word machine fails in its own ways. `NULL` is -1 and RAM starts as zero, so a pointer nobody set is a perfectly good address; an array that runs one element too far writes into the next variable and no one complains; there is no `printf` unless you ask for one, and there is no operating system to print "Segmentation fault". This chapter is about finding such bugs with what v32cc and the tools around it give you: how to **read a diagnostic**, what every **warning kind** is for, what **`-g`** writes and who reads it, how to stop a running cartridge **at a line of C** in `v32sim` and look at its variables, how to run **without a window**, and a **gallery of the bugs** a word machine invites, each one a small program that builds, with the screen it produces.

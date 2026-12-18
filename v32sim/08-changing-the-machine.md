@@ -1,3 +1,5 @@
+**English** | [Español](08-changing-the-machine.es.md) | [Français](08-changing-the-machine.fr.md)
+
 # 8. Changing the machine
 
 The chapters so far have only looked. This one changes things: a register, a word of RAM, a port, an instruction of the cartridge, the whole state of the machine at once. You do this to test an idea without rebuilding ("if this compared with 8, would the bug go away?"), to push the program into a case that is slow to reach by playing, to get past a crash and see what comes next, or to go back in time and try again.

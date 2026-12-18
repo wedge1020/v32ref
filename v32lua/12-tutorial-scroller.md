@@ -1,3 +1,5 @@
+**English** | [Español](12-tutorial-scroller.es.md) | [Français](12-tutorial-scroller.fr.md)
+
 # Tutorial: a side-scrolling shooter
 
 This is the third and largest game: *Starfall*, a small horizontal shooter.

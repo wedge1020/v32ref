@@ -1,3 +1,5 @@
+**English** | [Español](07-graphics.es.md) | [Français](07-graphics.fr.md)
+
 # 7. Graphics
 
 Vircon32 draws 2D images: you give the GPU a **texture** (a big image

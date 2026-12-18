@@ -1,3 +1,5 @@
+**English** | [Español](16-advanced-features.es.md) | [Français](16-advanced-features.fr.md)
+
 # 16. Advanced features
 
 The first fifteen chapters built games out of one source file, one cartridge and the instructions the

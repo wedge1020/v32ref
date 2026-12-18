@@ -1,3 +1,5 @@
+**English** | [Español](06-game-loop-and-timing.es.md) | [Français](06-game-loop-and-timing.fr.md)
+
 # 6. The game loop and timing
 
 A Vircon32 game is a loop that does a bounded amount of work per frame

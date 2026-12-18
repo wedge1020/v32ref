@@ -1,3 +1,5 @@
+**English** | [Español](native-api.es.md) | [Français](native-api.fr.md)
+
 # Native Vircon32 API reference
 
 This is the reference for the API that is active when a program does

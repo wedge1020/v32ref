@@ -1,3 +1,5 @@
+**English** | [Español](02-installing.es.md) | [Français](02-installing.fr.md)
+
 # 2. Installing
 
 This chapter gets a working toolchain on your computer: the official Vircon32 DevTools and emulator, `v32cc` itself, the assembler it writes for, and the optional extras. It ends with a checklist that proves everything is in place, and a troubleshooting table built from the failures you are most likely to meet (each message in it was provoked and copied from a real run).

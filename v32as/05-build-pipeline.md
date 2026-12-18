@@ -1,3 +1,5 @@
+**English** | [Español](05-build-pipeline.es.md) | [Français](05-build-pipeline.fr.md)
+
 # 5. The build pipeline
 
 Chapter [3](03-hello-world.md) built a cartridge by hand and then let `v32as` write the paperwork. This chapter opens that paperwork: the four **cartridge directives** (`%title`, `%version`, `%texture`, `%sound`), the **ROM definition** (the XML) they produce and its path rules, the **generated build scripts** `Make.sh`, `Make.bat` and `Makefile`, read closely, **textures and sounds in other formats** (MEDIAtoVIRCON), the **optimized (Opt) build**, project layouts, and how to take over with **your own Makefile** that rebuilds only what changed, using the dependency files of `-MD -MP`.

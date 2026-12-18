@@ -1,3 +1,5 @@
+**English** | [Español](13-data-includes-and-saves.es.md) | [Français](13-data-includes-and-saves.fr.md)
+
 # 13. Data, includes and saves
 
 A game is mostly data: maps, levels, waves, names, tables of numbers. This chapter is about the three places that data lives in a V32BASIC program. `DATA` keeps it inside the program, where the code can read it in order. `'$INCLUDE` keeps it in a file of its own, which a script can write or a person can edit without touching the code. And the memory card keeps what the player made, the high scores and best times, from one run of the cartridge to the next.

@@ -1,3 +1,5 @@
+**English** | [Español](05-choosing-a-level.es.md) | [Français](05-choosing-a-level.fr.md)
+
 # 5. Choosing a level
 
 > **Track:** game maker. You need the tools of [chapter 4](04-the-optimized-twin.md) and v32sim (the [v32sim series](../v32sim/README.md), chapters 1 to 3, is enough). No assembly reading is required; the boxes marked *for assembly readers* can be skipped.

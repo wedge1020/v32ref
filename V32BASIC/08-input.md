@@ -1,3 +1,5 @@
+**English** | [Español](08-input.es.md) | [Français](08-input.fr.md)
+
 # 8. Input
 
 The console has four gamepad ports, and each gamepad has a d-pad and seven buttons: A, B, X, Y, L, R and START. V32BASIC reads them with three functions: `PAD` for "is it down?", `PADPRESSED` for "did it just go down?" and `PADHELD` for "for how long?". This chapter covers the three, several players, menus that repeat while a direction is held, testing with scripted input, and the keyboard.

@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # Debugging and testing Vircon32 programs with v32sim
 
 A tutorial and reference series for **v32sim**, the text-mode simulator and

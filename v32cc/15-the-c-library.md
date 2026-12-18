@@ -1,3 +1,5 @@
+**English** | [Español](15-the-c-library.es.md) | [Français](15-the-c-library.fr.md)
+
 # 15. The C library
 
 Everything so far used the stock Vircon32 headers: small, word-oriented, and enough for a game. v32cc can also link a real **C library**, selected with `--hosted`: `printf` and `scanf`, `malloc` with a heap you can inspect, `<string.h>`, `<stdlib.h>` (`qsort`, `strtod`), `<math.h>`, a **text terminal** drawn with the BIOS font, curses, **files on the memory card** and an experimental arena allocator. This chapter shows how each part works on this machine, what it costs, and, honestly, what a hosted program is for.

@@ -1,3 +1,5 @@
+**English** | [Español](04-build-pipeline.es.md) | [Français](04-build-pipeline.fr.md)
+
 # 4. The build pipeline: hints, XML, build scripts, Makefiles
 
 [Chapter 3](03-hello-world.md) showed the pipeline working. This chapter

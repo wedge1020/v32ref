@@ -1,3 +1,5 @@
+**English** | [Español](14-speed.es.md) | [Français](14-speed.fr.md)
+
 # 14. Speed
 
 Chapter 13 measured the *game*: how much of the console's frame it uses. This chapter measures *v32sim*: how long it takes, in your own time, to run that frame. The two are unrelated. A game that uses 3% of the console's CPU can still take v32sim seconds per minute of play, and how many seconds depends on options that change nothing the game can see.

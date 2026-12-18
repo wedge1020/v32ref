@@ -1,3 +1,5 @@
+**English** | [Español](05-c-on-vircon32.es.md) | [Français](05-c-on-vircon32.fr.md)
+
 # 5. C on Vircon32
 
 The first four chapters got a program running and built it properly. This one is about the **language** you write it in: the C that v32cc accepts, what a **32-bit word machine** does to it, where it differs from the C you know from other platforms, and where it goes beyond the dialect of the stock `compile` that v32cc replaces. It is not a C course: it assumes you can read C, and spends its pages on the places where the machine makes C behave differently, on the things a game uses all the time (structs, arrays of structs, tables, `enum` and `switch`), and on the console's own headers, which are your API.

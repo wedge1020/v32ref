@@ -1,3 +1,5 @@
+**English** | [Español](12-tutorial-snake.es.md) | [Français](12-tutorial-snake.fr.md)
+
 # 12. Tutorial: Snake
 
 Snake is the classic exercise in *grid logic*: everything happens on a grid of cells, the world moves in discrete steps, and the interesting data structure is the snake itself, a queue that grows at one end and shrinks at the other. In this chapter you build it in eight steps: a small sprite sheet, a **ring buffer** in RAM for the body, a second array that answers "is this cell occupied?" in one read, a fixed-step clock, buffered steering, food placed with the hardware random number generator, a title / play / game over state machine, a score that makes the game faster, and a high score that survives a power cycle on the **memory card**.

@@ -1,3 +1,5 @@
+**English** | [Español](04-the-optimized-twin.es.md) | [Français](04-the-optimized-twin.fr.md)
+
 # 4. The optimized twin
 
 > **Track:** game maker (and everyone who builds with a generated `Make.sh`). You need a compiler or assembler from this collection (v32as, v32cc or v32lua), the Vircon32 DevTools and v32opt on the `PATH` ([chapter 2](02-installing.md)). No assembly reading is required.

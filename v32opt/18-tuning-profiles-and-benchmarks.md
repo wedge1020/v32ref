@@ -1,3 +1,5 @@
+**English** | [Español](18-tuning-profiles-and-benchmarks.es.md) | [Français](18-tuning-profiles-and-benchmarks.fr.md)
+
 # 18. Tuning, profiles and benchmarks
 
 > **Track:** experienced. Read [chapter 13](13-inlining-and-loops.md) first, and [chapter 16](16-what-compilers-tell-the-optimizer.md) for the hints. You need v32cc, v32opt, v32as, `packrom`, v32sim and Python 3.

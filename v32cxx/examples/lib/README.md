@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # The game library (`examples/lib/`)
 
 A small library of C++ classes for Vircon32 games, written for v32cxx and built up step by step in

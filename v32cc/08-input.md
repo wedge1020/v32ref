@@ -1,3 +1,5 @@
+**English** | [Español](08-input.es.md) | [Français](08-input.fr.md)
+
 # 8. Input
 
 A Vircon32 gamepad is eleven controls (the four directions of the D-pad, START, A, B, X, Y, L and R), and the console has four of them. The hardware does not say "a button was pressed"; it says **for how many frames a control has been in its present state**, and everything else a game needs (held, just pressed, just released, auto-repeat) is arithmetic on that one number. This chapter shows what a read returns, using real values, builds from it the tests every game uses, handles the D-pad and its diagonals, collects a frame's input into a struct, builds a menu with auto-repeat, uses two (and four) gamepads, copes with a gamepad being unplugged, and ends with a complete two-player demo with a pause menu and a debug overlay.

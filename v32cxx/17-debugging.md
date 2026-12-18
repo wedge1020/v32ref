@@ -1,3 +1,5 @@
+**English** | [Español](17-debugging.es.md) | [Français](17-debugging.fr.md)
+
 # 17. Debugging
 
 A C++ cartridge goes through more tools than an assembly one (v32c++, a C compiler, the assembler, `packrom`), and a mistake can be reported by any of them, each in its own voice. This chapter follows the problem down that chain: first the **diagnostics** (what v32c++ says, what the C compiler says, and how to make the second one speak in terms of your C++ lines), then **reading the generated C** (`-vv`, `-vvv`), then the **debug maps** and v32sim used as a source-level debugger on C++ carts (breakpoints on functions and `file:line`, backtraces, locals, objects, watchpoints, profiles), then the **CPU errors** a C++ program can raise, and finally a catalogue of **common bugs** with their symptoms.

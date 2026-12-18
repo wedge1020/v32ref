@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # Chapter 3: a first optimization
 
 | File | What it is |

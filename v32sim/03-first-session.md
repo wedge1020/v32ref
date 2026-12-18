@@ -1,3 +1,5 @@
+**English** | [Español](03-first-session.es.md) | [Français](03-first-session.fr.md)
+
 # 3. A first session
 
 This chapter builds a small cartridge with debug files, starts v32sim on it, and walks through the commands you will type in every session: stopping at a label, stepping one instruction at a time, stepping over a call, running whole frames, taking a picture of the screen, and getting out again. By the end you can drive v32sim by hand; chapter [4](04-looking-at-the-machine.md) is about what to look at once you have stopped.

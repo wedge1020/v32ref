@@ -1,3 +1,5 @@
+**English** | [Español](16-replacing-the-stock-compiler.es.md) | [Français](16-replacing-the-stock-compiler.fr.md)
+
 # 16. Replacing the stock compiler
 
 This chapter is for the reader who already has Vircon32 projects built with the stock `compile`, or who finds stock-style code and build scripts in the wild, and wants v32cc to take over. It shows how to make v32cc answer to the name `compile` so that existing build scripts run unchanged, what the **drop-in mode** changes, where the stock dialect and C differ in ways that bite when porting, and how to move a small project step by step: first unchanged, then in C mode, then with cartridge hints and generated scripts, and finally using what C offers beyond the stock dialect. You need [chapter 4](04-the-build-pipeline.md) (the build pipeline) and, for the language side, [chapter 5](05-c-on-vircon32.md); the stock tools (`compile`, `assemble`, `packrom`) are only needed if you want to compare.

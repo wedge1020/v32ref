@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # Shared include files for the v32as examples
 
 | File | What | Where to `%include` it |

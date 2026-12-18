@@ -1,3 +1,5 @@
+**English** | [Español](15-the-memory-card-and-v32dev.es.md) | [Français](15-the-memory-card-and-v32dev.fr.md)
+
 # 15. The memory card and v32dev
 
 The memory card is the one part of a Vircon32 that outlives a power-off: 262,144 words that a game can read and write like RAM, at `0x30000000`, when a card is in. Games keep high scores and saved games there. The v32io project found a second use for it: **v32dev** turns the end of the card into a mailbox through which a cartridge talks to programs on the computer that runs the emulator, so it can read and write that computer's files and talk to a terminal.

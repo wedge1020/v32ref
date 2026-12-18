@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # ch18-advanced: the programs of chapter 18
 
 Companion to [chapter 18, Optimization and advanced features](../../18-advanced-features.md).

@@ -1,3 +1,5 @@
+**English** | [Español](13-memory-and-arenas.es.md) | [Français](13-memory-and-arenas.fr.md)
+
 # 13. Memory, arenas and the garbage collector
 
 Every Lua program that runs for more than a few minutes has to answer

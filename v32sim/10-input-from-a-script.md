@@ -1,3 +1,5 @@
+**English** | [Español](10-input-from-a-script.es.md) | [Français](10-input-from-a-script.fr.md)
+
 # 10. Input from a script
 
 A game that nobody plays stays on its title screen. To test it, or to reach the bug that shows up in level 2, the script has to play: press START, steer, fire, type. This chapter covers the three ways v32sim feeds input to a cartridge: the `gamepad` command, the `--input` options that hold buttons by frame number, and the v32io keyboard and mouse, which look like gamepads to the program.

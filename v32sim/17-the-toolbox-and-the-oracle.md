@@ -1,3 +1,5 @@
+**English** | [Español](17-the-toolbox-and-the-oracle.es.md) | [Français](17-the-toolbox-and-the-oracle.fr.md)
+
 # 17. The toolbox and the oracle
 
 v32sim comes with a folder of helper scripts, and with the sources of a second set of programs, the **oracle tools**. Those run your cartridge on the Vircon32 emulator's own console logic, compiled unchanged without a window. This chapter covers both:

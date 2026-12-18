@@ -1,3 +1,5 @@
+**English** | [Español](18-advanced-features.es.md) | [Français](18-advanced-features.fr.md)
+
 # 18. Optimization and advanced features
 
 v32cc does not optimize. What you write is what you get: every variable lives in memory, every expression goes through R0 to R2, and a loop that adds 64 numbers costs 15 instructions a pass. That is a deliberate split of the work. The compiler stays small and predictable, writes down what it knows about the program as comments (**hints**), and a second tool, **`v32opt`**, reads the assembly, uses the hints and rewrites it. This chapter is about that tool and the hints, about what each pass does and why it pays on **this** CPU, and about when not to trust it. It then covers the other features that sit below the C: inline assembly, building a BIOS, `--yield-points`, and the compiler as a pipeline. It ends with a performance checklist where every claim is a pair of functions with **instruction counts read from the assembly**, and, for the loops, **cycle counts measured on v32sim**.

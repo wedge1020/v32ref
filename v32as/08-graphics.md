@@ -1,3 +1,5 @@
+**English** | [Español](08-graphics.es.md) | [Français](08-graphics.fr.md)
+
 # 8. Graphics
 
 The Vircon32 GPU is simple and strict: it draws **rectangles of textures** onto a 640 x 360

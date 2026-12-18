@@ -1,3 +1,5 @@
+**English** | [Español](starfall.es.md) | [Français](starfall.fr.md)
+
 # Starfall: the scroller every series builds
 
 The scroller tutorials of the v32ref series ([v32cxx](v32cxx/15-tutorial-scroller.md),

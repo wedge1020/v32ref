@@ -1,3 +1,5 @@
+**English** | [Español](20-inside-v32opt.es.md) | [Français](20-inside-v32opt.fr.md)
+
 # 20. Inside v32opt
 
 > **Track:** experienced. Read [chapter 11](11-whole-function-analysis.md) and [chapter 7](07-when-something-breaks.md) first. You need the v32opt source, a C compiler, `make`, Python 3, v32cc, v32as and v32sim; the unit tests also use the stock `assemble` and `packrom`.

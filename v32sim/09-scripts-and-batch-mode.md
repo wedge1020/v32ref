@@ -1,3 +1,5 @@
+**English** | [Español](09-scripts-and-batch-mode.es.md) | [Français](09-scripts-and-batch-mode.fr.md)
+
 # 9. Scripts and batch mode
 
 Every session so far was a file of commands fed to the prompt, and you read the transcript afterwards. This chapter turns that around: the file runs without you, prints only what it was asked to, checks what it finds, and tells the shell (or `make`, or a CI job) whether everything was right through its **exit status**. That is all a test is, and chapter 12 builds a test suite out of it.

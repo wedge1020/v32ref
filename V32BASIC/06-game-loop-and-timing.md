@@ -1,3 +1,5 @@
+**English** | [Español](06-game-loop-and-timing.es.md) | [Français](06-game-loop-and-timing.fr.md)
+
 # 6. Game loop and timing
 
 A game is a loop that runs 60 times a second. This chapter is about that loop: what `VSYNC` does, how to count time in frames, how much work fits in a frame, how to organise a game into states, and how to measure what a frame costs with `v32sim`. The example is a small catching game, [examples/ch06-loop/loop.bas](examples/ch06-loop/loop.bas), whose shape every game in this series follows.

@@ -1,3 +1,5 @@
+**English** | [Español](asmref.es.md) | [Français](asmref.fr.md)
+
 # v32ref: Vircon32 assembly language reference
 
 An   information-dense,  quick-reference   markdown-formatted  guide   to

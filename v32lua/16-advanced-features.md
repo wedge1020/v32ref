@@ -1,3 +1,5 @@
+**English** | [Español](16-advanced-features.es.md) | [Français](16-advanced-features.fr.md)
+
 # 16. Advanced features
 
 The last chapter of the guide collects the tools you reach for once a

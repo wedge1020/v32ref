@@ -1,3 +1,5 @@
+**English** | [Español](07-when-something-breaks.es.md) | [Français](07-when-something-breaks.fr.md)
+
 # 7. When something breaks
 
 > **Track:** game maker. You need the tools of [chapter 4](04-the-optimized-twin.md), v32sim, and `compare.sh` from [chapter 6](06-is-it-still-my-game.md). One step shows a few lines of assembly; the chapter says what to look for in them, and you can follow the rest without reading them.

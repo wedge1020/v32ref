@@ -1,3 +1,5 @@
+**English** | [Español](07-game-loop-and-timing.es.md) | [Français](07-game-loop-and-timing.fr.md)
+
 # 7. Game loop and timing
 
 A Vircon32 game is a loop that does a bounded amount of work and then says "I am done

@@ -1,3 +1,5 @@
+**English** | [Español](03-hello-world.es.md) | [Français](03-hello-world.fr.md)
+
 # 3. Hello, world
 
 In this chapter you build a cartridge that writes "HELLO, WORLD" on a blue screen, three ways: as a **plain C** program (v32cxx accepts C as it is), then as a **C++ class**, and then as a pair of programs that move the text with the D-pad. You follow the first cartridge through the whole toolchain **by hand** (transpile, compile, assemble, look at the cartridge definition, pack), then let the generated build script do the paperwork, and finally read the C that `v32c++` wrote for the class, which is the key to the rest of the series.

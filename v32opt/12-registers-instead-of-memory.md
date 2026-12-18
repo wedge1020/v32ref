@@ -1,3 +1,5 @@
+**English** | [Español](12-registers-instead-of-memory.es.md) | [Français](12-registers-instead-of-memory.fr.md)
+
 # 12. Registers instead of memory
 
 > **Track:** assembly-aware (and the student and experienced readers who follow). Read [chapters 10](10-the-peephole-passes.md) and [11](11-whole-function-analysis.md) first. You need v32cc, the stock `compile`, v32opt, v32as, `packrom` and v32sim.

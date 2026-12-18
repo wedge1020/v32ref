@@ -1,3 +1,5 @@
+**English** | [Español](pico8-api.es.md) | [Français](pico8-api.fr.md)
+
 # PICO-8 layer reference and porting guide
 
 v32lua can compile **PICO-8** programs for Vircon32. This is not an

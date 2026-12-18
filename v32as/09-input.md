@@ -1,3 +1,5 @@
+**English** | [Español](09-input.es.md) | [Français](09-input.fr.md)
+
 # 9. Input
 
 A Vircon32 console has four gamepad ports and nothing else to read: no keyboard, no mouse. Each gamepad

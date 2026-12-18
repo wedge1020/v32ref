@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # ch07-graphics: the programs of chapter 7
 
 Companion to [chapter 7, Graphics](../../07-graphics.md).

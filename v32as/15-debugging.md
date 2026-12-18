@@ -1,3 +1,5 @@
+**English** | [Español](15-debugging.es.md) | [Français](15-debugging.fr.md)
+
 # 15. Debugging
 
 An assembly program has no safety net. There is no exception with a message, no stack trace, no

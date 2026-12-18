@@ -1,3 +1,5 @@
+**English** | [Español](11-seeing-the-screen.es.md) | [Français](11-seeing-the-screen.fr.md)
+
 # 11. Seeing the screen
 
 v32sim draws everything a cartridge draws, with a software model of the console's GPU, so the screen can be looked at without an emulator window: as a PNG image, with a grid and outlines to see where things landed, or as text when the program writes with the BIOS font. This chapter covers both, and where the text view stops.

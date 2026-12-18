@@ -1,3 +1,5 @@
+**English** | [Español](10-sound.es.md) | [Français](10-sound.fr.md)
+
 # 10. Sound
 
 Vircon32 sound is as simple as its graphics and follows the same pattern: a **sound** is an asset in the

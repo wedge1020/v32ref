@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # ch09-sound: the programs of chapter 9
 
 Companion to [chapter 9, Sound](../../09-sound.md).

@@ -1,3 +1,5 @@
+**English** | [Español](05-basic-on-vircon32.es.md) | [Français](05-basic-on-vircon32.fr.md)
+
 # 5. BASIC on Vircon32
 
 This chapter is the BASIC you need for the rest of the series, and the places where V32BASIC differs from QBasic 1.1 because it runs on a 32-bit console and is compiled through C. If you know QBasic, read the sections marked as differences and skim the rest. Everything here is in one program, [examples/ch05-language/tour.bas](examples/ch05-language/tour.bas), which prints what it finds; its output is at the [end](#the-tour-program).

@@ -10,7 +10,7 @@
 #                   v32sim/12-testing-a-game.md (needs v32sim, python3)
 #   make clean      remove the examples' build products (what make examples and Make.sh write) and old
 #                   archives (*.zip, *.patch here, ../v32ref-project-*.zip)
-#   make version    stamp v32ref's own version (VERSION) where it is quoted and report the tool
+#   make version    stamp v32ref's own version (VERSION) where it is quoted (README.md, .es.md, .fr.md) and report the tool
 #                   versions the documents describe (TOOLVERSIONS); VERSION=YYYYMMDD-status (or V=)
 #                   sets a new v32ref version first:  make version VERSION=20261201-dev
 #                   v32as= V32BASIC= v32cc= v32cxx= v32lua= v32opt= v32sim= v32io= MEDIAtoVIRCON= devtools= update that
@@ -23,7 +23,8 @@
 # Layout:  asmref.md the assembly reference   v32as/ v32cc/ v32cxx/ v32lua/ V32BASIC/ the language tutorial series
 #          v32sim/ the v32sim tutorial (debugging and testing; v32sim/README.md)
 #          v32opt/ the v32opt tutorial (the optimizer; v32opt/README.md)
-#          images/ the reference's figures     tools/ checklinks.py, stampversion.py
+#          images/ the reference's figures     tools/ checklinks.py, checki18n.py, stampversion.py
+#          Translations: NAME.es.md (Spanish) and NAME.fr.md (French) beside every NAME.md
 
 PROJ      = v32ref
 PYTHON   ?= python3
@@ -96,10 +97,11 @@ EXAMPLE_ASM = $(sort v32as/examples/scroller/scroller.asm $(filter-out $(addsuff
 all: help
 
 help:
-	@sed -n '3,20s/^# \{0,1\}//p' Makefile
+	@sed -n '3,22s/^# \{0,1\}//p' Makefile
 
 check:
 	@$(PYTHON) tools/checklinks.py
+	@$(PYTHON) -I tools/checki18n.py
 
 # The tests of v32sim chapter 12, v32sim/12-testing-a-game.md (build the examples first): the game tests, then the smoke run.
 test:
@@ -178,9 +180,14 @@ version:
 	@$(PYTHON) -I tools/stampversion.py $(if $(DRY),--dry-run) $(TOOLARGS)
 	@if [ -n "$(DRY)" ]; then echo "(DRY=1: v32ref's own version not stamped)"; exit 0; fi; \
 	if [ -n "$(STAMP)" ] && [ "$(FILEVERSION)" != "$(VERSION)" ]; then echo '$(VERSION)' > VERSION; echo "VERSION: $(VERSION)"; fi; \
-	sed 's/^\(\*\*v32ref version:\*\* \)`[^`]*`/\1`$(VERSION)`/' README.md > README.md.tmp && \
-	    if cmp -s README.md README.md.tmp; then rm -f README.md.tmp; else mv README.md.tmp README.md; echo "stamped README.md"; fi; \
-	echo "$(PROJ) $(VERSION)"; grep -n '^\*\*v32ref version:\*\*' README.md
+	for f in README.md README.es.md README.fr.md; do \
+	    [ -f $$f ] || continue; \
+	    sed -e 's/^\(\*\*v32ref version:\*\* \)`[^`]*`/\1`$(VERSION)`/' \
+	        -e 's/^\(\*\*Versión de v32ref:\*\* \)`[^`]*`/\1`$(VERSION)`/' \
+	        -e 's/^\(\*\*Version de v32ref :\*\* \)`[^`]*`/\1`$(VERSION)`/' $$f > $$f.tmp && \
+	    if cmp -s $$f $$f.tmp; then rm -f $$f.tmp; else mv $$f.tmp $$f; echo "stamped $$f"; fi; \
+	done; \
+	echo "$(PROJ) $(VERSION)"; grep -n '^\*\*\(v32ref version:\|Versión de v32ref:\|Version de v32ref :\)\*\*' README.md README.es.md README.fr.md
 
 archive: clean
 	@rm -f $(ARCHIVE)

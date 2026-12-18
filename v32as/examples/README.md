@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # Examples
 
 The source of every program in the v32as chapters. Build one the way the chapters do, from its folder:

@@ -1,3 +1,5 @@
+**English** | [Español](04-looking-at-the-machine.es.md) | [Français](04-looking-at-the-machine.fr.md)
+
 # 4. Looking at the machine
 
 [Chapter 3](03-first-session.md) showed how to stop a program. This chapter is about what to look at once it has stopped: the CPU registers, words of memory, the I/O ports, the gamepads and the screen. It also covers how to give RAM words names and how to have values printed at every stop. The examples use the same [`tally`](examples/tally/) cartridge, and each session is a file in [`examples/tally/sessions/`](examples/tally/sessions/).

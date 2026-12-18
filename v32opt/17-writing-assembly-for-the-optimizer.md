@@ -1,3 +1,5 @@
+**English** | [Español](17-writing-assembly-for-the-optimizer.es.md) | [Français](17-writing-assembly-for-the-optimizer.fr.md)
+
 # 17. Writing assembly for the optimizer
 
 > **Track:** experienced. Read [chapters 12](12-registers-instead-of-memory.md), [13](13-inlining-and-loops.md) and [16](16-what-compilers-tell-the-optimizer.md) first. You need v32opt, v32as, `packrom` and v32sim; v32cc and v32asld for the last section.

@@ -1,3 +1,5 @@
+**English** | [Español](13-inlining-and-loops.es.md) | [Français](13-inlining-and-loops.fr.md)
+
 # 13. Inlining and loops
 
 > **Track:** assembly-aware (and the student and experienced readers who follow). Read [chapters 11](11-whole-function-analysis.md) and [12](12-registers-instead-of-memory.md) first. You need v32cc, v32opt, v32as, `packrom` and v32sim.

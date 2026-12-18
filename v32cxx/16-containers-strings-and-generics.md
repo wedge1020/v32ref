@@ -1,3 +1,5 @@
+**English** | [Español](16-containers-strings-and-generics.es.md) | [Français](16-containers-strings-and-generics.fr.md)
+
 # 16. Containers, strings and generics
 
 C++ programmers reach for `std::string` and `std::vector` without thinking. On Vircon32 you can too, but both are different from the ones in a desktop compiler, because v32cxx has **no templates**. This chapter explains what it gives you instead (a fixed-capacity `std::string`, and `std::array<T, N>` and `std::vector<T>` generated one type at a time), what each of them costs in words of RAM and in CPU cycles, measured in v32sim, and when a plain fixed array in a class is the better tool.

@@ -1,3 +1,5 @@
+**English** | [Español](12-testing-a-game.es.md) | [Français](12-testing-a-game.fr.md)
+
 # 12. Testing a game
 
 Chapters 9 to 11 gave the pieces: batch scripts that check and set an exit status, input by frame, screenshots and the text screen. This chapter puts them together into a test suite for three games of the v32as series, **Pong**, **Snake** and **Starfall** (the scroller). Then it adds a smoke test that runs every cartridge of the tutorials and checks how each one ends.

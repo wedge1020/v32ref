@@ -1,0 +1,6 @@
+@@ -1,3 +1,5 @@
++**English** | [Español](04-the-build-pipeline.es.md) | [Français](04-the-build-pipeline.fr.md)
++
+ # 4. The build pipeline
+ 
+ [Chapter 3](03-hello-world.md) built a cartridge by hand and then with a script. This chapter goes through the build properly: what the program itself tells the build, the cartridge definition and its path rules, the build scripts line by line, textures and sounds, and the options of `v32basic`. At the end you know how to keep your own script or Makefile instead of the generated ones.

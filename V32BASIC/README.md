@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # Making Vircon32 games with V32BASIC
 
 A tutorial and reference series for writing games for the [Vircon32](http://www.vircon32.com/) fantasy console in BASIC, using **V32BASIC**, a translator that turns QBasic-style programs into C for **v32cc**, which turns them into Vircon32 assembly language. It teaches the whole path: installing the tools, building a first cartridge, understanding the build, the BASIC dialect as it works on this machine, graphics, input and sound, three complete games, data and the memory card, and the way down to memory and assembly.

@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md) | [Français](README.fr.md)
+
 # Examples
 
 The programs and v32sim sessions of the v32sim chapters. Build a program the way the chapters do, from its folder (v32as, packrom and the other official tools on the PATH):

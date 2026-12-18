@@ -1,3 +1,5 @@
+**English** | [Español](01-introduction.es.md) | [Français](01-introduction.fr.md)
+
 # 1. Introduction
 
 This chapter explains what you are building for, what `v32cc` is and how it relates to the `compile` tool that ships with Vircon32, how a C file becomes a cartridge, what v32cc adds, why C is a good language for a console this small, and which program does which job between your `.c` file and the screen. There is almost no code to type yet; chapter [3](03-hello-world.md) is where you build something. If you already know Vircon32 and want to get going, skip to [Installing](02-installing.md).
