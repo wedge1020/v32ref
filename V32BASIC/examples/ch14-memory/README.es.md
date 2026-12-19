@@ -5,8 +5,8 @@
 Acompaña al [capítulo 14, Memoria y ensamblador](../../14-memory-and-assembly.es.md).
 
 ```sh
-$ v32basic memory.bas -o obj/memory.vbin --rom-xml=obj/memory.xml && ./Make.sh  # bin/memory.v32
-$ v32basic -g bug.bas -o obj/bug.vbin --rom-xml=obj/bug.xml && ./Make.sh        # bin/bug.v32, con archivos de depuración
+$ V32BASIC memory.bas -o obj/memory.vbin --rom-xml=obj/memory.xml && ./Make.sh  # bin/memory.v32
+$ V32BASIC -g bug.bas -o obj/bug.vbin --rom-xml=obj/bug.xml && ./Make.sh        # bin/bug.v32, con archivos de depuración
 $ printf 'break bas_error\nrun 10\nbt\nframe 2\nlocals\nquit\n' > s.cmd
 $ v32sim -q -L C --source --fast -C s.cmd bin/bug.v32                            # dónde se detuvo, y por qué
 ```

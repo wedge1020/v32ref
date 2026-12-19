@@ -39,7 +39,7 @@ El juego es el mismo que construyen las series de [v32cc](../v32cc/10-tutorial-p
 Cada paso es un programa completo en [examples/pong/](examples/pong/README.es.md): `pong1.bas`, `pong2.bas` y `pong.bas`. El capítulo muestra las partes nuevas de cada paso y las explica; abre el archivo al lado para ver el conjunto. Cualquiera de ellos se compila con:
 
 ```sh
-$ v32basic pong1.bas -o obj/pong1.vbin --rom-xml=obj/pong1.xml && ./Make.sh
+$ V32BASIC pong1.bas -o obj/pong1.vbin --rom-xml=obj/pong1.xml && ./Make.sh
 ```
 
 Los dos primeros pasos son para dos jugadores (mandos 1 y 2), ya que todavía no hay ordenador.
@@ -536,7 +536,7 @@ El arranque es el único fotograma pesado: define los sprites, prepara el menú 
 ```sh
 $ cd examples/pong
 $ python3 make_assets.py                                            # assets/ (ya están)
-$ v32basic pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml && ./Make.sh
+$ V32BASIC pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml && ./Make.sh
 $ Vircon32 bin/pong.v32
 ```
 

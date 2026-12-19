@@ -12,7 +12,7 @@ Everything here is plain markdown, meant to be read on GitHub: the tables,
 diagrams (mermaid) and notes render there. The example programs of every
 tutorial are in the series' `examples/` folders, complete and buildable.
 
-**v32ref version:** `20261218-dev`
+**v32ref version:** `20261219-dev`
 
 ## Contents
 
@@ -174,7 +174,7 @@ VERSION          the version of this repository
 ## Maintaining this repository
 
 ```sh
-make check        # every relative link and #anchor resolves (python3)
+make check        # every relative link and #anchor resolves, and the translations are in step (python3)
 make examples     # build every v32as, v32cc, v32cxx, v32lua and V32BASIC example (needs the tools of each series on the PATH)
 make clean        # remove the examples' build products
 make version      # stamp v32ref's version (VERSION) and report the tool versions the documents describe

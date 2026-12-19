@@ -6,8 +6,8 @@ Complément du [chapitre 11, Tutoriel : Snake](../../11-tutorial-snake.fr.md).
 
 ```sh
 $ python3 -I make_assets.py                                                      # assets/ (versionné)
-$ v32basic snake.bas -o obj/snake.vbin --rom-xml=obj/snake.xml && ./Make.sh     # bin/snake.v32
-$ python3 .../v32basic/tests/mkcart.py --blank-card card.memc                    # une carte mémoire vide
+$ V32BASIC snake.bas -o obj/snake.vbin --rom-xml=obj/snake.xml && ./Make.sh     # bin/snake.v32
+$ python3 .../V32BASIC/tests/mkcart.py --blank-card card.memc                    # une carte mémoire vide
 $ v32sim -M card.memc bin/snake.v32                                              # jouer, avec les meilleurs scores conservés
 ```
 

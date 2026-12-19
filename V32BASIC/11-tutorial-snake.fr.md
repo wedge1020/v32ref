@@ -560,8 +560,8 @@ Les parties de la démo n'entrent pas dans le tableau, puisque personne ne les a
 
 ```sh
 $ sed 's/^CONST DEMOSAVES = 0 /CONST DEMOSAVES = 1 /' snake.bas > snaketest.bas
-$ v32basic snaketest.bas -o obj/snaketest.vbin --rom-xml=obj/snaketest.xml && ./Make.sh
-$ python3 .../v32basic/tests/mkcart.py --blank-card card.memc   # ou une carte créée par Vircon32
+$ V32BASIC snaketest.bas -o obj/snaketest.vbin --rom-xml=obj/snaketest.xml && ./Make.sh
+$ python3 .../V32BASIC/tests/mkcart.py --blank-card card.memc   # ou une carte créée par Vircon32
 $ v32sim -r -q --fast --max-frames=20000 -M card.memc \
       --input="DOWN@20,$(python3 -c "print(','.join('A@%d' % f for f in range(40, 20000, 50)))")" \
       bin/snaketest.v32
@@ -598,7 +598,7 @@ Les pires trames sont celles qui parcourent tout le plateau : la première trame
 
 ```sh
 $ cd examples/snake
-$ v32basic snake.bas -o obj/snake.vbin --rom-xml=obj/snake.xml && ./Make.sh
+$ V32BASIC snake.bas -o obj/snake.vbin --rom-xml=obj/snake.xml && ./Make.sh
 $ Vircon32 bin/snake.v32
 ```
 

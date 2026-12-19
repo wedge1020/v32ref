@@ -227,7 +227,7 @@ Le [tutoriel v32sim](../v32sim/README.fr.md) couvre le débogueur pour tous les 
 ### Compiler avec -g
 
 ```sh
-$ v32basic -g bug.bas -o obj/bug.vbin --rom-xml=obj/bug.xml && ./Make.sh
+$ V32BASIC -g bug.bas -o obj/bug.vbin --rom-xml=obj/bug.xml && ./Make.sh
 ```
 
 `-g` fait écrire à V32BASIC des marqueurs `#line` qui relient chaque ligne du C à une ligne du `.bas`, et transmet `-g` à v32cc et à v32as. À côté de `bug.vbin` apparaissent `bug.vbin.debug` (des adresses vers les lignes), `bug.vbin.sym` (les étiquettes) et `bug.vbin.vars` (les variables, leurs types et leur emplacement). v32sim les trouve à côté du `.vbin` de la cartouche dans `obj/`, ou à côté du `.v32`.

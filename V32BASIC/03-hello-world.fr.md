@@ -2,7 +2,7 @@
 
 # 3. Hello, world
 
-Dans ce chapitre, vous construisez une cartouche qui affiche « Hello, world! », et vous la construisez deux fois pour voir chaque étape une fois. D'abord **à la main** : traduire le BASIC en C, compiler le C, l'assembler, écrire vous-même la définition de la cartouche, empaqueter la cartouche et la lancer. Ensuite, vous laissez `v32basic` s'occuper de la paperasse : la définition de la cartouche et un script de compilation sont tirés du source. Après cela, vous lisez le C qu'a écrit V32BASIC, et vous terminez par un second programme, une boucle de trames qui déplace du texte avec la croix directionnelle.
+Dans ce chapitre, vous construisez une cartouche qui affiche « Hello, world! », et vous la construisez deux fois pour voir chaque étape une fois. D'abord **à la main** : traduire le BASIC en C, compiler le C, l'assembler, écrire vous-même la définition de la cartouche, empaqueter la cartouche et la lancer. Ensuite, vous laissez `V32BASIC` s'occuper de la paperasse : la définition de la cartouche et un script de compilation sont tirés du source. Après cela, vous lisez le C qu'a écrit V32BASIC, et vous terminez par un second programme, une boucle de trames qui déplace du texte avec la croix directionnelle.
 
 Il vous faut les outils du [chapitre 2](02-installing.fr.md), avec sa [liste de vérification](02-installing.fr.md#vérifiez-votre-installation) validée. Les sources finies se trouvent dans [examples/hello/](examples/hello/). Les commandes et leur sortie sont réelles ; les chemins absolus sont abrégés en `.../`.
 
@@ -17,7 +17,7 @@ Il vous faut les outils du [chapitre 2](02-installing.fr.md), avec sa [liste de 
   - [4. Décrire la cartouche](#4-décrire-la-cartouche)
   - [5. Empaqueter la cartouche](#5-empaqueter-la-cartouche)
   - [6. La lancer](#6-la-lancer)
-- [Laisser v32basic s'occuper de la paperasse](#laisser-v32basic-soccuper-de-la-paperasse)
+- [Laisser V32BASIC s'occuper de la paperasse](#laisser-v32basic-soccuper-de-la-paperasse)
 - [Lire le C](#lire-le-c)
 - [Le faire bouger](#le-faire-bouger)
   - [Ce qu'est devenue la boucle de trames](#ce-quest-devenue-la-boucle-de-trames)
@@ -55,20 +55,20 @@ Une fois la dernière ligne exécutée, le programme se termine, comme le ferait
 ### 1. Traduire : du BASIC au C
 
 ```sh
-$ v32basic hello.bas -o obj/hello.c
+$ V32BASIC hello.bas -o obj/hello.c
 $ wc -l obj/hello.c
 28 obj/hello.c
 ```
 
-`v32basic` vérifie d'abord tout le programme. Si quelque chose ne va pas, il affiche `FILE:LINE: error: ...` et n'écrit rien ; sinon, il écrit un fichier C. La section [Lire le C](#lire-le-c) ci-dessous regarde ce qu'il contient.
+`V32BASIC` vérifie d'abord tout le programme. Si quelque chose ne va pas, il affiche `FILE:LINE: error: ...` et n'écrit rien ; sinon, il écrit un fichier C. La section [Lire le C](#lire-le-c) ci-dessous regarde ce qu'il contient.
 
 ### 2. Compiler : du C à l'assembleur
 
 ```sh
-$ v32cc --hosted -I .../v32basic/lib/v32basic obj/hello.c -o obj/hello.asm
+$ v32cc --hosted -I "$(V32BASIC --print-runtime-dir)" obj/hello.c -o obj/hello.asm
 ```
 
-`--hosted` lie la bibliothèque C de v32cc, dont l'environnement d'exécution a besoin. `-I` désigne le dossier qui contient `basrt.h` et `basrt.c`, l'environnement d'exécution BASIC : le fichier C inclut l'en-tête au début et le code à la fin, si bien que toute la cartouche forme une seule unité de traduction.
+`--hosted` lie la bibliothèque C de v32cc, dont l'environnement d'exécution a besoin. `-I` désigne le dossier qui contient `basrt.h` et `basrt.c`, l'environnement d'exécution BASIC (`V32BASIC --print-runtime-dir` affiche celui qu'utilise V32BASIC lui-même ; dans l'arborescence des sources, c'est `lib/V32BASIC`) : le fichier C inclut l'en-tête au début et le code à la fin, si bien que toute la cartouche forme une seule unité de traduction.
 
 ### 3. Assembler
 
@@ -85,10 +85,10 @@ $ ls -l obj
 Les étapes 1 à 3 tiennent en une seule commande quand la sortie se termine par `.vbin` :
 
 ```sh
-$ v32basic hello.bas -o obj/hello.vbin
+$ V32BASIC hello.bas -o obj/hello.vbin
 ```
 
-`v32basic` lance lui-même v32cc et v32as, avec le `-I` déjà renseigné. C'est ainsi que vous procéderez toujours ; le chemin long ne sert qu'à montrer ce qui se passe.
+`V32BASIC` lance lui-même v32cc et v32as, avec le `-I` déjà renseigné. C'est ainsi que vous procéderez toujours ; le chemin long ne sert qu'à montrer ce qui se passe.
 
 ### 4. Décrire la cartouche
 
@@ -140,13 +140,13 @@ Press any key to continue
 
 `-r` lance l'exécution immédiatement, `-q` rend le simulateur silencieux, et `--max-frames=10` l'arrête au bout de dix trames. Cette série utilise v32sim pour vérifier chaque exemple ; le [chapitre 6](06-game-loop-and-timing.fr.md#mesurer) y ajoute ses statistiques de trames et ses captures d'écran.
 
-## Laisser v32basic s'occuper de la paperasse
+## Laisser V32BASIC s'occuper de la paperasse
 
 Écrire la définition à la main devient vite lassant, et un jeu nomme des textures et des sons qui doivent y être listés. Demandez-la avec `--rom-xml` :
 
 ```sh
 $ rm -rf obj bin
-$ v32basic hello.bas -o obj/hello.vbin --rom-xml=obj/hello.xml
+$ V32BASIC hello.bas -o obj/hello.vbin --rom-xml=obj/hello.xml
 $ ls . obj
 Make.bat  Make.sh  hello.bas  move.bas  obj
 
@@ -182,7 +182,7 @@ hello.v32
 Make.bat
 ```
 
-Désormais, le cycle est le suivant : modifier le `.bas`, lancer `./Make.sh`, lancer la cartouche. Ne relancez la ligne `v32basic ... --rom-xml` que lorsque le programme se met à nommer de nouveaux fichiers, puisque le script est écrit à partir de ce que nomme le programme. Le [chapitre 4](04-the-build-pipeline.fr.md) lit le script ligne par ligne.
+Désormais, le cycle est le suivant : modifier le `.bas`, lancer `./Make.sh`, lancer la cartouche. Ne relancez la ligne `V32BASIC ... --rom-xml` que lorsque le programme se met à nommer de nouveaux fichiers, puisque le script est écrit à partir de ce que nomme le programme. Le [chapitre 4](04-the-build-pipeline.fr.md) lit le script ligne par ligne.
 
 ## Lire le C
 
@@ -261,10 +261,10 @@ La boucle ne se termine jamais, donc le programme n'atteint jamais « Press any 
 Compilez-le de la même manière :
 
 ```sh
-$ v32basic move.bas -o obj/move.vbin --rom-xml=obj/move.xml && ./Make.sh
+$ V32BASIC move.bas -o obj/move.vbin --rom-xml=obj/move.xml && ./Make.sh
 ```
 
-(La ligne `v32basic` a réécrit `Make.sh` pour `move.bas` : les scripts construisent le programme pour lequel ils ont été écrits en dernier.) Dans v32sim, un script de boutons remplace vos mains. `--input='RIGHT@1-25'` maintient RIGHT de la trame 1 à la trame 25, et `--screenshot-at` enregistre une image :
+(La ligne `V32BASIC` a réécrit `Make.sh` pour `move.bas` : les scripts construisent le programme pour lequel ils ont été écrits en dernier.) Dans v32sim, un script de boutons remplace vos mains. `--input='RIGHT@1-25'` maintient RIGHT de la trame 1 à la trame 25, et `--screenshot-at` enregistre une image :
 
 ```sh
 $ v32sim -r -q --max-frames=40 --input='RIGHT@1-25' --screenshot-at=30 --screenshot-file=move.png bin/move.v32
@@ -274,7 +274,7 @@ $ v32sim -r -q --max-frames=40 --input='RIGHT@1-25' --screenshot-at=30 --screens
 
 ### Ce qu'est devenue la boucle de trames
 
-Le C de la boucle (obtenu avec `v32basic --no-line-markers move.bas -o obj/move.c`) est ce que vous auriez écrit en C :
+Le C de la boucle (obtenu avec `V32BASIC --no-line-markers move.bas -o obj/move.c`) est ce que vous auriez écrit en C :
 
 ```c
     gX_s = 260.0;

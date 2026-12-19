@@ -1,7 +1,8 @@
 # v32ref: Vircon32 references and tutorials (markdown; nothing to compile)
 #
 #   make            the same as make help
-#   make check      check every relative link and #anchor in the markdown files (needs python3)
+#   make check      check every relative link and #anchor in the markdown files, and that every page has its
+#                   Spanish and French translation in step with it (needs python3)
 #   make examples   build every v32as, v32sim, v32cc, v32cxx, v32lua and V32BASIC example with its generated Make.sh (needs v32as,
 #                   v32cc, v32c++, v32lua, V32BASIC, the official compile/assemble/packrom/png2vircon/wav2vircon on the PATH;
 #                   v32sim/examples/visits also needs v32io: V32IO=/path/to/v32io when it is not ../v32io; the V32SYNTH

@@ -39,7 +39,7 @@ Le jeu est le même que celui que construisent les séries [v32cc](../v32cc/10-t
 Chaque étape est un programme complet dans [examples/pong/](examples/pong/README.fr.md) : `pong1.bas`, `pong2.bas` et `pong.bas`. Le chapitre montre les nouveautés de chaque étape et les explique ; ouvrez le fichier à côté pour voir l'ensemble. Compilez n'importe lequel d'entre eux avec :
 
 ```sh
-$ v32basic pong1.bas -o obj/pong1.vbin --rom-xml=obj/pong1.xml && ./Make.sh
+$ V32BASIC pong1.bas -o obj/pong1.vbin --rom-xml=obj/pong1.xml && ./Make.sh
 ```
 
 Les deux premières étapes se jouent à deux (manettes 1 et 2), puisqu'il n'y a pas encore d'ordinateur.
@@ -536,7 +536,7 @@ Le démarrage est la seule trame lourde : il définit les sprites, prépare le m
 ```sh
 $ cd examples/pong
 $ python3 make_assets.py                                            # assets/ (déjà présent)
-$ v32basic pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml && ./Make.sh
+$ V32BASIC pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml && ./Make.sh
 $ Vircon32 bin/pong.v32
 ```
 

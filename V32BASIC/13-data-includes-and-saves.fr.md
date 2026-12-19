@@ -298,7 +298,7 @@ Il n'y a pas de `ON ERROR` pour les intercepter. Demandez plutôt d'abord : `CAR
 v32sim peut jouer au jeu de labyrinthe, carte comprise. `--blank-card` dans le `tests/mkcart.py` du paquet V32BASIC crée une carte vide, `-M` l'insère dans l'emplacement, et `--input` appuie sur les boutons aux trames indiquées. Un chemin à travers le premier labyrinthe, un appui toutes les 8 trames :
 
 ```sh
-$ python3 .../v32basic/tests/mkcart.py --blank-card card.memc
+$ python3 .../V32BASIC/tests/mkcart.py --blank-card card.memc
 $ v32sim -r -q --fast --max-frames=300 -M card.memc \
       --input='DOWN@20,DOWN@28,DOWN@36,DOWN@44,DOWN@52,DOWN@60,RIGHT@68,...,DOWN@228' \
       --screenshot-at=10,240 bin/data.v32

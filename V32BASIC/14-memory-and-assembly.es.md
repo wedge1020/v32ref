@@ -227,7 +227,7 @@ El [tutorial de v32sim](../v32sim/README.es.md) cubre el depurador para todos lo
 ### Compilar con -g
 
 ```sh
-$ v32basic -g bug.bas -o obj/bug.vbin --rom-xml=obj/bug.xml && ./Make.sh
+$ V32BASIC -g bug.bas -o obj/bug.vbin --rom-xml=obj/bug.xml && ./Make.sh
 ```
 
 `-g` hace que V32BASIC escriba marcadores `#line` que unen cada línea del C a una línea del `.bas`, y que pase `-g` a v32cc y v32as. Junto a `bug.vbin` aparecen `bug.vbin.debug` (direcciones a líneas), `bug.vbin.sym` (etiquetas) y `bug.vbin.vars` (variables, sus tipos y dónde están). v32sim los encuentra junto al `.vbin` del cartucho en `obj/`, o junto al `.v32`.

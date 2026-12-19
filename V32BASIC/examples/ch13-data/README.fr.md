@@ -5,8 +5,8 @@
 Complément du [chapitre 13, Données, inclusions et sauvegardes](../../13-data-includes-and-saves.fr.md).
 
 ```sh
-$ v32basic data.bas -o obj/data.vbin --rom-xml=obj/data.xml && ./Make.sh        # bin/data.v32
-$ python3 .../v32basic/tests/mkcart.py --blank-card card.memc                    # une carte mémoire vide
+$ V32BASIC data.bas -o obj/data.vbin --rom-xml=obj/data.xml && ./Make.sh        # bin/data.v32
+$ python3 .../V32BASIC/tests/mkcart.py --blank-card card.memc                    # une carte mémoire vide
 $ v32sim -M card.memc bin/data.v32
 ```
 

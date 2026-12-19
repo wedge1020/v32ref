@@ -37,7 +37,7 @@ Lee los cuatro primeros capítulos en orden. Después, los capítulos 5 a 9 son 
 | 13 | [Datos, inclusiones y guardado](13-data-includes-and-saves.es.md) | `DATA`, `READ` y `RESTORE`, `'$INCLUDE`, la tarjeta de memoria a fondo |
 | 14 | [Memoria y ensamblador](14-memory-and-assembly.es.md) | `VARPTR`, `PEEK`, `POKE`, `SADD`, puertos de E/S, `ASM`, una `FUNCTION` escrita en ensamblador, depuración |
 | | **Referencia** | |
-| | Uso y dialecto de V32BASIC (`docs/USAGE.md` y `man v32basic` en el paquete de V32BASIC) | Cada sentencia, función, opción y diferencia con QBasic, en una sola página |
+| | Uso y dialecto de V32BASIC (`docs/USAGE.md` y `man V32BASIC` en el paquete de V32BASIC) | Cada sentencia, función, opción y diferencia con QBasic, en una sola página |
 | | [examples/](examples/) | El código fuente completo de cada programa de los capítulos, con sus recursos y los scripts que los generan |
 
 ## Cómo leer los bloques de código

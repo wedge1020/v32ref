@@ -11,7 +11,7 @@ Ce chapitre fait fonctionner V32BASIC sur votre ordinateur. V32BASIC repose sur 
 - [Étape 2 : V32BASIC](#étape-2--v32basic)
   - [Option A : un zip de version](#option-a--un-zip-de-version)
   - [Option B : compiler depuis les sources](#option-b--compiler-depuis-les-sources)
-  - [Où v32basic trouve son environnement d'exécution et ses outils](#où-v32basic-trouve-son-environnement-dexécution-et-ses-outils)
+  - [Où V32BASIC trouve son environnement d'exécution et ses outils](#où-v32basic-trouve-son-environnement-dexécution-et-ses-outils)
 - [Étape 3 : tout mettre dans votre PATH](#étape-3--tout-mettre-dans-votre-path)
 - [La page de manuel](#la-page-de-manuel)
 - [Vérifiez votre installation](#vérifiez-votre-installation)
@@ -21,8 +21,8 @@ Ce chapitre fait fonctionner V32BASIC sur votre ordinateur. V32BASIC repose sur 
 
 | Outil | Sert à | Obligatoire ? |
 |---|---|---|
-| **`v32basic`** | traduire le BASIC en C ; lancer v32cc et v32as ; écrire les scripts de compilation | oui |
-| **`lib/v32basic/`** (`basrt.h`, `basrt.c`) | l'environnement d'exécution BASIC, compilé dans chaque cartouche | oui, il est fourni avec v32basic |
+| **`V32BASIC`** | traduire le BASIC en C ; lancer v32cc et v32as ; écrire les scripts de compilation | oui |
+| **l'environnement d'exécution** (`basrt.h`, `basrt.c`) | l'environnement d'exécution BASIC, compilé dans chaque cartouche | oui, il est fourni avec V32BASIC |
 | **`v32cc`** (20261208 ou plus récent) | compiler le C avec `--hosted` ; écrire la définition de la cartouche | oui |
 | **`v32as`** | assembler | oui |
 | **`packrom`** | empaqueter la cartouche (DevTools officiels) | oui |
@@ -44,61 +44,89 @@ Suivez le [chapitre 2 de la série v32cc](../v32cc/02-installing.fr.md) jusqu'à
 
 ### Option A : un zip de version
 
-Une version de V32BASIC est un zip nommé `v32basic-project-YYYYMMDD.zip`. Il contient les sources ; compilez-les comme dans l'option B. Les parties qui comptent après la compilation :
+Une version compilée de V32BASIC est un zip nommé `V32BASIC-VERSION-OS-ARCH.zip` (par exemple `V32BASIC-20261217-dev-linux-x86_64.zip`), un par système : Windows, macOS, Linux, Raspberry Pi et, quand leurs compilations réussissent, OpenBSD et Haiku. Le processus de publication du projet les produit, et `make dist` en produit un pour la machine sur laquelle vous compilez. Chacun se décompresse directement dans votre dossier `v32tools` :
 
 ```text
-v32basic/
-├── bin/v32basic              le traducteur, après make
-├── lib/v32basic/basrt.h      l'environnement d'exécution, compilé dans chaque cartouche
-├── lib/v32basic/basrt.c
-├── man/man1/v32basic.1       la page de manuel
+/usr/local/Vircon32/v32tools/          (C:\Program Files\Vircon32\v32tools sous Windows)
+├── V32BASIC                           le traducteur (V32BASIC.exe sous Windows)
+├── include/V32BASIC/basrt.h           l'environnement d'exécution, compilé dans chaque cartouche
+├── include/V32BASIC/basrt.c
+├── LICENSE
+└── docs/V32BASIC/                     README.md, CHANGELOG.md, docs/USAGE.md, man/man1/V32BASIC.1
+```
+
+```sh
+$ sudo unzip V32BASIC-20261217-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
+$ /usr/local/Vircon32/v32tools/V32BASIC --version
+V32BASIC 20261217-dev
+```
+
+V32BASIC trouve l'environnement d'exécution dans `include/V32BASIC/`, à côté de lui-même : gardez donc les deux ensemble.
+
+### Option B : compiler depuis les sources
+
+Les sources sont fournies sous la forme `V32BASIC-project-YYYYMMDD.zip`. Les parties qui comptent après la compilation :
+
+```text
+V32BASIC/
+├── bin/V32BASIC              le traducteur, après make
+├── lib/V32BASIC/basrt.h      l'environnement d'exécution, compilé dans chaque cartouche
+├── lib/V32BASIC/basrt.c
+├── man/man1/V32BASIC.1       la page de manuel
 ├── docs/USAGE.md             le dialecte, sur une seule page
 ├── samples/                  petits programmes : classic.bas, guess.bas, shapes.bas, sprites.bas, catch.bas
 └── tests/                    make check, et mkcart.py (un petit empaqueteur de cartouches pour les tests)
 ```
 
-### Option B : compiler depuis les sources
-
 Sous Linux, macOS et les BSD :
 
 ```sh
-$ cd v32basic
+$ cd V32BASIC
 $ make
 cc -O2 -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -std=gnu99 -Iinc -c src/util.c -o build/util.o
 ...
-$ bin/v32basic --version
+$ bin/V32BASIC --version
 V32BASIC 20261217-dev
 ```
 
 (Sous FreeBSD et OpenBSD, utilisez `gmake`.) Pour l'installer avec son environnement d'exécution et sa page de manuel :
 
 ```sh
-$ sudo make install                         # /usr/local/bin, /usr/local/lib/v32basic, /usr/local/share/man
-$ make install PREFIX=$HOME/.local          # ou dans votre dossier personnel
+$ sudo make sysinstall      # /usr/local/bin/V32BASIC, l'environnement d'exécution dans /usr/local/Vircon32/v32tools/include/V32BASIC,
+                            # les documents dans /usr/local/Vircon32/v32tools/docs/V32BASIC, la page de manuel dans /usr/local/share/man
+$ make install              # ou dans votre dossier personnel : ~/bin/V32BASIC, ~/share/V32BASIC/lib, ~/man
 ```
 
-Sous Windows, compilez dans le shell MSYS2 MinGW comme le décrit le [chapitre de v32cc](../v32cc/02-installing.fr.md#windows--compiler-avec-msys2-et-mingw) pour v32cc : `make` produit `bin/v32basic.exe`. Gardez `lib\v32basic\` à côté de `bin\` (voir la section suivante).
+`make sysuninstall` et `make uninstall` les retirent. CMake fonctionne aussi (`cmake -S . -B build && cmake --build build && sudo cmake --install build`, avec la même organisation que `make sysinstall`).
+
+Sous Windows, compilez dans le shell MSYS2 MinGW comme le décrit le [chapitre de v32cc](../v32cc/02-installing.fr.md#windows--compiler-avec-msys2-et-mingw) pour v32cc : `make` produit `bin/V32BASIC.exe`. Gardez `lib\V32BASIC\` à côté de `bin\`, ou utilisez `make dist` et décompressez son zip comme dans l'option A.
 
 Pour vérifier la compilation sur la console, lancez les tests. Ils compilent chaque programme de test en une cartouche, l'exécutent dans v32sim et comparent l'écran texte avec ce qui est attendu :
 
 ```sh
 $ make check
 ...
-26 passed, 0 failed
+34 passed, 0 failed
 ```
 
-### Où v32basic trouve son environnement d'exécution et ses outils
+> [!NOTE]
+> Avant 20261217, la commande s'appelait `v32basic`, en minuscules. Les scripts qu'elle écrivait (`Make.sh`, `Make.bat`) sont toujours reconnus et réécrits par `--rom-xml` ; un script ou un Makefile à vous qui lance `v32basic` doit être modifié pour lancer `V32BASIC`.
 
-`v32basic` cherche `basrt.h` et `basrt.c` :
+### Où V32BASIC trouve son environnement d'exécution et ses outils
+
+`V32BASIC` cherche `basrt.h` et `basrt.c` :
 
 1. dans le dossier désigné par `$V32BASIC_LIB`, si cette variable est définie ;
-2. dans `../lib/v32basic/` à côté du programme `v32basic` (donc les `bin/` et `lib/` de l'arborescence des sources, ou `/usr/local/bin` et `/usr/local/lib/v32basic` après `make install`).
+2. à côté du programme `V32BASIC`, dans le premier de `../lib/V32BASIC/` (l'arborescence des sources), `include/V32BASIC/` (un zip de version), `../Vircon32/v32tools/include/V32BASIC/` (`make sysinstall`) et `../share/V32BASIC/lib/` (`make install`) qui les contient ;
+3. dans le dossier où il a été installé.
 
-Quand il lance v32cc et v32as (pour `-o x.asm` ou `-o x.vbin`), il utilise, dans l'ordre : `--cc=PATH` et `--as=PATH` sur la ligne de commande ; `$V32CC` et `$V32AS` ; un `v32cc` et un `v32as` situés dans le même dossier que `v32basic` ; et enfin `PATH`.
+`V32BASIC --print-runtime-dir` affiche le dossier qu'il utilise.
+
+Quand il lance v32cc et v32as (pour `-o x.asm` ou `-o x.vbin`), il utilise, dans l'ordre : `--cc=PATH` et `--as=PATH` sur la ligne de commande ; `$V32CC` et `$V32AS` ; un `v32cc` et un `v32as` situés dans le même dossier que `V32BASIC` ; et enfin `PATH`.
 
 ## Étape 3 : tout mettre dans votre PATH
 
-Les scripts qu'écrit `v32basic` appellent par leur nom `v32basic`, `v32as`, `packrom`, `png2vircon`, `wav2vircon` et, s'il est présent, `v32opt`. Mettez les dossiers qui les contiennent dans votre `PATH`. Avec les emplacements habituels :
+Les scripts qu'écrit `V32BASIC` appellent par leur nom `V32BASIC`, `v32as`, `packrom`, `png2vircon`, `wav2vircon` et, s'il est présent, `v32opt`. Mettez les dossiers qui les contiennent dans votre `PATH`. Avec les emplacements habituels :
 
 ```sh
 # ~/.bashrc, ~/.zshrc ou ~/.profile
@@ -110,13 +138,14 @@ REM Windows : Propriétés système, Variables d'environnement, Path ; ou pour c
 set PATH=C:\Program Files\Vircon32\DevTools;C:\Program Files\Vircon32\v32tools\bin;%PATH%
 ```
 
-Si vous installez V32BASIC ailleurs, ajoutez aussi son dossier `bin`.
+Un zip de version place `V32BASIC` dans `v32tools` même : ajoutez donc aussi ce dossier (`/usr/local/Vircon32/v32tools`, ou `C:\Program Files\Vircon32\v32tools`). `make sysinstall` le place dans `/usr/local/bin` et `make install` dans `~/bin` ; si vous installez V32BASIC ailleurs, ajoutez son dossier `bin`.
 
 ## La page de manuel
 
 ```sh
-$ man v32basic                       # après make install
-$ man ./man/man1/v32basic.1          # depuis le dossier des sources
+$ man V32BASIC                       # après make sysinstall (ou make install, avec ~/man dans MANPATH)
+$ man ./man/man1/V32BASIC.1          # depuis le dossier des sources
+$ man docs/V32BASIC/man/man1/V32BASIC.1   # depuis le dossier v32tools d'un zip de version
 ```
 
 La page liste les options. Le dialecte complet, instruction par instruction, se trouve dans `docs/USAGE.md`.
@@ -126,7 +155,7 @@ La page liste les options. Le dialecte complet, instruction par instruction, se 
 Lancez chaque ligne ; le commentaire indique ce qu'il faut attendre.
 
 ```sh
-$ v32basic --version                 # V32BASIC 20261217-dev
+$ V32BASIC --version                 # V32BASIC 20261217-dev
 $ v32cc --version                    # v32cc 20261208-dev ou plus récent
 $ v32as --version                    # v32as 20261207-release ou plus récent
 $ command -v packrom png2vircon wav2vircon    # trois chemins
@@ -137,7 +166,7 @@ Compilez ensuite le premier exemple du [chapitre 3](03-hello-world.fr.md) à par
 
 ```sh
 $ cd examples/hello
-$ v32basic hello.bas -o obj/hello.vbin --rom-xml=obj/hello.xml && ./Make.sh
+$ V32BASIC hello.bas -o obj/hello.vbin --rom-xml=obj/hello.xml && ./Make.sh
 ...
 BUILD SUCCESSFUL
 $ ls bin
@@ -156,10 +185,10 @@ Press any key to continue
 
 | Message | Cause | Solution |
 |---|---|---|
-| `v32basic: command not found` | son dossier `bin` n'est pas dans le `PATH` | [Étape 3](#étape-3--tout-mettre-dans-votre-path) |
-| `v32basic: cannot find the run-time library (basrt.h); set V32BASIC_LIB` | `v32basic` a été copié loin de son `lib/v32basic/` | installez-le avec `make install`, gardez `bin/` et `lib/` ensemble, ou faites pointer `V32BASIC_LIB` vers le dossier qui contient `basrt.h` |
-| `v32basic: cannot run v32cc` | v32cc n'est pas dans le `PATH` (ou `--cc`/`$V32CC` désignent quelque chose qui n'existe pas) | installez v32cc, ou indiquez-le avec `--cc=` |
-| `v32basic: cannot run v32as` | la même chose, pour v32as | installez v32as, ou indiquez-le avec `--as=` |
+| `V32BASIC: command not found` | son dossier `bin` n'est pas dans le `PATH` | [Étape 3](#étape-3--tout-mettre-dans-votre-path) |
+| `V32BASIC: cannot find the run-time library (basrt.h); set V32BASIC_LIB` | `V32BASIC` a été copié loin de son environnement d'exécution | installez-le avec `make sysinstall` ou `make install`, gardez le programme et son environnement d'exécution ensemble comme le zip ou l'arborescence des sources les organise, ou faites pointer `V32BASIC_LIB` vers le dossier qui contient `basrt.h` |
+| `V32BASIC: cannot run v32cc` | v32cc n'est pas dans le `PATH` (ou `--cc`/`$V32CC` désignent quelque chose qui n'existe pas) | installez v32cc, ou indiquez-le avec `--cc=` |
+| `V32BASIC: cannot run v32as` | la même chose, pour v32as | installez v32as, ou indiquez-le avec `--as=` |
 | `ERROR: packrom is needed to build, but was not found in PATH` (venant de `Make.sh`) | les DevTools ne sont pas dans le `PATH` | [Étape 3](#étape-3--tout-mettre-dans-votre-path) |
 | `hello.bas:1: error: string without its closing quote` | une erreur dans le programme | les erreurs ont la forme `FILE:LINE: error: ...` ; rien n'est écrit tant qu'elles ne sont pas corrigées |
 | l'émulateur n'affiche rien | le `.vbin` a été empaqueté sans sa définition, ou une ancienne cartouche a été ouverte | recompilez avec `./Make.sh` et ouvrez `bin/NAME.v32` |

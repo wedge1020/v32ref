@@ -257,7 +257,7 @@ Aún no están: archivos (`OPEN`, `PRINT #`, `INPUT #`; usa `SAVEDATA` y `LOADDA
 [examples/ch05-language/tour.bas](examples/ch05-language/tour.bas) recorre este capítulo e imprime lo que encuentra:
 
 ```sh
-$ v32basic tour.bas -o obj/tour.vbin --rom-xml=obj/tour.xml && ./Make.sh
+$ V32BASIC tour.bas -o obj/tour.vbin --rom-xml=obj/tour.xml && ./Make.sh
 $ v32sim -r -q --max-frames=30 --console bin/tour.v32
 integer 32768   long 2147483647   7 / 2 = 3.5   7 \ 2 = 3   7 MOD 2 = 1
 rounding: CINT(2.5) = 2  CINT(3.5) = 4  FIX(-2.7) =-2  INT(-2.7) =-3

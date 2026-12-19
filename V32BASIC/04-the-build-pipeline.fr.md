@@ -2,7 +2,7 @@
 
 # 4. La chaîne de compilation
 
-Le [chapitre 3](03-hello-world.fr.md) a construit une cartouche à la main, puis avec un script. Ce chapitre parcourt la compilation en détail : ce que le programme lui-même indique à la compilation, la définition de la cartouche et ses règles de chemins, les scripts de compilation ligne par ligne, les textures et les sons, et les options de `v32basic`. À la fin, vous saurez tenir votre propre script ou Makefile au lieu de ceux qui sont générés.
+Le [chapitre 3](03-hello-world.fr.md) a construit une cartouche à la main, puis avec un script. Ce chapitre parcourt la compilation en détail : ce que le programme lui-même indique à la compilation, la définition de la cartouche et ses règles de chemins, les scripts de compilation ligne par ligne, les textures et les sons, et les options de `V32BASIC`. À la fin, vous saurez tenir votre propre script ou Makefile au lieu de ceux qui sont générés.
 
 Les exemples utilisent [examples/pong/](examples/pong/README.fr.md), le jeu du [chapitre 10](10-tutorial-pong.fr.md), parce qu'il comporte une texture et quatre sons.
 
@@ -19,7 +19,7 @@ Les exemples utilisent [examples/pong/](examples/pong/README.fr.md), le jeu du [
   - [Variables qui modifient les scripts](#variables-qui-modifient-les-scripts)
 - [Organisation des projets](#organisation-des-projets)
 - [Votre propre script ou Makefile](#votre-propre-script-ou-makefile)
-- [Les options de v32basic](#les-options-de-v32basic)
+- [Les options de V32BASIC](#les-options-de-v32basic)
 - [Compiler pour les tests : mkcart.py](#compiler-pour-les-tests--mkcartpy)
 
 ## Ce que le programme indique à la compilation
@@ -56,7 +56,7 @@ Le traducteur transmet la liste à v32cc, qui l'écrit dans la définition de la
 `--rom-xml=FILE` demande la définition. Pour Pong :
 
 ```sh
-$ v32basic pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml
+$ V32BASIC pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml
 $ cat obj/pong.xml
 ```
 
@@ -85,7 +85,7 @@ Trois règles expliquent tout son contenu :
 
 ## Les scripts de compilation
 
-Avec `--rom-xml`, `v32basic` écrit aussi `Make.sh` et `Make.bat` à côté du `.bas`. Ils sont réécrits à chaque exécution de ce type : ne les modifiez donc pas. Changez le programme, ou tenez votre propre script ([plus bas](#votre-propre-script-ou-makefile)).
+Avec `--rom-xml`, `V32BASIC` écrit aussi `Make.sh` et `Make.bat` à côté du `.bas`. Ils sont réécrits à chaque exécution de ce type : ne les modifiez donc pas. Changez le programme, ou tenez votre propre script ([plus bas](#votre-propre-script-ou-makefile)).
 
 ### Make.sh, partie par partie
 
@@ -94,7 +94,7 @@ Il commence par se placer dans son propre dossier, pour fonctionner depuis n'imp
 ```sh
 cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" || exit 1
 ...
-V32BASIC="${V32BASIC:-v32basic}"
+V32BASIC="${V32BASIC:-V32BASIC}"
 need_tool "$V32BASIC"
 need_tool v32as
 PACKROM="${PACKROM:-packrom}"
@@ -108,7 +108,7 @@ mkdir -p bin
 mkdir -p obj
 ```
 
-Les quatre étapes suivent. La traduction et la compilation se font en un seul appel à `v32basic`, qui écrit l'assembleur ; `--no-build-scripts` l'empêche de réécrire le script en cours d'exécution :
+Les quatre étapes suivent. La traduction et la compilation se font en un seul appel à `V32BASIC`, qui écrit l'assembleur ; `--no-build-scripts` l'empêche de réécrire le script en cours d'exécution :
 
 ```sh
 echo Translate and compile the BASIC code
@@ -163,7 +163,7 @@ Quand `v32opt` est dans le `PATH`, les scripts construisent une seconde cartouch
 
 | Variable | Défaut | Ce qu'elle change |
 |---|---|---|
-| `V32BASIC` | `v32basic` | le traducteur à lancer |
+| `V32BASIC` | `V32BASIC` | le traducteur à lancer |
 | `PACKROM` | `packrom` | l'empaqueteur |
 | `PNG2VIRCON`, `WAV2VIRCON` | `png2vircon`, `wav2vircon` | les convertisseurs |
 | `MEDIACONV` | `MEDIAtoVIRCON` | le convertisseur utilisé quand les officiels manquent |
@@ -171,7 +171,7 @@ Quand `v32opt` est dans le `PATH`, les scripts construisent une seconde cartouch
 | `V32OPT`, `V32OPT_FLAGS` | `v32opt`, `-O3` | l'optimiseur et ses options |
 | `NO_OPT` | non définie | `1` : pas de jumelle optimisée |
 
-v32cc et v32as sont trouvés par `v32basic` lui-même, grâce à `$V32CC` et `$V32AS` ([chapitre 2](02-installing.fr.md#où-v32basic-trouve-son-environnement-dexécution-et-ses-outils)).
+v32cc et v32as sont trouvés par `V32BASIC` lui-même, grâce à `$V32CC` et `$V32AS` ([chapitre 2](02-installing.fr.md#où-v32basic-trouve-son-environnement-dexécution-et-ses-outils)).
 
 ## Organisation des projets
 
@@ -184,7 +184,7 @@ pong/
 ├── assets/
 │   ├── pong.png
 │   └── hit.wav ...
-├── Make.sh, Make.bat   écrits par v32basic
+├── Make.sh, Make.bat   écrits par V32BASIC
 ├── obj/                tout ce qui est produit en chemin
 └── bin/                la cartouche
 ```
@@ -196,7 +196,7 @@ Le scroller du [chapitre 12](12-tutorial-scroller.fr.md) ajoute des fichiers d'i
 Un projet comportant plusieurs programmes (les dossiers d'exemples contiennent le jeu complet et ses étapes côte à côte) a besoin d'une compilation à lui. `--no-build-scripts` laisse les scripts générés tranquilles, et toute la compilation tient en quatre commandes :
 
 ```sh
-v32basic pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml --no-build-scripts
+V32BASIC pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml --no-build-scripts
 png2vircon assets/pong.png -o obj/pong.vtex
 for s in hit wall point over; do wav2vircon assets/$s.wav -o obj/$s.vsnd; done
 packrom obj/pong.xml -o bin/pong.v32
@@ -214,7 +214,7 @@ bin/pong.v32: obj/pong.vbin obj/pong.vtex $(VSND)
 
 obj/pong.vbin: pong.bas
 	@mkdir -p obj
-	v32basic pong.bas -o $@ --rom-xml=obj/pong.xml --no-build-scripts
+	V32BASIC pong.bas -o $@ --rom-xml=obj/pong.xml --no-build-scripts
 
 obj/%.vtex: assets/%.png
 	@mkdir -p obj
@@ -230,7 +230,7 @@ clean:
 
 Si le programme inclut d'autres fichiers par `'$INCLUDE`, listez-les aussi comme prérequis de `obj/pong.vbin`.
 
-## Les options de v32basic
+## Les options de V32BASIC
 
 Ce que demande l'extension du fichier de sortie :
 
@@ -249,7 +249,7 @@ Les options, selon leur usage :
 | `-g` | désactivé | des marqueurs `#line` vers le `.bas`, et `-g` pour v32cc et v32as : v32sim indique alors `pong.bas:LINE` ([chapitre 14](14-memory-and-assembly.fr.md#débogage)) |
 | `--no-line-markers` | | du C sans lignes `#line`, pour la lecture |
 | `--keep-c` | | conserver le C quand la sortie est `.asm` ou `.vbin` |
-| `--cc=PATH`, `--as=PATH` | `$V32CC`, `$V32AS`, à côté de v32basic, `PATH` | le compilateur et l'assembleur |
+| `--cc=PATH`, `--as=PATH` | `$V32CC`, `$V32AS`, à côté de V32BASIC, `PATH` | le compilateur et l'assembleur |
 | `--cc-opt=OPT` | | une option de plus pour v32cc (à répéter pour en passer d'autres) |
 | `--bounds-check` / `--no-bounds-check` | vérifiés | les indices de tableaux sont vérifiés (`Subscript out of range`) ou non ; sans vérification, c'est environ trois fois plus rapide dans les boucles qui manipulent beaucoup de tableaux |
 | `--tmp-words=N` | 16384 | l'espace de travail des chaînes, en mots ([chapitre 5](05-basic-on-vircon32.fr.md#des-chaînes-sans-ramasse-miettes)) |
@@ -264,10 +264,10 @@ Laissez `--bounds-check` activé pendant l'écriture d'un jeu : un indice décal
 Le paquet V32BASIC fournit un petit empaqueteur pour ses tests, `tests/mkcart.py`. Il lit un `.vbin` ainsi que les fichiers PNG et WAV dans l'ordre du programme, les convertit lui-même (PNG 8 bits, et WAV 16 bits à 44100 Hz), et écrit une cartouche suffisante pour v32sim. C'est ainsi que les exemples de cette série ont été vérifiés sur une machine sans les DevTools :
 
 ```sh
-$ v32basic pong.bas -o obj/pong.vbin --no-build-scripts
-$ python3 .../v32basic/tests/mkcart.py obj/pong.vbin bin/pong.v32 \
+$ V32BASIC pong.bas -o obj/pong.vbin --no-build-scripts
+$ python3 .../V32BASIC/tests/mkcart.py obj/pong.vbin bin/pong.v32 \
       assets/pong.png assets/hit.wav assets/wall.wav assets/point.wav assets/over.wav
-$ python3 .../v32basic/tests/mkcart.py --blank-card card.memc       # une carte mémoire vide pour v32sim -M
+$ python3 .../V32BASIC/tests/mkcart.py --blank-card card.memc       # une carte mémoire vide pour v32sim -M
 ```
 
 Utilisez `packrom` et les convertisseurs officiels pour les cartouches que vous distribuez.

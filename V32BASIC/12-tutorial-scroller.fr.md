@@ -57,7 +57,7 @@ Les étapes sont découpées dans le programme terminé, procédure par procédu
 
 ```sh
 $ cd examples/scroller
-$ v32basic scroller2.bas -o obj/scroller2.vbin --rom-xml=obj/scroller2.xml && ./Make.sh
+$ V32BASIC scroller2.bas -o obj/scroller2.vbin --rom-xml=obj/scroller2.xml && ./Make.sh
 ```
 
 ## La conception
@@ -651,7 +651,7 @@ L'écart avec le C tient surtout aux tableaux. V32BASIC vérifie chaque indice, 
 ```sh
 $ cd examples/scroller
 $ python3 make_assets.py                                     # assets/ : déjà présents
-$ v32basic scroller.bas -o obj/scroller.vbin --rom-xml=obj/scroller.xml && ./Make.sh
+$ V32BASIC scroller.bas -o obj/scroller.vbin --rom-xml=obj/scroller.xml && ./Make.sh
 $ Vircon32 bin/scroller.v32
 ```
 

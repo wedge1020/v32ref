@@ -5,14 +5,14 @@
 **v32ref** es una colección de documentos de referencia y series de tutoriales
 paso a paso para crear software para la consola de fantasía
 [Vircon32](http://www.vircon32.com/), con las herramientas de desarrollo oficiales y las
-**v32tools** de la comunidad ([v32as], [v32cc], [v32cxx], [v32lua], [v32basic], [v32opt], [v32sim],
+**v32tools** de la comunidad ([v32as], [v32cc], [v32cxx], [v32lua], [V32BASIC], [v32opt], [v32sim],
 [v32io], [MEDIAtoVIRCON]).
 
 Todo aquí es markdown sencillo, pensado para leerse en GitHub: allí se muestran las tablas,
 los diagramas (mermaid) y las notas. Los programas de ejemplo de cada
 tutorial están en las carpetas `examples/` de cada serie, completos y listos para compilar.
 
-**Versión de v32ref:** `20261218-dev`
+**Versión de v32ref:** `20261219-dev`
 
 ## Contenido
 
@@ -31,7 +31,7 @@ tutorial están en las carpetas `examples/` de cada serie, completos y listos pa
 | consultar una instrucción, un puerto, un registro o un formato de archivo | la [referencia del lenguaje ensamblador](asmref.es.md) |
 | escribir juegos en ensamblador y entender la máquina desde abajo | la [serie de v32as](v32as/README.es.md) |
 | escribir juegos en Lua (o portar cartuchos de PICO-8 / TIC-80) | la [serie de v32lua](v32lua/README.es.md) |
-| escribir juegos en BASIC, al estilo QBasic, con sprites, sonido y partidas guardadas | la [serie de v32basic](v32basic/README.es.md) |
+| escribir juegos en BASIC, al estilo QBasic, con sprites, sonido y partidas guardadas | la [serie de V32BASIC](V32BASIC/README.es.md) |
 | escribir juegos en C puro, o compilar proyectos del compilador oficial con un sustituto directo de `compile` hecho por la comunidad | la [serie de v32cc](v32cc/README.es.md) |
 | escribir juegos en C++ (o C), con clases, `virtual` y RAII en una máquina de palabras de 32 bits | la [serie de v32cxx](v32cxx/README.es.md) |
 | optimizar | la [serie de v32opt](v32opt/README.es.md): activar el optimizador y comprobar su resultado sin leer ensamblador, leer lo que ha hecho, aprender ensamblador con él y guiarlo; además, los capítulos de funciones avanzadas de las series de [v32as](v32as/16-advanced-features.es.md) y [v32cc](v32cc/18-advanced-features.es.md) |
@@ -74,7 +74,7 @@ Los tutoriales enlazan con ella en lugar de repetirla.
 | --- | --- | --- |
 | [v32as/](v32as/README.es.md) | [v32as], el ensamblador | Crear juegos en ensamblador de Vircon32: obtener e instalar las herramientas, un primer cartucho construido a mano y luego de forma automática, el ensamblador justo y necesario, el proceso de compilación (XML de ROM y scripts de compilación generados), el preprocesador y las bibliotecas de macros, el bucle de juego y la temporización, los gráficos (texturas, regiones, dibujo, texto), la entrada del mando, el sonido, tres juegos completos (Pong, Snake, un scroller), datos y mapas de tiles, la tarjeta de memoria, la depuración con v32sim y funciones avanzadas (objetos y enlazado, `--standard`, código automodificable, combinación con la salida del compilador) |
 | [v32lua/](v32lua/README.es.md) | [v32lua], el compilador de Lua | Crear juegos en Lua: instalación, el proceso de compilación y sus indicaciones, Lua tal como funciona en esta máquina, el bucle de juego, gráficos, entrada, sonido, los mismos tres juegos, memoria, arenas y el recolector de basura, mapas de tiles y partidas guardadas, bibliotecas, funciones avanzadas (entre ellas el modo entero) y las referencias de las API nativa, de PICO-8 y de TIC-80 |
-| [v32basic/](v32basic/README.es.md) | [v32basic], el traductor de BASIC a C (V32BASIC) | Crear juegos en BASIC: qué es V32BASIC y por qué genera C, instalación, un primer cartucho, el proceso de compilación (metacomandos, XML de ROM y scripts de compilación generados), BASIC en la máquina de palabras (enteros de 32 bits, cadenas sin recolector de basura, registros), el bucle de juego, gráficos con texturas y sprites, entrada, sonido, los mismos tres juegos, `DATA`, archivos de inclusión y la tarjeta de memoria, y memoria, ensamblador en línea y depuración |
+| [V32BASIC/](V32BASIC/README.es.md) | [V32BASIC], el traductor de BASIC a C | Crear juegos en BASIC: qué es V32BASIC y por qué genera C, instalación, un primer cartucho, el proceso de compilación (metacomandos, XML de ROM y scripts de compilación generados), BASIC en la máquina de palabras (enteros de 32 bits, cadenas sin recolector de basura, registros), el bucle de juego, gráficos con texturas y sprites, entrada, sonido, los mismos tres juegos, `DATA`, archivos de inclusión y la tarjeta de memoria, y memoria, ensamblador en línea y depuración |
 | [v32cxx/](v32cxx/README.es.md) | [v32cxx], el transpilador de C++ a C | Crear juegos en C++ (y C): instalación, el proceso de compilación y sus directivas, el lenguaje tal como lo ofrece v32cxx, clases y RAII, herencia y `virtual`, memoria y asignadores, el bucle de juego y las escenas, gráficos, entrada, sonido, los mismos tres juegos, contenedores y cadenas, depuración y funciones avanzadas (combinar C y C++, bibliotecas, ensamblador en línea, tipos nativos, v32io, el backend v32cc) |
 | [v32cc/](v32cc/README.es.md) | [v32cc], el compilador de C | Crear juegos en C: obtención e instalación, un primer cartucho a mano y luego de forma automática, el proceso de compilación (indicaciones de cartucho, XML de ROM y scripts de compilación generados), C en la máquina de palabras, el bucle de juego, gráficos, entrada, sonido, los mismos tres juegos, datos y la tarjeta de memoria, proyectos de varios archivos, la biblioteca de C, sustituir el `compile` oficial, depuración, optimización |
 | [v32opt/](v32opt/README.es.md) | [v32opt], el optimizador de ensamblador | Usar el optimizador sea cual sea el lenguaje en el que escribas, en cuatro itinerarios: el creador de juegos (instalación, una primera optimización, el gemelo optimizado de los scripts de compilación generados, elegir un nivel, comprobar que el cartucho más rápido sigue siendo el mismo juego, encontrar la pasada que lo rompió, cada lenguaje), el lector que conoce el ensamblador (leer la salida, las pasadas de mirilla, de función completa, de registros y de bucles), el estudiante (el optimizador como compañero de laboratorio, laboratorios con respuestas) y el programador experimentado en ensamblador (indicaciones, escribir para el optimizador, ajuste fino, perfiles y pruebas de rendimiento, depurar código optimizado, el interior de v32opt) |
@@ -96,7 +96,7 @@ flowchart LR
     lua[".lua"] -->|v32lua| asm
     c[".c"] -->|"v32cc / compile"| asm
     cpp[".cpp"] -->|v32cxx| c
-    bas[".bas"] -->|v32basic| c
+    bas[".bas"] -->|V32BASIC| c
     asm[".asm"] -->|"v32opt (opcional)"| asm
     asm -->|"v32as / assemble"| vbin[".vbin"]
     png[".png"] -->|png2vircon| vtex[".vtex"]
@@ -123,7 +123,7 @@ flowchart LR
 | [v32as] | ensamblador y enlazador (`v32asld`): un sustituto directo de `assemble` con preprocesador de macros, XML de ROM y scripts de compilación generados, objetos, listados y salida de depuración | v32tools |
 | [v32cc] | compilador de C: el dialecto oficial e ISO C, compilación separada, una biblioteca de C | v32tools |
 | [v32cxx] | transpilador de C++ a C (`v32c++`, `v32c`) | v32tools |
-| [v32basic] | traductor de BASIC (V32BASIC): un dialecto de QBasic con sprites, sonido y partidas guardadas en tarjeta de memoria, a C para v32cc | v32tools |
+| [V32BASIC] | traductor de BASIC: un dialecto de QBasic con sprites, sonido y partidas guardadas en tarjeta de memoria, a C para v32cc | v32tools |
 | [v32lua] | compilador de Lua: de `.lua` (o cartuchos de PICO-8 / TIC-80) a `.asm`, XML de ROM y scripts de compilación | v32tools |
 | [v32opt] | optimizador de mirilla (peephole) y de flujo de datos para ensamblador generado | v32tools |
 | [v32sim] | depurador y simulador en modo texto: puntos de ruptura, puntos de vigilancia, ejecuciones sin ventana, capturas de pantalla, perfilado | v32tools |
@@ -159,7 +159,7 @@ asmref.md        the Vircon32 assembly language and hardware reference
 images/          the reference's figures (from the specification documents)
 v32as/           the v32as tutorial series and its examples/
 v32lua/          the v32lua tutorial series, API references and examples/
-v32basic/        the v32basic (V32BASIC) tutorial series and its examples/
+V32BASIC/        the V32BASIC tutorial series and its examples/
 v32cxx/          the v32cxx tutorial series and its examples/
 starfall.md      the shared spec of the scroller game (identical in every series)
 v32cc/           the v32cc tutorial series and its examples/
@@ -175,7 +175,7 @@ VERSION          the version of this repository
 
 ```sh
 make check        # todos los enlaces relativos y #anclas se resuelven, y las traducciones están al día (python3)
-make examples     # compila todos los ejemplos de v32as, v32cc, v32cxx, v32lua y v32basic (necesita las herramientas de cada serie en el PATH)
+make examples     # compila todos los ejemplos de v32as, v32cc, v32cxx, v32lua y V32BASIC (necesita las herramientas de cada serie en el PATH)
 make clean        # elimina los productos de compilación de los ejemplos
 make version      # estampa la versión de v32ref (VERSION) e informa de las versiones de herramientas que describen los documentos
 make version VERSION=20261201-dev   # primero fija una nueva versión de v32ref y luego la estampa
@@ -188,7 +188,7 @@ make archive      # ../v32ref-project-YYYYMMDD.zip (la fecha de la versión)
 `make version` mantiene separados dos tipos de versión. La versión propia de v32ref
 (`VERSION`, `YYYYMMDD-status`) se estampa en este archivo. La versión de
 cada herramienta que describen los documentos se registra en `TOOLVERSIONS` (un
-par `tool version` por línea; las herramientas `v32as`, `v32basic`, `v32cc`, `v32cxx`, `v32lua`,
+par `tool version` por línea; las herramientas `v32as`, `V32BASIC`, `v32cc`, `v32cxx`, `v32lua`,
 `v32opt`, `v32sim`, `v32io`, `MEDIAtoVIRCON` como `YYYYMMDD-status`, y `devtools` como
 `vYY.MM.DD`). Dar el nombre de una herramienta como variable ejecuta `tools/stampversion.py`,
 que reescribe, en cada `*.md` (y en las líneas de comentario de los fuentes de ejemplo),
@@ -226,7 +226,7 @@ antes de enviar un cambio.
 [v32cc]: https://github.com/wedge1020/v32cc
 [v32cxx]: https://github.com/wedge1020/v32cxx
 [v32lua]: https://github.com/wedge1020/v32lua
-[v32basic]: v32basic/README.es.md
+[V32BASIC]: V32BASIC/README.es.md
 [v32opt]: https://github.com/wedge1020/v32opt
 [v32sim]: https://github.com/wedge1020/v32sim
 [v32io]: https://github.com/wedge1020/v32io

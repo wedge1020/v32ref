@@ -57,7 +57,7 @@ Los pasos se han recortado del programa terminado, procedimiento a procedimiento
 
 ```sh
 $ cd examples/scroller
-$ v32basic scroller2.bas -o obj/scroller2.vbin --rom-xml=obj/scroller2.xml && ./Make.sh
+$ V32BASIC scroller2.bas -o obj/scroller2.vbin --rom-xml=obj/scroller2.xml && ./Make.sh
 ```
 
 ## El diseño
@@ -651,7 +651,7 @@ La diferencia con C está sobre todo en los arrays. V32BASIC comprueba cada sub�
 ```sh
 $ cd examples/scroller
 $ python3 make_assets.py                                     # assets/: ya están ahí
-$ v32basic scroller.bas -o obj/scroller.vbin --rom-xml=obj/scroller.xml && ./Make.sh
+$ V32BASIC scroller.bas -o obj/scroller.vbin --rom-xml=obj/scroller.xml && ./Make.sh
 $ Vircon32 bin/scroller.v32
 ```
 

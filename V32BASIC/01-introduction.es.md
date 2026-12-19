@@ -33,7 +33,7 @@ Un fotograma dura 1/60 de segundo. En ese tiempo la CPU puede hacer unos 250.000
 
 ## Qué es V32BASIC
 
-**V32BASIC** es un BASIC al estilo de Microsoft QBasic 1.1, hecho para esta consola. Su traductor es el comando `v32basic` (en minúsculas, como las demás herramientas v32). Los listados antiguos con números de línea funcionan:
+**V32BASIC** es un BASIC al estilo de Microsoft QBasic 1.1, hecho para esta consola. Su traductor es el comando `V32BASIC` (en mayúsculas, como MEDIAtoVIRCON). Los listados antiguos con números de línea funcionan:
 
 ```basic
 10 INPUT "What is your name"; N$
@@ -61,7 +61,7 @@ V32BASIC no compila a código máquina por sí mismo. Traduce BASIC a C y le pas
 
 ```mermaid
 flowchart LR
-    bas[game.bas] -->|v32basic| c[game.c]
+    bas[game.bas] -->|V32BASIC| c[game.c]
     c -->|v32cc --hosted| asm[game.asm]
     asm -->|v32as| vbin[game.vbin]
     png[sheet.png] -->|png2vircon| vtex[sheet.vtex]
@@ -75,13 +75,13 @@ flowchart LR
 
 | Paso | Herramienta | Entrada | Salida |
 |---|---|---|---|
-| 1 | `v32basic` | el programa en BASIC | un archivo C: el programa y, a continuación, el entorno de ejecución de BASIC (`basrt.c`) incluido al final |
+| 1 | `V32BASIC` | el programa en BASIC | un archivo C: el programa y, a continuación, el entorno de ejecución de BASIC (`basrt.c`) incluido al final |
 | 2 | `v32cc --hosted` | el C | ensamblador de Vircon32, enlazado con la biblioteca de C de v32cc (`malloc`, la tarjeta de memoria) |
 | 3 | `v32as` | el ensamblador | el binario del programa, `.vbin` |
 | 4 | `png2vircon`, `wav2vircon` | los archivos PNG y WAV que nombra el programa | texturas y sonidos |
 | 5 | `packrom` | la definición del cartucho (`.xml`) y los archivos anteriores | el cartucho, `.v32` |
 
-Con `-o game.vbin`, `v32basic` ejecuta él mismo los pasos 1 a 3. Con `--rom-xml=game.xml` además hace que v32cc escriba la definición del cartucho para el paso 5, y escribe un `Make.sh` y un `Make.bat` que ejecutan los cinco pasos. El [capítulo 3](03-hello-world.es.md) hace cada paso a mano una vez, y el [capítulo 4](04-the-build-pipeline.es.md) explica los scripts.
+Con `-o game.vbin`, `V32BASIC` ejecuta él mismo los pasos 1 a 3. Con `--rom-xml=game.xml` además hace que v32cc escriba la definición del cartucho para el paso 5, y escribe un `Make.sh` y un `Make.bat` que ejecutan los cinco pasos. El [capítulo 3](03-hello-world.es.md) hace cada paso a mano una vez, y el [capítulo 4](04-the-build-pipeline.es.md) explica los scripts.
 
 ## Por qué traducir BASIC a C
 
@@ -124,14 +124,14 @@ LOOP
 | `game.bas` | tú | el programa |
 | `*.bi` | tú | archivos de inclusión (`'$INCLUDE`), a menudo generados por un script: mapas, tablas, disposiciones de sprites |
 | `assets/*.png`, `assets/*.wav` | tú o un script | imágenes y sonidos, nombrados en el programa con `TEXTURE` y `SOUNDFILE` |
-| `obj/game.c` | `v32basic` | la traducción a C (se conserva con `-o game.c` o `--keep-c`) |
+| `obj/game.c` | `V32BASIC` | la traducción a C (se conserva con `-o game.c` o `--keep-c`) |
 | `obj/game.asm` | `v32cc` | el ensamblador |
 | `obj/game.vbin` | `v32as` | el binario del programa |
 | `obj/game.xml` | `v32cc`, a petición de `--rom-xml` | la definición del cartucho para `packrom` |
-| `Make.sh`, `Make.bat` | `v32basic`, con `--rom-xml` | los scripts de compilación |
+| `Make.sh`, `Make.bat` | `V32BASIC`, con `--rom-xml` | los scripts de compilación |
 | `bin/game.v32` | `packrom` | el cartucho |
 
-El entorno de ejecución, `basrt.h` y `basrt.c`, viene con V32BASIC en `lib/v32basic/`. Es C, se compila en cada cartucho junto con tu programa y contiene lo que BASIC necesita además de C: el formato de `PRINT`, las cadenas, la pantalla de texto, `INPUT`, `DATA` y los mensajes de error.
+El entorno de ejecución, `basrt.h` y `basrt.c`, viene con V32BASIC (en `lib/V32BASIC/` del código fuente, `include/V32BASIC/` de un zip publicado). Es C, se compila en cada cartucho junto con tu programa y contiene lo que BASIC necesita además de C: el formato de `PRINT`, las cadenas, la pantalla de texto, `INPUT`, `DATA` y los mensajes de error.
 
 ## Lo que V32BASIC no hace (todavía)
 

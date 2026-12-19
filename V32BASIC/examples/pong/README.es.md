@@ -6,7 +6,7 @@ Acompaña al [capítulo 10, Tutorial: Pong](../../10-tutorial-pong.es.md).
 
 ```sh
 $ python3 -I make_assets.py                                                      # assets/ (incluidos en el repositorio)
-$ v32basic pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml && ./Make.sh        # bin/pong.v32
+$ V32BASIC pong.bas -o obj/pong.vbin --rom-xml=obj/pong.xml && ./Make.sh        # bin/pong.v32
 $ v32sim -r --fast --max-frames=8000 --input='UP@20,START@40-41' bin/pong.v32    # una partida del ordenador contra el ordenador
 ```
 

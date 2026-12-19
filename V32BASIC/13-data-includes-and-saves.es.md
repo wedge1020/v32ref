@@ -298,7 +298,7 @@ No hay `ON ERROR` para capturarlos. En su lugar, pregunta antes: `CARDSTATE` ant
 v32sim puede jugar al juego de laberintos, tarjeta incluida. `--blank-card` en el `tests/mkcart.py` del paquete de V32BASIC crea una tarjeta vacía, `-M` la pone en la ranura, y `--input` pulsa los botones en los fotogramas indicados. Un recorrido por el primer laberinto, una pulsación cada 8 fotogramas:
 
 ```sh
-$ python3 .../v32basic/tests/mkcart.py --blank-card card.memc
+$ python3 .../V32BASIC/tests/mkcart.py --blank-card card.memc
 $ v32sim -r -q --fast --max-frames=300 -M card.memc \
       --input='DOWN@20,DOWN@28,DOWN@36,DOWN@44,DOWN@52,DOWN@60,RIGHT@68,...,DOWN@228' \
       --screenshot-at=10,240 bin/data.v32
