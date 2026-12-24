@@ -2,10 +2,11 @@ name: Pages
 
 # The tutorials with v32emu's IDE beside them, at https://OWNER.github.io/v32ref/ : one page for each series, made by tools/site.py. The IDE itself is
 # not here: the pages load it from https://OWNER.github.io/v32emu/, which the workflow of the same name in v32emu publishes.
-# Once, in this repository's Settings, Pages: Source: GitHub Actions.
+# Once, in this repository's Settings: Pages, Source: GitHub Actions; and Environments, github-pages, Deployment branches and tags: add dev.
+# A push to dev publishes only as long as main has no such pages (no tools/site.py); from the first release that has them, main does.
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
@@ -18,7 +19,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  whose:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.look.outputs.go }}
+    steps:
+      - id: look
+        run: |
+          GO=true
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF_NAME" != main ] &&
+             curl -fsIo /dev/null "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/tools/site.py"; then
+            GO=false; echo "::notice::main publishes the pages: this push to $GITHUB_REF_NAME does not"
+          fi
+          echo "go=$GO" >> "$GITHUB_OUTPUT"
   pages:
+    needs: whose
+    if: needs.whose.outputs.go == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

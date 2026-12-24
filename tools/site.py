@@ -20,9 +20,10 @@ PAGES = [
     ('v32as', 'Assembly', 'v32as, an assembler', 'asm', 'v32as/README.md', 'v32as/examples/hello/hello.asm', ''),
     ('v32lua', 'Lua', 'v32lua, a Lua compiler, also for PICO-8 and TIC-80 carts', 'lua', 'v32lua/README.md', 'v32lua/examples/hello/hello.lua', ''),
     ('V32BASIC', 'BASIC', 'V32BASIC, BASIC the QBasic way', 'bas', 'V32BASIC/README.md', 'V32BASIC/examples/hello/hello.bas', ''),
-    ('v32sim', 'Debugging', 'the debugger of v32sim, for programs in every language', 'asm,c,cpp,lua,bas', 'v32sim/README.md', 'v32sim/examples/bounce/bounce.asm', ''),
-    ('v32opt', 'Optimizing', 'v32opt, an optimizer: turned on here, with Options to compare', 'c,cpp,lua,bas,asm', 'v32opt/README.md', 'v32cc/examples/pong/pong.c', ' data-defaults=\'{"optimize":"-O2"}\''),
-    ('all', 'Everything', 'every language, C# too, and all the series', '', 'README.md', 'v32cc/examples/hello/hello.c', ''),
+    ('v32cs', 'C#', 'v32cs, C# without a virtual machine', 'cs', 'v32cs/README.md', 'v32cs/examples/hello/hello.cs', ''),
+    ('v32sim', 'Debugging', 'the debugger of v32sim, for programs in every language', 'asm,c,cpp,cs,lua,bas', 'v32sim/README.md', 'v32sim/examples/bounce/bounce.asm', ''),
+    ('v32opt', 'Optimizing', 'v32opt, an optimizer: turned on here, with Options to compare', 'c,cpp,cs,lua,bas,asm', 'v32opt/README.md', 'v32cc/examples/pong/pong.c', ' data-defaults=\'{"optimize":"-O2"}\''),
+    ('all', 'Everything', 'every language and all the series', '', 'README.md', 'v32cc/examples/hello/hello.c', ''),
 ]
 HEAD = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>%s</title>\n'
 IDE = HEAD + '''<style>body { margin: 0; background: #12181f; }</style>

@@ -44,7 +44,7 @@ Los capítulos compilan con comandos, y vale la pena conocerlos. **Compilar** y 
 
 | En los capítulos | En el IDE |
 | --- | --- |
-| `v32cc game.c -o obj/game.asm --rom-xml obj/game.xml`, `v32lua`, `v32c++`, `V32BASIC` | **Compilar**. El panel Salida muestra cada comando con sus opciones |
+| `v32cc game.c -o obj/game.asm --rom-xml obj/game.xml`, `v32lua`, `v32c++`, `v32cs`, `V32BASIC` | **Compilar**. El panel Salida muestra cada comando con sus opciones |
 | `./Make.sh`: ensamblar, convertir las imágenes y los sonidos, `packrom` | también **Compilar** |
 | `--hosted`, `--int`, `--alloc=gc`, `-Wextra` y otras opciones | **Opciones…**, una línea para cada herramienta |
 | el gemelo optimizado, `gameOpt.v32` | **Opciones…**, *Optimizar con v32opt*, con el nivel |
@@ -76,7 +76,7 @@ Las opciones de la línea de comandos de v32sim, como `--screenshot-at`, `--fram
 ## Lo que se queda en la línea de comandos
 
 - La [serie de v32opt](v32opt/README.es.md) y la mayor parte de la serie de v32sim tratan de ejecutar tú esas herramientas. Sus páginas se pueden leer en el IDE; sus programas no se ofrecen como proyectos.
-- Tampoco se ofrecen unos pocos ejemplos de las series de lenguajes: los que enseñan un Makefile o una biblioteca (`.v32a`), los que unen objetos a mano, los que construyen una BIOS o los que necesitan opciones como `-D`. El IDE ofrece 377 programas, y los demás están en las carpetas `examples/`.
+- Tampoco se ofrecen unos pocos ejemplos de las series de lenguajes: los que enseñan un Makefile o una biblioteca (`.v32a`), los que unen objetos a mano, los que construyen una BIOS o los que necesitan opciones como `-D`. El IDE ofrece 425 programas, y los demás están en las carpetas `examples/`.
 - Los dispositivos de red de v32io no existen en un navegador. El teclado, el ratón, los discos y un terminal, sí.
 
 ## Para el profesorado

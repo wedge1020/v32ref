@@ -5,7 +5,7 @@
 **v32ref** es una colección de documentos de referencia y series de tutoriales
 paso a paso para crear software para la consola de fantasía
 [Vircon32](http://www.vircon32.com/), con las herramientas de desarrollo oficiales y las
-**v32tools** de la comunidad ([v32as], [v32cc], [v32cxx], [v32lua], [V32BASIC], [v32opt], [v32sim],
+**v32tools** de la comunidad ([v32as], [v32cc], [v32cxx], [v32cs], [v32lua], [V32BASIC], [v32opt], [v32sim],
 [v32io], [MEDIAtoVIRCON]).
 
 Todo aquí es markdown sencillo, pensado para leerse en GitHub: allí se muestran las tablas,
@@ -35,6 +35,7 @@ tutorial están en las carpetas `examples/` de cada serie, completos y listos pa
 | escribir juegos en BASIC, al estilo QBasic, con sprites, sonido y partidas guardadas | la [serie de V32BASIC](V32BASIC/README.es.md) |
 | escribir juegos en C puro, o compilar proyectos del compilador oficial con un sustituto directo de `compile` hecho por la comunidad | la [serie de v32cc](v32cc/README.es.md) |
 | escribir juegos en C++ (o C), con clases, `virtual` y RAII en una máquina de palabras de 32 bits | la [serie de v32cxx](v32cxx/README.es.md) |
+| escribir juegos en C#, con clases, genéricos, lambdas y `List`, y sin máquina virtual | la [serie de v32cs](v32cs/README.es.md) |
 | optimizar | la [serie de v32opt](v32opt/README.es.md): activar el optimizador y comprobar su resultado sin leer ensamblador, leer lo que ha hecho, aprender ensamblador con él y guiarlo; además, los capítulos de funciones avanzadas de las series de [v32as](v32as/16-advanced-features.es.md) y [v32cc](v32cc/18-advanced-features.es.md) |
 | depurar | la serie de v32as ([depuración](v32as/15-debugging.es.md), [funciones avanzadas](v32as/16-advanced-features.es.md)) y los capítulos de depuración de la serie de v32cxx; la [serie de v32sim](v32sim/README.es.md) trata la depuración, las pruebas y la medición de un cartucho en cualquier lenguaje, y la serie de v32cc tiene los suyos ([depuración](v32cc/17-debugging.es.md), [funciones avanzadas](v32cc/18-advanced-features.es.md)) |
 
@@ -81,6 +82,7 @@ Los tutoriales enlazan con ella en lugar de repetirla.
 | [v32lua/](v32lua/README.es.md) | [v32lua], el compilador de Lua | Crear juegos en Lua: instalación, el proceso de compilación y sus indicaciones, Lua tal como funciona en esta máquina, el bucle de juego, gráficos, entrada, sonido, los mismos tres juegos, memoria, arenas y el recolector de basura, mapas de tiles y partidas guardadas, bibliotecas, funciones avanzadas (entre ellas el modo entero) y las referencias de las API nativa, de PICO-8 y de TIC-80 |
 | [V32BASIC/](V32BASIC/README.es.md) | [V32BASIC], el traductor de BASIC a C | Crear juegos en BASIC: qué es V32BASIC y por qué genera C, instalación, un primer cartucho, el proceso de compilación (metacomandos, XML de ROM y scripts de compilación generados), BASIC en la máquina de palabras (enteros de 32 bits, cadenas sin recolector de basura, registros), el bucle de juego, gráficos con texturas y sprites, entrada, sonido, los mismos tres juegos, `DATA`, archivos de inclusión y la tarjeta de memoria, y memoria, ensamblador en línea y depuración |
 | [v32cxx/](v32cxx/README.es.md) | [v32cxx], el transpilador de C++ a C | Crear juegos en C++ (y C): instalación, el proceso de compilación y sus directivas, el lenguaje tal como lo ofrece v32cxx, clases y RAII, herencia y `virtual`, memoria y asignadores, el bucle de juego y las escenas, gráficos, entrada, sonido, los mismos tres juegos, contenedores y cadenas, depuración y funciones avanzadas (combinar C y C++, bibliotecas, ensamblador en línea, tipos nativos, v32io, el backend v32cc) |
+| [v32cs/](v32cs/README.es.md) | [v32cs], el traductor de C# a C | Crear juegos en C#: qué es v32cs y por qué genera C, instalación, un primer cartucho, el proceso de compilación (líneas de cartucho, XML de ROM y scripts de compilación generados), C# en la máquina de palabras y lo que queda fuera, clases, genéricos, delegados y colecciones, las tres formas de gestionar la memoria (`v32.Delete`, una arena, un recolector de basura), el bucle de juego, las escenas y los iteradores como guiones, gráficos y mapas de tiles, entrada, sonido y música con V32SYNTH, los mismos tres juegos, la tarjeta de memoria y las excepciones, y depuración y rendimiento |
 | [v32cc/](v32cc/README.es.md) | [v32cc], el compilador de C | Crear juegos en C: obtención e instalación, un primer cartucho a mano y luego de forma automática, el proceso de compilación (indicaciones de cartucho, XML de ROM y scripts de compilación generados), C en la máquina de palabras, el bucle de juego, gráficos, entrada, sonido, los mismos tres juegos, datos y la tarjeta de memoria, proyectos de varios archivos, la biblioteca de C, sustituir el `compile` oficial, depuración, optimización |
 | [v32opt/](v32opt/README.es.md) | [v32opt], el optimizador de ensamblador | Usar el optimizador sea cual sea el lenguaje en el que escribas, en cuatro itinerarios: el creador de juegos (instalación, una primera optimización, el gemelo optimizado de los scripts de compilación generados, elegir un nivel, comprobar que el cartucho más rápido sigue siendo el mismo juego, encontrar la pasada que lo rompió, cada lenguaje), el lector que conoce el ensamblador (leer la salida, las pasadas de mirilla, de función completa, de registros y de bucles), el estudiante (el optimizador como compañero de laboratorio, laboratorios con respuestas) y el programador experimentado en ensamblador (indicaciones, escribir para el optimizador, ajuste fino, perfiles y pruebas de rendimiento, depurar código optimizado, el interior de v32opt) |
 | [v32sim/](v32sim/README.es.md) | [v32sim], el depurador y simulador | Depurar y probar programas de Vircon32 sin ventana: qué modela v32sim y hasta qué punto fiarse de él, instalarlo y elegir una BIOS, una primera sesión (puntos de ruptura, avanzar paso a paso, fotogramas completos, capturas de pantalla), examinar registros, memoria, puertos y mandos, puntos de ruptura y puntos de vigilancia, errores de la CPU, depuración a nivel de código fuente en C, cambiar registros, memoria y código en una sesión en marcha, scripts por lotes y códigos de salida, entrada de mando, teclado y ratón mediante scripts, capturas de pantalla y la pantalla de texto, un conjunto de pruebas para tres juegos, medir un fotograma (estadísticas de fotograma, el perfilador, comparar compilaciones), acelerar las ejecuciones largas, la tarjeta de memoria y el buzón v32dev, valores de Lua y el montón de v32lua, símbolos de C, trazas de la GPU y la SPU, y V32TRACE para cartuchos traducidos, los scripts auxiliares y las herramientas oráculo construidas sobre la lógica de la propia consola (qué hacer cuando v32sim y el emulador no coinciden), y una referencia rápida |
@@ -172,6 +174,7 @@ v32as/           the v32as tutorial series and its examples/
 v32lua/          the v32lua tutorial series, API references and examples/
 V32BASIC/        the V32BASIC tutorial series and its examples/
 v32cxx/          the v32cxx tutorial series and its examples/
+v32cs/           the v32cs tutorial series and its examples/
 starfall.md      the shared spec of the scroller game (identical in every series)
 v32cc/           the v32cc tutorial series and its examples/
 v32opt/          the v32opt tutorial series and its examples/
@@ -191,7 +194,7 @@ make check        # todos los enlaces relativos y #anclas se resuelven, y las tr
 make library      # tras añadir o renombrar una página o un ejemplo: escribe library.json de nuevo (make check avisa cuándo)
 make library-zip  # ../v32ref-library-YYYYMMDD.zip: páginas y ejemplos en un solo archivo, para el IDE sin servidor
 make site         # ../v32ref-site: las páginas web con el IDE, tal como las publica .github/workflows/pages.yml
-make examples     # compila todos los ejemplos de v32as, v32cc, v32cxx, v32lua y V32BASIC (necesita las herramientas de cada serie en el PATH)
+make examples     # compila todos los ejemplos de v32as, v32cc, v32cxx, v32cs, v32lua y V32BASIC (necesita las herramientas de cada serie en el PATH)
 make clean        # elimina los productos de compilación de los ejemplos
 make version      # estampa la versión de v32ref (VERSION) e informa de las versiones de herramientas que describen los documentos
 make version VERSION=20261201-dev   # primero fija una nueva versión de v32ref y luego la estampa
@@ -204,7 +207,7 @@ make archive      # ../v32ref-project-YYYYMMDD.zip (la fecha de la versión)
 `make version` mantiene separados dos tipos de versión. La versión propia de v32ref
 (`VERSION`, `YYYYMMDD-status`) se estampa en este archivo. La versión de
 cada herramienta que describen los documentos se registra en `TOOLVERSIONS` (un
-par `tool version` por línea; las herramientas `v32as`, `V32BASIC`, `v32cc`, `v32cxx`, `v32lua`,
+par `tool version` por línea; las herramientas `v32as`, `V32BASIC`, `v32cc`, `v32cxx`, `v32cs`, `v32lua`,
 `v32opt`, `v32sim`, `v32io`, `MEDIAtoVIRCON` como `YYYYMMDD-status`, y `devtools` como
 `vYY.MM.DD`). Dar el nombre de una herramienta como variable ejecuta `tools/stampversion.py`,
 que reescribe, en cada `*.md` (y en las líneas de comentario de los fuentes de ejemplo),
@@ -234,7 +237,7 @@ reconoce la redacción en español y en francés que rodea la versión de una
 herramienta.
 
 Las páginas web salen de la rama `main` del repositorio: `.github/workflows/pages.yml` las genera con `tools/site.py` y las publica
-con GitHub Pages (Settings, Pages, Source: GitHub Actions). El IDE no se copia en este repositorio; las páginas lo cargan desde las
+con GitHub Pages (Settings, Pages, Source: GitHub Actions). Mientras `main` no tenga una versión con estas páginas, las publica un envío (push) a `dev`; para ello hay que permitir `dev` en Settings, Environments, `github-pages`. El IDE no se copia en este repositorio; las páginas lo cargan desde las
 propias páginas de [v32emu], que están junto a ellas en `wedge1020.github.io/v32emu/`.
 
 Las correcciones y el material nuevo son bienvenidos como issues o pull requests.

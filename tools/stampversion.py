@@ -20,7 +20,7 @@ does a version that history words lead up to ("since v32sim `20261203-dev`", "Be
 "before v32as, v32cc and v32lua 20261204-dev").  For DevTools
 ("DevTools", "Dev Tools", "devtools-") only the version recorded in TOOLVERSIONS is replaced, so
 "Dev Tools v26.04.24 was the newest" (history) stays.  Files: every *.md, plus the comment lines
-of example sources (.asm .inc .lua .c .h .cpp .hpp .py .sh .bas .bi); obj/ bin/ .git/ tools/ and the generated
+of example sources (.asm .inc .lua .c .h .cpp .hpp .py .sh .bas .bi .cs); obj/ bin/ .git/ tools/ and the generated
 Make.sh/Make.bat are skipped.  After a stamp, remaining occurrences of the replaced version that
 were not tied to the name are listed so that you can check them by hand.  Exit 1 on a malformed
 version or an unknown tool, 2 on a file error.
@@ -29,10 +29,10 @@ import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TV = os.path.join(ROOT, 'TOOLVERSIONS')
-TOOLS = ['v32as', 'V32BASIC', 'v32cc', 'v32cxx', 'v32lua', 'v32opt', 'v32sim', 'v32io', 'MEDIAtoVIRCON', 'devtools']
+TOOLS = ['v32as', 'V32BASIC', 'v32cc', 'v32cxx', 'v32cs', 'v32lua', 'v32opt', 'v32sim', 'v32io', 'MEDIAtoVIRCON', 'devtools']
 SKIP_DIRS = {'.git', 'obj', 'bin', '__pycache__', 'node_modules', 'tools'}
 SKIP_FILES = {'Make.sh', 'Make.bat'}
-SRC_EXT = {'.asm', '.inc', '.lua', '.c', '.h', '.cpp', '.hpp', '.py', '.sh', '.bas', '.bi'}
+SRC_EXT = {'.asm', '.inc', '.lua', '.c', '.h', '.cpp', '.hpp', '.py', '.sh', '.bas', '.bi', '.cs'}
 COMMENT = re.compile(r"^\s*(;|#|//|/\*|\*|'|REM\b)")
 
 TOOL_VER = r'\d{8}-[A-Za-z][A-Za-z0-9]*'
@@ -50,7 +50,7 @@ HISTORY = re.compile(r'(?i)\b(?:since|before|until|till|up\s+to|prior\s+to|as\s+
                      r'|nuev[oa]s?\s+en|novedad(?:es)?\s+de|anteriores?\s+a'
                      r'|depuis|avant|jusqu\'à|à\s+partir\s+de|nécessite(?:nt)?|exige(?:nt)?|requiert|demande(?:nt)?|il\s+faut|nouvelles?\s+dans|nouveau(?:té)?s?\s+(?:dans|de)'
                      r'|apparu(?:e|s)?\s+dans|antérieure?s?\s+à)'
-                     r'(?:[\s*`(]+v32(?:as|basic|cc|cxx|c\+\+|lua|opt|sim|io)(?![A-Za-z0-9_])[\s*`),]*(?:\b(?:and|y|et)\b)?)*'
+                     r'(?:[\s*`(]+v32(?:as|basic|cc|cxx|c\+\+|cs|lua|opt|sim|io)(?![A-Za-z0-9_])[\s*`),]*(?:\b(?:and|y|et)\b)?)*'
                      r'[\s*`(]*$')
 
 

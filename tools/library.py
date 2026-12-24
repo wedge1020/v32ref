@@ -22,7 +22,7 @@ import json, os, re, struct, sys, zipfile, zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ['en', 'es', 'fr']
 SHELVES = [('', '', ['README', 'v32emu-ide', 'asmref', 'starfall']), ('v32cc', 'c', None), ('v32as', 'asm', None), ('v32lua', 'lua', None), ('V32BASIC', 'bas', None),
-           ('v32cxx', 'cpp', None), ('v32sim', 'asm', None), ('v32opt', 'asm', None)]
+           ('v32cxx', 'cpp', None), ('v32cs', 'cs', None), ('v32sim', 'asm', None), ('v32opt', 'asm', None)]
 KIND = {'.c': 'c', '.cpp': 'cpp', '.asm': 'asm', '.lua': 'lua', '.bas': 'bas', '.cs': 'cs', '.p8': 'lua', '.tic': 'lua'}
 SKIP = {'.git', 'obj', 'bin', 'out', '__pycache__', 'node_modules'}
 # Programs that an editor in a browser cannot build as they are: a BIOS, objects and libraries joined by hand, assets that a Makefile makes
@@ -99,7 +99,15 @@ def is_program(path, text):
         return bool(re.search(r'^\s*(int|void)\s+main\s*\(', text, re.M)) and not text.startswith('//@file')
     if e == '.lua':
         return bool(re.search(r'^--#title', text, re.M))
+    if e == '.cs':
+        return bool(re.search(r'\bstatic\s+(void|int)\s+Main\s*\(', text))
     return e in ('.bas', '.p8', '.tic')
+
+
+def parts(path):
+    """C#: the .cs files beside a program that have no Main belong to it, as in the Makefile."""
+    d = os.path.dirname(path)
+    return [d + '/' + f for f in sorted(os.listdir(os.path.join(ROOT, d))) if f.endswith('.cs') and not is_program(f, read(d + '/' + f))]
 
 
 def needs(path, top):
@@ -127,6 +135,10 @@ def options(path, text):
         m = re.search(r'--alloc=[a-z]+', '\n'.join(text.splitlines()[:3]))
         if m:
             o['cxx'] = m.group(0)
+    elif e == '.cs':
+        m = [w for l in text.splitlines()[:8] if 'v32cs ' in l for w in re.findall(r'--(?:alloc|heap-words|gc-threshold)=\w+|--exceptions|--null-checks|--no-bounds-check', l)]
+        if m:
+            o['cs'] = ' '.join(m)
     elif e == '.c' and ('--hosted' in head or re.search(r'^#include <(stdio|stdlib)\.h>', text, re.M) or re.search(r'-- hosted|a hosted program|smallest hosted', '\n'.join(text.splitlines()[:3]), re.I)):
         o['hosted'] = True
     return o
@@ -146,6 +158,8 @@ def projects():
             if p.endswith('.asm') and any(q != p and os.path.dirname(q) == os.path.dirname(p) and '%include "' + os.path.basename(p) + '"' in read(q) for q in everything if q.endswith('.asm')):
                 continue                                  # a part of the program beside it
             files = needs(p, shelf)
+            if p.endswith('.cs'):
+                files = files.union(*(needs(q, shelf) for q in parts(p)))
             above = os.path.dirname(os.path.dirname(p))
             if os.path.basename(os.path.dirname(p)) == 'src' and there(above + '/Makefile'):      # several sources: all of src/ and lib/, and the Makefile, from which the IDE takes the -I
                 files |= {above + '/Makefile'}

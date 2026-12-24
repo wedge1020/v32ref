@@ -373,7 +373,7 @@ What the screen proves:
 
 - **Capacity doubles**: the first `push_back` allocates 4, the fifth 8, the ninth 16 (`4@1 8@5 16@9`).
 - **The erase loop** advances only when it did not erase, because `erase` shifts the following elements down. Of nine bullets with `x = 0, 10, ..., 80` the five whose `x` is a multiple of 20 go, and four remain.
-- **Range-based `for`** with `Bullet &` changes the elements in place (`sum of y` is 4 * 98 = 392); it is written out at parse time as the pointer loop it stands for, so it works over anything with `begin()` and `end()` returning `T *`, your own classes included. A plain C array cannot be the range, and `end()` is asked for on every pass, so use a variable, not a function call, as the range.
+- **Range-based `for`** with `Bullet &` changes the elements in place (`sum of y` is 4 * 98 = 392); it is written out at parse time as the pointer loop it stands for, so it works over anything with `begin()` and `end()` returning `T *`, or an iterator class of your own with `*`, `++` and `!=`. `end()` is asked for once, before the loop, so do not add to or erase from the vector inside it. A plain C array cannot be the range, and the range is evaluated twice, once for `begin()` and once for `end()`, so use a variable, not a function call.
 - **`std::array<Enemy, 4>`** at file scope was constructed (`hp` is 3) before `main` ran: globals are constructed at the top of `main`.
 - `sizeof(Bullet)` is **3** and `sizeof(enemies)` is **8**: sizes are in words, and `Enemy` is two words.
 
@@ -556,8 +556,8 @@ Cycles for the whole test, from three builds of the same source: the regular car
 | sum 200 ints, C array | 3017 | 2808 | 3017 |
 | sum 200 ints, `std::array`, `a[i]` and `a.size()` | 3017 | 2808 | 9231 |
 | sum 200 ints, `std::vector`, `v[i]` and `v.size()` | 3218 | 3009 | 10235 |
-| sum 200 ints, `std::vector`, range-based `for` | 3420 | 3012 | 7454 |
-| 60 `push_back`, no `reserve` | 5392 | 5246 | 5392 |
+| sum 200 ints, `std::vector`, range-based `for` | 3022 | 2614 | 3054 |
+| 60 `push_back`, no `reserve` | 5517 | 5361 | 5517 |
 | 60 `push_back` after `reserve(60)` | 2955 | 2887 | 2955 |
 | 60 appends to a fixed array | 1515 | 1447 | 1515 |
 | build `"SCORE " + to_string(1500)` | 896 | 814 | 896 |
@@ -566,8 +566,8 @@ Cycles for the whole test, from three builds of the same source: the regular car
 What the table says:
 
 - **In-place accessors make `std::array` as fast as a C array** (3017 against 3017, about 15 cycles per element, almost all of it the loop and the load). The vector pays a little for reading `m_data` through a pointer (3218). Without the in-place rewrite the same loops are three times slower (9231, 10235): this is the optimisation that makes the containers usable, and it is on by default.
-- **The range-based `for` is not the fastest loop**: it asks for `end()` on every pass (see above), 3420 against 3218 for the indexed loop. For a hot loop over a vector, copy `size()` into a local, or use a pointer loop on `data()`.
-- **Growth costs.** Sixty `push_back` calls without `reserve` take 5392 cycles; after `reserve(60)` 2955, nearly half. The growth steps (4, 8, 16, 32, 64) each allocate, copy and free. Appending to a fixed array takes 1515: about 25 cycles per element, against about 49 for a reserved vector, where each `push_back` is a call.
+- **The range-based `for` is the fastest way over a vector**: it asks for `end()` once and then steps a pointer, 3022 against 3218 for the indexed loop, and 2614 against 3009 after `v32opt -O3`. Index when you need the index, or when the loop adds or erases.
+- **Growth costs.** Sixty `push_back` calls without `reserve` take 5517 cycles; after `reserve(60)` 2955, nearly half. The growth steps (4, 8, 16, 32, 64) each allocate, copy and free. Appending to a fixed array takes 1515: about 25 cycles per element, against about 49 for a reserved vector, where each `push_back` is a call.
 - **The optimizer helps a few percent here** (7% on the plain loops), not more: this code is memory traffic and loop control, which `v32opt` cannot remove. Chapter [18](18-advanced-features.md#performance) looks at what it does help.
 - **Text is the costly part of a typical frame.** Profiling the benchmark with v32sim's `--profile-by=function` (chapter [18](18-advanced-features.md#performance)) shows `string__append__char_ptr`, `print_at` and `std__to_string__int` at the top: the display code that prints the results costs more than the code being measured.
 

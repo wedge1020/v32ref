@@ -4,7 +4,7 @@
 
 Les tutoriels de scroller des séries v32ref ([v32cxx](v32cxx/15-tutorial-scroller.fr.md),
 [v32lua](v32lua/12-tutorial-scroller.fr.md), [v32cc](v32cc/12-tutorial-scroller.fr.md),
-[V32BASIC](V32BASIC/12-tutorial-scroller.fr.md) et [v32as](v32as/13-tutorial-scroller.fr.md)) sont écrits dans des langages différents et dans le style que chaque langage
+[V32BASIC](V32BASIC/12-tutorial-scroller.fr.md), [v32cs](v32cs/14-tutorial-scroller.fr.md) et [v32as](v32as/13-tutorial-scroller.fr.md)) sont écrits dans des langages différents et dans le style que chaque langage
 suggère : classes, tableaux parallèles, structures de tableaux, tableaux d'enregistrements, réserves (pools) disposées à la main. Ils sont censés être **le même
 jeu**. Cette page est le contrat qu'ils doivent respecter : les nombres, les règles et les écrans. Si vous pouvez
 distinguer deux versions en y jouant, l'une d'elles a un bogue, et cette page dit laquelle.
@@ -246,4 +246,4 @@ Lorsque vous écrivez ou modifiez une version, jouez le premier niveau et vérif
 
 ---
 
-[Présentation de v32ref](README.fr.md) · les séries de tutoriels : [v32as](v32as/README.fr.md), [v32cc](v32cc/README.fr.md), [v32cxx](v32cxx/README.fr.md), [v32lua](v32lua/README.fr.md), [V32BASIC](V32BASIC/README.fr.md), [v32sim](v32sim/README.fr.md)
+[Présentation de v32ref](README.fr.md) · les séries de tutoriels : [v32as](v32as/README.fr.md), [v32cc](v32cc/README.fr.md), [v32cxx](v32cxx/README.fr.md), [v32cs](v32cs/README.fr.md), [v32lua](v32lua/README.fr.md), [V32BASIC](V32BASIC/README.fr.md), [v32sim](v32sim/README.fr.md)

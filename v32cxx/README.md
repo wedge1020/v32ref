@@ -17,7 +17,7 @@ You know how to program, and you have met C++ classes. You do not need to know V
 
 It is not a course in C++ in general. It teaches *C++ with v32cxx on Vircon32*: the subset the tool supports (no templates, exceptions, RTTI or multiple inheritance, and a few smaller gaps, all listed honestly), the idioms a game needs, the machine they run on, and the tools around them. Vircon32 is a friendly target for this: a 32-bit CPU with no bytes (everything is a 32-bit word), integer *and* float arithmetic in hardware, and a GPU and a sound chip you drive through a small C library.
 
-The three games (Pong, Snake and a side-scroller) are designed the way that suits C++ best: class hierarchies, value types, RAII and scenes. They are not ports of the assembly or Lua versions; the sister series build their own: [v32as](../v32as/README.md) (assembly) and [v32lua](../v32lua/README.md) (Lua). The C++ compiler's output is C, which the Vircon32 C compiler turns into the kind of assembly the v32as series teaches you to write by hand.
+The three games (Pong, Snake and a side-scroller) are designed the way that suits C++ best: class hierarchies, value types, RAII and scenes. They are not ports of the assembly or Lua versions; the sister series build their own: [v32as](../v32as/README.md) (assembly), [v32lua](../v32lua/README.md) (Lua) and [v32cs](../v32cs/README.md) (C#). The C++ compiler's output is C, which the Vircon32 C compiler turns into the kind of assembly the v32as series teaches you to write by hand.
 
 ## Reading order
 

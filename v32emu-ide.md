@@ -44,7 +44,7 @@ The chapters build with commands, and it is worth knowing them. **Build** and **
 
 | In the chapters | In the IDE |
 | --- | --- |
-| `v32cc game.c -o obj/game.asm --rom-xml obj/game.xml`, `v32lua`, `v32c++`, `V32BASIC` | **Build**. The Output pane shows each command with its options |
+| `v32cc game.c -o obj/game.asm --rom-xml obj/game.xml`, `v32lua`, `v32c++`, `v32cs`, `V32BASIC` | **Build**. The Output pane shows each command with its options |
 | `./Make.sh`: assemble, convert the pictures and sounds, `packrom` | also **Build** |
 | `--hosted`, `--int`, `--alloc=gc`, `-Wextra` and other options | **Options…**, a line for each tool |
 | the optimized twin, `gameOpt.v32` | **Options…**, *Optimize with v32opt*, with the level |
@@ -76,7 +76,7 @@ The options of v32sim's command line, such as `--screenshot-at`, `--frame-stats`
 ## What stays on the command line
 
 - The [v32opt series](v32opt/README.md) and most of the v32sim series are about running those tools yourself. Their pages can be read in the IDE; their programs are not offered as projects.
-- A few examples of the language series are not offered either: those that teach a Makefile or a library (`.v32a`), that join objects by hand, that build a BIOS, or that need options such as `-D`. The IDE offers 377 programs, and the others are in the `examples/` folders.
+- A few examples of the language series are not offered either: those that teach a Makefile or a library (`.v32a`), that join objects by hand, that build a BIOS, or that need options such as `-D`. The IDE offers 425 programs, and the others are in the `examples/` folders.
 - v32io's network devices do not exist in a browser. Keyboard, mouse, disks and a terminal do.
 
 ## For teachers

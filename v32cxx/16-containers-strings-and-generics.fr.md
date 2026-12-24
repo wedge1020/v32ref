@@ -373,7 +373,7 @@ Ce que prouve l'écran :
 
 - **La capacité double** : le premier `push_back` alloue 4, le cinquième 8, le neuvième 16 (`4@1 8@5 16@9`).
 - **La boucle de suppression** n'avance que si elle n'a rien supprimé, car `erase` décale vers le bas les éléments qui suivent. Sur neuf tirs avec `x = 0, 10, ..., 80`, les cinq dont le `x` est un multiple de 20 disparaissent, et quatre restent.
-- **Le `for` sur intervalle** avec `Bullet &` modifie les éléments sur place (`sum of y` vaut 4 * 98 = 392) ; il est réécrit à l'analyse en la boucle de pointeurs qu'il représente, si bien qu'il fonctionne sur tout ce qui a des `begin()` et `end()` renvoyant `T *`, vos propres classes comprises. Un simple tableau C ne peut pas être l'intervalle, et `end()` est demandé à chaque passage : utilisez donc une variable, pas un appel de fonction, comme intervalle.
+- **Le `for` sur intervalle** avec `Bullet &` modifie les éléments sur place (`sum of y` vaut 4 * 98 = 392) ; il est réécrit à l'analyse en la boucle de pointeurs qu'il représente, si bien qu'il fonctionne sur tout ce qui a des `begin()` et `end()` renvoyant `T *`, ou une classe d'itérateur à vous avec `*`, `++` et `!=`. `end()` n'est demandé qu'une fois, avant la boucle : n'ajoutez donc pas d'éléments au vector et n'en effacez pas dans la boucle. Un simple tableau C ne peut pas être l'intervalle, et l'intervalle est évalué deux fois, une pour `begin()` et une pour `end()` : utilisez donc une variable, pas un appel de fonction.
 - **`std::array<Enemy, 4>`** de portée fichier a été construit (`hp` vaut 3) avant l'exécution de `main` : les globales sont construites au début de `main`.
 - `sizeof(Bullet)` vaut **3** et `sizeof(enemies)` vaut **8** : les tailles sont en mots, et `Enemy` fait deux mots.
 
@@ -556,8 +556,8 @@ Cycles pour le test entier, à partir de trois compilations de la même source :
 | somme de 200 int, tableau C | 3017 | 2808 | 3017 |
 | somme de 200 int, `std::array`, `a[i]` et `a.size()` | 3017 | 2808 | 9231 |
 | somme de 200 int, `std::vector`, `v[i]` et `v.size()` | 3218 | 3009 | 10235 |
-| somme de 200 int, `std::vector`, `for` sur intervalle | 3420 | 3012 | 7454 |
-| 60 `push_back`, sans `reserve` | 5392 | 5246 | 5392 |
+| somme de 200 int, `std::vector`, `for` sur intervalle | 3022 | 2614 | 3054 |
+| 60 `push_back`, sans `reserve` | 5517 | 5361 | 5517 |
 | 60 `push_back` après `reserve(60)` | 2955 | 2887 | 2955 |
 | 60 ajouts à un tableau fixe | 1515 | 1447 | 1515 |
 | construire `"SCORE " + to_string(1500)` | 896 | 814 | 896 |
@@ -566,8 +566,8 @@ Cycles pour le test entier, à partir de trois compilations de la même source :
 Ce que dit le tableau :
 
 - **Les accesseurs sur place rendent `std::array` aussi rapide qu'un tableau C** (3017 contre 3017, environ 15 cycles par élément, presque tout pour la boucle et le chargement). Le vector paie un peu pour lire `m_data` à travers un pointeur (3218). Sans la réécriture sur place, les mêmes boucles sont trois fois plus lentes (9231, 10235) : c'est l'optimisation qui rend les conteneurs utilisables, et elle est active par défaut.
-- **Le `for` sur intervalle n'est pas la boucle la plus rapide** : il demande `end()` à chaque passage (voir plus haut), 3420 contre 3218 pour la boucle indexée. Pour une boucle critique sur un vector, copiez `size()` dans une locale, ou utilisez une boucle de pointeurs sur `data()`.
-- **La croissance coûte.** Soixante appels à `push_back` sans `reserve` prennent 5392 cycles ; après `reserve(60)`, 2955, presque moitié moins. Les paliers de croissance (4, 8, 16, 32, 64) allouent, copient et libèrent chacun. Ajouter à un tableau fixe prend 1515 : environ 25 cycles par élément, contre environ 49 pour un vector réservé, où chaque `push_back` est un appel.
+- **Le `for` sur intervalle est la façon la plus rapide de parcourir un vector** : il demande `end()` une fois, puis avance un pointeur, 3022 contre 3218 pour la boucle indexée, et 2614 contre 3009 après `v32opt -O3`. Prenez l'indice quand vous en avez besoin, ou quand la boucle ajoute ou efface.
+- **La croissance coûte.** Soixante appels à `push_back` sans `reserve` prennent 5517 cycles ; après `reserve(60)`, 2955, presque moitié moins. Les paliers de croissance (4, 8, 16, 32, 64) allouent, copient et libèrent chacun. Ajouter à un tableau fixe prend 1515 : environ 25 cycles par élément, contre environ 49 pour un vector réservé, où chaque `push_back` est un appel.
 - **L'optimiseur aide de quelques pour cent ici** (7 % sur les boucles simples), pas plus : ce code est fait d'accès mémoire et de contrôle de boucle, que `v32opt` ne peut pas supprimer. Le chapitre [18](18-advanced-features.fr.md#performances) examine ce qu'il aide vraiment.
 - **Le texte est la partie coûteuse d'une trame typique.** Profiler le banc d'essai avec le `--profile-by=function` de v32sim (chapitre [18](18-advanced-features.fr.md#performances)) met en tête `string__append__char_ptr`, `print_at` et `std__to_string__int` : le code d'affichage qui imprime les résultats coûte plus que le code mesuré.
 

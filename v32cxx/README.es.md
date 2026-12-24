@@ -17,7 +17,7 @@ Sabes programar y conoces las clases de C++. No necesitas conocer Vircon32, su C
 
 No es un curso de C++ en general. Enseña *C++ con v32cxx en Vircon32*: el subconjunto que admite la herramienta (sin plantillas, excepciones, RTTI ni herencia múltiple, y con algunas carencias menores, todas enumeradas con franqueza), los modismos que necesita un juego, la máquina en la que se ejecutan y las herramientas que los rodean. Vircon32 es un destino amable para esto: una CPU de 32 bits sin bytes (todo es una palabra de 32 bits), aritmética entera *y* de coma flotante en hardware, y una GPU y un chip de sonido que manejas a través de una pequeña biblioteca de C.
 
-Los tres juegos (Pong, Snake y un juego de desplazamiento lateral) están diseñados de la forma que mejor encaja con C++: jerarquías de clases, tipos valor, RAII y escenas. No son adaptaciones de las versiones en ensamblador o Lua; las series hermanas construyen las suyas: [v32as](../v32as/README.es.md) (ensamblador) y [v32lua](../v32lua/README.es.md) (Lua). La salida del compilador de C++ es C, que el compilador de C de Vircon32 convierte en el tipo de ensamblador que la serie de v32as te enseña a escribir a mano.
+Los tres juegos (Pong, Snake y un juego de desplazamiento lateral) están diseñados de la forma que mejor encaja con C++: jerarquías de clases, tipos valor, RAII y escenas. No son adaptaciones de las versiones en ensamblador o Lua; las series hermanas construyen las suyas: [v32as](../v32as/README.es.md) (ensamblador), [v32lua](../v32lua/README.es.md) (Lua) y [v32cs](../v32cs/README.es.md) (C#). La salida del compilador de C++ es C, que el compilador de C de Vircon32 convierte en el tipo de ensamblador que la serie de v32as te enseña a escribir a mano.
 
 ## Orden de lectura
 

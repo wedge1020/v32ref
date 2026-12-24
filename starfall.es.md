@@ -4,7 +4,7 @@
 
 Los tutoriales del scroller de las series de v32ref ([v32cxx](v32cxx/15-tutorial-scroller.es.md),
 [v32lua](v32lua/12-tutorial-scroller.es.md), [v32cc](v32cc/12-tutorial-scroller.es.md),
-[V32BASIC](V32BASIC/12-tutorial-scroller.es.md) y [v32as](v32as/13-tutorial-scroller.es.md)) están escritos en lenguajes distintos y con el estilo que sugiere cada
+[V32BASIC](V32BASIC/12-tutorial-scroller.es.md), [v32cs](v32cs/14-tutorial-scroller.es.md) y [v32as](v32as/13-tutorial-scroller.es.md)) están escritos en lenguajes distintos y con el estilo que sugiere cada
 lenguaje: clases, arrays paralelos, structs de arrays, arrays de registros, pools dispuestos a mano. Pretenden ser **el mismo
 juego**. Esta página es el acuerdo que deben cumplir: los números, las reglas y las pantallas. Si puedes
 distinguir dos compilaciones jugándolas, una de ellas tiene un error, y esta página dice cuál.
@@ -246,4 +246,4 @@ Cuando escribas o cambies una compilación, juega el primer nivel y comprueba:
 
 ---
 
-[presentación general de v32ref](README.es.md) · las series de tutoriales: [v32as](v32as/README.es.md), [v32cc](v32cc/README.es.md), [v32cxx](v32cxx/README.es.md), [v32lua](v32lua/README.es.md), [V32BASIC](V32BASIC/README.es.md), [v32sim](v32sim/README.es.md)
+[presentación general de v32ref](README.es.md) · las series de tutoriales: [v32as](v32as/README.es.md), [v32cc](v32cc/README.es.md), [v32cxx](v32cxx/README.es.md), [v32cs](v32cs/README.es.md), [v32lua](v32lua/README.es.md), [V32BASIC](V32BASIC/README.es.md), [v32sim](v32sim/README.es.md)

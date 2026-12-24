@@ -373,7 +373,7 @@ Lo que demuestra la pantalla:
 
 - **La capacidad se duplica**: el primer `push_back` reserva 4, el quinto 8, el noveno 16 (`4@1 8@5 16@9`).
 - **El bucle de borrado** solo avanza cuando no ha borrado, porque `erase` desplaza hacia abajo los elementos siguientes. De nueve balas con `x = 0, 10, ..., 80` se van las cinco cuya `x` es múltiplo de 20, y quedan cuatro.
-- **El `for` basado en rango** con `Bullet &` cambia los elementos en su sitio (`sum of y` es 4 * 98 = 392); se reescribe durante el análisis como el bucle de punteros al que equivale, así que funciona sobre cualquier cosa con `begin()` y `end()` que devuelvan `T *`, incluidas tus propias clases. Un array de C normal no puede ser el rango, y `end()` se pide en cada pasada, así que usa una variable, no una llamada a función, como rango.
+- **El `for` basado en rango** con `Bullet &` cambia los elementos en su sitio (`sum of y` es 4 * 98 = 392); se reescribe durante el análisis como el bucle de punteros al que equivale, así que funciona sobre cualquier cosa con `begin()` y `end()` que devuelvan `T *`, o una clase iteradora tuya con `*`, `++` y `!=`. `end()` se pide una sola vez, antes del bucle, así que no añadas ni borres elementos del vector dentro de él. Un array de C normal no puede ser el rango, y el rango se evalúa dos veces, una para `begin()` y otra para `end()`, así que usa una variable, no una llamada a función.
 - **`std::array<Enemy, 4>`** en ámbito de archivo se construyó (`hp` es 3) antes de que se ejecutara `main`: las variables globales se construyen al principio de `main`.
 - `sizeof(Bullet)` es **3** y `sizeof(enemies)` es **8**: los tamaños se cuentan en palabras, y `Enemy` ocupa dos palabras.
 
@@ -556,8 +556,8 @@ Ciclos de la prueba completa, en tres compilaciones del mismo código fuente: el
 | sumar 200 ints, array de C | 3017 | 2808 | 3017 |
 | sumar 200 ints, `std::array`, `a[i]` y `a.size()` | 3017 | 2808 | 9231 |
 | sumar 200 ints, `std::vector`, `v[i]` y `v.size()` | 3218 | 3009 | 10235 |
-| sumar 200 ints, `std::vector`, `for` basado en rango | 3420 | 3012 | 7454 |
-| 60 `push_back`, sin `reserve` | 5392 | 5246 | 5392 |
+| sumar 200 ints, `std::vector`, `for` basado en rango | 3022 | 2614 | 3054 |
+| 60 `push_back`, sin `reserve` | 5517 | 5361 | 5517 |
 | 60 `push_back` tras `reserve(60)` | 2955 | 2887 | 2955 |
 | 60 añadidos a un array fijo | 1515 | 1447 | 1515 |
 | construir `"SCORE " + to_string(1500)` | 896 | 814 | 896 |
@@ -566,8 +566,8 @@ Ciclos de la prueba completa, en tres compilaciones del mismo código fuente: el
 Lo que dice la tabla:
 
 - **Los accesores en el sitio hacen que `std::array` sea tan rápido como un array de C** (3017 frente a 3017, unos 15 ciclos por elemento, casi todo el bucle y la carga). El vector paga un poco por leer `m_data` a través de un puntero (3218). Sin la reescritura en el sitio, los mismos bucles son tres veces más lentos (9231, 10235): esta es la optimización que hace que los contenedores sean utilizables, y está activada por defecto.
-- **El `for` basado en rango no es el bucle más rápido**: pide `end()` en cada pasada (ver arriba), 3420 frente a 3218 del bucle con índice. Para un bucle crítico sobre un vector, copia `size()` en una variable local, o usa un bucle de punteros sobre `data()`.
-- **Crecer cuesta.** Sesenta llamadas a `push_back` sin `reserve` tardan 5392 ciclos; tras `reserve(60)`, 2955, casi la mitad. Cada paso de crecimiento (4, 8, 16, 32, 64) reserva, copia y libera. Añadir a un array fijo tarda 1515: unos 25 ciclos por elemento, frente a unos 49 de un vector con reserva, donde cada `push_back` es una llamada.
+- **El `for` basado en rango es la forma más rápida de recorrer un vector**: pide `end()` una vez y luego avanza un puntero, 3022 frente a 3218 del bucle con índice, y 2614 frente a 3009 tras `v32opt -O3`. Usa el índice cuando lo necesites, o cuando el bucle añada o borre elementos.
+- **Crecer cuesta.** Sesenta llamadas a `push_back` sin `reserve` tardan 5517 ciclos; tras `reserve(60)`, 2955, casi la mitad. Cada paso de crecimiento (4, 8, 16, 32, 64) reserva, copia y libera. Añadir a un array fijo tarda 1515: unos 25 ciclos por elemento, frente a unos 49 de un vector con reserva, donde cada `push_back` es una llamada.
 - **El optimizador ayuda aquí un pequeño porcentaje** (un 7 % en los bucles simples), no más: este código es tráfico de memoria y control de bucles, que `v32opt` no puede eliminar. El capítulo [18](18-advanced-features.es.md#rendimiento) examina en qué sí ayuda.
 - **El texto es la parte cara de un fotograma típico.** Perfilar la prueba de rendimiento con la opción `--profile-by=function` de v32sim (capítulo [18](18-advanced-features.es.md#rendimiento)) muestra `string__append__char_ptr`, `print_at` y `std__to_string__int` en lo más alto: el código de visualización que imprime los resultados cuesta más que el código que se está midiendo.
 

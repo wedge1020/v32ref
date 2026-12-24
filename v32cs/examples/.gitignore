@@ -1,0 +1,7 @@
+# what the builds write
+obj/
+bin/
+Make.sh
+Make.bat
+*.memc
+v32synth_*.wav
