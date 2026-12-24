@@ -4,6 +4,8 @@
 
 Este capítulo pone V32BASIC en marcha en tu ordenador. V32BASIC se apoya en la cadena de herramientas de C, así que la mayor parte del trabajo es instalar lo que instala la [serie de v32cc](../v32cc/02-installing.es.md) y, después, añadir un comando y su biblioteca de ejecución. El capítulo termina con una lista de comprobación y una tabla de los fallos que es más probable que encuentres (cada mensaje se provocó y se copió de una ejecución real).
 
+No necesitas instalar nada para probar la serie: el IDE de [wedge1020.github.io/v32ref/V32BASIC](https://wedge1020.github.io/v32ref/V32BASIC/) ya trae las herramientas, y [Seguir los tutoriales en el IDE de v32emu](../v32emu-ide.es.md) explica qué cambia. Este capítulo es para compilar en tu propio ordenador.
+
 ## Contenido
 
 - [Lo que necesitas](#lo-que-necesitas)
@@ -44,7 +46,7 @@ Sigue el [capítulo 2 de la serie de v32cc](../v32cc/02-installing.es.md) hasta 
 
 ### Opción A: un zip de versión
 
-Una compilación publicada de V32BASIC es un zip llamado `V32BASIC-VERSION-OS-ARCH.zip` (por ejemplo `V32BASIC-20261217-dev-linux-x86_64.zip`), uno por sistema: Windows, macOS, Linux, Raspberry Pi y, cuando sus compilaciones salen bien, OpenBSD y Haiku. El flujo de publicación del proyecto los genera, y `make dist` genera uno para la máquina en la que compilas. Cada uno se descomprime directamente en tu carpeta `v32tools`:
+Una compilación publicada de V32BASIC es un zip llamado `V32BASIC-VERSION-OS-ARCH.zip` (por ejemplo `V32BASIC-20261224-dev-linux-x86_64.zip`), uno por sistema: Windows, macOS, Linux, Raspberry Pi y, cuando sus compilaciones salen bien, OpenBSD y Haiku. El flujo de publicación del proyecto los genera, y `make dist` genera uno para la máquina en la que compilas. Cada uno se descomprime directamente en tu carpeta `v32tools`:
 
 ```text
 /usr/local/Vircon32/v32tools/          (C:\Program Files\Vircon32\v32tools en Windows)
@@ -56,9 +58,9 @@ Una compilación publicada de V32BASIC es un zip llamado `V32BASIC-VERSION-OS-AR
 ```
 
 ```sh
-$ sudo unzip V32BASIC-20261217-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
+$ sudo unzip V32BASIC-20261224-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
 $ /usr/local/Vircon32/v32tools/V32BASIC --version
-V32BASIC 20261217-dev
+V32BASIC 20261224-dev
 ```
 
 V32BASIC encuentra el entorno de ejecución en `include/V32BASIC/`, a su lado, así que mantén juntas las dos cosas.
@@ -86,7 +88,7 @@ $ make
 cc -O2 -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -std=gnu99 -Iinc -c src/util.c -o build/util.o
 ...
 $ bin/V32BASIC --version
-V32BASIC 20261217-dev
+V32BASIC 20261224-dev
 ```
 
 (En FreeBSD y OpenBSD, usa `gmake`). Para instalarlo con su entorno de ejecución y su página de manual:
@@ -155,7 +157,7 @@ La página lista las opciones. El dialecto completo, sentencia por sentencia, es
 Ejecuta cada línea; el comentario dice qué esperar.
 
 ```sh
-$ V32BASIC --version                 # V32BASIC 20261217-dev
+$ V32BASIC --version                 # V32BASIC 20261224-dev
 $ v32cc --version                    # v32cc 20261208-dev o posterior
 $ v32as --version                    # v32as 20261207-release o posterior
 $ command -v packrom png2vircon wav2vircon    # tres rutas

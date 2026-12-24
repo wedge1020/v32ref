@@ -349,7 +349,7 @@ end
 ```
 
 Un instrumento es una forma de onda (`sine`, `triangle`, `nestri`, `saw`, `square`, `pulse25`, `pulse12`, `noise`,
-`pnoise`), un volumen y una envolvente (`adsr=1,8,0.6,8`: sube en 1 fotograma, baja en 8 hasta el 60%, se mantiene,
+`pnoise`, o una de las ondas suaves `epiano`, `organ`, `strings`, `reed`, `flute`, `brass`, `marimba` y `choir`, que necesitan v32as `20261219-dev` o posterior), un volumen y una envolvente (`adsr=1,8,0.6,8`: sube en 1 fotograma, baja en 8 hasta el 60%, se mantiene,
 se desvanece en 8). Una línea de canal es MML: notas `c d e f g a b`, `8` una corchea, `>` `<` una octava arriba y
 abajo, `l8` la duración por defecto, `[ ... ]2` una repetición. Cada forma de onda es un sonido de P + 1 muestras en
 bucle de 0 a P (P = 256 para los tonos), así que el periodo del bucle es exactamente P (otra vez la
@@ -384,7 +384,7 @@ lado y las añade a los sonidos del cartucho como haría `%sound`, coloca el rep
 línea, y da una etiqueta a cada canción, efecto e instrumento: `_tunes_theme`, `_tunes_coin`, `_tunes_lead`. Las
 llamadas conservan todos los registros salvo R0: `_synth_play` y `_synth_sfx` (R0 = una canción o un efecto),
 `_synth_stop` (R0 = una pista, o 0 para la música), `_synth_playing`, `_synth_volume` (R0 = 0..15) y `_synth_note`
-(R0 voz, R1 instrumento, R2 nota MIDI, R3 fotogramas, R4 volumen). El reproductor ocupa 243 palabras de RAM en
+(R0 voz, R1 instrumento, R2 nota MIDI, R3 fotogramas, R4 volumen). `_synth_volume_music` y `_synth_volume_sfx` (R0 = 0..15) ajustan los dos grupos por separado, y `_synth_volume_voice` (R0 voz 1..12, R1 0..15; necesita v32as `20261220-dev` o posterior) una sola voz. El reproductor ocupa 247 palabras de RAM en
 0x3F0000 (un `%define V32SYNTH_RAM` antes del `%tone` las mueve), que están a cero al encender, así que no hay nada
 que preparar.
 
@@ -420,7 +420,7 @@ suene el sintetizador o la grabación, e igual que las versiones del ejemplo en 
 | el cartucho, con uno u otro | 30.244 bytes | unos 2,42 MB |
 | CPU por fotograma (`v32sim --frame-stats`) | unos 520 ciclos (el 0,2% de 250.000) | nada: lo reproduce la SPU |
 | cambiar el tempo, los instrumentos | editar el `.tone` | volver a grabarlo |
-| cómo puede sonar | chiptune: nueve formas de onda | cualquier cosa |
+| cómo puede sonar | chiptune y tonos suaves: las formas de onda incluidas | cualquier cosa |
 
 Unas **80 veces más pequeño**, y una canción más larga solo añade sus notas. El precio son unos cientos de ciclos por
 fotograma y el propio sonido; un juego puede conservar grabaciones para lo que tenga que sonar real, en los canales

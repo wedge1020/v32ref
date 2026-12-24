@@ -239,7 +239,7 @@ Desde v32opt `20261218-dev`, una llamada a una macro es **código desconocido**.
 El cuerpo de un bloque `%rep` también es código desconocido, y el cuerpo de una `%macro` definida en el archivo que recibe v32opt se deja exactamente como está escrito.
 
 > [!WARNING]
-> Las versiones anteriores a `20261218-dev` tomaban una llamada a una macro por una línea de datos, que no usa ningún registro. Con `-O2`, v32opt `20261215-dev` borra `mov R1, [0x1000]` y `mov R1, [0x1001]` de `_start`, porque nada de lo que ve lee `R1` antes de la siguiente carga, y el programa muestra números equivocados. Con esas versiones, dale a v32opt solo el archivo expandido.
+> Las versiones anteriores a `20261218-dev` tomaban una llamada a una macro por una línea de datos, que no usa ningún registro. Con `-O2`, v32opt `20261219-dev` borra `mov R1, [0x1000]` y `mov R1, [0x1001]` de `_start`, porque nada de lo que ve lee `R1` antes de la siguiente carga, y el programa muestra números equivocados. Con esas versiones, dale a v32opt solo el archivo expandido.
 
 El código desconocido es seguro, pero v32opt no aprende nada de él. Para que vea cada instrucción, expande antes el archivo, como hacen los scripts de compilación generados ([capítulo 4](04-the-optimized-twin.es.md#de-qué-está-hecho-el-gemelo)):
 

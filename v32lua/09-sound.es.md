@@ -14,7 +14,7 @@ puertos en bruto, incluidas las reglas de orden de escritura que hacen fácil eq
 V32SYNTH, un pequeño sintetizador de tonos por software que toca música escrita como notas por una
 fracción del espacio de cartucho que ocupa una grabación.
 
-Este documento describe v32lua `20261217-dev`.
+Este documento describe v32lua `20261224-dev`.
 
 ## Contenido
 
@@ -461,7 +461,9 @@ end
 ```
 
 Un instrumento es una forma de onda (`sine`, `triangle`, el `nestri` al estilo de la NES, `saw`,
-`square`, `pulse25`, `pulse12`, `noise`, `pnoise`), un volumen y una envolvente: `adsr=1,8,0.6,8`
+`square`, `pulse25`, `pulse12`, `noise`, `pnoise`, y ocho más suaves, `epiano`, `organ`,
+`strings`, `reed`, `flute`, `brass`, `marimba` y `choir`, que requieren v32lua `20261219-dev` o
+posterior), un volumen y una envolvente: `adsr=1,8,0.6,8`
 sube en 1 fotograma, baja en 8 hasta el 60 %, se mantiene, y se desvanece en 8 fotogramas cuando
 termina la nota. `vibrato`, `slide` (el bombo es un seno que se desliza hacia abajo) y `pitch`
 (cada nota del charles es un `c8`) le dan forma. Una línea de canal es MML: `c d e f g a b` son
@@ -493,7 +495,9 @@ rellena el compilador; no hay ninguna tabla `tunes` en tiempo de ejecución. El 
 solo al final de cada `game_loop()` (o en cada `system.wait()`), así que no hay ninguna llamada de
 actualización que olvidar. El resto de la API es `synth.stop([cue])`, `synth.playing([cue])`,
 `synth.volume(0..15)` y `synth.note(voice, tunes.lead, note [, frames [, vol]])` para tocar una
-nota desde el código.
+nota desde el código. `synth.volume(level, "music")` y `synth.volume(level, "sfx")` bajan solo
+la canción o solo los efectos, y `synth.voicevolume(voice, level)` una voz (hace falta v32lua
+`20261221-dev` o posterior).
 
 El sintetizador es dueño de los **canales 4 a 15**. Con `--#tone` en el programa, `music.play`
 sigue usando por defecto el canal 0 y `sfx.play()` sin canal rota por turnos solo por los canales
@@ -529,7 +533,7 @@ fotograma en `v32sim` (`--frame-stats`), comparado con el mismo programa sin sin
 | el cartucho | 48.136 bytes | 2.438.816 bytes |
 | CPU por fotograma | unos 660 ciclos (0,26 % de 250.000) | ninguna: la toca la SPU |
 | cambiar el tempo, los instrumentos | editar el `.tone` | volver a grabarla |
-| cómo puede sonar | chiptune: nueve formas de onda | cualquier cosa |
+| cómo puede sonar | chiptune: diecisiete formas de onda | cualquier cosa |
 
 La melodía del sintetizador es unas **50 veces más pequeña**, y una canción más larga solo añade
 sus notas. Su precio son unos cientos de ciclos por fotograma y el propio sonido: ondas cuadradas

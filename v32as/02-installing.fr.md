@@ -4,6 +4,8 @@
 
 Ce chapitre installe une chaîne d'outils fonctionnelle sur votre ordinateur : les Dev Tools et l'émulateur officiels de Vircon32, `v32as` lui-même, et les extras facultatifs (`v32opt`, `v32sim`). Il se termine par une liste de vérifications qui prouve que tout est en place, et par une section de dépannage.
 
+Vous n'avez rien à installer pour essayer la série : l'IDE à l'adresse [wedge1020.github.io/v32ref/v32as](https://wedge1020.github.io/v32ref/v32as/) contient les outils, et [Suivre les tutoriels dans l'IDE de v32emu](../v32emu-ide.fr.md) dit ce qui change. Ce chapitre sert à compiler sur votre propre ordinateur.
+
 L'installation est la partie la moins portable de tout tutoriel ; ce chapitre indique donc explicitement ce qui a été vérifié. Les pages de versions et les noms de paquets ont été vérifiés sur les pages web en ligne ; les commandes de `v32as`, `v32opt`, `v32sim` et les étapes de vérification ont été exécutées sous Linux. Là où je n'ai pas pu exécuter ou vérifier quelque chose (macOS, Windows, BSD, les installateurs officiels), le texte le dit avec des mots comme « non testé ». Considérez ces passages comme un point de départ, pas comme une promesse.
 
 ## Sommaire
@@ -124,7 +126,7 @@ bin/v32as --version
 ```
 
 ```text
-v32as 20261217-dev
+v32as 20261224-dev
 ```
 
 Installez-le avec l'une de ces commandes :
@@ -313,10 +315,10 @@ Lancez ces commandes dans un **nouveau** terminal. Chaque vérification doit ré
    ```
 
    ```text
-   v32as 20261217-dev
+   v32as 20261224-dev
    ```
 
-   (Votre version peut être plus récente que celle que décrit cette série : `20261207-release`.)
+   (Votre version peut être plus récente que celle que décrit cette série : `20261224-dev`.)
 
 2. **Les outils de compilation sont dans le PATH.**
 
@@ -358,7 +360,7 @@ Lancez ces commandes dans un **nouveau** terminal. Chaque vérification doit ré
 
    Il n'affiche rien quand tout va bien et laisse un `t.vbin` de 16 octets.
 
-5. **L'émulateur démarre** et peut ouvrir un fichier `.v32`. Vous en aurez un dans quelques minutes. `v32sim --version` doit afficher sa version (la mienne : `v32sim 20261207-release`).
+5. **L'émulateur démarre** et peut ouvrir un fichier `.v32`. Vous en aurez un dans quelques minutes. `v32sim --version` doit afficher sa version (la mienne : `v32sim 20261224-dev`).
 
 6. **La chaîne complète fonctionne.** C'est le vrai test, et c'est la première chose que fait le chapitre [3](03-hello-world.fr.md).
 
@@ -379,7 +381,7 @@ Lancez ces commandes dans un **nouveau** terminal. Chaque vérification doit ré
 | `cmake` indique que les compilations dans l'arborescence des sources ne sont pas prises en charge | Lancez `cmake -S . -B build-cmake` depuis la racine du projet. Supprimez le `CMakeCache.txt` et le `CMakeFiles/` qui viennent d'être créés à la racine. |
 | `make` sous OpenBSD dit « don't know how to make » ou quelque chose de semblable | Le Makefile nécessite GNU make : installez `gmake` et lancez-le. |
 | L'émulateur indique qu'il ne peut pas charger la cartouche ou le BIOS | Vérifiez que vous lui passez un `.v32` (et non un `.vbin` ou un `.asm`) et que le réglage du BIOS de l'émulateur pointe vers `StandardBios.v32` (le réglage par défaut est ce fichier à côté de l'émulateur). |
-| La chaîne de version diffère de celle de cette série (`20261207-release`) | Les documents décrivent cette version ; les compilations plus récentes peuvent différer sur de petits points. Voir les [CHANGES](https://github.com/wedge1020/v32as/blob/main/CHANGES.md). |
+| La chaîne de version diffère de celle de cette série (`20261224-dev`) | Les documents décrivent cette version ; les compilations plus récentes peuvent différer sur de petits points. Voir les [CHANGES](https://github.com/wedge1020/v32as/blob/main/CHANGES.md). |
 
 Si vous rencontrez quelque chose que ce tableau ne couvre pas, relancez la commande qui échoue avec `-v` (v32as trace alors l'encodage de chaque instruction) et ouvrez un ticket sur le [dépôt de v32as](https://github.com/wedge1020/v32as/issues) avec la sortie.
 

@@ -9,7 +9,7 @@ Il vous faut les chapitres précédents, surtout [4. L'essentiel de l'assembleur
 Il s'agit d'un Snake écrit *pour* l'assembleur, pas traduit depuis [la version Lua](../v32lua/11-tutorial-snake.fr.md). Deux choses se passent différemment, et toutes deux sont un plaisir : il n'y a ni tas ni ramasse-miettes auxquels penser (chaque variable a une adresse fixe, il n'y a donc rien à allouer ni rien qui puisse fuir), et le texte à l'écran est dessiné directement à partir de chaînes en ROM et de nombres, sans construire de chaînes.
 
 > [!NOTE]
-> Tout ce qui suit a été assemblé avec v32as `20261217-dev` et exécuté dans [v32sim](https://github.com/wedge1020/v32sim) avec des entrées scriptées et des captures d'écran.
+> Tout ce qui suit a été assemblé avec v32as `20261224-dev` et exécuté dans [v32sim](https://github.com/wedge1020/v32sim) avec des entrées scriptées et des captures d'écran.
 
 ## Sommaire
 

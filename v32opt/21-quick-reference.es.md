@@ -2,7 +2,7 @@
 
 # 21. Referencia rápida
 
-> **Itinerario:** todos. No hace falta leer nada antes; cada línea apunta al capítulo que la explica. Escrita para v32opt `20261207-release`: `v32opt --help` y `man v32opt` tienen la última palabra para la versión que tengas.
+> **Itinerario:** todos. No hace falta leer nada antes; cada línea apunta al capítulo que la explica. Escrita para v32opt `20261219-dev`: `v32opt --help` y `man v32opt` tienen la última palabra para la versión que tengas.
 
 ## Contenido
 
@@ -175,7 +175,7 @@ Los comentarios que empiezan por `;@` le dicen a v32opt lo que sabe el compilado
 |---|---|---|
 | `;@hints 1 abi=caller-save` | la primera línea: ningún registro sobrevive a una llamada (la convención de v32cc y v32lua) | v32cc `-O1`, v32lua |
 | `;@hints 1 ... lang=lua` | el archivo es salida de v32lua (como `-L lua`) | v32lua |
-| `;@hints 1 ... num=int` | los números son enteros de 32 bits (`v32lua --int`): comprobaciones de números enteros y constantes de bucle | v32lua 20261217-dev |
+| `;@hints 1 ... num=int` | los números son enteros de 32 bits (`v32lua --int`): comprobaciones de números enteros y constantes de bucle | v32lua 20261224-dev |
 | `;@fn F leaf` | `F` no llama a nada (se registra; ninguna pasada lo usa todavía) | v32cc `-O1` |
 | `;@fn F escapes=none\|-2,+3..+4\|all` | qué palabras del marco puede alcanzar un puntero | v32cc `-O1`, v32lua |
 | `;@fn F clobbers=R0-R2` | los registros que puede cambiar una llamada a `F`, incluidos los de las funciones a las que llama; v32opt mantiene ciertas las listas | v32cc `-O1`, v32lua |
@@ -183,6 +183,7 @@ Los comentarios que empiezan por `;@` le dicen a v32opt lo que sabe el compilado
 | `;@fn F inline\|alwaysinline\|noinline` | el límite de la expansión en línea para `F`, o nunca | v32cc (`inline`, atributos) |
 | `;@fn F hot\|cold` | expandir más en línea, o nunca; cada bucle de `F` cuenta como caliente o frío | v32cc (atributos) |
 | `;@fn F nonzero` | `R0` nunca vale 0 después de una llamada (con `-L lua`) | v32lua |
+| `;@stackargs` | en un `call Rn` o en el `push BP` de una función: argumentos en la pila, no se lee ningún registro de quien llama | v32cc 20261224-dev |
 | `;@loop unroll=N\|unroll=full\|nounroll\|hot\|cold` | antes de un bucle: cómo lo tratan las pasadas de bucle | v32cc `#pragma unroll`, `#pragma v32cc loop` |
 | `;@loop kind=for ...` | un bucle `for` numérico, su contador, su límite y su paso | v32lua |
 | `;@cold` | antes de una etiqueta: código que rara vez se ejecuta; la promoción puede funcionar a través de sus llamadas | v32lua |

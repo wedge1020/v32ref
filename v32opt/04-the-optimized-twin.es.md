@@ -85,7 +85,7 @@ Cada una de las tres series de lenguajes tiene un Pong. Construidos con sus prop
 | C (v32cc, [`../v32cc/examples/pong/`](../v32cc/examples/pong/README.es.md)) | 18972 bytes | 17412 bytes | −8,2 % |
 | Lua (v32lua, [`../v32lua/examples/pong/`](../v32lua/examples/pong/)) | 71380 bytes | 67376 bytes | −5,6 % |
 
-(Construidos con v32as `20261217-dev`, v32cc `20261217-dev`, v32lua `20261217-dev` y v32opt `20261207-release`. Un `.vbin` tiene una cabecera de 12 bytes, y cada instrucción ocupa 4 u 8 bytes).
+(Construidos con v32as `20261224-dev`, v32cc `20261224-dev`, v32lua `20261224-dev` y v32opt `20261219-dev`. Un `.vbin` tiene una cabecera de 12 bytes, y cada instrucción ocupa 4 u 8 bytes).
 
 Dos cosas de esa tabla merecen un momento, aunque nunca leas ensamblador:
 

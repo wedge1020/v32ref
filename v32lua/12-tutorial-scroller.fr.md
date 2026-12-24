@@ -37,9 +37,9 @@ question de l'allocation de
 est celle à laquelle ce chapitre répond.
 
 > [!NOTE]
-> Tout ce qui suit a été compilé avec v32lua `20261217-dev` (chaque étape et
+> Tout ce qui suit a été compilé avec v32lua `20261224-dev` (chaque étape et
 > le jeu terminé compilent sans avertissement, y compris avec `--gc-check`) et
-> exécuté dans v32sim `20261207-release` avec des entrées scriptées : les captures d'écran et
+> exécuté dans v32sim `20261224-dev` avec des entrées scriptées : les captures d'écran et
 > les mesures proviennent de ces exécutions. Le son n'a pas été écouté ;
 > ce qui en est dit provient du code et de l'activité du SPU
 > que compte v32sim.
@@ -1511,8 +1511,8 @@ l'écran titre.
 
 ## Le vérifier par rapport à la spécification
 
-Le jeu terminé a été compilé et exécuté dans v32sim `20261207-release` (cartouche
-construite avec v32lua `20261217-dev`, `v32sim -r --fast --seed=1 --input=...`).
+Le jeu terminé a été compilé et exécuté dans v32sim `20261224-dev` (cartouche
+construite avec v32lua `20261224-dev`, `v32sim -r --fast --seed=1 --input=...`).
 Ce qui a été examiné :
 
 | Point de la spécification | Comment il a été vérifié |

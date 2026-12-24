@@ -606,7 +606,7 @@ sfx coin
 end
 ```
 
-An **instrument** is a waveform (sine, triangle, the NES-style 4-bit triangle `nestri`, saw, square, two narrow pulses and two noises) with a volume and an envelope: `adsr=1,8,0.6,8` rises in 1 frame, falls in 8 to 60%, holds while the note lasts and fades in 8 frames after it. `vibrato`, `slide` (the kick drum is a sine that slides down fast) and `pitch` (every note of the hi-hat plays at `c8`, so a drum line is just a rhythm) shape it further. A **song** is up to eight channel lines in **MML**, the note language of old computers: `c d e f g a b` are notes, `8` an eighth, `>` and `<` an octave up and down, `l8` sets the default length, `[ ... ]2` repeats, `|` is only for reading. A **sfx** is the same, played on its own voices over the music. The whole format, every key and MML command, is in `docs/SYNTH.md` of the v32cc project.
+An **instrument** is a waveform (sine, triangle, the NES-style 4-bit triangle `nestri`, saw, square, two narrow pulses and two noises, and eight soft, mellower ones: `epiano`, `organ`, `strings`, `reed`, `flute`, `brass`, `marimba`, `choir`) with a volume and an envelope: `adsr=1,8,0.6,8` rises in 1 frame, falls in 8 to 60%, holds while the note lasts and fades in 8 frames after it. `vibrato`, `slide` (the kick drum is a sine that slides down fast) and `pitch` (every note of the hi-hat plays at `c8`, so a drum line is just a rhythm) shape it further. A **song** is up to eight channel lines in **MML**, the note language of old computers: `c d e f g a b` are notes, `8` an eighth, `>` and `<` an octave up and down, `l8` sets the default length, `[ ... ]2` repeats, `|` is only for reading. A **sfx** is the same, played on its own voices over the music. The whole format, every key and MML command, is in `docs/SYNTH.md` of the v32cc project.
 
 ### #tone and the player
 
@@ -634,7 +634,7 @@ int main( void )
 }
 ```
 
-`synth_update()` is the player: once a frame it moves each voice on by one frame, starts the notes that begin, and writes the envelope's volume and the pitch (with vibrato and slides) to its channel. Forget it and nothing plays after the first note. The other calls are `synth_stop(cue)`, `synth_stop_music()`, `synth_playing(cue)` and `synth_music_playing()` for state, `synth_volume(0..15)` for an options screen, and `synth_note(voice, instrument, note, frames, volume)` to play one note from code.
+`synth_update()` is the player: once a frame it moves each voice on by one frame, starts the notes that begin, and writes the envelope's volume and the pitch (with vibrato and slides) to its channel. Forget it and nothing plays after the first note. The other calls are `synth_stop(cue)`, `synth_stop_music()`, `synth_playing(cue)` and `synth_music_playing()` for state, `synth_volume(0..15)` for an options screen, with `synth_volume_music`, `synth_volume_sfx` and `synth_volume_voice(voice, v)` for the music, the effects or one voice alone (these and the soft waves need v32cc `20261220-dev` or later), and `synth_note(voice, instrument, note, frames, volume)` to play one note from code.
 
 The player owns **channels 4 to 15**: eight voices for music, four for effects (an effect takes the next of the four, so effects overlap like those of a [channel for each kind of effect](#a-channel-for-each-kind-of-effect)). Channels 0 to 3 are yours, so keep `play_sound_in_channel` on them; `play_sound` takes the first stopped channel, so it uses 0 to 3 first, but when those are busy it takes an idle synth channel, and the synth's next note there stops your sound. In a program that uses both, give every recorded sound a channel of 0 to 3.
 
@@ -667,7 +667,7 @@ Measured on this example: the cartridge with only the synth tune, with only the 
 | the cartridge (`synth.c` with one or the other) | 34,392 bytes | about 2.42 MB |
 | CPU a frame | about 1,000 cycles (0.4% of 250,000) | none: the SPU plays it |
 | change tempo, volume, instruments | in the `.tone`, or at run time | record it again |
-| what it can sound like | chiptune: the nine waveforms | anything: voices, real instruments |
+| what it can sound like | chiptune and soft tones: the synth's fixed waveforms | anything: voices, real instruments |
 
 The synth tune is about **70 times smaller**, and a longer song costs only its notes: twice the music is a few more KB, against another 2.4 MB recorded. Its price is the 1,000 cycles a frame (the text on the example's screen costs more than ten times as much) and the sound: square waves and noise, not an orchestra. A game can have both: the synth for music and effects, a recording for a voice or a jingle that must sound real, on channels 0 to 3.
 

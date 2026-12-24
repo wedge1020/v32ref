@@ -10,7 +10,7 @@ effet et coût), quelques pièges là où le compilateur ou le matériel a
 surpris quelqu'un, et des liens vers les chapitres du tutoriel qui
 enseignent chaque domaine.
 
-Elle décrit v32lua `20261217-dev`, et a été vérifiée par rapport aux sources
+Elle décrit v32lua `20261224-dev`, et a été vérifiée par rapport aux sources
 du compilateur (`src/intrinsics/*.c`, `src/runtime/*.s`) ainsi qu'au
 [doc/API.md](https://github.com/wedge1020/v32lua/blob/main/doc/API.md) du projet amont.
 Là où les deux divergent, les sources l'emportent et la différence est signalée dans
@@ -686,15 +686,23 @@ tilemap.set(MAP, x, y, v)                                   -> v
 tilemap.render(MAP, sx, sy, w, h, x, y, tile_w, tile_h [, skip])
 ```
 
-`MAP` est un nom nu déclaré par `--#tilemap MAP "file.csv"`, résolu à la compilation,
-jamais une valeur d'exécution. Les trois appels sont de classe **call**.
+`MAP` est un nom nu déclaré par `--#tilemap MAP "file.csv"` ou
+`--#tilemap MAP "level.tmx" ["Layer"]`, résolu à la compilation, jamais une valeur d'exécution. Les trois appels sont de classe **call**.
 
-* **Le fichier** est un simple CSV : une ligne par rangée, des identifiants de tuiles
+* **Un fichier CSV** est un texte simple : une ligne par rangée, des identifiants de tuiles
   séparés par des virgules, toutes les rangées de même longueur (une carte irrégulière
   est une erreur de compilation plutôt qu'une lecture silencieuse de données
   aberrantes). La sortie *Export As CSV* de Tiled fonctionne telle quelle. Un
   identifiant de tuile n'a pas de signification fixe, mais `tilemap.render` le traite
   comme un identifiant de région à passer à `spr()`.
+* **Une carte Tiled** (`.tmx`, il faut v32lua `20261224-dev` ou plus récent) donne un
+  calque de tuiles, le premier ou celui qu'on nomme. Ses numéros sont ceux de
+  `tiled2vircon` : les tuiles se comptent à partir de 0 et une case vide vaut aussi 0 ;
+  laissez donc vide la première tuile et passez 0 comme `skip`. Les données d'un calque
+  peuvent être en CSV, XML ou Base64 (brut, zlib, gzip) ; les cartes infinies ne sont pas lues.
+* **Les constantes.** `MAP_WIDTH` et `MAP_HEIGHT` (en tuiles) viennent avec toute carte ;
+  `MAP_TILE_WIDTH` et `MAP_TILE_HEIGHT` (en pixels) avec un `.tmx`. Un nom que le programme
+  déclare lui-même n'est pas touché.
 * **Où elle réside.** Les données sont intégrées sous forme de littéraux dans la ROM du
   programme, et non comme ressource du XML de la cartouche. `tilemap.get` les lit dans
   la ROM sans coût en RAM. Le **premier** `tilemap.set` sur une carte alloue une copie
@@ -716,9 +724,8 @@ jamais une valeur d'exécution. Les trois appels sont de classe **call**.
   inférieur à une tuile ; un jeu à défilement fluide dessine une rangée/colonne
   supplémentaire et décale lui-même l'origine du bloc (voir le
   [chapitre 12](../12-tutorial-scroller.fr.md)).
-* Pas de couches, pas d'aides pour les collisions, pas d'analyse de TMX/TSX : déclarez
-  plusieurs cartes et dessinez-les dans l'ordre ; « est-ce un mur ? » revient à
-  comparer l'identifiant de tuile.
+* Pas d'aides pour les collisions : chaque calque est une carte à part, dessinée dans
+  l'ordre ; « est-ce un mur ? » revient à comparer l'identifiant de tuile.
 
 Le chemin du fichier est résolu **par rapport au dossier du fichier source que vous
 compilez** (aussi pour une indication dans un fichier inclus), comme les chemins de
@@ -1101,7 +1108,7 @@ avertissements, et l'indication est ignorée.
 | `--#version` | `"1.2"` | toutes | aucune | Version de la cartouche dans le XML. |
 | `--#texture` | `NAME "path.png"` | native | aucune | Ajoute une texture ; `NAME` devient une globale contenant son indice (0, 1, ... dans l'ordre du source). Guillemets obligatoires. Les autres formats d'image sont convertis par [MEDIAtoVIRCON](../04-build-pipeline.fr.md#autres-formats-de-médias--mediatovircon). PICO-8 réserve la texture 0, TIC-80 les textures 0 à 16. |
 | `--#sound` | `NAME "path.wav"` | native | aucune | Ajoute un son ; `NAME` contient son indice. Les WAV doivent être en 44100 Hz, 16 bits, stéréo pour `wav2vircon` ; les autres formats sonores sont convertis par MEDIAtoVIRCON. |
-| `--#tilemap` | `NAME "path.csv"` | native | aucune | Intègre une carte de tuiles. Chemin relatif au dossier du fichier source. Déclarer deux fois un nom est une erreur. |
+| `--#tilemap` | `NAME "path.csv"` ou `NAME "path.tmx" ["Layer"]` | native | aucune | Intègre une carte de tuiles. Chemin relatif au dossier du fichier source. Déclarer deux fois un nom est une erreur. |
 | `--#include` | `"file.lua"` | toutes | aucune | Insertion textuelle avant l'analyse ; ordre de recherche ci-dessus. |
 | `--#api` | `"pico8"`, `"tic80"` ou `"vircon32"` | toutes | `--api` | Mêmes valeurs que l'option (`native` et `v32` désignent aussi l'API native). |
 | `--#p8` | `"cart.p8"` | PICO-8 | aucune | Prend les sprites, les drapeaux, la carte et le son d'un `.p8` ; implique `--#api "pico8"`. |

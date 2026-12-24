@@ -78,7 +78,7 @@ Vircon32 para ensamblar el resultado y empaquetarlo en un cartucho.
 Se escribió para estar junto al compilador de C oficial, no encima de
 él. En la cadena de herramientas oficial eliges un lenguaje, C o Lua, y a
 partir de la etapa de ensamblado la compilación es la misma en ambos
-casos. En el momento de escribir esto (v32lua `20261217-dev`) es un
+casos. En el momento de escribir esto (v32lua `20261224-dev`) es un
 trabajo en curso: el subconjunto del lenguaje es grande, pero no está
 completo (el capítulo [5](05-lua-on-vircon32.es.md) enumera lo que falta).
 

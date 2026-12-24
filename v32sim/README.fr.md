@@ -19,7 +19,10 @@ et les chapitres y renvoient.
 
 > [!NOTE]
 > **État : terminé.** Les 18 chapitres sont écrits et correspondent à v32sim
-> `20261207-release`.
+> `20261224-dev`.
+
+> [!TIP]
+> **Essayez-la dans votre navigateur**, sans rien installer : [wedge1020.github.io/v32ref/v32sim](https://wedge1020.github.io/v32ref/v32sim/) affiche cette série à côté d'un éditeur, de l'émulateur et de son débogueur, avec un premier programme à arrêter et à examiner. [Comment suivre les tutoriels](../v32emu-ide.fr.md).
 
 ## À qui elle s'adresse
 
@@ -69,7 +72,7 @@ lues selon vos besoins.
 | 14 | [Vitesse](14-speed.fr.md) | Le temps réel, `--fast`, `--frame-us`, `--turbo` et ce qu'il saute, `--gpu-eager`, `--time-breakdown` : raccourcir les longues exécutions sans changer ce qu'elles calculent |
 | | **Périphériques et cas particuliers** | |
 | 15 | [La carte mémoire et v32dev](15-the-memory-card-and-v32dev.fr.md) | Les fichiers de carte, le meilleur score de Snake d'une exécution à l'autre, la boîte aux lettres v32dev, l'hôte natif (`--v32dev-host`, `dev`), les périphériques de stockage et série |
-| 16 | [Aides au langage et traces](16-language-aids-and-traces.fr.md) | Les valeurs Lua en mémoire (`-L lua`), le tas de v32lua (`--heap`), les symboles C, les traces du GPU et du SPU, V32TRACE pour les cartouches traduites |
+| 16 | [Aides au langage et traces](16-language-aids-and-traces.fr.md) | Les valeurs Lua en mémoire (`-L lua`), le tas de v32lua (`--heap`), les symboles C, les traces du GPU et du SPU, le son dans un fichier WAV, V32TRACE pour les cartouches traduites |
 | | **Au-delà du simulateur** | |
 | 17 | [La boîte à outils et l'oracle](17-the-toolbox-and-the-oracle.fr.md) | Les scripts d'aide de `tools/`, les outils oracles construits sur la logique de console d'origine, que faire quand v32sim et l'émulateur ne sont pas d'accord, signaler un bogue |
 | 18 | [Aide-mémoire](18-quick-reference.fr.md) | Chaque commande, option, format et code de sortie en quelques pages |
@@ -122,9 +125,9 @@ chapitre suivant.
 
 ## Conventions
 
-- **Version.** La série décrit **v32sim `20261207-release`**, avec v32as
-  `20261217-dev` pour compiler les exemples en assembleur, v32cc et v32opt
-  `20261207-release` pour ceux en C, v32lua `20261217-dev` pour ceux en Lua, et v32io
+- **Version.** La série décrit **v32sim `20261224-dev`**, avec v32as
+  `20261224-dev` pour compiler les exemples en assembleur, v32cc et v32opt
+  `20261219-dev` pour ceux en C, v32lua `20261224-dev` pour ceux en Lua, et v32io
   `20261105-dev` pour la bibliothèque v32dev du chapitre 15. Lancez `v32sim --version` pour voir
   ce que vous avez ; ce qui a changé d'une version à l'autre est dans le
   [CHANGELOG](https://github.com/wedge1020/v32sim/blob/main/CHANGELOG.md) du projet.

@@ -38,7 +38,7 @@ Las órdenes de compilación, instalación y comprobación se ejecutaron en Linu
 
 ## Opción A: un zip de versión publicada
 
-El proyecto v32sim genera un zip por sistema, llamado `v32sim-<version>-<os>-<arch>.zip`: Linux (`x86_64`, `arm64`, y `armv7-rpi`, `armv8-rpi` para la Raspberry Pi), macOS (`x86_64`, `arm64`), OpenBSD y Haiku cuando esas compilaciones salen bien, y una compilación experimental de Windows `x86_64`. Busca en la [página de versiones](https://github.com/wedge1020/v32sim/releases) la `20261207-release`, la versión que describe esta serie; si no aparece nada para tu sistema, usa la [opción B](#opción-b-compilar-desde-el-código-fuente).
+El proyecto v32sim genera un zip por sistema, llamado `v32sim-<version>-<os>-<arch>.zip`: Linux (`x86_64`, `arm64`, y `armv7-rpi`, `armv8-rpi` para la Raspberry Pi), macOS (`x86_64`, `arm64`), OpenBSD y Haiku cuando esas compilaciones salen bien, y una compilación experimental de Windows `x86_64`. Busca en la [página de versiones](https://github.com/wedge1020/v32sim/releases) la `20261224-dev`, la versión que describe esta serie; si no aparece nada para tu sistema, usa la [opción B](#opción-b-compilar-desde-el-código-fuente).
 
 Un zip se descomprime directamente en la carpeta `v32tools`. Generado aquí con el propio `make dist` del proyecto, el de Linux contiene:
 
@@ -76,7 +76,7 @@ bin/v32sim --version
 ```
 
 ```text
-v32sim 20261207-release
+v32sim 20261224-dev
 ```
 
 `make test` ejecuta las baterías de pruebas que no necesitan nada más que el propio v32sim (la línea de órdenes, la BIOS incluida, el host nativo de v32dev); en la máquina usada para este capítulo terminó con `cli tests: 184 passed, 0 failed` y las demás baterías aprobadas. El `make check` completo necesita toda una cadena de herramientas y se describe en el capítulo 17.
@@ -235,7 +235,7 @@ Ejecuta esto en un terminal **nuevo**.
 
    ```sh
    $ v32sim --version
-   v32sim 20261207-release
+   v32sim 20261224-dev
    ```
 
    Tu versión puede ser más reciente que la que describe esta serie.

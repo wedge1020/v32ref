@@ -20,7 +20,7 @@ pièce est rappelée là où elle est utilisée. Le jeu terminé est [`examples/
 dans [`examples/pong/steps/`](examples/pong/steps/).
 
 > [!NOTE]
-> Tout ce qui suit a été construit avec v32cxx `20261217-dev`, compilé par le `compile`
+> Tout ce qui suit a été construit avec v32cxx `20261224-dev`, compilé par le `compile`
 > d'origine, empaqueté avec l'outil officiel `packrom`, et exécuté dans v32sim avec des entrées scriptées sur les deux manettes. Les
 > captures d'écran, les nombres de cycles et les traces sonores proviennent de ces exécutions.
 

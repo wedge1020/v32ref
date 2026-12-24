@@ -9,7 +9,7 @@ fotogramas, las dos formas en que v32lua te deja escribir el bucle (`main()` o `
 cómo contar el tiempo en fotogramas, cómo estructurar un juego en estados, cómo funcionan los
 números aleatorios y cómo medir cuánto de un fotograma estás usando.
 
-Este documento describe v32lua `20261217-dev`.
+Este documento describe v32lua `20261224-dev`.
 
 ## Contenido
 

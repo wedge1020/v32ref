@@ -6,7 +6,7 @@ Tout ce que nous avons vu jusqu'ici utilisait les en-têtes d'origine de Vircon3
 
 Il vous faut le [chapitre 5](05-c-on-vircon32.fr.md) et une compilation qui fonctionne ([chapitre 4](04-the-build-pipeline.fr.md)). La partie sur la carte s'appuie sur le [chapitre 13](13-data-tilemaps-and-saves.fr.md), qui traite des sauvegardes dans un jeu ; ce chapitre traite de la bibliothèque dans son ensemble et limite le recoupement à un exemple. Les programmes se trouvent dans [`examples/ch15-libc/`](examples/ch15-libc/README.fr.md).
 
-**Ce qui a été exécuté.** Chaque programme a été compilé avec v32cc `20261217-dev` (`--hosted`), assemblé avec v32as `20261217-dev`, empaqueté avec `packrom`, et exécuté sans affichage sur v32sim `20261207-release` avec `--console` (qui affiche l'écran texte dans le terminal), une entrée scriptée et un fichier de carte mémoire. La sortie citée ci-dessous est cette sortie.
+**Ce qui a été exécuté.** Chaque programme a été compilé avec v32cc `20261224-dev` (`--hosted`), assemblé avec v32as `20261224-dev`, empaqueté avec `packrom`, et exécuté sans affichage sur v32sim `20261224-dev` avec `--console` (qui affiche l'écran texte dans le terminal), une entrée scriptée et un fichier de carte mémoire. La sortie citée ci-dessous est cette sortie.
 
 ## Sommaire
 

@@ -10,7 +10,7 @@ the loop (`main()` or `game_loop()`), how to count time in frames, how to
 structure a game as states, how random numbers work, and how to measure
 how much of a frame you are using.
 
-This document describes v32lua `20261217-dev`.
+This document describes v32lua `20261224-dev`.
 
 ## Contents
 

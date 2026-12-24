@@ -16,6 +16,9 @@ reference for the v32tools, of which **v32lua** is a component.
 You are  invited to check out  the other documents by  viewing (the [main
 README](../README.md)).
 
+> [!TIP]
+> **Try it in your browser**, with nothing to install: [wedge1020.github.io/v32ref/v32lua](https://wedge1020.github.io/v32ref/v32lua/) shows this series beside an editor, the tools and the emulator, with its first program ready to run. [How to follow along](../v32emu-ide.md).
+
 ## Who it is for
 
 You know how to program, in any  language, and you may know a little Lua.
@@ -48,7 +51,7 @@ projects, and the rest go deeper.
 | 11 | [Tutorial: Snake](11-tutorial-snake.md) | A complete Snake |
 | 12 | [Tutorial: a scroller](12-tutorial-scroller.md) | Starfall, a side-scrolling shooter: camera, parallax, tile maps, pools, enemies that aim, music, screens and arenas |
 | 13 | [Memory, arenas and the garbage collector](13-memory-and-arenas.md) | The heap model, the bump allocator, `--gc arena`, mark and release patterns, `--gc-check`, `--gc marksweep` and what a collection costs |
-| 14 | [Tilemaps and saves](14-tilemaps-and-saves.md) | `--#tilemap` and `tilemap.*`, the memory card and `memcard.*` |
+| 14 | [Tilemaps and saves](14-tilemaps-and-saves.md) | `--#tilemap` (`.csv` or Tiled `.tmx`) and `tilemap.*`, the memory card and `memcard.*` |
 | 15 | [Libraries and project structure](15-libraries-and-structure.md) | `--#include`, the `lib/*.lua` library, multi-file projects, metatable and object patterns |
 | 16 | [Advanced features](16-advanced-features.md) | Inline assembly, debugging with `-g` and `v32sim`, `v32opt`, integer mode (`--int`), BIOS builds, `--skip-fn` and `--hook-fn`, C interop, performance, NaN boxing, limits |
 | | **Reference** | |
@@ -89,7 +92,7 @@ next chapter.
 
 ## Conventions
 
-- **Version.**   The   series    describes   **v32lua   `20261217-dev`**.
+- **Version.**   The   series    describes   **v32lua   `20261224-dev`**.
   Where   behaviour  is   likely  to   change  it   says  "at   the  time
   of   writing".  Run   `v32lua  --version`   to  see   what  you   have;
   differences   based  on   project  versions   can  be   found  in   its

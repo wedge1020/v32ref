@@ -19,6 +19,7 @@ You need chapter [3](03-hello-world.md) (and the tools from [chapter 2](02-insta
   - [Environment variables](#environment-variables)
   - [Regeneration rules](#regeneration-rules)
   - [Taking over the build script](#taking-over-the-build-script)
+  - [Without a script: --pack](#without-a-script---pack)
 - [Other media formats: MEDIAtoVIRCON](#other-media-formats-mediatovircon)
 - [Project layouts](#project-layouts)
 - [The generated Makefile](#the-generated-makefile)
@@ -374,6 +375,26 @@ When you need more than the generator offers (an extra conversion step, a tilema
 2. Edit it. `v32as` will now leave it alone, with a one-line warning each time you run `--build-scripts`; use `--no-build-scripts` (or just run the script) to be quiet.
 
 Remember that after that, a new `%texture` is not picked up by itself: add the conversion line by hand. That is the price of taking over, and the reason to prefer the generated script as long as it does the job. The real alternative for projects that outgrow it is a Makefile, next.
+
+### Without a script: --pack
+
+`--pack` does the whole build in the one `v32as` command and writes no script (needs v32as `20261220-dev` or later): it assembles, writes the definition (`obj/main.xml`), converts the textures and sounds, and runs `packrom` to make `bin/main.v32`, where `Make.sh` puts it. It creates the folders. In the project of this chapter:
+
+```sh
+$ v32as --pack -o obj/main.vbin src/main.asm
+v32as: packed bin/main.v32
+```
+
+The cartridge is identical to the one `Make.sh` builds with `NO_OPT=1`. `--pack=ship.v32` names another output file. If a texture or sound file is missing, nothing is converted or packed, `v32as` exits with status 2, and the VBIN and the XML stay. With `beep.wav` taken away:
+
+```text
+src/resources.inc:7:1: warning: cannot find the sound file "../assets/beep.wav" (next to src/resources.inc or in the -I directories)
+src/main.asm:7: note: included from here
+v32as: --pack: cannot find the sound file '../assets/beep.wav'
+v32as: --pack: 1 file that the ROM definition names is missing: the cartridge is not packed (the VBIN and the definition are written)
+```
+
+It builds the regular cartridge only, and converts everything on every run; the optimized twin and rebuilding only what changed are the business of `--build-scripts`. The variables `PACKROM`, `PNG2VIRCON`, `WAV2VIRCON` and `MEDIACONV` name the programs, as for the scripts.
 
 ## Other media formats: MEDIAtoVIRCON
 

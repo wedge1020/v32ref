@@ -145,7 +145,7 @@ LOOP
 
 ### El mapa de tiles
 
-Un mapa se escribe como texto, una cadena por fila de tiles y un carácter por tile, para poder leerlo y editarlo a ojo. `terrain1.bi` lo guarda como `DATA` bajo una etiqueta:
+(Un mapa dibujado en Tiled también se puede leer directamente, con [`TILEMAP`](13-data-includes-and-saves.es.md#mapas-de-tiles-desde-tiled).) Un mapa se escribe como texto, una cadena por fila de tiles y un carácter por tile, para poder leerlo y editarlo a ojo. `terrain1.bi` lo guarda como `DATA` bajo una etiqueta:
 
 ```basic
 Terrain1:

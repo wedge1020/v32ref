@@ -6,7 +6,7 @@
 
 Ce chapitre installe v32opt et vérifie qu'il fonctionne. v32opt est un petit programme unique sans dépendances, donc l'essentiel du chapitre porte sur des choix qu'on ne fait qu'une fois : un zip tout prêt ou une compilation depuis les sources, où le mettre, les deux scripts utilitaires qui l'accompagnent, le manuel en trois langues, et les suites de tests pour ceux qui veulent vérifier l'outil lui-même.
 
-Les commandes de compilation, d'installation et de test ont été exécutées sous Linux, avec v32opt `20261207-release`. Les étapes pour macOS, Windows et BSD proviennent des fichiers de compilation et du flux de publication du projet, et sont marquées *non testé* là où je n'ai pas pu les exécuter.
+Les commandes de compilation, d'installation et de test ont été exécutées sous Linux, avec v32opt `20261219-dev`. Les étapes pour macOS, Windows et BSD proviennent des fichiers de compilation et du flux de publication du projet, et sont marquées *non testé* là où je n'ai pas pu les exécuter.
 
 ## Sommaire
 
@@ -59,7 +59,7 @@ docs/v32opt/           README.md, README.es.md, README.fr.md, USAGE.md,
                        doc/*.md (the technical notes), v32opt.1, v32opt.es.1, v32opt.fr.1
 ```
 
-Cherchez sur la [page des publications](https://github.com/wedge1020/v32opt/releases) la version que décrit cette série, `20261207-release`. S'il n'y a pas de zip pour votre système, utilisez l'option B : chaque version est aussi disponible en sources.
+Cherchez sur la [page des publications](https://github.com/wedge1020/v32opt/releases) la version que décrit cette série, `20261219-dev`. S'il n'y a pas de zip pour votre système, utilisez l'option B : chaque version est aussi disponible en sources.
 
 *Non testé ici :* télécharger et exécuter les zips. Sous macOS, un binaire téléchargé avec un navigateur peut être bloqué par Gatekeeper la première fois ; compiler depuis les sources évite ce problème.
 
@@ -88,7 +88,7 @@ gcc -Wall -Wextra -Wno-format-truncation -O2 -I. -I../inc -MMD -MP -c main.c -o 
 gcc -Wall -Wextra -Wno-format-truncation -O2 -I. -I../inc -o ../bin/v32opt main.o args.o ... -lm
 make[1]: Leaving directory '.../v32opt/src'
 $ bin/v32opt --version
-bin/v32opt 20261207-release
+bin/v32opt 20261219-dev
 Assembly Optimizer targeting Vircon32 (v32opt) by Matthew Haas
   github: https://github.com/wedge1020/v32opt
 ```
@@ -144,7 +144,7 @@ En faisant comme il le dit, l'étape de configuration affiche un résumé de l'e
 $ mkdir build && cd build && cmake ..
 ...
 -- ******** v32opt ********
--- Version: 20261207-release
+-- Version: 20261219-dev
 -- Target OS: linux 64bit
 -- Compiler: /usr/bin/cc
 -- Build type: Release
@@ -259,10 +259,10 @@ PASS: zero-test-comment (2 checks)
 
 | Vérification | Commande | Résultat attendu |
 |---|---|---|
-| il s'exécute | `v32opt --version` | `v32opt 20261207-release` (ou plus récent) sur la première ligne |
+| il s'exécute | `v32opt --version` | `v32opt 20261219-dev` (ou plus récent) sur la première ligne |
 | c'est bien celui que vous croyez | `command -v v32opt` | le dossier où vous l'avez installé |
 | il lit et écrit | `v32opt --help \| head -3` | la ligne d'utilisation |
-| le manuel | `man v32opt` | la page, avec `v32opt 20261207-release` dans son pied de page |
+| le manuel | `man v32opt` | la page, avec `v32opt 20261219-dev` dans son pied de page |
 | les scripts (optionnel) | `command -v v32prof.py` | à côté de `v32opt` |
 
 Le vrai test est le chapitre suivant, qui n'a besoin de rien d'autre.

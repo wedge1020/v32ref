@@ -2,7 +2,7 @@
 
 # 9. Sonido
 
-El chip de sonido de la consola reproduce sonidos grabados del cartucho, hasta 16 a la vez. V32BASIC nombra un archivo WAV con `SOUNDFILE`, lo reproduce con `PLAYSOUND` y controla los 16 canales con un puñado de sentencias. `PLAY` y `SOUND` de QBasic no están: la música y los efectos son archivos WAV, que es como lo hacen la mayoría de los juegos de consola. El final del capítulo muestra la otra forma, [música escrita como notas](#música-como-notas-v32synth) y reproducida por V32SYNTH, a cambio de una pequeña parte del espacio del cartucho.
+El chip de sonido de la consola reproduce sonidos grabados del cartucho, hasta 16 a la vez. V32BASIC nombra un archivo WAV con `SOUNDFILE`, lo reproduce con `PLAYSOUND` y controla los 16 canales con un puñado de sentencias. La música y los efectos son archivos WAV, que es como lo hacen la mayoría de los juegos de consola; `PLAY` y `SOUND` de QBasic también están, como una sola onda cuadrada en el canal 3 (hace falta V32BASIC `20261221-dev` o posterior). El final del capítulo muestra la otra forma, [música escrita como notas](#música-como-notas-v32synth) y reproducida por V32SYNTH, a cambio de una pequeña parte del espacio del cartucho.
 
 El ejemplo es [examples/ch09-sound/sound.bas](examples/ch09-sound/sound.bas): música en un canal propio, efectos en el canal que esté libre, y los 16 canales dibujados como casillas que se iluminan mientras suenan. Un segundo ejemplo, [examples/ch09-sound/synth/](examples/ch09-sound/synth/), toca la misma melodía como notas y como grabación.
 
@@ -149,7 +149,7 @@ Mantén los efectos por debajo de 1 (la mayoría de los juegos usan de 0.4 a 0.8
 
 ## Música como notas: V32SYNTH
 
-`PLAY "o3 l8 c e g"` de QBasic tocaba música escrita como notas, en un pequeño lenguaje llamado MML. V32BASIC no tiene `PLAY`, pero tiene algo parecido: **V32SYNTH**, un pequeño sintetizador de tonos compartido por todas las herramientas v32. Escribes la música en un archivo de texto, un archivo `.tone`, en el mismo tipo de MML; V32BASIC lo convierte en una tabla de notas dentro del cartucho más un sonido corto en bucle por cada forma de onda, y el sintetizador toca las notas en los canales 4 a 15 mientras se ejecuta tu programa. Importa porque una canción grabada cuesta mucho cartucho (la última sección tiene las cifras), y las notas casi nada.
+`PLAY "o3 l8 c e g"` de QBasic tocaba música escrita como notas, en un pequeño lenguaje llamado MML. El `PLAY` de V32BASIC toca eso mismo, con una sola voz; para instrumentos y varias voces está **V32SYNTH**, un pequeño sintetizador de tonos compartido por todas las herramientas v32. Escribes la música en un archivo de texto, un archivo `.tone`, en el mismo tipo de MML; V32BASIC lo convierte en una tabla de notas dentro del cartucho más un sonido corto en bucle por cada forma de onda, y el sintetizador toca las notas en los canales 4 a 15 mientras se ejecuta tu programa. Importa porque una canción grabada cuesta mucho cartucho (la última sección tiene las cifras), y las notas casi nada.
 
 El ejemplo es [examples/ch09-sound/synth/](examples/ch09-sound/synth/): una melodía tocada de dos maneras, como notas de V32SYNTH y como una grabación hecha a partir del mismo archivo, con A para alternar entre ellas y que puedas oír que coinciden.
 
@@ -175,7 +175,7 @@ sfx coin
 end
 ```
 
-Un **instrument** es una forma de onda (`sine`, `triangle`, `nestri`, `saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`), un volumen y una envolvente: `adsr=1,8,0.6,8` sube en 1 fotograma, baja en 8 hasta el 60%, se mantiene, y se desvanece en 8 fotogramas cuando termina la nota. Una **song** tiene hasta ocho líneas de canal tocadas a la vez, en MML como en `PLAY`: `c d e f g a b` son notas, `8` una corchea, `o5` una octava, `>` y `<` una arriba y una abajo, `l8` la duración de las notas que siguen, `[ ... ]2` una repetición. Un **sfx** es una canción corta que suena por encima de la música. El formato completo está en los documentos de V32SYNTH de las herramientas v32 (`docs/SYNTH.md` con v32cc).
+Un **instrument** es una forma de onda (`sine`, `triangle`, `nestri`, `saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`, y desde V32BASIC `20261219-dev` ocho más suaves, `epiano`, `organ`, `strings`, `reed`, `flute`, `brass`, `marimba` y `choir`), un volumen y una envolvente: `adsr=1,8,0.6,8` sube en 1 fotograma, baja en 8 hasta el 60%, se mantiene, y se desvanece en 8 fotogramas cuando termina la nota. Una **song** tiene hasta ocho líneas de canal tocadas a la vez, en MML como en `PLAY`: `c d e f g a b` son notas, `8` una corchea, `o5` una octava, `>` y `<` una arriba y una abajo, `l8` la duración de las notas que siguen, `[ ... ]2` una repetición. Un **sfx** es una canción corta que suena por encima de la música. El formato completo está en los documentos de V32SYNTH de las herramientas v32 (`docs/SYNTH.md` con v32cc).
 
 ### '$TONE y las sentencias SYNTH
 
@@ -190,7 +190,7 @@ DO
 LOOP
 ```
 
-`'$TONE` lee el archivo al traducir el programa (un error en él es un error que nombra el archivo `.tone` y la línea) y escribe las formas de onda como archivos WAV a su lado, que se convierten en sonidos del cartucho como cualquier `SOUNDFILE`. `TONE("name")` da una canción, un efecto o un instrumento como número. `SYNTHPLAY` inicia una canción (la que esté sonando se detiene), `SYNTHSFX` un efecto (varios se solapan), `SYNTHSTOP` detiene la música, `SYNTHPLAYING` vale -1 mientras suena, `SYNTHVOLUME` fija el volumen de 0 a 15, y `SYNTHNOTE voice, instrument, note` toca una nota desde el programa. El sintetizador avanza un fotograma en cada `VSYNC` (y en `SLEEP`, `INPUT`, `END`): un bucle sin `VSYNC` deja la música congelada.
+`'$TONE` lee el archivo al traducir el programa (un error en él es un error que nombra el archivo `.tone` y la línea) y escribe las formas de onda como archivos WAV a su lado, que se convierten en sonidos del cartucho como cualquier `SOUNDFILE`. `TONE("name")` da una canción, un efecto o un instrumento como número. `SYNTHPLAY` inicia una canción (la que esté sonando se detiene), `SYNTHSFX` un efecto (varios se solapan), `SYNTHSTOP` detiene la música, `SYNTHPLAYING` vale -1 mientras suena, `SYNTHVOLUME` fija el volumen de 0 a 15 (`SYNTHVOLUME level, 1` solo para las voces de la música y `, 2` para los efectos; `SYNTHVOICEVOLUME voice, level` para una voz), y `SYNTHNOTE voice, instrument, note` toca una nota desde el programa. El sintetizador avanza un fotograma en cada `VSYNC` (y en `SLEEP`, `INPUT`, `END`): un bucle sin `VSYNC` deja la música congelada.
 
 El sintetizador usa los **canales 4 a 15**. Con un `'$TONE` en el programa, `PLAYSOUND` sin canal elige entre el 0 y el 3, y `STOPSOUND`, `PAUSESOUND` y `RESUMESOUND` sin canal actúan sobre esos cuatro, así que tus sonidos y las notas del sintetizador nunca se encuentran. Un sonido que pongas tú en un canal también debería ir en el 0 a 3: el ejemplo reproduce su grabación en el canal 0.
 
@@ -214,7 +214,7 @@ $ MEDIAtoVIRCON --song theme --loops 2 -o long.wav tune.tone
 | el cartucho, con uno u otro | 59.924 bytes | unos 2,45 MB |
 | tiempo por fotograma | unos 1.200 ciclos, el 0,5% de un fotograma | ninguno: la reproduce el chip de sonido |
 | cambiar el tempo o un instrumento | editar el `.tone` | volver a grabarla |
-| cómo puede sonar | las nueve formas de onda: chiptune | cualquier cosa |
+| cómo puede sonar | las formas de onda incorporadas: chiptune | cualquier cosa |
 
 La melodía del sintetizador es unas **40 veces más pequeña**, y una canción más larga solo añade sus notas. Su precio es un poco de tiempo en cada fotograma y el propio sonido: ondas cuadradas y ruido, no una orquesta. Un juego puede tener las dos cosas: el sintetizador para la música y los efectos, y una grabación en los canales 0 a 3 para una voz o un sonido que tenga que ser real.
 

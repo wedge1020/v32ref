@@ -171,6 +171,8 @@ A hint is a line in your C source that starts with `#`, like a preprocessor dire
 | `#texture NAME "path.png"` | adds a texture; `NAME` becomes a macro for its index | no textures |
 | `#sound NAME "path.wav"` | adds a sound; `NAME` becomes a macro for its index | no sounds |
 
+Two more hints bring data into the cartridge: `#tone NAME "file.tone"`, music and sound effects ([chapter 9](09-sound.md#music-with-v32synth)), and `#tilemap NAME "level.tmx" "Layer"`, a layer of a Tiled map as an array ([chapter 13](13-data-tilemaps-and-saves.md#a-map-from-a-map-editor-tilemap)).
+
 `#title` takes a quoted string and `#version` the text after it. `packrom` accepts a version only in the form *number dot number* (`1.2`, `0.9`, `12.0`): a bare `3` is **not** a valid version for it. v32cc says so when it compiles, with a warning of kind `rom-hint`:
 
 ```text

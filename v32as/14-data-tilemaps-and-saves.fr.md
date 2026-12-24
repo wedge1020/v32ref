@@ -7,7 +7,7 @@ Un jeu, c'est du code et des *données* : dispositions de niveaux, tables de con
 Il vous faut [4. L'essentiel de l'assembleur](04-assembly-essentials.fr.md), [6. Le préprocesseur et les macros](06-preprocessor-and-macros.fr.md) et [8. Graphismes](08-graphics.fr.md) ; [12. Tutoriel : Snake](12-tutorial-snake.fr.md) utilise une première forme, simple, de la carte mémoire. Les programmes sont dans [`examples/ch14-data/`](examples/ch14-data/README.fr.md), qui contient aussi un [README](examples/ch14-data/README.fr.md) décrivant le format de carte de tuiles. La version Lua de ce chapitre est [14. Cartes de tuiles et sauvegardes](../v32lua/14-tilemaps-and-saves.fr.md) ; là-bas, le compilateur cache la plus grande partie de la mémoire ; ici, vous la voyez tout entière.
 
 > [!NOTE]
-> Tout ce qui suit a été assemblé avec v32as `20261217-dev` et exécuté dans [v32sim](https://github.com/wedge1020/v32sim) avec des entrées scriptées ; chaque bloc de sortie est réel. Compilez n'importe quel programme du chapitre depuis `examples/ch14-data/` avec `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
+> Tout ce qui suit a été assemblé avec v32as `20261224-dev` et exécuté dans [v32sim](https://github.com/wedge1020/v32sim) avec des entrées scriptées ; chaque bloc de sortie est réel. Compilez n'importe quel programme du chapitre depuis `examples/ch14-data/` avec `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
 
 ## Sommaire
 
@@ -421,7 +421,7 @@ _going:                             ; R0 = 0 .. 16 .. 1
 
 ## Cartes de tuiles
 
-Une **carte de tuiles** (*tilemap*) est une grille de nombres, chacun désignant une image, qui dessine un niveau à partir de quelques tuiles répétées : au lieu de l'image de 1 280 x 768 pixels du niveau, une table de 40 x 24 mots et une planche de six petites tuiles. C'est ainsi que presque tous les jeux 2D stockent leur monde. Une carte de tuiles n'a pas de signification prédéfinie sur Vircon32 ; ce chapitre en définit une, et le scroller du [chapitre 13](13-tutorial-scroller.fr.md) la respecte.
+Une **carte de tuiles** (*tilemap*) est une grille de nombres, chacun désignant une image, qui dessine un niveau à partir de quelques tuiles répétées : au lieu de l'image de 1 280 x 768 pixels du niveau, une table de 40 x 24 mots et une planche de six petites tuiles. C'est ainsi que presque tous les jeux 2D stockent leur monde. Une carte de tuiles n'a pas de signification prédéfinie sur Vircon32 ; ce chapitre en définit une, et le scroller du [chapitre 13](13-tutorial-scroller.fr.md) la respecte. Une carte dessinée dans un éditeur de cartes peut aussi entrer directement, avec [`%tilemap`](#une-carte-faite-avec-tiled).
 
 ### Le format de carte de tuiles
 
@@ -775,6 +775,81 @@ _walk:
 ```
 
 Gauche et droite sont `INP_GamepadLeft` et `INP_GamepadRight` lus comme maintenus (`igt R, 0`), puis soustraits : `right - left` vaut -1, 0 ou +1 sans branchement, et aussi 0 si les deux sont maintenus.
+
+### Une carte faite avec Tiled
+
+Un niveau peut aussi être dessiné dans un éditeur de cartes et entrer tel quel dans le programme : dans [Tiled](https://www.mapeditor.org), ou dans l'éditeur de cartes de tuiles du [v32emu IDE](../v32emu-ide.fr.md). La directive `%tilemap _NAME "level.tmx" "Layer"` lit un calque du fichier `.tmx` au moment de l'assemblage, sans étape de conversion (elle demande v32as `20261224-dev` ou plus récent). Là où se trouve la ligne, elle place l'étiquette `_NAME` puis les tuiles, un mot `integer` chacune, ligne par ligne depuis le haut, si bien que `_NAME + y * largeur + x` est la tuile de la colonne `x`, ligne `y`, comme dans le [format ci-dessus](#le-format-de-carte-de-tuiles). Sans nom de calque, elle prend le premier calque de tuiles. Elle définit aussi quatre constantes : `_NAME_WIDTH` et `_NAME_HEIGHT` (la taille de la carte en tuiles), `_NAME_TILE_WIDTH` et `_NAME_TILE_HEIGHT` (la taille d'une tuile en pixels).
+
+[`tiled.asm`](examples/ch14-data/tiled.asm) se promène sur [`assets/level.tmx`](examples/ch14-data/assets/level.tmx), une carte de 24 x 14 tuiles sur le même `tiles.png`, à deux calques : `Ground` (chemins et fleurs) est seulement dessiné, et `Walls` (arbres, murs de pierre, eau) est dessiné par-dessus et bloque le joueur.
+
+```asm
+    jmp   _main                     ; the maps are data: jump over them
+
+%tilemap _ground "assets/level.tmx" "Ground"
+%tilemap _walls  "assets/level.tmx" "Walls"
+
+%define MAP_W       _walls_WIDTH    ; 24 and 14, from the map: known only from here on
+%define MAP_H       _walls_HEIGHT
+%include "maplib.inc"
+
+_main:
+```
+
+```asm
+_frame:
+    mov   R0, _walls                ; collision looks the tiles up in this layer
+    mov   [V_MAP], R0
+    call  _walk
+    call  _update_camera
+    CLEAR GRASS_COLOR
+    mov   R0, _ground               ; draw the lower layer ...
+    mov   [V_MAP], R0
+    call  _draw_map
+    mov   R0, _walls                ; ... and the upper one over it
+    mov   [V_MAP], R0
+    call  _draw_map
+    call  _draw_player
+    wait
+    jmp   _frame
+```
+
+Les routines de `maplib.asm` sont inchangées : `V_MAP` pointe sur le calque à dessiner ou à tester, et comme `_draw_map` saute la tuile 0, les cases vides du calque du dessus laissent voir celui du dessous. La collision, c'est `_walk` avec `V_MAP` sur `_walls`, avec la même `_solid_table`.
+
+![tiled.asm : les deux calques de la carte Tiled, chemins et fleurs dessous, arbres, murs et eau dessus](images/ch14-tiled.png)
+
+Construisez-le comme les autres, ou avec `v32as --pack -o obj/tiled.vbin tiled.asm` ([chapitre 5](05-build-pipeline.fr.md#sans-script----pack)). `-MD` cite le `.tmx` parmi les dépendances : un Makefile, ou le `Makefile` généré, réassemble donc quand la carte change.
+
+**Où placer la ligne.** Les tuiles sont des données : le processeur ne doit pas les exécuter. Les constantes sont des defines, connues seulement à partir de la ligne `%tilemap`. Un programme qui les utilise a donc la directive **au-dessus de ce code**, derrière un `jmp` qui la saute, comme ici. Un programme qui n'utilise que l'étiquette peut la mettre à la fin, avec les autres données.
+
+**Les numéros.** Le numéro d'une tuile est sa place dans le jeu de tuiles, comptée à partir de 0, c'est-à-dire le numéro qu'écrit `tiled2vircon` ; une case vide vaut **aussi 0**. Laissez donc vide la première image du jeu de tuiles, comme l'est la case 0 de `tiles.png` : 0 veut alors dire « rien » dans les deux sens, et la tuile `n` est la région `n`. Les tuiles retournées ou pivotées ne gardent que leur numéro, avec un avertissement. Les données d'un calque peuvent être en CSV, en XML ou en Base64 (non compressé, zlib ou gzip) ; les cartes infinies et la compression Zstandard sont refusées. `%tilemap` est une extension de v32as, une erreur avec `--standard`.
+
+Les erreurs sont signalées à la ligne de la directive, ou à la ligne qui a utilisé une constante trop tôt :
+
+```text
+e1.asm:2:1: error: "assets/level.tmx" has no layer "Water"; it has "Ground", "Walls"
+e2.asm:2:5: error: undefined label '_walls_WIDTH'
+e3.asm:3:1: error: cannot find the map file "assets/none.tmx" (next to e3.asm, in the -I directories or in the current directory)
+e4.asm:2:1: error: "inf.tmx": the map is infinite: turn off Infinite in Tiled's map properties
+e5.asm:2:1: warning: "flip.tmx": flip marks dropped; 1 tile(s) are flipped or turned
+```
+
+**La manière officielle.** Les DevTools officiels convertissent d'abord la carte : `tiled2vircon` écrit un fichier `.vmap` par calque, au nom du calque, dans un dossier existant, et `datafile` intègre chacun :
+
+```sh
+$ mkdir -p obj/maps
+$ tiled2vircon assets/level.tmx -o obj/maps
+Saving layer "obj/maps/Ground.vmap"
+Saving layer "obj/maps/Walls.vmap"
+```
+
+```asm
+_ground:
+    datafile "obj/maps/Ground.vmap"
+_walls:
+    datafile "obj/maps/Walls.vmap"
+```
+
+Les mots sont les mêmes : pour cette carte, un programme avec ces deux lignes `datafile` et un autre avec les deux lignes `%tilemap` s'assemblent en binaires identiques. Avec `datafile`, vous écrivez les tailles vous-même (`%define MAP_W 24`), et vous relancez `tiled2vircon` quand la carte change (les scripts générés ne le font pas). [MEDIAtoVIRCON](https://github.com/wedge1020/MEDIAtoVIRCON) écrit les mêmes fichiers `.vmap`.
 
 ## Copier en RAM
 

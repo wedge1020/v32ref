@@ -20,8 +20,8 @@ El juego terminado está en [`examples/scroller/`](examples/scroller/) y cada pa
 completo en [`examples/scroller/steps/`](examples/scroller/steps/).
 
 > [!NOTE]
-> Todo lo de aquí se compiló con v32cxx `20261217-dev` (sin avisos de v32c++, y del `compile` oficial
-> solo el inofensivo `variable "Layer_vtable_instance" is not used`, la vtable de la clase abstracta `Layer`; también compila con `--compiler=v32cc`), se ejecutó en v32sim `20261207-release` con entrada guionizada,
+> Todo lo de aquí se compiló con v32cxx `20261224-dev` (sin avisos de v32c++, y del `compile` oficial
+> solo el inofensivo `variable "Layer_vtable_instance" is not used`, la vtable de la clase abstracta `Layer`; también compila con `--compiler=v32cc`), se ejecutó en v32sim `20261224-dev` con entrada guionizada,
 > y se midió allí. Las capturas de pantalla y todas las cifras salen de esas ejecuciones.
 
 ## Contenido
@@ -431,7 +431,7 @@ const char *terrain1[TerrainRows] = {
 
 `'.'` es vacío, `'='` hierba (la parte de arriba del suelo), `'#'` tierra y `'R'` la roca del techo.
 (Las filas del archivo real tienen 100 caracteres de ancho; el listado muestra su comienzo.) `TerrainRows`
-es una constante de enum por la regla de los tamaños de array de arriba.
+es una constante de enum por la regla de los tamaños de array de arriba. Un mapa dibujado en [Tiled](https://www.mapeditor.org) puede ocupar el lugar de esas filas: el [capítulo 10](10-graphics.es.md#mapas-de-tiles) muestra `#tilemap`.
 
 `TileMap` sabe leer esas filas y hacerles preguntas; `TileLayer` es el segundo `Layer`:
 

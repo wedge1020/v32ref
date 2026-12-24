@@ -20,8 +20,8 @@ Le jeu terminé se trouve dans [`examples/scroller/`](examples/scroller/) et cha
 complet dans [`examples/scroller/steps/`](examples/scroller/steps/).
 
 > [!NOTE]
-> Tout ce qui suit a été compilé avec v32cxx `20261217-dev` (aucun avertissement de v32c++, et du `compile` d'origine
-> seulement l'inoffensif `variable "Layer_vtable_instance" is not used`, la vtable de la classe abstraite `Layer` ; le jeu se compile aussi avec `--compiler=v32cc`), lancé dans v32sim `20261207-release` avec des entrées scriptées,
+> Tout ce qui suit a été compilé avec v32cxx `20261224-dev` (aucun avertissement de v32c++, et du `compile` d'origine
+> seulement l'inoffensif `variable "Layer_vtable_instance" is not used`, la vtable de la classe abstraite `Layer` ; le jeu se compile aussi avec `--compiler=v32cc`), lancé dans v32sim `20261224-dev` avec des entrées scriptées,
 > et mesuré là. Les captures d'écran et tous les nombres viennent de ces exécutions.
 
 ## Sommaire
@@ -429,7 +429,7 @@ const char *terrain1[TerrainRows] = {
 
 `'.'` est le vide, `'='` l'herbe (le dessus du sol), `'#'` la terre et `'R'` la roche du plafond.
 (Les lignes du vrai fichier font 100 caractères de large ; le listing en montre le début.) `TerrainRows` est une
-constante d'énumération à cause de la règle sur la taille des tableaux vue plus haut.
+constante d'énumération à cause de la règle sur la taille des tableaux vue plus haut. Une carte dessinée dans [Tiled](https://www.mapeditor.org) peut prendre la place de ces lignes : le [chapitre 10](10-graphics.fr.md#cartes-de-tuiles) montre `#tilemap`.
 
 `TileMap` sait lire ces lignes et les interroger ; `TileLayer` est le deuxième `Layer` :
 

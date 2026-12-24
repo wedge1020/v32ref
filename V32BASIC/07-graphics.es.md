@@ -62,6 +62,8 @@ El punto de anclaje es el punto del sprite que `SPRITE` coloca en la posición q
 | un tile de un mapa, un dígito, cualquier cosa colocada en una cuadrícula | la esquina superior izquierda: omítelo |
 | un personaje de pie sobre el suelo | el centro de sus pies: `(w \ 2, h - 1)` |
 
+Un mapa de esos tiles dibujado en Tiled se lee con [`TILEMAP`](13-data-includes-and-saves.es.md#mapas-de-tiles-desde-tiled).
+
 ### Recortar una hoja con un bucle
 
 Una fila de imágenes del mismo tamaño es un bucle:
@@ -140,7 +142,7 @@ CIRCLE (80, 200), 40, sky
 PSET (20, 280), RGB(0, 255, 160)                      ' un píxel
 ```
 
-Un recuadro relleno (`BF`) es un único rectángulo para la GPU y es tan barato como un sprite: los juegos lo usan para paredes, barras, el tablero y el oscurecimiento sobre un juego en pausa. Una línea, un círculo y `PSET` se dibujan punto a punto, lo que está bien para unos pocos y es lento para muchos ([más abajo](#lo-que-cuesta-dibujar)).
+Un recuadro relleno (`BF`) es un único rectángulo para la GPU y es tan barato como un sprite: los juegos lo usan para paredes, barras, el tablero y el oscurecimiento sobre un juego en pausa. Una línea, un círculo y `PSET` se dibujan punto a punto, lo que está bien para unos pocos y es lento para muchos ([más abajo](#lo-que-cuesta-dibujar)). `CIRCLE` dibuja también arcos, y están además `POINT`, `PAINT`, `GET`, `PUT` y `PALETTE` de QBasic (hace falta V32BASIC `20261221-dev` o posterior); un programa que las usa guarda una copia de la pantalla en RAM, lo que cuesta tiempo de CPU.
 
 ## Texto
 

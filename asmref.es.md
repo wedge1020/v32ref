@@ -299,7 +299,10 @@ Usa comas para separar valores (y crear un "array" de valores).
 Extras de [v32as] (no presentes en el ensamblador oficial): `zstring "text"` empaqueta
 cuatro caracteres por palabra (el primer carácter en el byte bajo, terminada en
 cero, la última palabra rellenada con ceros), y `global _name` / `extern _name` para
-enlazar objetos de `v32as -C`.
+enlazar objetos de `v32as -C`, y `%tilemap _name "level.tmx" "Layer"` incluye una
+capa de un mapa de Tiled como una etiqueta y una palabra por tile, fila a fila,
+con las constantes `_name_WIDTH`, `_name_HEIGHT`, `_name_TILE_WIDTH` y
+`_name_TILE_HEIGHT` (necesita v32as 20261224-dev o posterior).
 
 Lo que debes saber:
 

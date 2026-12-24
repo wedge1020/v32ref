@@ -606,7 +606,7 @@ sfx coin
 end
 ```
 
-Un **instrumento** es una forma de onda (senoidal, triangular, la triangular de 4 bits al estilo NES `nestri`, diente de sierra, cuadrada, dos pulsos estrechos y dos ruidos) con un volumen y una envolvente: `adsr=1,8,0.6,8` sube en 1 fotograma, baja en 8 hasta el 60%, se mantiene mientras dura la nota y se desvanece en 8 fotogramas después. `vibrato`, `slide` (el bombo es una senoide que baja rápido) y `pitch` (cada nota del charles suena en `c8`, así que una línea de batería es solo un ritmo) le dan más forma. Una **canción** son hasta ocho líneas de canal en **MML**, el lenguaje de notas de los ordenadores antiguos: `c d e f g a b` son notas, `8` una corchea, `>` y `<` subir y bajar una octava, `l8` fija la duración predeterminada, `[ ... ]2` repite, y `|` es solo para leer mejor. Un **sfx** es lo mismo, tocado en sus propias voces por encima de la música. El formato completo, cada clave y cada comando MML, está en `docs/SYNTH.md` del proyecto v32cc.
+Un **instrumento** es una forma de onda (senoidal, triangular, la triangular de 4 bits al estilo NES `nestri`, diente de sierra, cuadrada, dos pulsos estrechos y dos ruidos, y ocho suaves, más dulces: `epiano`, `organ`, `strings`, `reed`, `flute`, `brass`, `marimba`, `choir`) con un volumen y una envolvente: `adsr=1,8,0.6,8` sube en 1 fotograma, baja en 8 hasta el 60%, se mantiene mientras dura la nota y se desvanece en 8 fotogramas después. `vibrato`, `slide` (el bombo es una senoide que baja rápido) y `pitch` (cada nota del charles suena en `c8`, así que una línea de batería es solo un ritmo) le dan más forma. Una **canción** son hasta ocho líneas de canal en **MML**, el lenguaje de notas de los ordenadores antiguos: `c d e f g a b` son notas, `8` una corchea, `>` y `<` subir y bajar una octava, `l8` fija la duración predeterminada, `[ ... ]2` repite, y `|` es solo para leer mejor. Un **sfx** es lo mismo, tocado en sus propias voces por encima de la música. El formato completo, cada clave y cada comando MML, está en `docs/SYNTH.md` del proyecto v32cc.
 
 ### #tone y el reproductor
 
@@ -634,7 +634,7 @@ int main( void )
 }
 ```
 
-`synth_update()` es el reproductor: una vez por fotograma hace avanzar cada voz un fotograma, inicia las notas que empiezan y escribe en su canal el volumen de la envolvente y la altura (con vibrato y deslizamientos). Si te olvidas de él, no suena nada después de la primera nota. Las demás llamadas son `synth_stop(cue)`, `synth_stop_music()`, `synth_playing(cue)` y `synth_music_playing()` para el estado, `synth_volume(0..15)` para una pantalla de opciones y `synth_note(voice, instrument, note, frames, volume)` para tocar una nota desde el código.
+`synth_update()` es el reproductor: una vez por fotograma hace avanzar cada voz un fotograma, inicia las notas que empiezan y escribe en su canal el volumen de la envolvente y la altura (con vibrato y deslizamientos). Si te olvidas de él, no suena nada después de la primera nota. Las demás llamadas son `synth_stop(cue)`, `synth_stop_music()`, `synth_playing(cue)` y `synth_music_playing()` para el estado, `synth_volume(0..15)` para una pantalla de opciones, con `synth_volume_music`, `synth_volume_sfx` y `synth_volume_voice(voice, v)` para la música, los efectos o una sola voz (estas y las ondas suaves requieren v32cc `20261220-dev` o posterior), y `synth_note(voice, instrument, note, frames, volume)` para tocar una nota desde el código.
 
 El reproductor se adueña de los **canales 4 a 15**: ocho voces para la música y cuatro para los efectos (un efecto toma la siguiente de las cuatro, así que los efectos se superponen como los de [un canal para cada tipo de efecto](#un-canal-para-cada-tipo-de-efecto)). Los canales 0 a 3 son tuyos, así que usa `play_sound_in_channel` en ellos; `play_sound` toma el primer canal detenido, de modo que usa primero los 0 a 3, pero cuando están ocupados toma un canal libre del sintetizador, y la siguiente nota del sintetizador en ese canal detiene tu sonido. En un programa que usa ambos, da a cada sonido grabado un canal de 0 a 3.
 
@@ -667,7 +667,7 @@ Medido en este ejemplo: el cartucho solo con la melodía del sintetizador, solo 
 | el cartucho (`synth.c` con una o la otra) | 34.392 bytes | unos 2,42 MB |
 | CPU por fotograma | unos 1.000 ciclos (el 0,4% de 250.000) | nada: la reproduce la SPU |
 | cambiar el tempo, el volumen, los instrumentos | en el `.tone`, o en tiempo de ejecución | volver a grabarla |
-| cómo puede sonar | chiptune: las nueve formas de onda | cualquier cosa: voces, instrumentos reales |
+| cómo puede sonar | chiptune y tonos suaves: las formas de onda fijas del sintetizador | cualquier cosa: voces, instrumentos reales |
 
 La melodía del sintetizador es unas **70 veces más pequeña**, y una canción más larga solo cuesta sus notas: el doble de música son unos pocos KB más, frente a otros 2,4 MB grabados. Su precio son los 1.000 ciclos por fotograma (el texto de la pantalla del ejemplo cuesta más de diez veces eso) y el sonido: ondas cuadradas y ruido, no una orquesta. Un juego puede tener las dos cosas: el sintetizador para la música y los efectos, y una grabación para una voz o una sintonía que deba sonar real, en los canales 0 a 3.
 

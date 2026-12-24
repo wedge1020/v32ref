@@ -34,6 +34,8 @@ Un **metacomando** es un comentario que empieza por `$`, como en QBasic. V32BASI
 | `'$VERSION: '1.0'` | la versión del cartucho, `major.minor` (por defecto 1.0) |
 | `'$SAVEID: 'V32BASIC SNAKE'` | el nombre que marca la tarjeta de memoria como de este juego ([capítulo 13](13-data-includes-and-saves.es.md#de-quién-es-la-tarjeta)) |
 | `'$INCLUDE: 'file.bi'` | lee otro archivo fuente en su lugar ([capítulo 13](13-data-includes-and-saves.es.md#archivos-de-inclusión)) |
+| `'$PADKEYS: 'OFF'` | el mando 0 deja de escribir teclas en `INKEY$` ([capítulo 8](08-input.es.md#el-teclado)) |
+| `'$ARROWKEYS: 'V32DOS'` | las teclas de flecha llegan a `INKEY$` como un solo carácter, como en V32DOS BASIC |
 
 También funcionan después de `REM` (`REM $TITLE: 'Pong'`). Otros metacomandos, como el `'$DYNAMIC` de QBasic, se leen y se ignoran, así que los programas antiguos no necesitan cambios.
 
@@ -254,7 +256,7 @@ Las opciones, según para qué sirven:
 | `--bounds-check` / `--no-bounds-check` | con comprobación | se comprueban los índices de los arrays (`Subscript out of range`) o no; sin comprobación es unas tres veces más rápido en bucles con mucho uso de arrays |
 | `--tmp-words=N` | 16384 | el espacio temporal para cadenas, en palabras ([capítulo 5](05-basic-on-vircon32.es.md#cadenas-sin-recolector-de-basura)) |
 | `--gosub-depth=N` | 64 | cuánto pueden anidarse los `GOSUB` en un procedimiento |
-| `--kbd-port=N` | 1 | el puerto de mando de un teclado v32kbd para `INKEY$` e `INPUT` (0: ninguno) |
+| `--kbd-port=N` | `auto` | el puerto de mando de un teclado v32kbd para `INKEY$` e `INPUT`, de 1 a 3; `auto` lo encuentra en cualquiera de ellos (0: ninguno) |
 | `-Werror` | | los avisos son errores |
 
 Mantén `--bounds-check` activado mientras escribes un juego: así, un índice desviado en uno detiene el programa con un mensaje en lugar de sobrescribir en silencio otra variable. Desactívalo, junto con `--cc-opt` y compañía, solo cuando una medición diga que el tiempo importa ([capítulo 6](06-game-loop-and-timing.es.md#medir)).

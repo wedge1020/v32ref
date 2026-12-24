@@ -413,6 +413,8 @@ A program works in the emulator and not in v32sim, or the other way round. Work 
    - If the **oracle agrees with the emulator**, v32sim is wrong. Go to step 4.
 4. **Make it small.** Cut the program down to the fewest instructions that still disagree, as `shift.asm` does for shifts. Check [V32SIMGAPS](https://github.com/wedge1020/v32sim/blob/main/docs/V32SIMGAPS.md) to see whether it is a known difference. If it is not, report it.
 
+For float results that differ between your computer and another, run v32sim with `--host-math` (chapter 1) to compare with an oracle built on your computer. For sound, `v32orun --audio=FILE` writes the console logic's own output as raw 16-bit stereo, 735 samples a frame, to set beside the samples of v32sim's `--audio` (chapter 16).
+
 The oracle settles the question because it is the emulator's own code. The one exception is rendering: the emulator draws with OpenGL, which the oracle leaves out, and `v32shot` uses its own software rasterizer. Whether rotated and scaled quads are identical at the pixel level was never checked (V32SIMGAPS G14); the Pong comparison above uses neither. For a doubt about rotated or scaled drawing, compare with a screenshot from the real emulator too.
 
 ## Reporting a bug

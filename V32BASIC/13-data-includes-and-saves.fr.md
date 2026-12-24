@@ -4,6 +4,8 @@
 
 Un jeu, c'est surtout des données : des cartes, des niveaux, des vagues, des noms, des tables de nombres. Ce chapitre porte sur les trois endroits où ces données vivent dans un programme V32BASIC. `DATA` les garde à l'intérieur du programme, où le code peut les lire dans l'ordre. `'$INCLUDE` les garde dans un fichier à part, qu'un script peut écrire ou qu'une personne peut modifier sans toucher au code. Et la carte mémoire conserve ce que le joueur a produit, les meilleurs scores et les meilleurs temps, d'une exécution de la cartouche à la suivante.
 
+Les cartes dessinées dans un éditeur de cartes n'ont besoin d'aucun `DATA` : voir [Les cartes de tuiles de Tiled](#les-cartes-de-tuiles-de-tiled).
+
 L'exemple est un petit jeu de labyrinthe, [ch13-data/data.bas](examples/ch13-data/data.bas). Ses deux labyrinthes sont des `DATA` dans un fichier d'inclusion, et le meilleur temps de chacun est conservé sur la carte mémoire.
 
 ![FIRST STEPS, un labyrinthe de couloirs sombres entre des murs bleus, un carré vert au départ et un jaune à la sortie, TIME 0.3, BEST 3.8, et BEST TIMES LOADED FROM THE CARD en bas](images/ch13-mazes.png)
@@ -17,6 +19,7 @@ L'exemple est un petit jeu de labyrinthe, [ch13-data/data.bas](examples/ch13-dat
   - [Où sont stockées les DATA](#où-sont-stockées-les-data)
 - [Fichiers d'inclusion](#fichiers-dinclusion)
   - [Fichiers d'inclusion générés](#fichiers-dinclusion-générés)
+- [Les cartes de tuiles de Tiled](#les-cartes-de-tuiles-de-tiled)
 - [Le jeu de labyrinthe](#le-jeu-de-labyrinthe)
 - [Sauvegardes sur la carte mémoire](#sauvegardes-sur-la-carte-mémoire)
   - [SAVEDATA et LOADDATA](#savedata-et-loaddata)
@@ -155,6 +158,88 @@ Les meilleurs fichiers d'inclusion sont ceux que personne n'écrit à la main. L
 
 N'importe quel outil capable d'écrire du texte peut le faire : un éditeur de niveaux qui enregistre des lignes `DATA`, un script qui transforme l'export d'un éditeur de tuiles en `.bi`, une feuille de calcul enregistrée en texte. Mettez en tête un commentaire qui indique que le fichier est généré, et par quoi, pour que personne ne le modifie à la main et ne perde ses changements à la prochaine génération.
 
+## Les cartes de tuiles de Tiled
+
+Un niveau dessiné dans un éditeur de cartes n'a pas à devenir d'abord des `DATA`. `TILEMAP` lit un calque d'une carte enregistrée par [Tiled](https://www.mapeditor.org) (il faut V32BASIC et v32cc `20261224-dev` ou plus récent) :
+
+```basic
+TILEMAP level, "maps/level.tmx"             ' the map's first tile layer
+TILEMAP walls, "maps/level.tmx", "walls"    ' the layer called "walls"
+```
+
+Un `.tmx` peut se dessiner dans Tiled ou dans l'éditeur de cartes de tuiles de l'[IDE v32emu](../v32emu-ide.fr.md). Sans nom de calque, c'est le premier calque de tuiles. L'instruction donne au programme :
+
+- `name(row, column)`, la tuile à cet endroit. Les lignes et les colonnes se comptent à partir de 0, la ligne du haut d'abord. C'est en lecture seule : la carte reste dans la ROM de la cartouche, et affecter une tuile est une erreur. Une carte qui change pendant la partie se copie dans un tableau à vous.
+- Les constantes `name_WIDTH` et `name_HEIGHT` (la taille en tuiles) et `name_TILE_WIDTH` et `name_TILE_HEIGHT` (la taille d'une tuile en pixels). Elles servent dans `CONST` et comme bornes de tableaux : `DIM seen(level_HEIGHT - 1, level_WIDTH - 1)` suit donc la carte.
+
+Les numéros sont ceux du `tiled2vircon` officiel : les tuiles se comptent à partir de 0, et **une case vide vaut aussi 0**. Laissez vide la première tuile de l'image du jeu de tuiles, pour que 0 n'ait qu'un sens. Une tuile retournée ou pivotée ne garde que son numéro, avec un avertissement. Les données d'un calque peuvent être en CSV, XML ou Base64 (brut, zlib ou gzip) ; les cartes infinies et Zstandard ne sont pas lus. Le chemin est relatif au dossier du programme, une ligne ou une colonne hors de la carte donne `Subscript out of range`, et un calque absent est une erreur qui énumère les calques présents :
+
+```text
+bad.bas:1: error: TILEMAP: "./assets/room.tmx" has no layer "nope"; it has "scenery", "walls"
+```
+
+[room.bas](examples/ch13-data/room.bas) lit deux calques de [assets/room.tmx](examples/ch13-data/assets/room.tmx), une salle de 20 x 11 : `scenery`, qui est seulement dessiné, et `walls`, qui arrête aussi le joueur. Comme le numéro d'une tuile est celui de son sprite, dessiner c'est `SPRITE t`. Les murs ferment la salle : le joueur n'interroge donc jamais une case hors de la carte.
+
+![Une salle aux murs de briques, des buissons verts et un petit joueur jaune arrêté contre un mur qui pend du plafond](images/ch13-room.png)
+
+```basic
+' room.bas -- deux calques d'une carte Tiled : l'un seulement dessiné, l'autre dessiné et solide
+'$TITLE: 'V32BASIC ROOM'
+DEFINT A-Z
+
+CONST SHEET = TEXTURE("assets/room.png")
+CONST SPBUSH = 1, SPBRICK = 2, SPPLAYER = 3     ' le numéro d'une tuile est celui de son sprite
+CONST SIZE = 24                                 ' le joueur fait 24 x 24 pixels
+CONST BLEFT = 0, BRIGHT = 1, BUP = 2, BDOWN = 3
+
+TILEMAP scenery, "assets/room.tmx"              ' le premier calque de tuiles de la carte
+TILEMAP walls, "assets/room.tmx", "walls"       ' le calque nommé "walls"
+
+SPRITEDEF SPBUSH, SHEET, (32, 0)-(63, 31)
+SPRITEDEF SPBRICK, SHEET, (64, 0)-(95, 31)
+SPRITEDEF SPPLAYER, SHEET, (96, 0)-(119, 23)
+
+px = 64: py = 64
+COLOR , RGB(100, 170, 255)
+DO
+    nx = px + 2 * (PAD(BLEFT) - PAD(BRIGHT))    ' PAD vaut -1 tant que le bouton est tenu
+    ny = py + 2 * (PAD(BUP) - PAD(BDOWN))
+    IF IsFree(nx, py) THEN px = nx              ' un axe à la fois
+    IF IsFree(px, ny) THEN py = ny
+
+    CLS
+    FOR row = 0 TO scenery_HEIGHT - 1
+        FOR column = 0 TO scenery_WIDTH - 1
+            x = column * scenery_TILE_WIDTH
+            y = row * scenery_TILE_HEIGHT
+            t = scenery(row, column)
+            IF t THEN SPRITE t, (x, y)          ' 0 est une case vide
+            t = walls(row, column)
+            IF t THEN SPRITE t, (x, y)
+        NEXT
+    NEXT
+    SPRITE SPPLAYER, (px, py)
+    VSYNC
+LOOP
+
+' le pixel (x, y) est-il dans un mur ?
+FUNCTION WallAt (x, y)
+    WallAt = walls(y \ walls_TILE_HEIGHT, x \ walls_TILE_WIDTH) <> 0
+END FUNCTION
+
+' le joueur peut-il avoir son coin supérieur gauche en (x, y) ?
+FUNCTION IsFree (x, y)
+    r = x + SIZE - 1
+    b = y + SIZE - 1
+    IsFree = NOT (WallAt(x, y) OR WallAt(r, y) OR WallAt(x, b) OR WallAt(r, b))
+END FUNCTION
+```
+
+```sh
+$ cd examples/ch13-data
+$ V32BASIC room.bas -o obj/room.vbin --rom-xml=obj/room.xml && ./Make.sh        # bin/room.v32
+```
+
 ## Le jeu de labyrinthe
 
 [data.bas](examples/ch13-data/data.bas) parcourt deux labyrinthes, un pas par appui sur la croix directionnelle. Atteindre la sortie fait passer à l'autre labyrinthe, et un temps meilleur que le record est sauvegardé sur la carte.
@@ -194,7 +279,7 @@ Chaque labyrinthe est fermé par des murs, donc `nx` et `ny` ne peuvent jamais s
 
 ## Sauvegardes sur la carte mémoire
 
-Une console Vircon32 a un emplacement pour une carte mémoire, et une carte appartient à un seul jeu. V32BASIC y conserve jusqu'à 16 petits fichiers pour le programme, chacun étant une liste de nombres et de chaînes portant un nom.
+Une console Vircon32 a un emplacement pour une carte mémoire, et une carte appartient à un seul jeu. V32BASIC y conserve jusqu'à 16 petits fichiers pour le programme, chacun étant une liste de nombres et de chaînes portant un nom. Les fichiers texte écrits avec `OPEN`, `PRINT #` et `INPUT #` de QBasic vivent aussi sur la carte et comptent parmi les 16 (il faut V32BASIC `20261221-dev` ou plus récent). `CARDFILE$(n)` donne le nom du n-ième fichier de la carte et `CARDFREE` le nombre de mots encore libres.
 
 ### SAVEDATA et LOADDATA
 
@@ -210,7 +295,7 @@ LOADDATA "OPTIONS", volume, difficulty, name$
 
 - Un élément est n'importe quelle expression pour `SAVEDATA`, et n'importe quelle variable, élément de tableau ou champ d'enregistrement pour `LOADDATA`. `name()` est un tableau entier, qui doit déjà être dimensionné par `DIM` à la taille sauvegardée. Une variable d'enregistrement est sauvegardée et chargée champ par champ.
 - Sauvegarder à nouveau remplace le fichier. `KILL "BEST1"` le supprime, et `FILEEXISTS("BEST1")` demande s'il existe.
-- Un nom de fichier compte de 1 à 24 caractères.
+- Un nom de fichier compte de 1 à 23 caractères.
 - `LOADDATA` vérifie tout le fichier avant de modifier quoi que ce soit : soit chaque variable reçoit sa valeur, soit, en cas d'erreur, aucune. Un nombre sauvegardé en INTEGER se charge dans un SINGLE et inversement ; une chaîne là où l'on lit un nombre donne `Type mismatch`. Un fichier peut contenir plus d'éléments que ceux qui sont lus, si bien qu'une version plus récente d'un jeu peut ajouter des éléments à la fin et qu'une version plus ancienne lit toujours sa partie.
 
 Le jeu de labyrinthe conserve un tableau de meilleurs temps, une entrée par labyrinthe :
@@ -289,7 +374,7 @@ Une instruction de carte qui ne peut pas faire ce qu'on lui demande arrête le p
 | `Disk full` | les 256K mots de la carte, ou ses 16 fichiers, sont épuisés |
 | `Input past end of file` | `LOADDATA` demande plus d'éléments que le fichier n'en contient |
 | `Type mismatch` | `LOADDATA` lit une chaîne dans un nombre, ou l'inverse |
-| `Bad file name` | un nom vide ou de plus de 24 caractères |
+| `Bad file name` | un nom vide ou de plus de 23 caractères |
 
 Il n'y a pas de `ON ERROR` pour les intercepter. Demandez plutôt d'abord : `CARDSTATE` avant toute instruction de carte, `FILEEXISTS` avant `LOADDATA` et `KILL`, et le même nombre d'éléments dans un `LOADDATA` que dans le `SAVEDATA` qui a écrit le fichier. Le jeu de labyrinthe fait les trois, et l'absence de carte, une carte vierge ou la carte d'un autre jeu ne sont jamais des erreurs.
 

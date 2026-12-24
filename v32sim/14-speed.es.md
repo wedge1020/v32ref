@@ -29,7 +29,7 @@ real    0m5.61s
 
 300 fotogramas, cinco segundos, como en la consola. Lo mismo ocurre en una sesión: `run 120` en un archivo de órdenes tarda dos segundos salvo que `--fast` esté en la línea de órdenes, y por eso el capítulo 9 te decía que añadieras `--fast` a todos los scripts.
 
-El tiempo real es lo adecuado cuando algo *fuera* del simulador vive al ritmo del reloj: tú, escribiendo en un teclado v32io con `--tty` (capítulo 10); un host v32dev en otro proceso, o un programa al otro extremo de una conexión `serial:tcp` (capítulo 15). Para todo lo demás, es esperar a nada.
+El tiempo real es lo adecuado cuando algo *fuera* del simulador vive al ritmo del reloj: tú, escribiendo en un teclado v32io con `--tty` (capítulo 10, donde Ctrl-\ quita y repone el límite con el programa en marcha); un host v32dev en otro proceso, o un programa al otro extremo de una conexión `serial:tcp` (capítulo 15). Para todo lo demás, es esperar a nada.
 
 ## Otra velocidad: --frame-us
 
@@ -78,7 +78,7 @@ $ v32sim -r -q --fast --max-frames=3000 --input='START@30,A@60-2990' \
 |---|---|
 | `cpu_us` | ejecutar las instrucciones del programa |
 | `gpu_us` | ejecutar las órdenes de la GPU y pintar el framebuffer |
-| `spu_us` | el chip de sonido (v32sim no tiene salida de audio; esto es mantener su estado) |
+| `spu_us` | el chip de sonido (v32sim no tiene audio en directo; esto es mantener su estado y, con `--audio`, mezclar las muestras) |
 | `output_us` | escribir archivos de salida: estadísticas por fotograma, trazas, capturas |
 | `sleep_us` | esperar a que se cumpla el tiempo del fotograma (0 con `--fast`) |
 | `work_us` | todo salvo la espera: el coste real del fotograma |

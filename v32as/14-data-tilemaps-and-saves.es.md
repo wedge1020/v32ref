@@ -7,7 +7,7 @@ Un juego es código y *datos*: diseños de niveles, tablas de consulta, rectáng
 Necesitas [4. Lo esencial del ensamblador](04-assembly-essentials.es.md), [6. El preprocesador y las macros](06-preprocessor-and-macros.es.md) y [8. Gráficos](08-graphics.es.md); [12. Tutorial: Snake](12-tutorial-snake.es.md) usa una primera forma, sencilla, de la tarjeta de memoria. Los programas están en [`examples/ch14-data/`](examples/ch14-data/README.es.md), que también tiene un [README](examples/ch14-data/README.es.md) con el formato del mapa de tiles. La versión de Lua de este capítulo es [14. Mapas de tiles y guardado](../v32lua/14-tilemaps-and-saves.es.md); allí el compilador oculta la mayor parte de la memoria; aquí la ves entera.
 
 > [!NOTE]
-> Todo lo que sigue se ensambló con v32as `20261217-dev` y se ejecutó en [v32sim](https://github.com/wedge1020/v32sim) con entrada guionizada; todos los bloques de salida son reales. Compila cualquier programa del capítulo desde `examples/ch14-data/` con `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
+> Todo lo que sigue se ensambló con v32as `20261224-dev` y se ejecutó en [v32sim](https://github.com/wedge1020/v32sim) con entrada guionizada; todos los bloques de salida son reales. Compila cualquier programa del capítulo desde `examples/ch14-data/` con `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
 
 ## Contenido
 
@@ -421,7 +421,7 @@ _going:                             ; R0 = 0 .. 16 .. 1
 
 ## Mapas de tiles
 
-Un **mapa de tiles** es una cuadrícula de números, cada uno de los cuales nombra una imagen, que dibuja un nivel a partir de unos pocos tiles repetidos: en lugar de la imagen de 1.280 x 768 píxeles del nivel, una tabla de 40 x 24 palabras y una hoja de seis tiles pequeños. Así es como guarda su mundo casi cualquier juego 2D. Un mapa de tiles no tiene un significado predefinido en Vircon32; este capítulo define uno, y el scroller del [capítulo 13](13-tutorial-scroller.es.md) lo sigue.
+Un **mapa de tiles** es una cuadrícula de números, cada uno de los cuales nombra una imagen, que dibuja un nivel a partir de unos pocos tiles repetidos: en lugar de la imagen de 1.280 x 768 píxeles del nivel, una tabla de 40 x 24 palabras y una hoja de seis tiles pequeños. Así es como guarda su mundo casi cualquier juego 2D. Un mapa de tiles no tiene un significado predefinido en Vircon32; este capítulo define uno, y el scroller del [capítulo 13](13-tutorial-scroller.es.md) lo sigue. Un mapa dibujado en un editor de mapas también puede entrar directamente, con [`%tilemap`](#un-mapa-de-tiled).
 
 ### El formato del mapa de tiles
 
@@ -775,6 +775,81 @@ _walk:
 ```
 
 Izquierda y derecha son `INP_GamepadLeft` e `INP_GamepadRight` leídos como mantenidos (`igt R, 0`) y restados: `derecha - izquierda` es -1, 0 o +1 sin bifurcaciones, y también 0 si se mantenían ambos.
+
+### Un mapa de Tiled
+
+Un nivel también puede dibujarse en un editor de mapas y entrar en el programa tal cual: en [Tiled](https://www.mapeditor.org), o en el editor de mapas de tiles del [v32emu IDE](../v32emu-ide.es.md). La directiva `%tilemap _NAME "level.tmx" "Layer"` lee una capa del archivo `.tmx` al ensamblar el programa, sin paso de conversión (necesita v32as `20261224-dev` o posterior). Donde está la línea coloca la etiqueta `_NAME` y después los tiles, una palabra `integer` cada uno, fila a fila desde arriba, de modo que `_NAME + y * ancho + x` es el tile de la columna `x`, fila `y`, como en el [formato de arriba](#el-formato-del-mapa-de-tiles). Sin nombre de capa toma la primera capa de tiles. Además define cuatro constantes: `_NAME_WIDTH` y `_NAME_HEIGHT` (el tamaño del mapa en tiles), `_NAME_TILE_WIDTH` y `_NAME_TILE_HEIGHT` (el tamaño de un tile en píxeles).
+
+[`tiled.asm`](examples/ch14-data/tiled.asm) camina sobre [`assets/level.tmx`](examples/ch14-data/assets/level.tmx), un mapa de 24 x 14 tiles sobre el mismo `tiles.png`, con dos capas: `Ground` (caminos y flores) solo se dibuja, y `Walls` (árboles, muros de piedra, agua) se dibuja encima y bloquea al jugador.
+
+```asm
+    jmp   _main                     ; the maps are data: jump over them
+
+%tilemap _ground "assets/level.tmx" "Ground"
+%tilemap _walls  "assets/level.tmx" "Walls"
+
+%define MAP_W       _walls_WIDTH    ; 24 and 14, from the map: known only from here on
+%define MAP_H       _walls_HEIGHT
+%include "maplib.inc"
+
+_main:
+```
+
+```asm
+_frame:
+    mov   R0, _walls                ; collision looks the tiles up in this layer
+    mov   [V_MAP], R0
+    call  _walk
+    call  _update_camera
+    CLEAR GRASS_COLOR
+    mov   R0, _ground               ; draw the lower layer ...
+    mov   [V_MAP], R0
+    call  _draw_map
+    mov   R0, _walls                ; ... and the upper one over it
+    mov   [V_MAP], R0
+    call  _draw_map
+    call  _draw_player
+    wait
+    jmp   _frame
+```
+
+Las rutinas de `maplib.asm` no cambian: `V_MAP` apunta a la capa que se dibuja o se comprueba, y como `_draw_map` salta el tile 0, los huecos de la capa de arriba dejan ver la de abajo. La colisión es `_walk` con `V_MAP` en `_walls`, usando la misma `_solid_table`.
+
+![tiled.asm: las dos capas del mapa de Tiled, caminos y flores debajo, árboles, muros y agua encima](images/ch14-tiled.png)
+
+Compílalo como los demás, o con `v32as --pack -o obj/tiled.vbin tiled.asm` ([capítulo 5](05-build-pipeline.es.md#sin-script---pack)). `-MD` incluye el `.tmx` entre las dependencias, así que un Makefile, o el `Makefile` generado, vuelve a ensamblar cuando cambia el mapa.
+
+**Dónde va la línea.** Los tiles son datos, así que la CPU no debe ejecutarlos. Las constantes son defines, conocidas solo a partir de la línea `%tilemap`. Por tanto, un programa que las usa tiene la directiva **por encima de ese código**, detrás de un `jmp` que la salta, como aquí. Un programa que solo usa la etiqueta puede tenerla al final, con los demás datos.
+
+**Los números.** El número de un tile es su posición en el conjunto de tiles, contando desde 0, que es el número que escribe `tiled2vircon`; un hueco vacío es **también 0**. Así que deja vacía la primera imagen del conjunto de tiles, como lo está la celda 0 de `tiles.png`: entonces 0 significa «nada» en los dos sentidos, y el tile `n` es la región `n`. Los tiles volteados o girados conservan solo su número, con un aviso. Los datos de capa pueden ser CSV, XML o Base64 (sin comprimir, zlib o gzip); los mapas infinitos y la compresión Zstandard se rechazan. `%tilemap` es una extensión de v32as, un error con `--standard`.
+
+Los errores aparecen en la línea de la directiva, o en la línea que usó una constante demasiado pronto:
+
+```text
+e1.asm:2:1: error: "assets/level.tmx" has no layer "Water"; it has "Ground", "Walls"
+e2.asm:2:5: error: undefined label '_walls_WIDTH'
+e3.asm:3:1: error: cannot find the map file "assets/none.tmx" (next to e3.asm, in the -I directories or in the current directory)
+e4.asm:2:1: error: "inf.tmx": the map is infinite: turn off Infinite in Tiled's map properties
+e5.asm:2:1: warning: "flip.tmx": flip marks dropped; 1 tile(s) are flipped or turned
+```
+
+**A la manera oficial.** Las DevTools oficiales convierten primero el mapa: `tiled2vircon` escribe un archivo `.vmap` por capa, con el nombre de la capa, en una carpeta que ya exista, y `datafile` incluye cada uno:
+
+```sh
+$ mkdir -p obj/maps
+$ tiled2vircon assets/level.tmx -o obj/maps
+Saving layer "obj/maps/Ground.vmap"
+Saving layer "obj/maps/Walls.vmap"
+```
+
+```asm
+_ground:
+    datafile "obj/maps/Ground.vmap"
+_walls:
+    datafile "obj/maps/Walls.vmap"
+```
+
+Las palabras son las mismas: para este mapa, un programa con estas dos líneas `datafile` y otro con las dos líneas `%tilemap` se ensamblan en binarios idénticos. Con `datafile` los tamaños los escribes tú (`%define MAP_W 24`), y vuelves a ejecutar `tiled2vircon` cuando cambia el mapa (los scripts generados no lo hacen). [MEDIAtoVIRCON](https://github.com/wedge1020/MEDIAtoVIRCON) escribe los mismos archivos `.vmap`.
 
 ## Copiar a la RAM
 

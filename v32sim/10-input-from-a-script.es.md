@@ -168,7 +168,7 @@ El teclado, **v32kbd**, envía un *evento de tecla* por fotograma. Cada evento e
 
 [`typer.asm`](examples/typer/typer.asm) lo decodifica en unas pocas rutinas cortas: `_read_key` mira el pulso, `_key_code` suma los siete bits y `_key_event` lleva la cuenta de Shift y edita una línea de texto. Muestra la línea que se está escribiendo, la última línea introducida y cuántas líneas y pulsaciones de tecla ha visto.
 
-`--v32kbd` pone un teclado emulado en el mando 0 (`--v32kbd=N` en el mando N, o `kbd attach N` en un script). A partir de ahí, v32sim convierte el texto en eventos de tecla como lo haría un teclado estadounidense: una letra mayúscula es Shift pulsada, la letra, Shift soltada.
+`--v32kbd` pone un teclado emulado en el mando 2, el tercero (se cuentan desde 0; requiere v32sim 20261224-dev o posterior, antes era el mando 0). `--v32kbd=N` lo pone en el mando N, igual que `kbd attach N` en un script. `typer` lee el mando 2. A partir de ahí, v32sim convierte el texto en eventos de tecla como lo haría un teclado estadounidense: una letra mayúscula es Shift pulsada, la letra, Shift soltada.
 
 ## Escribir en un programa
 
@@ -185,7 +185,7 @@ $ printf 'run 10\nkbd type "Hello, v32sim\\n"\nrun 60\nconsole\nkbd\n' | v32sim 
 
   LINES 1
   KEYS  14
-v32kbd: on gamepad 0 (connected)
+v32kbd: on gamepad 2 (connected)
   events waiting: 0 of 256   text waiting: 0 bytes   modifiers held: none
   delivered: 30 events   dropped: 0   characters typed: 14   not in the BIOS font: 0
   replaced before the program read them: 0   sync: off (0 frames held)
@@ -217,7 +217,7 @@ $ v32sim -q --fast --v32kbd bin/typer.v32 < sessions/lost.cmd
 
   LINES 1
   KEYS  4
-v32kbd: on gamepad 0 (connected)
+v32kbd: on gamepad 2 (connected)
   events waiting: 0 of 256   text waiting: 0 bytes   modifiers held: none
   delivered: 16 events   dropped: 0   characters typed: 8   not in the BIOS font: 0
   replaced before the program read them: 8   sync: off (0 frames held)
@@ -287,17 +287,17 @@ Con `--kbd-input=stdin`, la entrada estándar es el teclado, así que un script 
 
 ## Tu propio terminal: --tty
 
-`--tty` le da tu terminal a un programa de texto: v32sim muestra la consola de texto a pantalla completa, la vuelve a pintar cuando cambia y envía tus teclas a un v32kbd en el mando 0.
+`--tty` le da tu terminal a un programa de texto: v32sim muestra la consola de texto a pantalla completa, la vuelve a pintar cuando cambia y envía tus teclas a un v32kbd en el mando 2 (`--v32kbd=N` para otro).
 
 ```sh
 v32sim --tty bin/typer.v32
 ```
 
-Se traducen las flechas, Supr, de F1 a F12 y las combinaciones con Ctrl y Alt. **Ctrl-]** vuelve al prompt del depurador (se te devuelve el terminal), y `continue` vuelve al programa. `--tty` necesita un terminal de verdad en la entrada y la salida estándar, así que es para personas, no para scripts. Solo funciona con programas que leen un v32kbd. Un programa cuyo texto no está en la cuadrícula de la fuente de la BIOS (capítulo 11) se ve en blanco.
+Se traducen las flechas, Supr, de F1 a F12 y las combinaciones con Ctrl y Alt. **Ctrl-]** vuelve al prompt del depurador (se te devuelve el terminal), y `continue` vuelve al programa. **Ctrl-\** alterna entre tiempo real y lo más rápido posible (requiere v32sim 20261220-dev o posterior): útil cuando el programa tiene un trabajo largo por hacer. `--tty` necesita un terminal de verdad en la entrada y la salida estándar, así que es para personas, no para scripts. Solo funciona con programas que leen un v32kbd. Un programa cuyo texto no está en la cuadrícula de la fuente de la BIOS (capítulo 11) se ve en blanco.
 
 ## El ratón de v32io
 
-El ratón, **v32mouse**, son dos contadores de 12 posiciones para los dos ejes y tres botones, también en un puerto de mando. Decodificarlo es más complicado que el teclado (consulta `lib/v32io/mouse.h` del proyecto v32io). `--v32mouse` pone uno en el mando 1 (`--v32mouse=N` para otro puerto, o `mouse attach N`), y la orden `mouse` lo maneja:
+El ratón, **v32mouse**, son dos contadores de 12 posiciones para los dos ejes y tres botones, también en un puerto de mando. Decodificarlo es más complicado que el teclado (consulta `lib/v32io/mouse.h` del proyecto v32io). `--v32mouse` pone uno en el mando 3, el cuarto (`--v32mouse=N` para otro puerto, o `mouse attach N`), y la orden `mouse` lo maneja:
 
 ```text
 mouse move 12 -3        move by 12 steps right and 3 up
@@ -310,7 +310,7 @@ mouse                   the state: counters, buttons, actions waiting
 El dispositivo envía como mucho 5 pasos por eje y por fotograma, así que un movimiento largo lleva varios fotogramas. Las acciones se ponen en cola y se entregan una por fotograma, en orden, y `mouse` muestra cuántas siguen esperando:
 
 ```text
-v32mouse: on gamepad 1 (connected)
+v32mouse: on gamepad 3 (connected)
   counters: x 1   y 10   buttons: left
   actions waiting: 2 of 4096   delivered: 5 frames   steps: x 12 y -3   dropped: 0
 ```
@@ -326,7 +326,7 @@ v32mouse: on gamepad 1 (connected)
 | conectar un teclado | `--v32kbd[=N]`, `kbd attach [N]` |
 | escribir | `kbd type "text\n"`, `kbd key NAME [down\|up]`, `--kbd-input=FILE\|stdin\|fd:N` |
 | ver las teclas perdidas, o evitarlas | `kbd` (replaced before the program read them), `kbd sync on`, `--kbd-sync` |
-| escribir en tu propio terminal | `--tty` (Ctrl-] para el prompt) |
+| escribir en tu propio terminal | `--tty` (Ctrl-] para el prompt, Ctrl-\ para la velocidad) |
 | conectar un ratón | `--v32mouse[=N]`, `mouse move DX DY`, `mouse click` |
 
 Hasta ahora, la pantalla se ha leído como texto. El capítulo 11 mira los píxeles.

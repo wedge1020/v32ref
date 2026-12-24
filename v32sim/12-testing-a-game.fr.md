@@ -266,6 +266,8 @@ $ ./smoke.sh
 399 cartridges, 0 failed
 ```
 
+Un test qu'on exécute aussi avec `--dirty-ram` ([chapitre 9](09-scripts-and-batch-mode.fr.md#des-exécutions-qui-se-répètent)) repère un programme qui compte sur une RAM à zéro.
+
 Cela prend environ 20 secondes. Donnez-lui des dossiers pour n'exécuter que ceux-ci (`./smoke.sh ../crash`), et `FRAMES=1000` pour des exécutions plus longues.
 
 ## Résumé

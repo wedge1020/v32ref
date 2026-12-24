@@ -18,12 +18,13 @@ v32sim -B StandardBios.v32 bin/NAME.v32
 | `datafile.asm` | Archivos binarios con datafile | `assets/scores.bin` (enteros y flotantes) |
 | `sine.asm` | Tablas generadas | `%rep` + `%eval`: una tabla de senos, cuadrados, una curva de suavizado |
 | `tilemap.asm` | Mapas de tiles | caminar por un mapa en ROM, cámara, descarte de lo no visible, colisión con tiles |
+| `tiled.asm` | Un mapa de Tiled | `%tilemap`: dos capas de `assets/level.tmx`, dibujadas y con colisión (necesita v32as `20261224-dev` o posterior) |
 | `flowers.asm`, `copycost.asm` | Copiar a la RAM | el mapa copiado con `movs` y editado; lo que cuesta una copia |
 | `savecard.asm` | La tarjeta de memoria | firma, versión, suma de comprobación; `make_card.py` crea archivos de tarjeta |
 
-Compartidos por los dos programas de mapas de tiles: `maplib.inc` (nombres, variables en RAM) y `maplib.asm`
+Compartidos por los tres programas de mapas de tiles: `maplib.inc` (nombres, variables en RAM) y `maplib.asm`
 (rutinas). `make_assets.py` escribe todo lo que hay en `assets/` (Python 3, solo la biblioteca
-estándar); los archivos generados están incluidos en el repositorio.
+estándar); los archivos generados están incluidos en el repositorio. `assets/level.tmx`, el mapa de `tiled.asm`, no es uno de ellos: edítalo en un editor de mapas.
 
 ## El formato del mapa de tiles
 

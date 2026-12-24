@@ -13,8 +13,8 @@ les fonctions d'aide pour les **rectangles**. Il se termine par le budget de pix
 Il vous faut le [chapitre 9](09-game-loop-and-scenes.fr.md) (la boucle de trame et `Scene`). Le matériel est décrit dans toute sa profondeur dans le
 [chapitre 8 de v32as](../v32as/08-graphics.fr.md) et dans la [référence de l'assembleur](../asmref.fr.md#textures-et-régions-du-gpu) ; ici,
 il est présenté à travers des classes C++. Les programmes se trouvent dans [`examples/ch10-graphics/`](examples/ch10-graphics/) ; leurs
-ressources (`assets/sheet.png`) sont produites par `make_assets.py`. Compilez chacun avec
-`v32c++ -o obj/NAME.c NAME.cpp && ./Make.sh`.
+ressources (`assets/sheet.png` et `assets/tiles.png`) sont produites par `make_assets.py`, et la carte `assets/level.tmx`
+est écrite à la main. Compilez chacun avec `v32c++ -o obj/NAME.c NAME.cpp && ./Make.sh`.
 
 ## Sommaire
 
@@ -24,6 +24,7 @@ ressources (`assets/sheet.png`) sont produites par `make_assets.py`. Compilez ch
 - [Texte](#texte)
 - [Rectangles](#rectangles)
 - [Le budget de pixels](#le-budget-de-pixels)
+- [Cartes de tuiles](#cartes-de-tuiles)
 - [Assembler le tout](#assembler-le-tout)
 
 ## Textures et régions
@@ -661,6 +662,134 @@ et le jeu ralentit au lieu d'abandonner des dessins.
 > peu plus de 230 400), dessinez les sprites à leur taille naturelle quand vous le pouvez (le zoom et la rotation ajoutent 15 % et 25 %), et
 > surveillez les deux nombres avec `--frame-stats`. Dans un jeu de quelques centaines de petits sprites, le temps CPU de la *logique*
 > comptera bien avant le GPU.
+
+## Cartes de tuiles
+
+Un niveau fait de tuiles est une grille de petits nombres, et l'écrire à la main dans le source lasse vite. **`#tilemap NOM "niveau.tmx" ["Calque"]`** (nécessite v32cxx 20261224-dev ou plus récent) prend un calque d'une carte [Tiled](https://www.mapeditor.org) et en fait une table dans la ROM de la cartouche, `NOM[y][x]`, la ligne 0 en haut. v32c++ lit lui-même le `.tmx` : il n'y a pas d'étape de conversion, et la construction dépend du fichier. La carte de l'exemple, [`assets/level.tmx`](examples/ch10-graphics/assets/level.tmx), compte 40 x 12 tuiles de 32 x 32 pixels sur deux calques : `scenery` (nuages et buissons) et `walls` (ce que le joueur ne peut pas traverser). Son jeu de tuiles est `assets/tiles.png`, huit tuiles en ligne. Vous pouvez la modifier dans Tiled ou dans l'éditeur de cartes de tuiles de l'[IDE de v32emu](../v32emu-ide.fr.md).
+
+```cpp
+#texture Tiles "assets/tiles.png"
+#tilemap Scenery "assets/level.tmx" "scenery"
+#tilemap Walls   "assets/level.tmx" "walls"
+```
+
+Chaque nom apporte aussi `NOM_WIDTH` et `NOM_HEIGHT` (en tuiles) et `NOM_TILE_WIDTH` et `NOM_TILE_HEIGHT` (en pixels). Sans nom de calque, vous obtenez le premier calque de tuiles.
+
+> [!IMPORTANT]
+> Une case contient le numéro de la tuile dans le jeu de tuiles, compté à partir de 0, et **une place vide vaut aussi 0**. Laissez vide la première tuile de l'image, pour que les deux signifient « rien ». Ce sont les numéros du `tiled2vircon` officiel. Une tuile retournée garde son numéro et perd le retournement, avec un avertissement. Les calques enregistrés en CSV, XML ou Base64 (brut, zlib ou gzip) sont lus ; les cartes infinies et la compression Zstandard ne le sont pas.
+
+La classe `TileMap` du programme conserve un **pointeur vers la première case** et les dimensions, et fait deux choses : elle dessine les tuiles que l'écran peut voir et répond aux questions de collision. Un pointeur permet à une seule classe de servir n'importe quel calque de n'importe quelle taille, et évite un coût de la cible d'origine : là, chaque `NOM[y][x]` du C généré appelle une petite fonction pour obtenir l'adresse de la table.
+
+```cpp
+// One layer of a map: where its numbers are, and how many columns and rows.
+class TileMap {
+public:
+    const int *cells;     // cols * rows tile numbers, row after row
+    int cols;
+    int rows;
+
+    TileMap(const int *table, int c, int r) : cells(table), cols(c), rows(r) {}
+
+    int width() const  { return cols * TileSize; }     // in pixels
+    int height() const { return rows * TileSize; }
+
+    // Is the point inside a tile?  Everything outside the map counts as solid.
+    bool solidAt(int x, int y) const {
+        if (x < 0 || y < 0 || x >= width() || y >= height()) return true;
+        return cells[y / TileSize * cols + x / TileSize] != 0;
+    }
+
+    // Does a box touch a solid tile?  Testing the four corners is enough for a box that
+    // is no larger than a tile.
+    bool boxHits(int x, int y, int w, int h) const {
+        return solidAt(x, y) || solidAt(x + w - 1, y)
+            || solidAt(x, y + h - 1) || solidAt(x + w - 1, y + h - 1);
+    }
+
+    // Draws the tiles the screen can see; (camX, camY) is the map pixel at its top-left.
+    void draw(const SpriteSheet &sheet, int camX, int camY) const {
+        int firstCol = camX / TileSize;
+        int firstRow = camY / TileSize;
+        int lastCol = (camX + screen_width - 1) / TileSize;
+        int lastRow = (camY + screen_height - 1) / TileSize;
+        if (lastCol >= cols) lastCol = cols - 1;
+        if (lastRow >= rows) lastRow = rows - 1;
+
+        select_texture(sheet.texture);
+        for (int row = firstRow; row <= lastRow; row++) {
+            for (int col = firstCol; col <= lastCol; col++) {
+                int tile = cells[row * cols + col];
+                if (tile == 0) continue;                  // nothing there
+                select_region(tile);                      // region n shows tile n
+                draw_region_at(col * TileSize - camX, row * TileSize - camY);
+            }
+        }
+    }
+};
+```
+
+La boucle de dessin s'adresse directement au SDK : la texture est sélectionnée une fois, et chaque tuile coûte une région et un dessin. Seules les colonnes et les lignes à l'écran sont parcourues, au plus 21 x 12, quelle que soit la taille de la carte. La scène déplace le joueur un axe à la fois et dessine les deux calques dans l'ordre, décalés par la caméra :
+
+```cpp
+// The camera's position on one axis: the player in the middle, the screen inside the map.
+int follow(int player, int screen, int map) {
+    int cam = player - screen / 2;
+    if (cam > map - screen) cam = map - screen;
+    if (cam < 0) cam = 0;
+    return cam;
+}
+
+class MapScene : public Scene {
+public:
+    TileMap scenery;
+    TileMap walls;
+    int x;                // the player's top-left corner, in map pixels
+    int y;
+    Text t;
+
+    MapScene()
+        : scenery(&Scenery[0][0], Scenery_WIDTH, Scenery_HEIGHT),
+          walls(&Walls[0][0], Walls_WIDTH, Walls_HEIGHT),
+          x(64), y(64), t() {}
+
+    void update() {
+        int dx = 3 * game->pad1.dx();
+        int dy = 3 * game->pad1.dy();
+        // one axis at a time, so that the player can slide along a wall
+        if (!walls.boxHits(x + dx, y, PlayerSize, PlayerSize)) x += dx;
+        if (!walls.boxHits(x, y + dy, PlayerSize, PlayerSize)) y += dy;
+    }
+
+    void draw() {
+        int camX = follow(x, screen_width, walls.width());
+        int camY = follow(y, screen_height, walls.height());
+        scenery.draw(tiles, camX, camY);
+        walls.draw(tiles, camX, camY);
+        select_region(PlayerTile);
+        draw_region_at(x - 4 - camX, y - 4 - camY);       // the tile has a 4 pixel margin
+        t.draw(40, 40, "X");
+        t.number(60, 40, x);
+        t.draw(120, 40, "Y");
+        t.number(140, 40, y);
+    }
+};
+
+void main() {
+    // one region per tile, hotspot at its top-left corner
+    for (int n = 0; n < 8; n++)
+        tiles.define(n, n * TileSize, 0, TileSize, TileSize, 0, 0);
+    Game game;
+    game.run(new MapScene());
+}
+```
+
+![tilemap : deux calques, la caméra décalée, le joueur arrêté par un mur](images/ch10-tilemap.png)
+
+La croix directionnelle déplace le joueur ; la capture a été prise après avoir marché à droite, en bas puis encore à droite, avec la caméra avancée de 518 pixels dans la carte et le joueur contre un mur. À cet endroit, une image coûte environ 17 700 cycles CPU (7 % du budget) et 197 696 pixels. Elle se construit comme les autres :
+
+```sh
+v32c++ -o obj/tilemap.c tilemap.cpp && ./Make.sh
+```
 
 ## Assembler le tout
 

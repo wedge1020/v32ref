@@ -2,7 +2,7 @@
 
 # 21. Quick reference
 
-> **Track:** everyone. Nothing to read first; every line points to the chapter that explains it. Written for v32opt `20261207-release`: `v32opt --help` and `man v32opt` are the final word for the version you have.
+> **Track:** everyone. Nothing to read first; every line points to the chapter that explains it. Written for v32opt `20261219-dev`: `v32opt --help` and `man v32opt` are the final word for the version you have.
 
 ## Contents
 
@@ -175,7 +175,7 @@ Comments that start with `;@` tell v32opt what the compiler knows. The assembler
 |---|---|---|
 | `;@hints 1 abi=caller-save` | the first line: no register survives a call (v32cc's and v32lua's convention) | v32cc `-O1`, v32lua |
 | `;@hints 1 ... lang=lua` | the file is v32lua output (as `-L lua`) | v32lua |
-| `;@hints 1 ... num=int` | the numbers are 32-bit integers (`v32lua --int`): integer number checks and loop constants | v32lua 20261217-dev |
+| `;@hints 1 ... num=int` | the numbers are 32-bit integers (`v32lua --int`): integer number checks and loop constants | v32lua 20261224-dev |
 | `;@fn F leaf` | `F` calls nothing (recorded; no pass uses it yet) | v32cc `-O1` |
 | `;@fn F escapes=none\|-2,+3..+4\|all` | which frame words a pointer can reach | v32cc `-O1`, v32lua |
 | `;@fn F clobbers=R0-R2` | the registers a call of `F` may change, its callees' included; v32opt keeps the lists true | v32cc `-O1`, v32lua |
@@ -183,6 +183,7 @@ Comments that start with `;@` tell v32opt what the compiler knows. The assembler
 | `;@fn F inline\|alwaysinline\|noinline` | the inliner's limit for `F`, or never | v32cc (`inline`, attributes) |
 | `;@fn F hot\|cold` | inline more or never; every loop in `F` counts as hot or cold | v32cc (attributes) |
 | `;@fn F nonzero` | `R0` is never 0 after a call (with `-L lua`) | v32lua |
+| `;@stackargs` | on a `call Rn` or a function's `push BP`: arguments on the stack, no register read from the caller | v32cc 20261224-dev |
 | `;@loop unroll=N\|unroll=full\|nounroll\|hot\|cold` | before a loop: how the loop passes treat it | v32cc `#pragma unroll`, `#pragma v32cc loop` |
 | `;@loop kind=for ...` | a numeric `for` loop, its counter, limit and step | v32lua |
 | `;@cold` | before a label: rarely run code; promotion may work across its calls | v32lua |

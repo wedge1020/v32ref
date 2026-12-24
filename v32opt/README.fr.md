@@ -16,7 +16,10 @@ documentée une seule fois, dans la [référence du langage d'assemblage](../asm
 chapitres y renvoient.
 
 > [!NOTE]
-> **État :** les 21 chapitres sont écrits et suivent v32opt `20261207-release`.
+> **État :** les 21 chapitres sont écrits et suivent v32opt `20261219-dev`.
+
+> [!TIP]
+> **Essayez-la dans votre navigateur**, sans rien installer : [wedge1020.github.io/v32ref/v32opt](https://wedge1020.github.io/v32ref/v32opt/) affiche cette série à côté d'un éditeur et de l'émulateur, avec l'optimiseur activé. [Comment suivre les tutoriels](../v32emu-ide.fr.md).
 
 ## Sommaire
 
@@ -126,7 +129,7 @@ suivant.
 
 ## Conventions
 
-- **Version.** La série décrit **v32opt `20261207-release`**. Lancez
+- **Version.** La série décrit **v32opt `20261219-dev`**. Lancez
   `v32opt --version` pour voir ce que vous avez ; ce qui a changé entre les versions se trouve dans le
   [CHANGES](https://github.com/wedge1020/v32opt/blob/main/CHANGES.md) du projet.
 - **Source de vérité.** Ces chapitres enseignent ; les documents du projet lui-même sont la

@@ -4,6 +4,8 @@
 
 This chapter gets a working toolchain on your computer: the official Vircon32 Dev Tools and emulator, `v32cxx` itself (`v32c++` and `v32c`), and the optional extras. It ends with a checklist that proves everything is in place, and a troubleshooting section.
 
+You do not need to install anything to try the series: the IDE at [wedge1020.github.io/v32ref/v32cxx](https://wedge1020.github.io/v32ref/v32cxx/) has the tools in it, and [Following along in the v32emu IDE](../v32emu-ide.md) says what differs. This chapter is for building on your own computer.
+
 Installing is the least portable part of any tutorial, so this chapter is explicit about what was verified. The `v32cxx` build and install commands, the header search, the verification steps and the error messages below were run on Linux. Where something was not run (macOS, Windows, BSD, the official installers, a release zip) the text says "not tested". The official-tools part is the same as in the [assembly series](../v32as/02-installing.md#step-1-the-official-vircon32-tools-and-emulator), which this chapter stays consistent with.
 
 ## Contents
@@ -87,10 +89,10 @@ bin/v32c++ --version
 ```
 
 ```text
-v32c++ 20261207-release
+v32c++ 20261224-dev
 ```
 
-(This was run on a copy of the source: the build took about three seconds. The series describes v32cxx `20261217-dev`.) `make test` transpiles every sample in `tests/`; `make realcheck` goes further and runs the output through the real Vircon32 toolchain.
+(This was run on a copy of the source: the build took about three seconds. The series describes v32cxx `20261224-dev`.) `make test` transpiles every sample in `tests/`; `make realcheck` goes further and runs the output through the real Vircon32 toolchain.
 
 Install it with one of:
 
@@ -221,12 +223,12 @@ Run these in a **new** terminal. Each check should succeed.
 
    ```sh
    $ v32c++ --version
-   v32c++ 20261207-release
+   v32c++ 20261224-dev
    C/C++ Transpiler for Vircon32 (v32cxx) by Matthew Haas
      github: https://github.com/wedge1020/v32cxx
    ```
 
-   Your version may be newer than the `20261207-release` this series describes.
+   Your version may be newer than the `20261224-dev` this series describes.
 
 2. **The tools are on the PATH.**
 

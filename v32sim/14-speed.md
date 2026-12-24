@@ -29,7 +29,7 @@ real    0m5.61s
 
 300 frames, five seconds, as on the console. The same is true in a session: `run 120` in a command file takes two seconds unless `--fast` is on the command line, which is why chapter 9 told you to add `--fast` to every script.
 
-Real time is right when something *outside* the simulator lives by the clock: you, typing at a v32io keyboard with `--tty` (chapter 10); a v32dev host in another process, or a program at the other end of a `serial:tcp` connection (chapter 15). For everything else it is waiting for nothing.
+Real time is right when something *outside* the simulator lives by the clock: you, typing at a v32io keyboard with `--tty` (chapter 10, where Ctrl-\ lifts and restores the limit while the program runs); a v32dev host in another process, or a program at the other end of a `serial:tcp` connection (chapter 15). For everything else it is waiting for nothing.
 
 ## Another speed: --frame-us
 
@@ -78,7 +78,7 @@ $ v32sim -r -q --fast --max-frames=3000 --input='START@30,A@60-2990' \
 |---|---|
 | `cpu_us` | running the program's instructions |
 | `gpu_us` | executing GPU commands and painting the frame buffer |
-| `spu_us` | the sound chip (v32sim has no audio output; this is keeping its state) |
+| `spu_us` | the sound chip (v32sim has no live audio; this is keeping its state and, with `--audio`, mixing the samples) |
 | `output_us` | writing output files: frame statistics, traces, screenshots |
 | `sleep_us` | waiting for the frame's time to be up (0 with `--fast`) |
 | `work_us` | everything but the sleep: the frame's real cost |

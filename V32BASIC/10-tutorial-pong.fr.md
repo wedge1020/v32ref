@@ -478,7 +478,7 @@ Pour que la secousse déplace tout, tout est dessiné via deux petites procédur
 
 ```basic
 ' un sprite auquel s'ajoute le décalage de la vue (la secousse)
-SUB Put (n, x!, y!, tint&)
+SUB PutSprite (n, x!, y!, tint&)
     SPRITE n, (x! + viewX, y! + viewY), , , , tint&
 END SUB
 

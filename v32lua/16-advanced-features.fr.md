@@ -11,7 +11,7 @@ l'interopérabilité C prévue, des habitudes de performance fondées sur ce que
 compilateur génère réellement, la représentation des valeurs, et les limites
 qu'il faut connaître.
 
-Il décrit v32lua `20261217-dev`. Plusieurs de ces domaines évoluent vite ; là où
+Il décrit v32lua `20261224-dev`. Plusieurs de ces domaines évoluent vite ; là où
 le comportement est susceptible de changer, le texte précise « au moment de la
 rédaction ».
 

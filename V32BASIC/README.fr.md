@@ -8,6 +8,9 @@ Cette série fait partie de **v32ref**, une référence plus large de documentat
 
 Nous vous invitons à découvrir les autres documents en consultant le [README principal](../README.fr.md).
 
+> [!TIP]
+> **Essayez-la dans votre navigateur**, sans rien installer : [wedge1020.github.io/v32ref/V32BASIC](https://wedge1020.github.io/v32ref/V32BASIC/) affiche cette série à côté d'un éditeur, des outils et de l'émulateur, avec son premier programme prêt à exécuter. [Comment suivre les tutoriels](../v32emu-ide.fr.md).
+
 ## À qui elle s'adresse
 
 Vous savez programmer, dans n'importe quel langage, et vous vous souvenez peut-être d'un peu de QBasic ou de GW-BASIC. Vous n'avez pas besoin de connaître Vircon32, le C, le langage d'assemblage ni le fonctionnement des compilateurs. L'objectif est que vous fassiez tourner une cartouche rapidement *et* que vous compreniez les rouages, pour savoir où chercher quand quelque chose ne va pas.
@@ -34,7 +37,7 @@ Lisez les quatre premiers chapitres dans l'ordre. Ensuite, les chapitres 5 à 9 
 | 10 | [Tutoriel : Pong](10-tutorial-pong.fr.md) | Un Pong complet pour un ou deux joueurs, avec un adversaire contrôlé par l'ordinateur |
 | 11 | [Tutoriel : Snake](11-tutorial-snake.fr.md) | Un Snake complet : un tampon circulaire, la nourriture, un joueur contrôlé par l'ordinateur et les meilleurs scores sur la carte mémoire |
 | 12 | [Tutoriel : un scroller](12-tutorial-scroller.fr.md) | Starfall, un jeu de tir à défilement horizontal : une caméra, la parallaxe, des cartes de tuiles tirées de `DATA`, des réserves d'enregistrements, des ennemis qui visent, de la musique et des écrans |
-| 13 | [Données, inclusions et sauvegardes](13-data-includes-and-saves.fr.md) | `DATA`, `READ` et `RESTORE`, `'$INCLUDE`, la carte mémoire en profondeur |
+| 13 | [Données, inclusions et sauvegardes](13-data-includes-and-saves.fr.md) | `DATA`, `READ` et `RESTORE`, `'$INCLUDE`, les cartes Tiled avec `TILEMAP`, la carte mémoire en profondeur |
 | 14 | [Mémoire et assembleur](14-memory-and-assembly.fr.md) | `VARPTR`, `PEEK`, `POKE`, `SADD`, les ports d'E/S, `ASM`, une `FUNCTION` écrite en assembleur, le débogage |
 | | **Référence** | |
 | | Utilisation et dialecte de V32BASIC (`docs/USAGE.md` et `man V32BASIC` dans le paquet V32BASIC) | Chaque instruction, fonction, option et différence avec QBasic, sur une seule page |
@@ -56,4 +59,4 @@ Lisez les quatre premiers chapitres dans l'ordre. Ensuite, les chapitres 5 à 9 
 
 ## Les versions décrites par cette série
 
-V32BASIC 20261217-dev, avec v32cc, v32as et v32sim de la même série. Chaque programme de [examples/](examples/) a été compilé et exécuté avec elles, et les images de [images/](images/) sont des captures d'écran de ces exécutions.
+V32BASIC 20261224-dev, avec v32cc, v32as et v32sim de la même série. Chaque programme de [examples/](examples/) a été compilé et exécuté avec elles, et les images de [images/](images/) sont des captures d'écran de ces exécutions.

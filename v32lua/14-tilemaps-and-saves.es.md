@@ -9,19 +9,22 @@ niveles guardadas en el cartucho y dibujadas tile a tile) y la
 consola). Ambas se basan en palabras y ambas tienen algunas aristas que
 es más fácil aprender aquí que en un informe de error.
 
-Este capítulo tiene dos programas de ejemplo completos en
+Este capítulo tiene tres programas de ejemplo completos en
 [`examples/ch14-tilemap-save/`](examples/ch14-tilemap-save/): un paseo
 con desplazamiento lateral por un nivel de tiles con cámara y
-colisiones, y un registro de partida guardada con una suma de
-comprobación.
+colisiones, una sala de dos capas leída de un mapa de Tiled, y un
+registro de partida guardada con una suma de comprobación.
 
 ## Contenido
 
 - [Mapas de tiles](#mapas-de-tiles)
   - [Declarar un mapa de tiles](#declarar-un-mapa-de-tiles)
   - [El formato CSV y sus límites](#el-formato-csv-y-sus-límites)
+  - [Mapas de Tiled (.tmx)](#mapas-de-tiled-tmx)
+  - [Constantes de tamaño](#constantes-de-tamaño)
   - [tilemap.get, tilemap.set, tilemap.render](#tilemapget-tilemapset-tilemaprender)
   - [Primero en ROM, en RAM con la primera escritura](#primero-en-rom-en-ram-con-la-primera-escritura)
+  - [Dos capas de un .tmx](#dos-capas-de-un-tmx)
   - [Dibujar un mapa con desplazamiento usando una cámara](#dibujar-un-mapa-con-desplazamiento-usando-una-cámara)
   - [Colisión con tiles](#colisión-con-tiles)
   - [El programa completo](#el-programa-completo)
@@ -41,8 +44,8 @@ cuadrícula ningún significado propio, pero el natural, y el que supone
 el id que le pasarías a `spr()` para dibujar ese tile.
 
 Los mapas de tiles de v32lua son deliberadamente pequeños: una
-cuadrícula plana por declaración, sin capas, sin tiles animados, sin
-listas de objetos. Las capas son varios mapas de tiles dibujados en
+cuadrícula plana por declaración, sin tiles animados, sin listas de
+objetos. Las capas son varios mapas de tiles dibujados en
 orden; todo lo demás es lógica de tu juego.
 
 ### Declarar un mapa de tiles
@@ -118,6 +121,54 @@ El id de tile 0 es solo un número. Si lo usas para "vacío", dilo en tu
 código: o bien lo omites tú mismo, o bien lo pasas como `skip_id` a
 `tilemap.render()`.
 
+### Mapas de Tiled (.tmx)
+
+La misma indicación lee también un mapa guardado por
+[Tiled](https://www.mapeditor.org), así que no hay paso de exportación
+(hace falta v32lua `20261224-dev` o posterior). Una indicación es una
+capa de tiles: la primera, o aquella cuyo nombre sigue a la ruta.
+
+```lua
+--#tilemap LEVEL "assets/level.tmx"          -- the map's first tile layer
+--#tilemap WALLS "assets/level.tmx" "walls"  -- the layer called "walls"
+```
+
+Un `.tmx` se puede dibujar en Tiled o en el editor de mapas de tiles del
+[IDE de v32emu](../v32emu-ide.es.md). Las reglas:
+
+* Los números son los del `tiled2vircon` oficial: los tiles se cuentan
+  desde 0, fila a fila, la de arriba primero, y **un hueco vacío también
+  es 0**. Deja vacío el primer tile de la imagen del conjunto de tiles,
+  para que 0 tenga un solo significado. Una exportación CSV de Tiled
+  escribe -1 en los huecos, así que cambia `skip_id` o tus comprobaciones
+  cuando un mapa pase de `.csv` a `.tmx`.
+* Los tiles volteados o girados conservan solo su número, con un aviso.
+* Los datos de capa pueden ser CSV, XML o Base64 (sin comprimir, zlib o
+  gzip). No se leen mapas infinitos ni Zstandard.
+* La ruta sigue las reglas de arriba. Una capa que no existe es un error
+  que enumera las capas que hay:
+
+```text
+[Semantic Error] on line 1: --#tilemap 'M': "assets/level.tmx" has no layer "nope"; it has "scenery", "walls"
+```
+
+### Constantes de tamaño
+
+Cada mapa de tiles viene con `NAME_WIDTH` y `NAME_HEIGHT`, su tamaño en
+tiles, tanto desde un `.csv` como desde un `.tmx`. Un `.tmx` da además
+`NAME_TILE_WIDTH` y `NAME_TILE_HEIGHT`, el tamaño de un tile en píxeles;
+un `.csv` no lo registra. Son números fijados antes de que se ejecute tu
+primera instrucción, así que el programa no necesita repetir lo que dice
+el archivo:
+
+```lua
+MAP_W = LEVEL_WIDTH      -- instead of MAP_W = 64, "must match the file"
+MAP_H = LEVEL_HEIGHT
+```
+
+Un nombre que tu programa asigna en el nivel superior, o declara como
+función, sigue siendo tuyo y no recibe la constante.
+
 ### tilemap.get, tilemap.set, tilemap.render
 
 ```text
@@ -182,6 +233,92 @@ Consecuencias:
   bloques siguen vivos", que es lo que hace la demo de Breakout
   incluida: el mapa de tiles es el diseño inmutable del nivel, y una
   tabla registra lo que se ha destruido).
+
+### Dos capas de un .tmx
+
+[`examples/ch14-tilemap-save/layers.lua`](examples/ch14-tilemap-save/layers.lua)
+lee dos capas de
+[`assets/level.tmx`](examples/ch14-tilemap-save/assets/level.tmx), una
+sala de 20 x 11: `scenery`, que solo se dibuja, y `walls`, que se dibuja
+y además detiene al jugador. El primer tile de `layers.png` está vacío,
+así que `tilemap.render()` recibe 0 como `skip_id`, y el id de una región
+es el número del tile. La cruceta mueve al jugador.
+
+![Una sala con paredes de ladrillo, arbustos verdes y un pequeño jugador amarillo detenido contra una pared que cuelga del techo](images/ch14-layers.png)
+
+<details>
+<summary>layers.lua</summary>
+
+```lua
+--#title "Ch14: two layers from a .tmx"
+--#texture TILES "assets/layers.png"
+--#tilemap SCENERY "assets/level.tmx"            -- la primera capa de tiles
+--#tilemap WALLS   "assets/level.tmx" "walls"    -- la capa llamada walls
+
+PLAYER = 3               -- región del jugador (las paredes son el tile 2)
+SIZE   = 24              -- el jugador mide 24 x 24 píxeles
+px, py = 64, 64
+
+function define_region(id, x, w, h)
+    ioports.gpu.region = id
+    ioports.gpu.minX = x
+    ioports.gpu.minY = 0
+    ioports.gpu.maxX = x + w - 1
+    ioports.gpu.maxY = h - 1
+    ioports.gpu.hotX = x
+    ioports.gpu.hotY = 0
+end
+
+function init()
+    ioports.gpu.texture = TILES
+    define_region(1, 32, 32, 32)          -- la región n es el tile n: el arbusto
+    define_region(2, 64, 32, 32)          -- el ladrillo
+    define_region(PLAYER, 96, SIZE, SIZE)
+end
+
+-- ¿Hay una pared bajo el píxel (x, y)?  Fuera del mapa tilemap.get()
+-- da nil, que tampoco es 0, así que el exterior también es sólido.
+function wall_at(x, y)
+    return tilemap.get(WALLS, x // WALLS_TILE_WIDTH, y // WALLS_TILE_HEIGHT) ~= 0
+end
+
+-- ¿puede estar la caja del jugador con la esquina superior izquierda en (x, y)?
+function free(x, y)
+    local r, b = x + SIZE - 1, y + SIZE - 1
+    return not (wall_at(x, y) or wall_at(r, y) or wall_at(x, b) or wall_at(r, b))
+end
+
+function draw_layers()
+    tilemap.render(SCENERY, 0, 0, SCENERY_WIDTH, SCENERY_HEIGHT, 0, 0,
+                   SCENERY_TILE_WIDTH, SCENERY_TILE_HEIGHT, 0)    -- 0: omitir lo vacío
+    tilemap.render(WALLS, 0, 0, WALLS_WIDTH, WALLS_HEIGHT, 0, 0,
+                   WALLS_TILE_WIDTH, WALLS_TILE_HEIGHT, 0)
+end
+
+function game_loop()
+    local dx, dy = 0, 0
+    if btn(0) then dx = -2 end
+    if btn(1) then dx = 2 end
+    if btn(2) then dy = -2 end
+    if btn(3) then dy = 2 end
+    if free(px + dx, py) then px = px + dx end    -- un eje cada vez
+    if free(px, py + dy) then py = py + dy end
+
+    ioports.gpu.clear(rgba(100, 170, 255))
+    draw_layers()
+    spr(PLAYER, px, py)
+end
+```
+
+</details>
+
+```sh
+cd examples/ch14-tilemap-save
+v32lua -o obj/layers.asm layers.lua && ./Make.sh      # bin/layers.v32
+```
+
+Nada en el programa dice lo grandes que son el mapa o sus tiles. Cambia
+el mapa, compila de nuevo, y los bucles y las colisiones lo siguen.
 
 ### Dibujar un mapa con desplazamiento usando una cámara
 
@@ -330,8 +467,9 @@ está completo. Sus recursos los genera
 [`make_assets.py`](examples/ch14-tilemap-save/make_assets.py) (biblioteca
 estándar de Python y Pillow): una hoja de 128 x 32 con tres tiles de
 32 x 32 (hierba, tierra, moneda) y un jugador de 20 x 28, más un
-`level.csv` de 64 x 11. Controles: izquierda y derecha para caminar, A
-para saltar.
+`level.csv` de 64 x 11. El programa toma el tamaño del mapa de
+`LEVEL_WIDTH` y `LEVEL_HEIGHT`. Controles: izquierda y derecha para
+caminar, A para saltar.
 
 <details>
 <summary>tilemap_walk.lua</summary>
@@ -345,8 +483,8 @@ para saltar.
 -- con una cámara, colisión con tiles, y monedas recogidas con tilemap.set().
 
 TILE     = 32
-MAP_W    = 64            -- debe coincidir con assets/level.csv
-MAP_H    = 11
+MAP_W    = LEVEL_WIDTH   -- en tiles: lo da --#tilemap LEVEL (64)
+MAP_H    = LEVEL_HEIGHT  -- (11)
 VIEW_W   = 640
 CAM_MAX  = MAP_W * TILE - VIEW_W      -- la cámara nunca muestra más allá del mapa
 

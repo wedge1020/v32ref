@@ -70,7 +70,7 @@ Una vez detenido dentro de `bounce.asm`, `break 64` significa `bounce.asm:64`. `
 
 ```text
 $ v32sim -b _count_bounce bin/bounce.v32
-Vircon32 Simulator / Debugger  (v32sim 20261207-release)
+Vircon32 Simulator / Debugger  (v32sim 20261224-dev)
 =======================================
 [ OFFSET ] [HEXVALUES] [OPC] [DST]
 [10000004] 62 00 02 05 OUT   GPU_SelectedTexture, 0xFFFFFFFF

@@ -16,3 +16,6 @@ Make.sh
 Make.bat
 bin/
 obj/
+# written by hand, not made by a build
+!ch08-graphics/editor/sheet.regions.xml
+!ch16-advanced/hex/clear.xml

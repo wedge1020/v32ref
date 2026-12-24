@@ -222,7 +222,7 @@ $ echo $?
 - `-x` (`--exit-status`) makes the exit status say how the run ended. 2 means "the frame limit": the program was still running.
 - `< /dev/null`: a headless run reads no commands, but if standard input is a terminal, v32sim would offer the prompt when the run stops. An empty input makes the end of the run the end of the session.
 
-`-r` can be combined with a script: `-r -C setup.cmd` runs the commands once at the start (breakpoints, watchpoints, `kbd` and `mouse` set-up), then runs the program. A breakpoint or watchpoint that triggers brings back the prompt, or, in batch mode, ends the run (with status 0: a stop is not a failure).
+`-r` can be combined with a script: `-r -C setup.cmd` starts the program running and takes its commands from the file (needs v32sim 20261213-dev or later). The lines up to the first one that lets the program go on (`continue`, `run N`, `wait`, `until`, `ignore`, `step`, `next`) run before the first instruction: breakpoints, watchpoints, `kbd` and `mouse` set-up. The rest are read one at a time whenever the run stops again, so `run 600`, `break _main`, `continue` sets its breakpoint after 600 frames. A breakpoint or watchpoint that triggers with no lines left brings back the prompt, or, in batch mode, ends the run (with status 0: a stop is not a failure).
 
 ## The exit statuses
 
@@ -263,6 +263,17 @@ $ v32sim -r -q -x --fast --max-frames=200 --dump=3 bin/tally.v32 < /dev/null
 ```
 
 `--dump=N@ADDRESS` starts somewhere else. The address is hex or a label, and labels of the cartridge work too: `--dump=2@_text_time` prints `84` and `73`, the characters `T` and `I` of the string. For a v32cc program, a global's name works: `--dump=1@score`.
+
+`--dump` can be repeated (needs v32sim 20261213-dev or later): each one prints after the run, in the order given.
+
+```text
+$ v32sim -r -q -x --fast --max-frames=200 --dump=3 --dump=2@_text_time bin/tally.v32 < /dev/null
+199
+3
+0
+84
+73
+```
 
 `--dump` is the cheapest check there is: run, dump, compare with what you expected. The output is plain numbers, one per line, so a shell script can read it with `read` or compare it with a file.
 
@@ -340,6 +351,17 @@ Three things to notice:
 - **The dice is fixed by `--fixed-clock`**, because the program seeds the generator from the clock.
 - **The cycle count changed with the clock**: 807 against 751. Drawing the time 48266 takes more cycles than drawing 0, one character at a time. Anything that depends on the cycle count, a frame-time display or a program that seeds from `TIM_CycleCounter`, also changes with the program's own data. `--fixed-cycles` fixes the *reading*, not the time the frame takes.
 
+A program that seeds the generator from the moment a button is pressed, or from the clock, is not held still by `--seed`. **`--fixed-rng[=N]`** (needs v32sim 20261224-dev or later) is `--seed=N` (1 without a number), and every seed the program writes to `RNG_CurrentValue` becomes N too. The clock moves between these two runs and the dice stays:
+
+```text
+$ v32sim -r -q --fast --max-frames=60 --fixed-rng --dump=5 bin/lucky.v32 | tr '\n' ' '
+2 2 132776293 60232 807
+$ v32sim -r -q --fast --max-frames=60 --fixed-rng --dump=5 bin/lucky.v32 | tr '\n' ' '
+2 2 132776293 60233 807
+```
+
+Another thing can differ on a real console: what RAM holds when your cartridge starts. v32sim, like the console at power-on with StandardBios, hands over zeros, but a BIOS that keeps variables of its own leaves them there. **`--dirty-ram[=WORD]`** (needs v32sim 20261224-dev or later) fills RAM below the stack pointer with WORD (`0xFFFFFFFF` without one, `random` for junk that is the same in every run) before the cartridge's first instruction. A program that counts on a variable starting at zero then behaves differently, so run your tests once with it too.
+
 For tests, use **`--fixed-clock --seed=1`** (and `--fixed-cycles` when the program reads the cycle counter) on every run. Remember that a run in v32sim is then a run of the console at one moment, with one sequence of numbers: a bug that shows only at midnight, or with an unlucky seed, needs a test with that clock or that seed.
 
 ## Summary
@@ -356,7 +378,8 @@ For tests, use **`--fixed-clock --seed=1`** (and `--fixed-cycles` when the progr
 | get a status that tells how it ended | `-x` (0 end, 1 check failed, 2 frame limit, 3 CPU error) |
 | print RAM or the screen at the end | `--dump=N[@ADDR]`, `--console` |
 | require that code runs | `--expect-reach LABEL[,LABEL...]` |
-| make runs repeat | `--fixed-clock`, `--seed=N`, `--fixed-cycles` |
+| make runs repeat | `--fixed-clock`, `--seed=N`, `--fixed-rng`, `--fixed-cycles` |
+| find reliance on zeroed RAM | `--dirty-ram` |
 
 The programs so far had no input. Chapter 10 presses the buttons from the script.
 

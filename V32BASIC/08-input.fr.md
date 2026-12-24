@@ -145,7 +145,7 @@ Les entrées clavier de QBasic fonctionnent aussi, pour les programmes qui relè
 - `INPUT` et `LINE INPUT` lisent une ligne.
 - `KEYDOWN(key)` vaut -1 tant qu'une touche est maintenue : une lettre ou un chiffre désigné par son code (`KEYDOWN(ASC("A"))`), ou 1 à 4 pour les flèches.
 
-Ils lisent un **clavier v32kbd**, qui se branche sur un port de manette : le port 1 par défaut, `--kbd-port=N` pour un autre, `--kbd-port=0` pour aucun. Sans clavier, c'est la manette 1 qui tape : la croix donne les flèches, A et START donnent Entrée, B Échap et X une espace, si bien qu'un programme écrit pour les flèches se joue avec une manette. `INPUT` sans clavier ouvre un clavier à l'écran (la croix et A pour taper, START pour Entrée).
+Ils lisent un **clavier v32kbd**, qui se branche sur un port de manette, n'importe lequel sauf le premier : le programme le trouve quand une touche est enfoncée (il faut V32BASIC `20261218-dev` ou plus récent). `--kbd-port=N` fixe le port, de 1 à 3, et `--kbd-port=0` signifie sans clavier. Sans clavier, c'est la manette 1 qui tape : la croix donne les flèches, A et START donnent Entrée, B Échap et X une espace, si bien qu'un programme écrit pour les flèches se joue avec une manette. `INPUT` sans clavier ouvre un clavier à l'écran (la croix et A pour taper, START pour Entrée). Un jeu qui lit la première manette avec `PAD` et accepte aussi la frappe au clavier peut mettre `'$PADKEYS: 'OFF'` en tête, pour que la manette ne tape rien.
 
 ---
 

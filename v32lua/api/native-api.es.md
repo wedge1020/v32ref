@@ -10,7 +10,7 @@ devuelto, qué hace y cuánto cuesta), unas cuantas trampas en las que el
 compilador o el hardware sorprendieron a alguien, y enlaces a los capítulos
 del tutorial que enseñan cada área.
 
-Describe v32lua `20261217-dev`, y se comprobó contra el código fuente del
+Describe v32lua `20261224-dev`, y se comprobó contra el código fuente del
 compilador (`src/intrinsics/*.c`, `src/runtime/*.s`) además de contra el
 [doc/API.md](https://github.com/wedge1020/v32lua/blob/main/doc/API.md) del proyecto original.
 Donde los dos discrepan, gana el código fuente y la diferencia se anota en
@@ -699,16 +699,26 @@ tilemap.set(MAP, x, y, v)                                   -> v
 tilemap.render(MAP, sx, sy, w, h, x, y, tile_w, tile_h [, skip])
 ```
 
-`MAP` es un nombre a secas declarado con `--#tilemap MAP "file.csv"`, que se
-resuelve en tiempo de compilación; nunca es un valor en tiempo de ejecución.
+`MAP` es un nombre a secas declarado con `--#tilemap MAP "file.csv"` o
+`--#tilemap MAP "level.tmx" ["Layer"]`, que se resuelve en tiempo de
+compilación; nunca es un valor en tiempo de ejecución.
 Las tres llamadas son de clase **call**.
 
-* **El archivo** es CSV simple: una línea por fila, ids de tile separados por
+* **Un archivo CSV** es texto simple: una línea por fila, ids de tile separados por
   comas, todas las filas de la misma longitud (un mapa irregular es un error
   de compilación en lugar de una lectura silenciosa de basura). La salida
   *Export As CSV* de Tiled funciona sin cambios. Un id de tile no tiene un
   significado fijo, pero `tilemap.render` lo trata como un id de región que
   pasar a `spr()`.
+* **Un mapa de Tiled** (`.tmx`, hace falta v32lua `20261224-dev` o
+  posterior) da una capa de tiles, la primera o la que se nombre. Sus números
+  son los de `tiled2vircon`: los tiles se cuentan desde 0 y un hueco vacío
+  también es 0, así que deja vacío el primer tile y pasa 0 como `skip`. Los
+  datos de capa pueden ser CSV, XML o Base64 (sin comprimir, zlib, gzip); no
+  se leen mapas infinitos.
+* **Constantes.** `MAP_WIDTH` y `MAP_HEIGHT` (en tiles) vienen con todos los
+  mapas; `MAP_TILE_WIDTH` y `MAP_TILE_HEIGHT` (en píxeles) con un `.tmx`. Un
+  nombre que el propio programa declara no se toca.
 * **Dónde vive.** Los datos se incrustan como literales en la ROM del
   programa, no como un recurso del XML del cartucho. `tilemap.get` los lee de
   la ROM sin coste de RAM. El **primer** `tilemap.set` sobre un mapa reserva
@@ -731,9 +741,8 @@ Las tres llamadas son de clase **call**.
   debajo del tile; un juego de desplazamiento suave dibuja una fila/columna
   extra y desplaza él mismo el origen del bloque (consulta el
   [capítulo 12](../12-tutorial-scroller.es.md)).
-* Sin capas, sin ayudas para colisiones, sin análisis de TMX/TSX: declara
-  varios mapas y dibújalos en orden; «¿esto es una pared?» es comparar el id
-  del tile.
+* Sin ayudas para colisiones: cada capa es un mapa aparte, y se dibujan en
+  orden; «¿esto es una pared?» es comparar el id del tile.
 
 La ruta del archivo se resuelve **respecto a la carpeta del archivo fuente que
 compilas** (también para una indicación en un archivo incluido), igual que las rutas
@@ -1124,7 +1133,7 @@ avisos, y la indicación se ignora.
 | `--#version` | `"1.2"` | todas | ninguna | Versión del cartucho en el XML. |
 | `--#texture` | `NAME "path.png"` | nativa | ninguna | Añade una textura; `NAME` se convierte en una global que contiene su índice (0, 1, ... en el orden del código fuente). Comillas obligatorias. Otros formatos de imagen se convierten con [MEDIAtoVIRCON](../04-build-pipeline.es.md#otros-formatos-de-recursos-mediatovircon). PICO-8 reserva la textura 0, TIC-80 las texturas 0-16. |
 | `--#sound` | `NAME "path.wav"` | nativa | ninguna | Añade un sonido; `NAME` contiene su índice. Los WAV deben ser de 44100 Hz, 16 bits y estéreo para `wav2vircon`; otros formatos de sonido se convierten con MEDIAtoVIRCON. |
-| `--#tilemap` | `NAME "path.csv"` | nativa | ninguna | Incrusta un mapa de tiles. Ruta relativa a la carpeta del archivo fuente. Declarar un nombre dos veces es un error. |
+| `--#tilemap` | `NAME "path.csv"` o `NAME "path.tmx" ["Layer"]` | nativa | ninguna | Incrusta un mapa de tiles. Ruta relativa a la carpeta del archivo fuente. Declarar un nombre dos veces es un error. |
 | `--#include` | `"file.lua"` | todas | ninguna | Inserción textual antes del análisis; orden de búsqueda más arriba. |
 | `--#api` | `"pico8"`, `"tic80"` o `"vircon32"` | todas | `--api` | Los mismos valores que la opción (`native` y `v32` también significan la API nativa). |
 | `--#p8` | `"cart.p8"` | PICO-8 | ninguna | Toma sprites, indicadores, mapa y sonido de un `.p8`; implica `--#api "pico8"`. |

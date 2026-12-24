@@ -17,7 +17,10 @@ chapters link into it.
 
 > [!NOTE]
 > **Status: complete.** All 18 chapters are written, and follow v32sim
-> `20261207-release`.
+> `20261224-dev`.
+
+> [!TIP]
+> **Try it in your browser**, with nothing to install: [wedge1020.github.io/v32ref/v32sim](https://wedge1020.github.io/v32ref/v32sim/) shows this series beside an editor, the emulator and its debugger, and a first program to stop and look into. [How to follow along](../v32emu-ide.md).
 
 ## Who it is for
 
@@ -66,7 +69,7 @@ them.
 | 14 | [Speed](14-speed.md) | Real time, `--fast`, `--frame-us`, `--turbo` and what it skips, `--gpu-eager`, `--time-breakdown`: making long runs short without changing what they compute |
 | | **Peripherals and special cases** | |
 | 15 | [The memory card and v32dev](15-the-memory-card-and-v32dev.md) | Card files, Snake's high score across runs, the v32dev mailbox, the native host (`--v32dev-host`, `dev`), storage and serial devices |
-| 16 | [Language aids and traces](16-language-aids-and-traces.md) | Lua values in memory (`-L lua`), the v32lua heap (`--heap`), C symbols, GPU and SPU traces, V32TRACE for translated cartridges |
+| 16 | [Language aids and traces](16-language-aids-and-traces.md) | Lua values in memory (`-L lua`), the v32lua heap (`--heap`), C symbols, GPU and SPU traces, the sound in a WAV file, V32TRACE for translated cartridges |
 | | **Beyond the simulator** | |
 | 17 | [The toolbox and the oracle](17-the-toolbox-and-the-oracle.md) | The helper scripts in `tools/`, the oracle tools built on the stock console logic, what to do when v32sim and the emulator disagree, reporting a bug |
 | 18 | [Quick reference](18-quick-reference.md) | Every command, option, format and exit status on a few pages |
@@ -119,9 +122,9 @@ chapter.
 
 ## Conventions
 
-- **Version.** The series describes **v32sim `20261207-release`**, with v32as
-  `20261217-dev` building the assembly examples, v32cc and v32opt
-  `20261207-release` the C ones, v32lua `20261217-dev` the Lua ones, and v32io
+- **Version.** The series describes **v32sim `20261224-dev`**, with v32as
+  `20261224-dev` building the assembly examples, v32cc and v32opt
+  `20261219-dev` the C ones, v32lua `20261224-dev` the Lua ones, and v32io
   `20261105-dev` the v32dev library of chapter 15. Run `v32sim --version` to see what you
   have; what changed between versions is in the project's
   [CHANGELOG](https://github.com/wedge1020/v32sim/blob/main/CHANGELOG.md).

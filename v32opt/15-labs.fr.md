@@ -47,7 +47,7 @@ Voilà un TP pas encore terminé. Modifiez le fichier jusqu'à ce que les object
 | ★★★ | 6, 7 | écrire du code meilleur que celui de l'optimiseur |
 
 > [!IMPORTANT]
-> Les objectifs et les chiffres de ces TP sont ceux de v32opt `20261207-release`. Un v32opt plus récent peut trouver davantage. `sh check.sh` dans le dossier lance chaque TP et chaque corrigé, et dit ce qui a changé.
+> Les objectifs et les chiffres de ces TP sont ceux de v32opt `20261219-dev`. Un v32opt plus récent peut trouver davantage. `sh check.sh` dans le dossier lance chaque TP et chaque corrigé, et dit ce qui a changé.
 
 ## TP 1 — Quelles instructions disparaissent ?
 

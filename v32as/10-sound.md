@@ -282,7 +282,7 @@ sfx coin
 end
 ```
 
-An instrument is a waveform (`sine`, `triangle`, `nestri`, `saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`),
+An instrument is a waveform (`sine`, `triangle`, `nestri`, `saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`, or one of the soft, mellow waves `epiano`, `organ`, `strings`, `reed`, `flute`, `brass`, `marimba` and `choir`, which need v32as `20261219-dev` or later),
 a volume and an envelope (`adsr=1,8,0.6,8`: up in 1 frame, down in 8 to 60%, hold, fade in 8). A channel line is MML:
 `c d e f g a b` notes, `8` an eighth, `>` `<` an octave up and down, `l8` the default length, `[ ... ]2` a repeat. Each
 waveform is one sound of P + 1 samples looped from 0 to P (P = 256 for the tones), so the loop period is exactly P (the
@@ -317,7 +317,7 @@ them to the cartridge's sounds as `%sound` would, places the player and the bank
 song, effect and instrument a label: `_tunes_theme`, `_tunes_coin`, `_tunes_lead`. The calls keep every register but R0:
 `_synth_play` and `_synth_sfx` (R0 = a song or effect), `_synth_stop` (R0 = a cue, or 0 for the music),
 `_synth_playing`, `_synth_volume` (R0 = 0..15) and `_synth_note` (R0 voice, R1 instrument, R2 MIDI note, R3 frames,
-R4 volume). The player keeps 243 words of RAM at 0x3F0000 (`%define V32SYNTH_RAM` before the `%tone` moves it), clear at
+R4 volume). `_synth_volume_music` and `_synth_volume_sfx` (R0 = 0..15) set the two groups apart, and `_synth_volume_voice` (R0 voice 1..12, R1 0..15; needs v32as `20261220-dev` or later) one voice alone. The player keeps 247 words of RAM at 0x3F0000 (`%define V32SYNTH_RAM` before the `%tone` moves it), clear at
 power-on, so there is nothing to set up.
 
 The synth owns **channels 4 to 15**, and it selects channels as it goes: after any `_synth_*` call, select your channel
@@ -351,7 +351,7 @@ synth plays or the recording does, and the same as the v32cc, v32c++, v32lua and
 | the cartridge, with one or the other | 30,244 bytes | about 2.42 MB |
 | CPU a frame (`v32sim --frame-stats`) | about 520 cycles (0.2% of 250,000) | none: the SPU plays it |
 | change tempo, instruments | edit the `.tone` | record it again |
-| what it can sound like | chiptune: nine waveforms | anything |
+| what it can sound like | chiptune and soft tones: the built-in waveforms | anything |
 
 About **80 times smaller**, and a longer song adds only its notes. The price is a few hundred cycles a frame and the sound
 itself; a game can keep recordings for what must sound real, on channels 0 to 3.

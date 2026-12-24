@@ -1,0 +1,6 @@
+; clear.hex: clear the screen to orange, every frame. Machine code, no mnemonics.
+; Build (needs v32as 20261220-dev or later): v32as --hex clear.hex
+62000202 FF0080FF       ; out GPU_ClearColor, 0xFF0080FF
+62000200 00000010       ; out GPU_Command, GPUCommand_ClearScreen
+04000000                ; wait
+0A000000 20000000       ; jmp 0x20000000

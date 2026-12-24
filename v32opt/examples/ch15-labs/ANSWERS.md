@@ -2,7 +2,7 @@
 
 # Chapter 15: worked answers
 
-The labs are in [chapter 15](../../15-labs.md). Every number here was printed by `lab.sh` with v32opt `20261207-release`;
+The labs are in [chapter 15](../../15-labs.md). Every number here was printed by `lab.sh` with v32opt `20261219-dev`;
 `sh check.sh` runs the labs and the answers again.
 
 > [!WARNING]

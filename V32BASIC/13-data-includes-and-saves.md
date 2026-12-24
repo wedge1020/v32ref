@@ -4,6 +4,8 @@
 
 A game is mostly data: maps, levels, waves, names, tables of numbers. This chapter is about the three places that data lives in a V32BASIC program. `DATA` keeps it inside the program, where the code can read it in order. `'$INCLUDE` keeps it in a file of its own, which a script can write or a person can edit without touching the code. And the memory card keeps what the player made, the high scores and best times, from one run of the cartridge to the next.
 
+Maps drawn in a map editor need no `DATA` at all: see [Tile maps from Tiled](#tile-maps-from-tiled).
+
 The example is a small maze game, [ch13-data/data.bas](examples/ch13-data/data.bas). Its two mazes are `DATA` in an include file, and the best time of each is kept on the memory card.
 
 ![FIRST STEPS, a maze of dark corridors between blue walls, a green square at the start and a yellow one at the exit, TIME 0.3, BEST 3.8, and BEST TIMES LOADED FROM THE CARD at the bottom](images/ch13-mazes.png)
@@ -17,6 +19,7 @@ The example is a small maze game, [ch13-data/data.bas](examples/ch13-data/data.b
   - [Where DATA is kept](#where-data-is-kept)
 - [Include files](#include-files)
   - [Generated include files](#generated-include-files)
+- [Tile maps from Tiled](#tile-maps-from-tiled)
 - [The maze game](#the-maze-game)
 - [Saves on the memory card](#saves-on-the-memory-card)
   - [SAVEDATA and LOADDATA](#savedata-and-loaddata)
@@ -155,6 +158,88 @@ The best include files are the ones nobody writes by hand. The scroller's `make_
 
 Any tool that can write text can do this: a level editor that saves `DATA` lines, a script that turns a tile editor's export into a `.bi`, a spreadsheet saved as text. Put a comment at the top that says the file is generated and by what, so nobody edits it by hand and loses the change the next time it is written.
 
+## Tile maps from Tiled
+
+A level drawn in a map editor does not have to become `DATA` first. `TILEMAP` reads a layer of a map saved by [Tiled](https://www.mapeditor.org) (needs V32BASIC and v32cc `20261224-dev` or later):
+
+```basic
+TILEMAP level, "maps/level.tmx"             ' the map's first tile layer
+TILEMAP walls, "maps/level.tmx", "walls"    ' the layer called "walls"
+```
+
+A `.tmx` can be drawn in Tiled or in the tile map editor of the [v32emu IDE](../v32emu-ide.md). Without a layer's name it is the first tile layer. The statement gives the program:
+
+- `name(row, column)`, the tile in that place. Rows and columns count from 0, the top row first. It is read only: the map stays in the cartridge's ROM, and assigning to a tile is an error. A map that changes during the game is copied into an array of your own.
+- The constants `name_WIDTH` and `name_HEIGHT` (the size in tiles) and `name_TILE_WIDTH` and `name_TILE_HEIGHT` (the size of a tile in pixels). They work in `CONST` and as array bounds, so `DIM seen(level_HEIGHT - 1, level_WIDTH - 1)` follows the map.
+
+The numbers are those of the official `tiled2vircon`: tiles count from 0, and **an empty place is also 0**. Leave the first tile of the tileset's picture empty, so that 0 has one meaning. A flipped or rotated tile keeps only its number, with a warning. Layer data may be CSV, XML or Base64 (plain, zlib or gzip); infinite maps and Zstandard are not read. The path is relative to the program's folder, a row or column outside the map is `Subscript out of range`, and a layer that is not there is an error that lists the ones that are:
+
+```text
+bad.bas:1: error: TILEMAP: "./assets/room.tmx" has no layer "nope"; it has "scenery", "walls"
+```
+
+[room.bas](examples/ch13-data/room.bas) reads two layers of [assets/room.tmx](examples/ch13-data/assets/room.tmx), a 20 x 11 room: `scenery`, which is only drawn, and `walls`, which also stops the player. Since a tile's number is its sprite's number, drawing is `SPRITE t`. The walls close the room, so the player never asks about a place outside the map.
+
+![A room with brick walls, green bushes and a small yellow player stopped against a wall hanging from the ceiling](images/ch13-room.png)
+
+```basic
+' room.bas -- two layers of a Tiled map: one only drawn, one drawn and solid
+'$TITLE: 'V32BASIC ROOM'
+DEFINT A-Z
+
+CONST SHEET = TEXTURE("assets/room.png")
+CONST SPBUSH = 1, SPBRICK = 2, SPPLAYER = 3     ' a tile's number is its sprite's number
+CONST SIZE = 24                                 ' the player is 24 x 24 pixels
+CONST BLEFT = 0, BRIGHT = 1, BUP = 2, BDOWN = 3
+
+TILEMAP scenery, "assets/room.tmx"              ' the map's first tile layer
+TILEMAP walls, "assets/room.tmx", "walls"       ' the layer called "walls"
+
+SPRITEDEF SPBUSH, SHEET, (32, 0)-(63, 31)
+SPRITEDEF SPBRICK, SHEET, (64, 0)-(95, 31)
+SPRITEDEF SPPLAYER, SHEET, (96, 0)-(119, 23)
+
+px = 64: py = 64
+COLOR , RGB(100, 170, 255)
+DO
+    nx = px + 2 * (PAD(BLEFT) - PAD(BRIGHT))    ' PAD is -1 while the button is held
+    ny = py + 2 * (PAD(BUP) - PAD(BDOWN))
+    IF IsFree(nx, py) THEN px = nx              ' one axis at a time
+    IF IsFree(px, ny) THEN py = ny
+
+    CLS
+    FOR row = 0 TO scenery_HEIGHT - 1
+        FOR column = 0 TO scenery_WIDTH - 1
+            x = column * scenery_TILE_WIDTH
+            y = row * scenery_TILE_HEIGHT
+            t = scenery(row, column)
+            IF t THEN SPRITE t, (x, y)          ' 0 is an empty place
+            t = walls(row, column)
+            IF t THEN SPRITE t, (x, y)
+        NEXT
+    NEXT
+    SPRITE SPPLAYER, (px, py)
+    VSYNC
+LOOP
+
+' is the pixel (x, y) in a wall?
+FUNCTION WallAt (x, y)
+    WallAt = walls(y \ walls_TILE_HEIGHT, x \ walls_TILE_WIDTH) <> 0
+END FUNCTION
+
+' can the player stand with the top left corner at (x, y)?
+FUNCTION IsFree (x, y)
+    r = x + SIZE - 1
+    b = y + SIZE - 1
+    IsFree = NOT (WallAt(x, y) OR WallAt(r, y) OR WallAt(x, b) OR WallAt(r, b))
+END FUNCTION
+```
+
+```sh
+$ cd examples/ch13-data
+$ V32BASIC room.bas -o obj/room.vbin --rom-xml=obj/room.xml && ./Make.sh        # bin/room.v32
+```
+
 ## The maze game
 
 [data.bas](examples/ch13-data/data.bas) walks through two mazes, one step for each press of the d-pad. Reaching the exit goes to the other maze, and a time better than the best is saved on the card.
@@ -194,7 +279,7 @@ Every maze is closed by walls, so `nx` and `ny` can never leave the array. The t
 
 ## Saves on the memory card
 
-A Vircon32 console has a slot for one memory card, and a card belongs to one game. V32BASIC keeps up to 16 small files on it for the program, each a list of numbers and strings with a name.
+A Vircon32 console has a slot for one memory card, and a card belongs to one game. V32BASIC keeps up to 16 small files on it for the program, each a list of numbers and strings with a name. Text files written with QBasic's `OPEN`, `PRINT #` and `INPUT #` live on the card too and count among the 16 (needs V32BASIC `20261221-dev` or later). `CARDFILE$(n)` names the card's nth file and `CARDFREE` is the number of words still free.
 
 ### SAVEDATA and LOADDATA
 
@@ -210,7 +295,7 @@ LOADDATA "OPTIONS", volume, difficulty, name$
 
 - An item is any expression to `SAVEDATA`, and any variable, array element or record field to `LOADDATA`. `name()` is a whole array, which must already be `DIM`med to the size that was saved. A record variable is saved and loaded field by field.
 - Saving again replaces the file. `KILL "BEST1"` removes it, and `FILEEXISTS("BEST1")` asks whether it is there.
-- A file name is 1 to 24 characters.
+- A file name is 1 to 23 characters.
 - `LOADDATA` checks the whole file before it changes anything: either every variable gets its value, or, on an error, none does. A number saved as INTEGER loads into a SINGLE and the other way round; a string where a number is read is `Type mismatch`. A file may hold more items than are read, so a newer version of a game can add items at the end and an older one still reads its part.
 
 The maze game keeps one array of best times, one entry per maze:
@@ -289,7 +374,7 @@ A card statement that cannot do what it was asked stops the program with QBasic'
 | `Disk full` | the card's 256K words, or its 16 files, are used up |
 | `Input past end of file` | `LOADDATA` asks for more items than the file holds |
 | `Type mismatch` | `LOADDATA` reads a string into a number, or the other way round |
-| `Bad file name` | a name that is empty or longer than 24 characters |
+| `Bad file name` | a name that is empty or longer than 23 characters |
 
 There is no `ON ERROR` to catch them. Ask first instead: `CARDSTATE` before any card statement, `FILEEXISTS` before `LOADDATA` and `KILL`, and the same number of items in a `LOADDATA` as in the `SAVEDATA` that wrote the file. The maze game does all three, and no card, a blank card or a stranger's card is never an error.
 

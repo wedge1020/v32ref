@@ -521,7 +521,7 @@ Il y a deux façons de découper un programme, et l'exemple contient les deux.
 v32c++ -o obj/main.c src/main.cpp src/ship.cpp
 ```
 
-`v32c++` les fusionne en un seul programme et un seul fichier de sortie ; un `#texture` dans n'importe quel fichier compte. Le programme entier passe par le compilateur C comme un seul fichier, il n'y a donc ni compilation séparée ni éditeur de liens (pour le C, il existe aussi un mécanisme de bibliothèques : chapitre [18](18-advanced-features.fr.md#bibliothèques)). Une conséquence à connaître : si vous oubliez un fichier, **`v32c++` ne s'en aperçoit pas** (la vérification des références non définies ne concerne que l'entrée en C), et l'erreur vient du compilateur C, une étape plus tard :
+`v32c++` les fusionne en un seul programme et un seul fichier de sortie ; un `#texture` dans n'importe quel fichier compte. Le programme entier passe par le compilateur C comme un seul fichier, il n'y a donc ici ni compilation séparée ni éditeur de liens (pour le C, il existe aussi un mécanisme de bibliothèques : chapitre [18](18-advanced-features.fr.md#bibliothèques) ; avec `--target=v32cc` ou `standard`, les fichiers peuvent aussi être transpilés un par un avec `-c` puis liés, ce qui nécessite v32cxx 20261222-dev ou plus récent : [C_INPUT.fr.md](https://github.com/wedge1020/v32cxx/blob/main/docs/C_INPUT.fr.md)). Une conséquence à connaître : si vous oubliez un fichier, **`v32c++` ne s'en aperçoit pas** (la vérification des références non définies ne concerne que l'entrée en C), et l'erreur vient du compilateur C, une étape plus tard :
 
 ```text
 obj/m2.c:8:15: error: function 'twice__int' has been declared but not fully defined

@@ -298,7 +298,10 @@ Use commas to separate values (create "array" of values).
 [v32as] extras  (not in the  official assembler): `zstring  "text"` packs
 four  characters  per  word  (first  character  in  the  low  byte,  zero
 terminated, last word  zero padded), `global _name` /  `extern _name` for
-linking `v32as -C` objects.
+linking `v32as -C` objects, and `%tilemap _name "level.tmx" "Layer"` puts a
+layer of a Tiled map in as a label and one word per tile, row by row, with the
+constants `_name_WIDTH`, `_name_HEIGHT`, `_name_TILE_WIDTH` and
+`_name_TILE_HEIGHT` (needs v32as 20261224-dev or later).
 
 Things to know:
 

@@ -8,6 +8,9 @@ The series teaches the whole path: obtaining and installing the tools, building 
 
 This series is part of **v32ref**, a broader documentation and tutorial collection for the v32tools: see the [overview](../README.md). The hardware and instruction set are documented once, in the [assembly language reference](../asmref.md), and the chapters link into it.
 
+> [!TIP]
+> **Try it in your browser**, with nothing to install: [wedge1020.github.io/v32ref/v32cc](https://wedge1020.github.io/v32ref/v32cc/) shows this series beside an editor, the tools and the emulator, with its first program ready to run. [How to follow along](../v32emu-ide.md).
+
 ## Who it is for
 
 You know how to program, and you can read and write simple C: variables, functions, `if` and loops, arrays, structs and pointers. You do not need to know Vircon32, its CPU, or its graphics and sound chips. The goal is for you to get a cartridge running quickly *and* to understand the moving parts: what the console does every frame, what each tool in the build does and why, what your C becomes, and what your program has to do itself because nothing else will. When something goes wrong you should know where to look.
@@ -86,7 +89,7 @@ Every chapter ends with a line of links: previous chapter, this index, next chap
 
 ## Conventions
 
-- **Versions.** The series describes **v32cc `20261217-dev`** and the official development tools **v26.11.05**, with v32as `20261217-dev`, v32opt `20261207-release` and v32sim `20261207-release`. Run `v32cc --version` to see what you have. What changed between versions is in the project's [CHANGES](https://github.com/wedge1020/v32cc/blob/main/CHANGES.md).
+- **Versions.** The series describes **v32cc `20261224-dev`** and the official development tools **v26.11.05**, with v32as `20261224-dev`, v32opt `20261219-dev` and v32sim `20261224-dev`. Run `v32cc --version` to see what you have. What changed between versions is in the project's [CHANGES](https://github.com/wedge1020/v32cc/blob/main/CHANGES.md).
 - **Source of truth.** These chapters teach; the project's own documents are the reference: the v32cc [README](https://github.com/wedge1020/v32cc/blob/main/README.md), the user guide [USAGE](https://github.com/wedge1020/v32cc/blob/main/docs/USAGE.md), the [manual page](https://github.com/wedge1020/v32cc/blob/main/man/man1/v32cc.1) with every option, and [CONFORMANCE](https://github.com/wedge1020/v32cc/blob/main/docs/CONFORMANCE.md), which lists what the language and library cover and where they differ from the C standards and the stock tools. When a detail here seems to disagree with the tool, trust the tool and report it.
 - **Word-addressed machine.** Vircon32 has no bytes: every address and every size is counted in 32-bit **words**, and `char`, `short`, `int`, `long long`, `float`, `double` and pointers are one word each (`sizeof` says so: [chapter 5](05-c-on-vircon32.md)).
 - **Screen.** 640 x 360 pixels, origin at the top-left, x to the right, y downward, 60 frames per second. Colours are `0xAABBGGRR`.

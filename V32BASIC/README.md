@@ -8,6 +8,9 @@ This series is part of **v32ref**, a broader documentation and tutorial referenc
 
 You are invited to check out the other documents by viewing the [main README](../README.md).
 
+> [!TIP]
+> **Try it in your browser**, with nothing to install: [wedge1020.github.io/v32ref/V32BASIC](https://wedge1020.github.io/v32ref/V32BASIC/) shows this series beside an editor, the tools and the emulator, with its first program ready to run. [How to follow along](../v32emu-ide.md).
+
 ## Who it is for
 
 You know how to program, in any language, and you may remember some QBasic or GW-BASIC. You do not need to know Vircon32, C, assembly language or how compilers work. The goal is for you to get a cartridge running quickly *and* to understand the moving parts, so that when something goes wrong you know where to look.
@@ -34,7 +37,7 @@ Read the first four chapters in order. After that, chapters 5 to 9 are the toolb
 | 10 | [Tutorial: Pong](10-tutorial-pong.md) | A complete Pong for one or two players, with a computer opponent |
 | 11 | [Tutorial: Snake](11-tutorial-snake.md) | A complete Snake: a ring buffer, food, a computer player and high scores on the memory card |
 | 12 | [Tutorial: a scroller](12-tutorial-scroller.md) | Starfall, a side-scrolling shooter: a camera, parallax, tile maps from `DATA`, pools of records, enemies that aim, music and screens |
-| 13 | [Data, includes and saves](13-data-includes-and-saves.md) | `DATA`, `READ` and `RESTORE`, `'$INCLUDE`, the memory card in depth |
+| 13 | [Data, includes and saves](13-data-includes-and-saves.md) | `DATA`, `READ` and `RESTORE`, `'$INCLUDE`, Tiled maps with `TILEMAP`, the memory card in depth |
 | 14 | [Memory and assembly](14-memory-and-assembly.md) | `VARPTR`, `PEEK`, `POKE`, `SADD`, I/O ports, `ASM`, a `FUNCTION` written in assembly, debugging |
 | | **Reference** | |
 | | V32BASIC usage and dialect (`docs/USAGE.md` and `man V32BASIC` in the V32BASIC package) | Every statement, function, option and difference from QBasic, on one page |
@@ -56,4 +59,4 @@ Read the first four chapters in order. After that, chapters 5 to 9 are the toolb
 
 ## The versions this series describes
 
-V32BASIC 20261217-dev, with v32cc, v32as and v32sim of the same series. Every program under [examples/](examples/) was built and run with them, and the pictures in [images/](images/) are screenshots of those runs.
+V32BASIC 20261224-dev, with v32cc, v32as and v32sim of the same series. Every program under [examples/](examples/) was built and run with them, and the pictures in [images/](images/) are screenshots of those runs.

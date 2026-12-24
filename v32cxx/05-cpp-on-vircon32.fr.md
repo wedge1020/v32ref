@@ -42,7 +42,7 @@ $ ./Make.sh                  # compiler, assembler, empaqueter : bin/refs.v32
 $ v32sim -B StandardBios.v32 bin/refs.v32     # ou n'importe quel émulateur Vircon32
 ```
 
-La série décrit **v32cxx `20261217-dev`**. Le compilateur C de Vircon32 émet un avertissement pour chaque paramètre qu'une fonction n'utilise jamais (et s'arrête après dix avertissements). Le `this` caché d'une méthode C++ qui ne touche à aucun membre compte, mais v32c++ le réduit au silence de lui-même (la méthode commence par un `this;` nu), donc les programmes n'ont besoin d'aucune option pour cela. Un paramètre **à vous** que rien ne lit déclenche toujours l'avertissement, de même que les paramètres de quelques méthodes de `std::string` (`reserve(n)` ignore `n`) : là, l'option `--silence-unused-args` fait taire l'avertissement par le transpileur (cela coûte un peu de code, voir `docs/VIRCON32_QUIRKS.md` n° 30 dans le projet v32cxx). Les commandes ci-dessous ne l'utilisent que là où c'est nécessaire, et l'option est enregistrée dans le `Make.sh` généré, donc `./Make.sh` n'a besoin d'aucun argument.
+La série décrit **v32cxx `20261224-dev`**. Le compilateur C de Vircon32 émet un avertissement pour chaque paramètre qu'une fonction n'utilise jamais (et s'arrête après dix avertissements). Le `this` caché d'une méthode C++ qui ne touche à aucun membre compte, mais v32c++ le réduit au silence de lui-même (la méthode commence par un `this;` nu), donc les programmes n'ont besoin d'aucune option pour cela. Un paramètre **à vous** que rien ne lit déclenche toujours l'avertissement, de même que les paramètres de quelques méthodes de `std::string` (`reserve(n)` ignore `n`) : là, l'option `--silence-unused-args` fait taire l'avertissement par le transpileur (cela coûte un peu de code, voir `docs/VIRCON32_QUIRKS.md` n° 30 dans le projet v32cxx). Les commandes ci-dessous ne l'utilisent que là où c'est nécessaire, et l'option est enregistrée dans le `Make.sh` généré, donc `./Make.sh` n'a besoin d'aucun argument.
 
 Chaque programme commence par `#title "..."` (voir le [chapitre 4](04-the-build-pipeline.fr.md#les-directives-de-cartouche)),
 inclut les en-têtes du SDK qu'il utilise avec `#include "video.h"` (l'en-tête C simple, transmis tel quel),
@@ -956,7 +956,7 @@ sont pas encore faites. Toutes sont refusées avec une erreur ou un avertissemen
 prévenir ; les programmes se trouvent dans
 [`examples/ch05-language/not-supported/`](examples/ch05-language/not-supported/) et les messages ci-dessous sont réels :
 
-| Fonctionnalité | Message (v32cxx 20261217-dev) | À la place |
+| Fonctionnalité | Message (v32cxx 20261224-dev) | À la place |
 |---|---|---|
 | templates | `syntax error, unexpected '<', expecting COLONCOLON` | surcharges ; `std::array`/`std::vector` intégrés |
 | exceptions (`try`, `throw`) | `syntax error, unexpected '{', expecting ',' or ';'` | codes de retour, résultats `bool`/énumération |

@@ -2,6 +2,8 @@
 *.zip
 *.patch
 *.tmp
+*.orig
+*.rej
 __pycache__/
 
 # Editor / OS litter

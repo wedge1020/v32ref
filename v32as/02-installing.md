@@ -4,6 +4,8 @@
 
 This chapter gets a working toolchain on your computer: the official Vircon32 Dev Tools and emulator, `v32as` itself, and the optional extras (`v32opt`, `v32sim`). It ends with a checklist that proves everything is in place, and a troubleshooting section.
 
+You do not need to install anything to try the series: the IDE at [wedge1020.github.io/v32ref/v32as](https://wedge1020.github.io/v32ref/v32as/) has the tools in it, and [Following along in the v32emu IDE](../v32emu-ide.md) says what differs. This chapter is for building on your own computer.
+
 Installing is the least portable part of any tutorial, so this chapter is explicit about what was verified. The release pages and package names were checked against the live web pages; the commands for `v32as`, `v32opt`, `v32sim` and the verification steps were run on Linux. Where I could not run or check something (macOS, Windows, BSD, the official installers) the text says so in words such as "not tested". Treat those as the starting point, not a promise.
 
 ## Contents
@@ -124,7 +126,7 @@ bin/v32as --version
 ```
 
 ```text
-v32as 20261217-dev
+v32as 20261224-dev
 ```
 
 Install it with one of:
@@ -313,10 +315,10 @@ Run these in a **new** terminal. Each check should succeed.
    ```
 
    ```text
-   v32as 20261217-dev
+   v32as 20261224-dev
    ```
 
-   (Your version may be newer than the one this series describes: `20261207-release`.)
+   (Your version may be newer than the one this series describes: `20261224-dev`.)
 
 2. **The build tools are on the PATH.**
 
@@ -358,7 +360,7 @@ Run these in a **new** terminal. Each check should succeed.
 
    It prints nothing when all is well and leaves a 16-byte `t.vbin`.
 
-5. **The emulator starts** and can open a `.v32` file. You will have one in a few minutes. `v32sim --version` should print its version (mine: `v32sim 20261207-release`).
+5. **The emulator starts** and can open a `.v32` file. You will have one in a few minutes. `v32sim --version` should print its version (mine: `v32sim 20261224-dev`).
 
 6. **The full chain works.** This is the real test, and it is the first thing chapter [3](03-hello-world.md) does.
 
@@ -379,7 +381,7 @@ Run these in a **new** terminal. Each check should succeed.
 | `cmake` says in-source builds are not supported | Run `cmake -S . -B build-cmake` from the project root. Delete the `CMakeCache.txt` and `CMakeFiles/` that were just created in the root. |
 | `make` on OpenBSD says "don't know how to make" or similar | The Makefile needs GNU make: install `gmake` and run that. |
 | The emulator reports it cannot load the cartridge or BIOS | Check that you pass a `.v32` (not `.vbin` or `.asm`) and that the emulator's BIOS setting points to `StandardBios.v32` (the default setting is that file next to the emulator). |
-| The version string differs from this series (`20261207-release`) | The documents describe that version; newer builds may differ in small ways. See the [CHANGES](https://github.com/wedge1020/v32as/blob/main/CHANGES.md). |
+| The version string differs from this series (`20261224-dev`) | The documents describe that version; newer builds may differ in small ways. See the [CHANGES](https://github.com/wedge1020/v32as/blob/main/CHANGES.md). |
 
 If you hit something this table does not cover, run the failing command again with `-v` (v32as then traces the encoding of every instruction) and open an issue on the [v32as repository](https://github.com/wedge1020/v32as/issues) with the output.
 

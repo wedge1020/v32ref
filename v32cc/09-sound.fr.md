@@ -606,7 +606,7 @@ sfx coin
 end
 ```
 
-Un **instrument** est une forme d'onde (sinusoïde, triangle, le triangle 4 bits à la NES `nestri`, dent de scie, carré, deux impulsions étroites et deux bruits) avec un volume et une enveloppe : `adsr=1,8,0.6,8` monte en 1 trame, redescend en 8 jusqu'à 60 %, se maintient tant que dure la note et s'éteint en 8 trames après elle. `vibrato`, `slide` (la grosse caisse est une sinusoïde qui glisse rapidement vers le bas) et `pitch` (chaque note du charleston joue en `c8`, donc une ligne de batterie n'est qu'un rythme) le façonnent davantage. Un **song** compte jusqu'à huit lignes de canal en **MML**, le langage de notes des vieux ordinateurs : `c d e f g a b` sont les notes, `8` une croche, `>` et `<` montent et descendent d'une octave, `l8` fixe la durée par défaut, `[ ... ]2` répète, `|` ne sert qu'à la lecture. Un **sfx** est la même chose, joué sur ses propres voix par-dessus la musique. Le format complet, chaque clé et chaque commande MML, se trouve dans `docs/SYNTH.md` du projet v32cc.
+Un **instrument** est une forme d'onde (sinusoïde, triangle, le triangle 4 bits à la NES `nestri`, dent de scie, carré, deux impulsions étroites et deux bruits, et huit douces, plus moelleuses : `epiano`, `organ`, `strings`, `reed`, `flute`, `brass`, `marimba`, `choir`) avec un volume et une enveloppe : `adsr=1,8,0.6,8` monte en 1 trame, redescend en 8 jusqu'à 60 %, se maintient tant que dure la note et s'éteint en 8 trames après elle. `vibrato`, `slide` (la grosse caisse est une sinusoïde qui glisse rapidement vers le bas) et `pitch` (chaque note du charleston joue en `c8`, donc une ligne de batterie n'est qu'un rythme) le façonnent davantage. Un **song** compte jusqu'à huit lignes de canal en **MML**, le langage de notes des vieux ordinateurs : `c d e f g a b` sont les notes, `8` une croche, `>` et `<` montent et descendent d'une octave, `l8` fixe la durée par défaut, `[ ... ]2` répète, `|` ne sert qu'à la lecture. Un **sfx** est la même chose, joué sur ses propres voix par-dessus la musique. Le format complet, chaque clé et chaque commande MML, se trouve dans `docs/SYNTH.md` du projet v32cc.
 
 ### #tone et le lecteur
 
@@ -634,7 +634,7 @@ int main( void )
 }
 ```
 
-`synth_update()` est le lecteur : une fois par trame, il fait avancer chaque voix d'une trame, lance les notes qui commencent, et écrit le volume de l'enveloppe et la hauteur (avec vibrato et glissements) dans son canal. Oubliez-le et rien ne joue après la première note. Les autres appels sont `synth_stop(cue)`, `synth_stop_music()`, `synth_playing(cue)` et `synth_music_playing()` pour l'état, `synth_volume(0..15)` pour un écran d'options, et `synth_note(voice, instrument, note, frames, volume)` pour jouer une note depuis le code.
+`synth_update()` est le lecteur : une fois par trame, il fait avancer chaque voix d'une trame, lance les notes qui commencent, et écrit le volume de l'enveloppe et la hauteur (avec vibrato et glissements) dans son canal. Oubliez-le et rien ne joue après la première note. Les autres appels sont `synth_stop(cue)`, `synth_stop_music()`, `synth_playing(cue)` et `synth_music_playing()` pour l'état, `synth_volume(0..15)` pour un écran d'options, avec `synth_volume_music`, `synth_volume_sfx` et `synth_volume_voice(voice, v)` pour la musique, les effets ou une seule voix (ces fonctions et les ondes douces nécessitent v32cc `20261220-dev` ou plus récent), et `synth_note(voice, instrument, note, frames, volume)` pour jouer une note depuis le code.
 
 Le lecteur possède **les canaux 4 à 15** : huit voix pour la musique, quatre pour les effets (un effet prend la suivante des quatre, donc les effets se chevauchent comme ceux d'un [canal pour chaque sorte d'effet](#un-canal-pour-chaque-sorte-deffet)). Les canaux 0 à 3 sont à vous, gardez donc `play_sound_in_channel` sur eux ; `play_sound` prend le premier canal arrêté, donc il utilise d'abord 0 à 3, mais quand ceux-ci sont occupés il prend un canal inactif du synthétiseur, et la note suivante du synthétiseur sur ce canal arrête votre son. Dans un programme qui utilise les deux, donnez à chaque son enregistré un canal entre 0 et 3.
 
@@ -667,7 +667,7 @@ Mesuré sur cet exemple : la cartouche avec seulement l'air synthétisé, avec s
 | la cartouche (`synth.c` avec l'un ou l'autre) | 34 392 octets | environ 2,42 Mo |
 | CPU par trame | environ 1 000 cycles (0,4 % de 250 000) | aucun : le SPU le joue |
 | changer le tempo, le volume, les instruments | dans le `.tone`, ou à l'exécution | l'enregistrer de nouveau |
-| ce que cela peut donner | du chiptune : les neuf formes d'onde | n'importe quoi : voix, vrais instruments |
+| ce que cela peut donner | du chiptune et des sons doux : les formes d'onde fixes du synthétiseur | n'importe quoi : voix, vrais instruments |
 
 L'air synthétisé est environ **70 fois plus petit**, et un morceau plus long ne coûte que ses notes : deux fois plus de musique, c'est quelques Ko de plus, contre 2,4 Mo de plus enregistrés. Son prix, ce sont les 1 000 cycles par trame (le texte à l'écran de l'exemple coûte plus de dix fois plus) et le son : des ondes carrées et du bruit, pas un orchestre. Un jeu peut avoir les deux : le synthétiseur pour la musique et les effets, un enregistrement pour une voix ou un jingle qui doit sonner vrai, sur les canaux 0 à 3.
 

@@ -17,7 +17,7 @@ fait [Pong](10-tutorial-pong.fr.md), lisez d'abord sa première section sur le m
 de trame ; ce chapitre suppose connus `game_loop()` et `rectfill()`.
 
 > [!NOTE]
-> Tout ce qui suit a été vérifié en compilant avec v32lua `20261217-dev`.
+> Tout ce qui suit a été vérifié en compilant avec v32lua `20261224-dev`.
 
 ## Sommaire
 

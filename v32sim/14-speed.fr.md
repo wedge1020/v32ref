@@ -29,7 +29,7 @@ real    0m5.61s
 
 300 trames, cinq secondes, comme sur la console. C'est vrai aussi dans une session : `run 120` dans un fichier de commandes prend deux secondes, sauf si `--fast` est sur la ligne de commande ; c'est pourquoi le chapitre 9 vous a dit d'ajouter `--fast` à chaque script.
 
-Le temps réel est le bon choix quand quelque chose *hors* du simulateur vit au rythme de l'horloge : vous, qui tapez sur un clavier v32io avec `--tty` (chapitre 10) ; un hôte v32dev dans un autre processus, ou un programme à l'autre bout d'une connexion `serial:tcp` (chapitre 15). Pour tout le reste, c'est attendre pour rien.
+Le temps réel est le bon choix quand quelque chose *hors* du simulateur vit au rythme de l'horloge : vous, qui tapez sur un clavier v32io avec `--tty` (chapitre 10, où Ctrl-\ lève et rétablit la limite pendant que le programme tourne) ; un hôte v32dev dans un autre processus, ou un programme à l'autre bout d'une connexion `serial:tcp` (chapitre 15). Pour tout le reste, c'est attendre pour rien.
 
 ## Une autre vitesse : --frame-us
 
@@ -78,7 +78,7 @@ $ v32sim -r -q --fast --max-frames=3000 --input='START@30,A@60-2990' \
 |---|---|
 | `cpu_us` | l'exécution des instructions du programme |
 | `gpu_us` | l'exécution des commandes du GPU et la peinture du tampon d'image |
-| `spu_us` | la puce sonore (v32sim n'a pas de sortie audio ; c'est la tenue de son état) |
+| `spu_us` | la puce sonore (v32sim n'a pas d'audio en direct ; c'est la tenue de son état et, avec `--audio`, le mixage des échantillons) |
 | `output_us` | l'écriture des fichiers de sortie : statistiques de trames, traces, captures d'écran |
 | `sleep_us` | l'attente de la fin du temps de la trame (0 avec `--fast`) |
 | `work_us` | tout sauf l'attente : le coût réel de la trame |

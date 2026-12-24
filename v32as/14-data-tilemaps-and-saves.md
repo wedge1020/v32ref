@@ -7,7 +7,7 @@ A game is code and *data*: level layouts, lookup tables, sprite rectangles, high
 You need [4. Assembly essentials](04-assembly-essentials.md), [6. The preprocessor and macros](06-preprocessor-and-macros.md) and [8. Graphics](08-graphics.md); [12. Tutorial: Snake](12-tutorial-snake.md) uses a first, simple form of the memory card. The programs are in [`examples/ch14-data/`](examples/ch14-data/), which also has a [README](examples/ch14-data/README.md) with the tilemap format. The Lua version of this chapter is [14. Tilemaps and saves](../v32lua/14-tilemaps-and-saves.md); there the compiler hides most of the memory; here you see all of it.
 
 > [!NOTE]
-> Everything below was assembled with v32as `20261217-dev` and run in [v32sim](https://github.com/wedge1020/v32sim) with scripted input; every output block is real. Build any program of the chapter from `examples/ch14-data/` with `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
+> Everything below was assembled with v32as `20261224-dev` and run in [v32sim](https://github.com/wedge1020/v32sim) with scripted input; every output block is real. Build any program of the chapter from `examples/ch14-data/` with `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
 
 ## Contents
 
@@ -421,7 +421,7 @@ _going:                             ; R0 = 0 .. 16 .. 1
 
 ## Tilemaps
 
-A **tilemap** is a grid of numbers, each one naming a picture, which draws a level out of a few repeated tiles: instead of the 1,280 x 768 pixel picture of the level, a 40 x 24 table of words and a sheet of six small tiles. It is how almost every 2D game stores its world. A tilemap has no built-in meaning on Vircon32; this chapter defines one, and the scroller of [chapter 13](13-tutorial-scroller.md) follows it.
+A **tilemap** is a grid of numbers, each one naming a picture, which draws a level out of a few repeated tiles: instead of the 1,280 x 768 pixel picture of the level, a 40 x 24 table of words and a sheet of six small tiles. It is how almost every 2D game stores its world. A tilemap has no built-in meaning on Vircon32; this chapter defines one, and the scroller of [chapter 13](13-tutorial-scroller.md) follows it. A map drawn in a map editor can also go in directly, with [`%tilemap`](#a-map-from-tiled).
 
 ### The tilemap format
 
@@ -775,6 +775,81 @@ _walk:
 ```
 
 Left and right are `INP_GamepadLeft` and `INP_GamepadRight` read as held (`igt R, 0`), and subtracted: `right - left` is -1, 0 or +1 with no branches, and also 0 if both were held.
+
+### A map from Tiled
+
+A level can also be drawn in a map editor and go into the program as it is: in [Tiled](https://www.mapeditor.org), or in the tile map editor of the [v32emu IDE](../v32emu-ide.md). The directive `%tilemap _NAME "level.tmx" "Layer"` reads one layer of the `.tmx` file when the program is assembled, with no conversion step (needs v32as `20261224-dev` or later). Where the line stands it puts the label `_NAME` and then the tiles, one `integer` word each, row by row from the top, so `_NAME + y * width + x` is the tile at column `x`, row `y`, as in the [format above](#the-tilemap-format). Without a layer's name it takes the first tile layer. It also defines four constants: `_NAME_WIDTH` and `_NAME_HEIGHT` (the map's size in tiles), `_NAME_TILE_WIDTH` and `_NAME_TILE_HEIGHT` (a tile's size in pixels).
+
+[`tiled.asm`](examples/ch14-data/tiled.asm) walks on [`assets/level.tmx`](examples/ch14-data/assets/level.tmx), a map of 24 x 14 tiles over the same `tiles.png`, with two layers: `Ground` (paths and flowers) is only drawn, and `Walls` (trees, stone walls, water) is drawn over it and blocks the player.
+
+```asm
+    jmp   _main                     ; the maps are data: jump over them
+
+%tilemap _ground "assets/level.tmx" "Ground"
+%tilemap _walls  "assets/level.tmx" "Walls"
+
+%define MAP_W       _walls_WIDTH    ; 24 and 14, from the map: known only from here on
+%define MAP_H       _walls_HEIGHT
+%include "maplib.inc"
+
+_main:
+```
+
+```asm
+_frame:
+    mov   R0, _walls                ; collision looks the tiles up in this layer
+    mov   [V_MAP], R0
+    call  _walk
+    call  _update_camera
+    CLEAR GRASS_COLOR
+    mov   R0, _ground               ; draw the lower layer ...
+    mov   [V_MAP], R0
+    call  _draw_map
+    mov   R0, _walls                ; ... and the upper one over it
+    mov   [V_MAP], R0
+    call  _draw_map
+    call  _draw_player
+    wait
+    jmp   _frame
+```
+
+The routines of `maplib.asm` are unchanged: `V_MAP` points at the layer to draw or to test, and since `_draw_map` skips tile 0, the empty places of the upper layer let the lower one show. Collision is `_walk` with `V_MAP` on `_walls`, using the same `_solid_table`.
+
+![tiled.asm: the two layers of the Tiled map, paths and flowers below, trees, walls and water above](images/ch14-tiled.png)
+
+Build it like the others, or with `v32as --pack -o obj/tiled.vbin tiled.asm` ([chapter 5](05-build-pipeline.md#without-a-script---pack)). `-MD` lists the `.tmx` among the dependencies, so a Makefile or the generated `Makefile` reassembles when the map changes.
+
+**Where the line goes.** The tiles are data, so the CPU must not run into them. The constants are defines, known only from the `%tilemap` line on. A program that uses them therefore has the directive **above that code**, behind a `jmp` over it, as here. A program that uses only the label can have it at the end, with the other data.
+
+**The numbers.** A tile's number is its place in the tile set, counted from 0, which is the number `tiled2vircon` writes; an empty place is **also 0**. So leave the first picture of the tile set empty, as cell 0 of `tiles.png` is: then 0 means "nothing" in both senses, and tile `n` is region `n`. Flipped or turned tiles keep only their number, with a warning. Layer data may be CSV, XML or Base64 (plain, zlib or gzip); infinite maps and Zstandard compression are refused. `%tilemap` is a v32as extension, an error with `--standard`.
+
+The errors come at the directive's line, or at the line that used a constant too early:
+
+```text
+e1.asm:2:1: error: "assets/level.tmx" has no layer "Water"; it has "Ground", "Walls"
+e2.asm:2:5: error: undefined label '_walls_WIDTH'
+e3.asm:3:1: error: cannot find the map file "assets/none.tmx" (next to e3.asm, in the -I directories or in the current directory)
+e4.asm:2:1: error: "inf.tmx": the map is infinite: turn off Infinite in Tiled's map properties
+e5.asm:2:1: warning: "flip.tmx": flip marks dropped; 1 tile(s) are flipped or turned
+```
+
+**The stock way.** The official DevTools convert the map first: `tiled2vircon` writes one `.vmap` file per layer, named after the layer, into a folder that exists, and `datafile` takes each one in:
+
+```sh
+$ mkdir -p obj/maps
+$ tiled2vircon assets/level.tmx -o obj/maps
+Saving layer "obj/maps/Ground.vmap"
+Saving layer "obj/maps/Walls.vmap"
+```
+
+```asm
+_ground:
+    datafile "obj/maps/Ground.vmap"
+_walls:
+    datafile "obj/maps/Walls.vmap"
+```
+
+The words are the same: for this map, a program with these two `datafile` lines and one with the two `%tilemap` lines assemble to identical binaries. With `datafile` you write the sizes yourself (`%define MAP_W 24`), and you run `tiled2vircon` again when the map changes (the generated scripts do not). [MEDIAtoVIRCON](https://github.com/wedge1020/MEDIAtoVIRCON) writes the same `.vmap` files.
 
 ## Copying to RAM
 

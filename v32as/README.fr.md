@@ -21,6 +21,9 @@ sont documentés une seule fois, dans la
 [référence du langage d'assemblage](../asmref.fr.md), et les chapitres y
 renvoient.
 
+> [!TIP]
+> **Essayez-la dans votre navigateur**, sans rien installer : [wedge1020.github.io/v32ref/v32as](https://wedge1020.github.io/v32ref/v32as/) affiche cette série à côté d'un éditeur, des outils et de l'émulateur, avec son premier programme prêt à exécuter. [Comment suivre les tutoriels](../v32emu-ide.fr.md).
+
 ## À qui s'adresse-t-elle ?
 
 Vous savez programmer, dans n'importe quel langage. Vous avez peut-être
@@ -126,7 +129,7 @@ index, chapitre suivant.
 
 ## Conventions
 
-- **Version.** La série décrit **v32as `20261217-dev`** et les outils de
+- **Version.** La série décrit **v32as `20261224-dev`** et les outils de
   développement officiels **v26.11.05**. Lancez `v32as --version` pour
   voir ce que vous avez ; ce qui a changé d'une version à l'autre figure
   dans le fichier [CHANGES](https://github.com/wedge1020/v32as/blob/main/CHANGES.md)

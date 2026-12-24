@@ -145,7 +145,7 @@ LOOP
 
 ### The tile map
 
-A map is written as text, one string per row of tiles, one character per tile, so that it can be read and edited by eye. `terrain1.bi` holds it as `DATA` under a label:
+(A map drawn in Tiled can be read directly instead, with [`TILEMAP`](13-data-includes-and-saves.md#tile-maps-from-tiled).) A map is written as text, one string per row of tiles, one character per tile, so that it can be read and edited by eye. `terrain1.bi` holds it as `DATA` under a label:
 
 ```basic
 Terrain1:

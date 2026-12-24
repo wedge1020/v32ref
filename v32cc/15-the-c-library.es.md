@@ -6,7 +6,7 @@ Todo lo anterior usaba las cabeceras estándar de Vircon32: pequeñas, orientada
 
 Necesitas el [capítulo 5](05-c-on-vircon32.es.md) y una compilación que funcione ([capítulo 4](04-the-build-pipeline.es.md)). La parte de la tarjeta se apoya en el [capítulo 13](13-data-tilemaps-and-saves.es.md), que trata de las partidas guardadas de un juego; este capítulo trata de la biblioteca en conjunto y limita el solapamiento a un ejemplo. Los programas están en [`examples/ch15-libc/`](examples/ch15-libc/README.es.md).
 
-**Qué se ejecutó.** Todos los programas se compilaron con v32cc `20261217-dev` (`--hosted`), se ensamblaron con v32as `20261217-dev`, se empaquetaron con `packrom` y se ejecutaron sin interfaz en v32sim `20261207-release` con `--console` (que imprime la pantalla de texto en la terminal), entrada programada y un archivo de tarjeta de memoria. La salida que se cita abajo es esa salida.
+**Qué se ejecutó.** Todos los programas se compilaron con v32cc `20261224-dev` (`--hosted`), se ensamblaron con v32as `20261224-dev`, se empaquetaron con `packrom` y se ejecutaron sin interfaz en v32sim `20261224-dev` con `--console` (que imprime la pantalla de texto en la terminal), entrada programada y un archivo de tarjeta de memoria. La salida que se cita abajo es esa salida.
 
 ## Contenido
 

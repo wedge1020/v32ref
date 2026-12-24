@@ -478,7 +478,7 @@ For the shake to move everything, everything is drawn through two small procedur
 
 ```basic
 ' a sprite with the view offset (the shake) added
-SUB Put (n, x!, y!, tint&)
+SUB PutSprite (n, x!, y!, tint&)
     SPRITE n, (x! + viewX, y! + viewY), , , , tint&
 END SUB
 

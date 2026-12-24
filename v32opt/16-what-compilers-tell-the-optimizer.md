@@ -120,6 +120,15 @@ The 40 cycles are two `PUSH` and two `POP` in each of ten calls.
 
 The header is a promise about **every** function in the file, hand-written ones included. A function that relies on a register keeping its value across a call, or that hands back a second result in a register to a caller that reaches it through `CALL R0`, breaks that promise. Leave the header out of such a file.
 
+A call through a register (`call R0`, as for a function pointer) hides which function runs, so v32opt has to assume that it may read any register. v32cc 20261219-dev or later marks its own calls and prologues with `;@stackargs`, a promise that the arguments are on the stack:
+
+```
+  push BP  ;@stackargs
+  call R0  ;@stackargs
+```
+
+With the mark, v32opt 20261219-dev or later can keep values in registers in loops above such a call. The same versions also see that nothing is read after a call to a `noreturn` function (a failed run-time check that stops the program), and follow a `switch`'s jump table. Write the mark by hand only for a function that reads no register its caller set.
+
 ## Which registers a call changes
 
 ```

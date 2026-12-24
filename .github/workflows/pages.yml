@@ -1,0 +1,35 @@
+name: Pages
+
+# The tutorials with v32emu's IDE beside them, at https://OWNER.github.io/v32ref/ : one page for each series, made by tools/site.py. The IDE itself is
+# not here: the pages load it from https://OWNER.github.io/v32emu/, which the workflow of the same name in v32emu publishes.
+# Once, in this repository's Settings, Pages: Source: GitHub Actions.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: make check
+      - run: make site SITE=site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

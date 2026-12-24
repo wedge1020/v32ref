@@ -62,6 +62,8 @@ The hotspot is the point of the sprite that `SPRITE` puts at the position you gi
 | a tile of a map, a digit, anything placed on a grid | the top left: leave it out |
 | a character standing on the ground | the middle of its feet: `(w \ 2, h - 1)` |
 
+A map of such tiles drawn in Tiled is read with [`TILEMAP`](13-data-includes-and-saves.md#tile-maps-from-tiled).
+
 ### Cutting a sheet with a loop
 
 A row of pictures of the same size is a loop:
@@ -140,7 +142,7 @@ CIRCLE (80, 200), 40, sky
 PSET (20, 280), RGB(0, 255, 160)                      ' one pixel
 ```
 
-A filled box (`BF`) is one rectangle for the GPU and is as cheap as a sprite: the games use it for walls, bars, the board and the dimming over a paused game. A line, a circle and `PSET` are drawn a point at a time, which is fine for a few and slow for many ([below](#what-drawing-costs)).
+A filled box (`BF`) is one rectangle for the GPU and is as cheap as a sprite: the games use it for walls, bars, the board and the dimming over a paused game. A line, a circle and `PSET` are drawn a point at a time, which is fine for a few and slow for many ([below](#what-drawing-costs)). `CIRCLE` also draws arcs, and QBasic's `POINT`, `PAINT`, `GET`, `PUT` and `PALETTE` are there too (needs V32BASIC `20261221-dev` or later); a program that uses them keeps a copy of the screen in RAM, which costs CPU time.
 
 ## Text
 

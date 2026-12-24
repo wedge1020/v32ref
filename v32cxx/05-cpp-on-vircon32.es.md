@@ -42,7 +42,7 @@ $ ./Make.sh                  # compilar, ensamblar, empaquetar: bin/refs.v32
 $ v32sim -B StandardBios.v32 bin/refs.v32     # o cualquier emulador de Vircon32
 ```
 
-La serie describe **v32cxx `20261217-dev`**. El compilador de C de Vircon32 avisa de cada parámetro que una función nunca usa (y se detiene tras diez avisos). El `this` oculto de un método de C++ que no toca ningún miembro cuenta, pero v32c++ silencia ese por sí mismo (el método empieza con un `this;` suelto), así que los programas no necesitan ninguna opción para ello. Un parámetro **tuyo** que nada lee sigue generando el aviso, y también los parámetros de algunos métodos de `std::string` (`reserve(n)` ignora `n`): ahí la opción `--silence-unused-args` hace que el transpilador acalle el aviso (cuesta un poco de código, mira `docs/VIRCON32_QUIRKS.md` #30 en el proyecto v32cxx). Los comandos de abajo la usan solo donde hace falta, y la opción queda registrada en el `Make.sh` generado, así que `./Make.sh` no necesita argumentos.
+La serie describe **v32cxx `20261224-dev`**. El compilador de C de Vircon32 avisa de cada parámetro que una función nunca usa (y se detiene tras diez avisos). El `this` oculto de un método de C++ que no toca ningún miembro cuenta, pero v32c++ silencia ese por sí mismo (el método empieza con un `this;` suelto), así que los programas no necesitan ninguna opción para ello. Un parámetro **tuyo** que nada lee sigue generando el aviso, y también los parámetros de algunos métodos de `std::string` (`reserve(n)` ignora `n`): ahí la opción `--silence-unused-args` hace que el transpilador acalle el aviso (cuesta un poco de código, mira `docs/VIRCON32_QUIRKS.md` #30 en el proyecto v32cxx). Los comandos de abajo la usan solo donde hace falta, y la opción queda registrada en el `Make.sh` generado, así que `./Make.sh` no necesita argumentos.
 
 Cada programa empieza con `#title "..."` (consulta el [capítulo 4](04-the-build-pipeline.es.md#las-directivas-de-cartucho)),
 incluye las cabeceras del SDK que usa con `#include "video.h"` (la cabecera de C normal, que pasa tal cual), y
@@ -938,7 +938,7 @@ que se pueda leer. Cuatro cosas están fuera del alcance de forma permanente, y 
 se rechazan con un error o un aviso, nunca se compilan mal sin decir nada; los programas están en
 [`examples/ch05-language/not-supported/`](examples/ch05-language/not-supported/) y los mensajes de abajo son reales:
 
-| Característica | Mensaje (v32cxx 20261217-dev) | En su lugar |
+| Característica | Mensaje (v32cxx 20261224-dev) | En su lugar |
 |---|---|---|
 | plantillas | `syntax error, unexpected '<', expecting COLONCOLON` | sobrecargas; `std::array`/`std::vector` integrados |
 | excepciones (`try`, `throw`) | `syntax error, unexpected '{', expecting ',' or ';'` | códigos de retorno, resultados `bool`/enum |

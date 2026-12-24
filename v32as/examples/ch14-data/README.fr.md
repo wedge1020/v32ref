@@ -18,12 +18,13 @@ v32sim -B StandardBios.v32 bin/NAME.v32
 | `datafile.asm` | Des fichiers binaires avec datafile | `assets/scores.bin` (entiers et flottants) |
 | `sine.asm` | Des tables générées | `%rep` + `%eval` : une table de sinus, des carrés, une courbe d'accélération (*easing*) |
 | `tilemap.asm` | Cartes de tuiles | se déplacer sur une carte en ROM, caméra, élimination de ce qui est hors champ (*culling*), collision avec les tuiles |
+| `tiled.asm` | Une carte faite avec Tiled | `%tilemap` : deux calques de `assets/level.tmx`, dessinés et avec collision (demande v32as `20261224-dev` ou plus récent) |
 | `flowers.asm`, `copycost.asm` | Copier en RAM | la carte copiée avec `movs` et modifiée ; ce que coûte une copie |
 | `savecard.asm` | La carte mémoire | signature, version, somme de contrôle ; `make_card.py` crée des fichiers de carte |
 
-Partagés par les deux programmes de carte de tuiles : `maplib.inc` (noms, variables en RAM) et `maplib.asm`
+Partagés par les trois programmes de carte de tuiles : `maplib.inc` (noms, variables en RAM) et `maplib.asm`
 (routines). `make_assets.py` écrit tout ce qui se trouve dans `assets/` (Python 3, bibliothèque standard
-uniquement) ; les fichiers générés sont versionnés dans le dépôt.
+uniquement) ; les fichiers générés sont versionnés dans le dépôt. `assets/level.tmx`, la carte de `tiled.asm`, n'en fait pas partie : modifiez-la dans un éditeur de cartes.
 
 ## Le format de carte de tuiles
 

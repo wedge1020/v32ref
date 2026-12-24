@@ -52,7 +52,7 @@ sh onepass.sh -O1                   # un nivel:   v32opt peephole.asm -O1 -d
 
 `-d` se lee como en el [capítulo 9](09-reading-the-output.es.md#-d-cada-cambio-y-quién-lo-hizo): `; [DEBUG pass] old` es una línea que la pasada eliminó o sustituyó, una línea sangrada con cuatro espacios es una que escribió una pasada, y el resto no se tocó. `-d` quita los comentarios al final de las líneas que reescribe, así que los comentarios del archivo de laboratorio solo aparecen en las líneas sin tocar.
 
-Cada salida de este capítulo es lo que imprimió v32opt `20261207-release`. Conviene saber dos cosas antes de leerlas:
+Cada salida de este capítulo es lo que imprimió v32opt `20261219-dev`. Conviene saber dos cosas antes de leerlas:
 
 - **Una pasada puede encontrar formas en otras funciones.** Varias pasadas se solapan: `peephole-algebra`, ejecutada sola, también hace el trabajo de `peephole-reduce`. La salida muestra cada función que cambió una pasada, no solo la que lleva su nombre.
 - **Las funciones comparten registros.** v32opt sigue las llamadas ([más abajo](#registros-muertos-y-copias)), y `main` llama a las funciones seguidas, así que un registro que deja una función puede leerlo la siguiente. Eso conserva unas pocas instrucciones que de otro modo desaparecerían, y las salidas dicen dónde.

@@ -298,7 +298,11 @@ Séparez les valeurs par des virgules (pour créer un « tableau » de valeurs).
 Extras de [v32as] (absents de l'assembleur officiel) : `zstring  "text"` range
 quatre caractères par mot (premier caractère dans l'octet de poids faible, terminé
 par zéro, dernier mot complété par des zéros), `global _name` / `extern _name` pour
-lier des objets `v32as -C`.
+lier des objets `v32as -C`, et `%tilemap _name "level.tmx" "Layer"` insère un
+calque d'une carte Tiled sous la forme d'une étiquette et d'un mot par tuile,
+ligne par ligne, avec les constantes `_name_WIDTH`, `_name_HEIGHT`,
+`_name_TILE_WIDTH` et `_name_TILE_HEIGHT` (demande v32as 20261224-dev ou plus
+récent).
 
 À savoir :
 

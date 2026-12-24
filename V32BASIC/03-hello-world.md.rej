@@ -1,6 +1,0 @@
-@@ -1,3 +1,5 @@
-+**English** | [Español](03-hello-world.es.md) | [Français](03-hello-world.fr.md)
-+
- # 3. Hello, world
- 
- In this chapter you build a cartridge that prints "Hello, world!", and you build it twice so that you see every step once. First **by hand**: translate the BASIC to C, compile the C, assemble it, write the cartridge definition yourself, pack the cartridge and run it. Then you let `v32basic` do the paperwork: the cartridge definition and a build script come out of the source. After that you read the C that V32BASIC wrote, and finish with a second program, a frame loop that moves text with the d-pad.

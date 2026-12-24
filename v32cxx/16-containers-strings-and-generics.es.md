@@ -4,7 +4,7 @@
 
 Los programadores de C++ echan mano de `std::string` y `std::vector` sin pensarlo. En Vircon32 también puedes, pero ambos son distintos de los de un compilador de escritorio, porque v32cxx **no tiene plantillas**. Este capítulo explica lo que te da a cambio (un `std::string` de capacidad fija, y `std::array<T, N>` y `std::vector<T>` generados tipo a tipo), lo que cuesta cada uno en palabras de RAM y en ciclos de CPU, medido en v32sim, y cuándo un simple array fijo dentro de una clase es la mejor herramienta.
 
-Necesitas los capítulos [5](05-cpp-on-vircon32.es.md) (el subconjunto del lenguaje, `std::string` y `std::array` en breve), [6](06-classes-and-objects.es.md) (constructores y destructores) y [8](08-memory.es.md) (dónde viven los objetos, `new`, asignadores). Los programas están en [`examples/ch16-containers/`](examples/ch16-containers/). Todo se ejecutó con v32cxx 20261217-dev, v32cc 20261217-dev, v32as/v32opt/v32sim 20261207-release, las DevTools oficiales v26.11.05 y la StandardBios; más abajo, `$BIOS` es la ruta de su `StandardBios.v32`.
+Necesitas los capítulos [5](05-cpp-on-vircon32.es.md) (el subconjunto del lenguaje, `std::string` y `std::array` en breve), [6](06-classes-and-objects.es.md) (constructores y destructores) y [8](08-memory.es.md) (dónde viven los objetos, `new`, asignadores). Los programas están en [`examples/ch16-containers/`](examples/ch16-containers/). Todo se ejecutó con v32cxx 20261224-dev, v32cc 20261224-dev, v32as/v32sim 20261224-dev, v32opt 20261219-dev, las DevTools oficiales v26.11.05 y la StandardBios; más abajo, `$BIOS` es la ruta de su `StandardBios.v32`.
 
 ## Contenido
 

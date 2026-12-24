@@ -229,7 +229,7 @@ IF ball.x < -BALLR THEN score(1) = score(1) + 1: ServeFrom 1      ' les deux seu
 
 `PRINT`, `PRINT USING`, `LOCATE`, `COLOR`, `CLS`, `INPUT` et `LINE INPUT` fonctionnent comme en QBasic sur un écran texte de **80 colonnes sur 24 lignes** (une ligne de moins que QBasic : `LOCATE 25` correspond à la ligne 24), à raison de 8 x 15 pixels par caractère. Le terminal de la console a une seule couleur de fond pour tout l'écran : `COLOR , bg` change donc le fond partout. L'écran texte est dessiné par-dessus les graphismes, c'est donc aussi un moyen rapide d'afficher une valeur de débogage dans un jeu : `LOCATE 1, 1: PRINT x`.
 
-`INPUT` lit un clavier v32kbd sur le port de manette 2 et, en l'absence de clavier, ouvre un clavier à l'écran ([chapitre 8](08-input.fr.md#le-clavier)).
+`INPUT` lit un clavier v32kbd sur n'importe quel port de manette sauf le premier et, en l'absence de clavier, ouvre un clavier à l'écran ([chapitre 8](08-input.fr.md#le-clavier)). `VIEW PRINT top TO bottom` limite les lignes que `PRINT` fait défiler (il faut V32BASIC `20261218-dev` ou plus récent).
 
 ## Erreurs d'exécution
 
@@ -250,7 +250,9 @@ Une erreur que le traducteur ne peut pas voir arrête le programme avec le messa
 | `INKEY$` sans touche en attente | rend la main immédiatement | attend la trame suivante (une boucle d'interrogation tourne à 60 Hz) |
 | `PEEK`, `POKE` | octets dans un segment (`DEF SEG`) | mots de 32 bits à une adresse ([chapitre 14](14-memory-and-assembly.fr.md)) |
 
-Pas encore disponibles : les fichiers (`OPEN`, `PRINT #`, `INPUT #` ; utilisez `SAVEDATA` et `LOADDATA`), `ON ERROR` et `RESUME`, `STATIC`, les chaînes de longueur fixe (`STRING * n` est accepté, avec un avertissement, comme une chaîne ordinaire), les champs de type chaîne dans `TYPE`, `DEF SEG`, `INP` et `OUT` (utilisez `ASM`), `PLAY` et `SOUND` (utilisez les sons de la cartouche), `VIEW`, `WINDOW`, `PAINT`, `DRAW`, `GET`, `PUT`, `PALETTE`, `POINT`, les arcs de `CIRCLE`, `COMMON`, `CHAIN`, `SHELL`, `TIME$`, `DATE$`, `INPUT$`, `ENVIRON$`, `COMMAND$`.
+Pas encore disponibles : les fichiers à accès direct et binaires (`FIELD`, `GET #`, `PUT #`, `LOF`, `SEEK`), `ON ERROR` et `RESUME`, `STATIC`, les chaînes de longueur fixe (`STRING * n` est accepté, avec un avertissement, comme une chaîne ordinaire), les champs de type chaîne dans `TYPE`, `DEF SEG`, `INP` et `OUT` (utilisez `ASM`), la forme graphique de `VIEW`, `WINDOW`, `DRAW`, `COMMON`, `CHAIN`, `SHELL`, `TIME$`, `DATE$`, `ENVIRON$`, `COMMAND$`.
+
+Les fichiers texte séquentiels sur la carte mémoire (`OPEN`, `PRINT #`, `INPUT #`), `PLAY`, `SOUND`, `POINT`, `PAINT`, `GET`, `PUT`, `PALETTE` et les arcs de `CIRCLE` demandent V32BASIC `20261221-dev` ou plus récent. Leurs mots sont réservés, comme en QBasic : un ancien programme avec un `SUB` nommé `Put` doit donc le renommer.
 
 ## Le programme de visite
 

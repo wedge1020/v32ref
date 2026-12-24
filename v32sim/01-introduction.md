@@ -33,7 +33,7 @@ The words are often used for the same thing. In this series they mean different 
 
 An **emulator** is for *playing*. It must look and sound right and keep pace with real time; how it gets there is its own business. The official Vircon32 emulator draws with OpenGL, plays sound with OpenAL and reads your keyboard and gamepads.
 
-A **simulator** is for *studying*. It must compute the same thing the machine computes, step by step, and let you look at every step; it does not need to be fast or look nice. v32sim has no window and plays no sound. It computes the picture in software, so that a screenshot shows what the console would show, and it advances the sound chip's state (which sound, which channel, what position) without producing audio.
+A **simulator** is for *studying*. It must compute the same thing the machine computes, step by step, and let you look at every step; it does not need to be fast or look nice. v32sim has no window and no loudspeaker. It computes the picture in software, so that a screenshot shows what the console would show, and it advances the sound chip's state (which sound, which channel, what position). It mixes the sound too, but only into a file: `--audio=FILE` writes a WAV (needs v32sim 20261224-dev or later, chapter [16](16-language-aids-and-traces.md#the-sound-in-a-wav-file---audio)).
 
 The consequence for you: v32sim is where you *find* a bug, and the emulator is where you *enjoy* the game. A cartridge that runs correctly in v32sim runs correctly on the console, as far as the CPU, memory and ports go; whether it *looks* and *sounds* right is still worth checking in the emulator.
 
@@ -45,7 +45,7 @@ The consequence for you: v32sim is where you *find* a bug, and the emulator is w
 | **Memory** | the four pages: RAM (4M words), BIOS, cartridge, memory card, with their read and write rules |
 | **Timer and RNG** | the date, time, frame and cycle counters, and the random number generator, as the console computes them |
 | **GPU** | a software renderer of the 640 x 360 screen: clearing, drawing regions with zoom, rotation and blending, the multiply colour, and the per-frame **pixel budget** |
-| **SPU** | the 16 channels and the sound table: what plays, where, at what volume and speed; **no audio** |
+| **SPU** | the 16 channels and the sound table: what plays, where, at what volume and speed; **no live audio**, a WAV file with `--audio` |
 | **Gamepads** | four of them, driven by commands or a script (not by your keyboard) |
 | **Cartridge** | the program, textures and sounds of a `.v32` file, checked as the console checks them |
 | **Memory card** | a card file kept in step with the program, frame by frame, as the emulator does |
@@ -62,10 +62,12 @@ What differs, by that record, is small and known:
 - behaviour the console leaves to the host computer: `INT_MIN / -1`, and shift counts of 32 or more on hosts other than x86-64;
 - the exact pixels of the rendered screen (v32sim's renderer is its own; the budget, blending and positions match, a pixel on the edge of a rotated sprite may not).
 
+Float instructions and the rotation of drawn regions come out the same on every host computer (needs v32sim 20261224-dev or later); `--host-math` leaves them to your computer's C library and CPU, as a build of the console logic on it would.
+
 Chapter 17 shows how to run a cartridge on the oracle yourself, for the day you suspect v32sim rather than your program.
 
 > [!IMPORTANT]
-> "Matches the console" is not "matches what you meant". The most common surprise in a first session is v32sim doing exactly what the program says: a gamepad that is not connected ignores its buttons, RAM is not what you assumed at start-up, a float instruction happily adds two integers. Chapter [4](04-looking-at-the-machine.md) meets the first of these.
+> "Matches the console" is not "matches what you meant". The most common surprise in a first session is v32sim doing exactly what the program says: a gamepad that is not connected ignores its buttons, RAM is not what you assumed at start-up (`--dirty-ram`, chapter [9](09-scripts-and-batch-mode.md#runs-that-repeat), tests that), a float instruction happily adds two integers. Chapter [4](04-looking-at-the-machine.md) meets the first of these.
 
 ## Three ways to use it
 
@@ -144,9 +146,11 @@ flowchart LR
 
 v32sim finds them by itself: beside the cartridge, in an `obj/` folder next to it or above it, or in the current folder. A cartridge built without them still runs; you just see addresses instead of names. Chapter 7 goes through each language.
 
+The console inside v32sim is also a library (`libv32core`, where a word of the console takes four bytes of your computer's memory), and the v32emu emulator is built on it.
+
 ## What v32sim does not do
 
-- **It is not a player.** No window, no sound, no keyboard or joystick of yours. Use the emulator to play.
+- **It is not a player.** No window, no live sound, no keyboard or joystick of yours. Use the emulator to play.
 - **It does not build cartridges.** It reads `.v32` files; your compiler, assembler and `packrom` make them.
 - **It does not replace the real hardware rules with friendlier ones.** A cartridge that writes to ROM gets the same error the console gives it; v32sim's job is to stop and show you where.
 - **It does not guess what your program meant.** Without debug files it knows addresses and instructions, not variables. A RAM word is a number until a debug file or a `label` command names it (chapter [4](04-looking-at-the-machine.md#labels-and-symbols)).

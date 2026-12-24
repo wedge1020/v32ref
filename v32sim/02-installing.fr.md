@@ -38,7 +38,7 @@ Les commandes de compilation, d'installation et de vérification ont été exéc
 
 ## Option A : une archive zip publiée
 
-Le projet v32sim construit une archive zip par système, nommée `v32sim-<version>-<os>-<arch>.zip` : Linux (`x86_64`, `arm64`, ainsi que `armv7-rpi` et `armv8-rpi` pour le Raspberry Pi), macOS (`x86_64`, `arm64`), OpenBSD et Haiku quand ces compilations réussissent, et une version expérimentale pour Windows `x86_64`. Cherchez `20261207-release`, la version que décrit cette série, sur la [page des versions publiées](https://github.com/wedge1020/v32sim/releases) ; si rien n'y figure pour votre système, passez à l'[option B](#option-b--compiler-depuis-les-sources).
+Le projet v32sim construit une archive zip par système, nommée `v32sim-<version>-<os>-<arch>.zip` : Linux (`x86_64`, `arm64`, ainsi que `armv7-rpi` et `armv8-rpi` pour le Raspberry Pi), macOS (`x86_64`, `arm64`), OpenBSD et Haiku quand ces compilations réussissent, et une version expérimentale pour Windows `x86_64`. Cherchez `20261224-dev`, la version que décrit cette série, sur la [page des versions publiées](https://github.com/wedge1020/v32sim/releases) ; si rien n'y figure pour votre système, passez à l'[option B](#option-b--compiler-depuis-les-sources).
 
 Une archive zip se décompresse directement dans le dossier `v32tools`. Construite ici avec le `make dist` du projet, celle pour Linux contient :
 
@@ -76,7 +76,7 @@ bin/v32sim --version
 ```
 
 ```text
-v32sim 20261207-release
+v32sim 20261224-dev
 ```
 
 `make test` lance les suites qui n'ont besoin que de v32sim lui-même (la ligne de commande, le BIOS fourni, l'hôte v32dev natif) ; sur la machine utilisée pour ce chapitre, il s'est terminé par `cli tests: 184 passed, 0 failed`, les autres suites passant aussi. Le `make check` plus complet demande une chaîne d'outils entière ; il est décrit au chapitre 17.
@@ -235,7 +235,7 @@ Lancez ces commandes dans un **nouveau** terminal.
 
    ```sh
    $ v32sim --version
-   v32sim 20261207-release
+   v32sim 20261224-dev
    ```
 
    Votre version peut être plus récente que celle que décrit cette série.

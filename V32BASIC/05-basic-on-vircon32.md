@@ -229,7 +229,7 @@ IF ball.x < -BALLR THEN score(1) = score(1) + 1: ServeFrom 1      ' both only wh
 
 `PRINT`, `PRINT USING`, `LOCATE`, `COLOR`, `CLS`, `INPUT` and `LINE INPUT` work as in QBasic on a text screen of **80 columns by 24 rows** (one row fewer than QBasic: `LOCATE 25` is row 24), 8 x 15 pixels a character. The console terminal has one background colour for the whole screen, so `COLOR , bg` changes the background everywhere. The text screen is drawn over the graphics, so it is also a quick way to show a debugging value in a game: `LOCATE 1, 1: PRINT x`.
 
-`INPUT` reads a v32kbd keyboard on gamepad port 2, and without one opens an on-screen keyboard ([chapter 8](08-input.md#the-keyboard)).
+`INPUT` reads a v32kbd keyboard on any gamepad port but the first, and without one opens an on-screen keyboard ([chapter 8](08-input.md#the-keyboard)). `VIEW PRINT top TO bottom` limits the rows that `PRINT` scrolls (needs V32BASIC `20261218-dev` or later).
 
 ## Run-time errors
 
@@ -250,7 +250,9 @@ An error that the translator cannot see stops the program with QBasic's message:
 | `INKEY$` with no key waiting | returns at once | waits for the next frame (a polling loop runs at 60 Hz) |
 | `PEEK`, `POKE` | bytes in a segment (`DEF SEG`) | 32-bit words at an address ([chapter 14](14-memory-and-assembly.md)) |
 
-Not there yet: files (`OPEN`, `PRINT #`, `INPUT #`; use `SAVEDATA` and `LOADDATA`), `ON ERROR` and `RESUME`, `STATIC`, fixed-length strings (`STRING * n` is accepted, with a warning, as an ordinary string), string fields in `TYPE`, `DEF SEG`, `INP` and `OUT` (use `ASM`), `PLAY` and `SOUND` (use cartridge sounds), `VIEW`, `WINDOW`, `PAINT`, `DRAW`, `GET`, `PUT`, `PALETTE`, `POINT`, arcs of `CIRCLE`, `COMMON`, `CHAIN`, `SHELL`, `TIME$`, `DATE$`, `INPUT$`, `ENVIRON$`, `COMMAND$`.
+Not there yet: random-access and binary files (`FIELD`, `GET #`, `PUT #`, `LOF`, `SEEK`), `ON ERROR` and `RESUME`, `STATIC`, fixed-length strings (`STRING * n` is accepted, with a warning, as an ordinary string), string fields in `TYPE`, `DEF SEG`, `INP` and `OUT` (use `ASM`), the graphics form of `VIEW`, `WINDOW`, `DRAW`, `COMMON`, `CHAIN`, `SHELL`, `TIME$`, `DATE$`, `ENVIRON$`, `COMMAND$`.
+
+Sequential text files on the memory card (`OPEN`, `PRINT #`, `INPUT #`), `PLAY`, `SOUND`, `POINT`, `PAINT`, `GET`, `PUT`, `PALETTE` and arcs of `CIRCLE` need V32BASIC `20261221-dev` or later. Their words are reserved, as in QBasic, so an older program with a `SUB` called `Put` has to rename it.
 
 ## The tour program
 

@@ -19,7 +19,7 @@ d'origine, la boucle trop lente. Il vous faut les chapitres [5](05-build-pipelin
 compilation) et [6](06-preprocessor-and-macros.fr.md) (macros et `%include`), ainsi que
 [15](15-debugging.fr.md) pour les sessions de débogage. Tous les programmes se trouvent dans
 [`examples/ch16-advanced/`](examples/ch16-advanced/), un dossier par section. Tout a été exécuté avec
-v32as, v32asld et v32opt `20261207-release` et v32sim `20261207-release` avec le StandardBios (`$BIOS`
+v32as, v32asld et v32opt `20261219-dev` et v32sim `20261224-dev` avec le StandardBios (`$BIOS`
 est le chemin de son `StandardBios.v32`) ; la sortie que vous voyez est réelle, abrégée là où c'est
 indiqué.
 
@@ -33,6 +33,7 @@ indiqué.
 - [Fichiers d'adresses : -r et --symbols](#fichiers-dadresses---r-et---symbols)
 - [Compilations de BIOS](#compilations-de-bios)
 - [--v32x, en bref](#--v32x-en-bref)
+- [Code machine : --hex](#code-machine----hex)
 - [Performances](#performances)
 - [Et ensuite](#et-ensuite)
 
@@ -741,7 +742,7 @@ $ rm trap.asm
 ```
 
 (`v32opt -t` sur ce même fichier n'indique plus `dce:6`, comme c'était le cas
-avec `v32opt` `20261207-release`, où `__function_fill` et `__function_checksum` avaient disparu de
+avec `v32opt` `20261219-dev`, où `__function_fill` et `__function_checksum` avaient disparu de
 `trapOpt.asm`.) Si vous avez un `v32opt` plus ancien, nommez votre entrée `__function_main` ou
 laissez-la sans étiquette. Dans tous les cas, quand vous utilisez `v32opt` sur de l'assembleur écrit
 à la main, **lancez la cartouche Opt** et comparez-la à la cartouche normale (comme avec la somme de
@@ -1048,6 +1049,67 @@ pour les 8 mots de l'en-tête, et de `8` pour le programme : les mêmes huit mot
 `cart.vbin`, avec un en-tête propre, puis l'entrée `0` et la base `0x100000`.) L'éditeur de liens a
 la même option, `v32asld --v32x --data=N`. v32nix lui-même est un projet distinct ; c'est tout ce
 que ce chapitre dit du format.
+
+## Code machine : --hex
+
+`v32as --hex` lit des mots de 32 bits écrits en hexadécimal au lieu d'assembleur, vérifie que ce sont des instructions et écrit le VBIN (il demande v32as `20261220-dev` ou plus récent). Un fichier dont le nom finit par `.hex` est lu ainsi sans l'option. [`hex/clear.hex`](examples/ch16-advanced/hex/clear.hex) est un programme entier en sept mots ; `;` commence un commentaire :
+
+```text
+62000202 FF0080FF       ; out GPU_ClearColor, 0xFF0080FF
+62000200 00000010       ; out GPU_Command, GPUCommand_ClearScreen
+04000000                ; wait
+0A000000 20000000       ; jmp 0x20000000
+```
+
+Chaque mot d'instruction est formé des champs du [format d'instruction](../asmref.fr.md#format-des-instructions) : le code opération dans les bits 31 à 26, l'indicateur d'immédiat au bit 25, les registres dans les bits 24 à 17, le mode de `MOV` dans les bits 16 à 14 et le numéro de port dans les bits 13 à 0.
+
+| Mot | Code opération | Indicateur d'immédiat | Port | Mot suivant |
+|---|---|---|---|---|
+| `62000202` | `0x18` `OUT` | 1 | `0x202` `GPU_ClearColor` | la couleur, orange |
+| `62000200` | `0x18` `OUT` | 1 | `0x200` `GPU_Command` | `0x10`, effacer l'écran |
+| `04000000` | `0x01` `WAIT` | 0 | | |
+| `0A000000` | `0x02` `JMP` | 1 | | la première adresse de la cartouche |
+
+Pour `out`, `0x18 << 26` vaut `0x60000000`, l'indicateur d'immédiat ajoute `0x02000000`, et le port s'ajoute en bas : `0x62000202`. Quand l'indicateur est mis, le mot suivant est l'opérande : ces quatre instructions occupent donc sept mots.
+
+`--hex` ne peut pas écrire une définition de ROM ni se combiner avec `--pack` : [`clear.xml`](examples/ch16-advanced/hex/clear.xml) est donc écrit à la main ([chapitre 3](03-hello-world.fr.md#la-définition-de-rom-à-la-main)) :
+
+```sh
+$ v32as --hex clear.hex                     # writes clear.vbin
+$ packrom clear.xml -o clear.v32
+$ v32sim -B $BIOS clear.v32
+```
+
+L'écran est orange. `-T` fait le chemin inverse et écrit chaque instruction en commentaire, de quoi vérifier vos calculs :
+
+```sh
+$ v32as --hex -T -c clear.hex
+OFFSET:      0x20000000
+instruction: 0x62000202   ; out GPU_ClearColor, 0xFF0080FF
+immediate:   0xFF0080FF
+-----------------------
+OFFSET:      0x20000002
+instruction: 0x62000200   ; out GPU_Command, 16
+immediate:   0x00000010
+-----------------------
+OFFSET:      0x20000004
+instruction: 0x04000000   ; wait
+-----------------------
+OFFSET:      0x20000005
+instruction: 0x0A000000   ; jmp 0x20000000
+immediate:   0x20000000
+-----------------------
+```
+
+Un mot que l'assembleur n'aurait jamais pu écrire est une erreur, et rien n'est écrit. Un fichier dont la deuxième ligne est `72000000`, après une instruction correcte :
+
+```text
+bad.hex:2: error: 0x72000000: CIF takes no immediate word (the immediate bit is set)
+bad.hex:2: error: the immediate word of 0x72000000 is missing: its immediate bit is set and the input ends
+v32as: 2 errors: nothing written
+```
+
+Les mots qui sont des données et non des instructions sont précédés de `data:`.
 
 ## Performances
 

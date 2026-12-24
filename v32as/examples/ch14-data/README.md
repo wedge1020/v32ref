@@ -18,12 +18,13 @@ v32sim -B StandardBios.v32 bin/NAME.v32
 | `datafile.asm` | Binary files with datafile | `assets/scores.bin` (integers and floats) |
 | `sine.asm` | Generated tables | `%rep` + `%eval`: a sine table, squares, an easing curve |
 | `tilemap.asm` | Tilemaps | walk on a map in ROM, camera, culling, tile collision |
+| `tiled.asm` | A map from Tiled | `%tilemap`: two layers of `assets/level.tmx`, drawn and collided with (needs v32as `20261224-dev` or later) |
 | `flowers.asm`, `copycost.asm` | Copying to RAM | the map copied with `movs` and edited; what a copy costs |
 | `savecard.asm` | The memory card | signature, version, checksum; `make_card.py` makes card files |
 
-Shared by the two tilemap programs: `maplib.inc` (names, RAM variables) and `maplib.asm`
+Shared by the three tilemap programs: `maplib.inc` (names, RAM variables) and `maplib.asm`
 (routines). `make_assets.py` writes everything in `assets/` (Python 3, standard library
-only); the generated files are committed.
+only); the generated files are committed. `assets/level.tmx`, the map of `tiled.asm`, is not one of them: edit it in a map editor.
 
 ## The tilemap format
 

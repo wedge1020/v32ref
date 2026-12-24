@@ -4,6 +4,8 @@
    tiles.png  320 x 80  the one texture of tilemap.c. The tiles are 40 x 40, in a row, from x = 0:
                         grass, dirt, rock, spikes, coin, water; then the player (24 x 32) at (240, 0)
                         and one white pixel at (272, 0). (Tile 0, "empty", is not drawn.)
+   tiled_tiles.png 360 x 40  the picture of assets/level.tmx (tiled.c): an empty tile, then the six tiles,
+                        a cloud and the player. (level.tmx itself is edited in a map editor, not made here.)
    level.txt  100 x 9   the level as text, one character per tile:  . empty   = grass   # dirt   R rock
                         ^ spikes   o coin   ~ water.  This is the file a person edits; maptool.py turns it
                         into the formats the chapter compares.
@@ -122,4 +124,15 @@ d.rectangle([248, 6, 253, 11], fill=(255, 255, 255, 255))
 d.rectangle([256, 6, 259, 11], fill=(255, 255, 255, 255))
 sheet.putpixel((272, 0), (255, 255, 255, 255))
 sheet.save(os.path.join(OUT, "tiles.png"))
-print("wrote assets/tiles.png and assets/level.txt")
+
+# the picture of assets/level.tmx (tiled.c): the same tiles, after an empty first tile. A map editor's tile
+# number n is the picture at x = n * 40, and 0 also stands for an empty place, so picture 0 is left clear.
+# Tiles 1 to 6 are grass to water, 7 is a cloud, and the player is at (320, 0).
+tiled = Image.new("RGBA", (360, 40), (0, 0, 0, 0))
+tiled.paste(sheet.crop((0, 0, 240, 40)), (40, 0))
+c = ImageDraw.Draw(tiled)
+for box in ((284, 16, 302, 30), (292, 8, 310, 30), (302, 14, 318, 30)):
+    c.ellipse(box, fill=(230, 240, 255, 255))
+tiled.paste(sheet.crop((240, 0, 264, 32)), (320, 0))
+tiled.save(os.path.join(OUT, "tiled_tiles.png"))
+print("wrote assets/tiles.png, assets/tiled_tiles.png and assets/level.txt")

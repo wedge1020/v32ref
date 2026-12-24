@@ -2,7 +2,7 @@
 
 # Capítulo 15: respuestas resueltas
 
-Los laboratorios están en el [capítulo 15](../../15-labs.es.md). Cada número de aquí lo imprimió `lab.sh` con v32opt `20261207-release`;
+Los laboratorios están en el [capítulo 15](../../15-labs.es.md). Cada número de aquí lo imprimió `lab.sh` con v32opt `20261219-dev`;
 `sh check.sh` vuelve a ejecutar los laboratorios y las respuestas.
 
 > [!WARNING]

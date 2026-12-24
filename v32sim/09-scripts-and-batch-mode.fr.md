@@ -222,7 +222,7 @@ $ echo $?
 - `-x` (`--exit-status`) fait indiquer par le code de sortie comment l'exécution s'est terminée. 2 signifie « la limite de trames » : le programme tournait encore.
 - `< /dev/null` : une exécution sans affichage ne lit aucune commande, mais si l'entrée standard est un terminal, v32sim proposerait l'invite à l'arrêt de l'exécution. Une entrée vide fait de la fin de l'exécution la fin de la session.
 
-`-r` peut se combiner avec un script : `-r -C setup.cmd` exécute les commandes une fois au début (points d'arrêt, points de surveillance, préparation de `kbd` et de `mouse`), puis lance le programme. Un point d'arrêt ou un point de surveillance qui se déclenche ramène l'invite ou, en mode batch, met fin à l'exécution (avec le code 0 : un arrêt n'est pas un échec).
+`-r` peut se combiner avec un script : `-r -C setup.cmd` lance le programme et prend les commandes dans le fichier (nécessite v32sim 20261213-dev ou plus récent). Les lignes jusqu'à la première qui laisse le programme continuer (`continue`, `run N`, `wait`, `until`, `ignore`, `step`, `next`) s'exécutent avant la première instruction : points d'arrêt, points de surveillance, préparation de `kbd` et de `mouse`. Les suivantes sont lues une à une chaque fois que l'exécution s'arrête de nouveau, si bien que `run 600`, `break _main`, `continue` pose son point d'arrêt après 600 trames. Un point d'arrêt ou de surveillance qui se déclenche quand il ne reste plus de lignes ramène l'invite ou, en mode batch, met fin à l'exécution (avec le code 0 : un arrêt n'est pas un échec).
 
 ## Les codes de sortie
 
@@ -263,6 +263,17 @@ $ v32sim -r -q -x --fast --max-frames=200 --dump=3 bin/tally.v32 < /dev/null
 ```
 
 `--dump=N@ADDRESS` commence ailleurs. L'adresse est en hexadécimal ou est une étiquette, et les étiquettes de la cartouche fonctionnent aussi : `--dump=2@_text_time` affiche `84` et `73`, les caractères `T` et `I` de la chaîne. Pour un programme v32cc, le nom d'une globale fonctionne : `--dump=1@score`.
+
+`--dump` peut être répété (nécessite v32sim 20261213-dev ou plus récent) : chacun affiche après l'exécution, dans l'ordre donné.
+
+```text
+$ v32sim -r -q -x --fast --max-frames=200 --dump=3 --dump=2@_text_time bin/tally.v32 < /dev/null
+199
+3
+0
+84
+73
+```
 
 `--dump` est la vérification la moins coûteuse qui soit : exécuter, vider, comparer avec ce que vous attendiez. La sortie est faite de simples nombres, un par ligne : un script shell peut donc la lire avec `read` ou la comparer à un fichier.
 
@@ -340,6 +351,17 @@ Trois choses à remarquer :
 - **Le dé est fixé par `--fixed-clock`**, parce que le programme initialise le générateur à partir de l'horloge.
 - **Le nombre de cycles a changé avec l'horloge** : 807 contre 751. Dessiner l'heure 48266 prend plus de cycles que dessiner 0, un caractère à la fois. Tout ce qui dépend du nombre de cycles, un affichage du temps de trame ou un programme qui s'initialise à partir de `TIM_CycleCounter`, change aussi avec les propres données du programme. `--fixed-cycles` fixe la *lecture*, pas le temps que prend la trame.
 
+Un programme qui initialise le générateur à partir de l'instant où un bouton est pressé, ou à partir de l'horloge, n'est pas figé par `--seed`. **`--fixed-rng[=N]`** (nécessite v32sim 20261224-dev ou plus récent) équivaut à `--seed=N` (1 sans nombre), et toute graine que le programme écrit dans `RNG_CurrentValue` devient aussi N. L'horloge avance entre ces deux exécutions et le dé ne bouge pas :
+
+```text
+$ v32sim -r -q --fast --max-frames=60 --fixed-rng --dump=5 bin/lucky.v32 | tr '\n' ' '
+2 2 132776293 60232 807
+$ v32sim -r -q --fast --max-frames=60 --fixed-rng --dump=5 bin/lucky.v32 | tr '\n' ' '
+2 2 132776293 60233 807
+```
+
+Une autre chose peut différer sur une vraie console : ce que contient la RAM au démarrage de votre cartouche. v32sim, comme la console à la mise sous tension avec StandardBios, transmet des zéros, mais un BIOS qui garde ses propres variables les y laisse. **`--dirty-ram[=WORD]`** (nécessite v32sim 20261224-dev ou plus récent) remplit la RAM sous le pointeur de pile avec WORD (`0xFFFFFFFF` sans valeur, `random` pour un contenu quelconque mais identique à chaque exécution) avant la première instruction de la cartouche. Un programme qui compte sur une variable valant zéro au départ se comporte alors autrement : passez donc aussi vos tests une fois avec cette option.
+
 Pour les tests, utilisez **`--fixed-clock --seed=1`** (et `--fixed-cycles` quand le programme lit le compteur de cycles) à chaque exécution. Rappelez-vous qu'une exécution dans v32sim est alors une exécution de la console à un instant donné, avec une suite de nombres donnée : un bogue qui n'apparaît qu'à minuit, ou avec une graine malchanceuse, demande un test avec cette horloge ou cette graine.
 
 ## Résumé
@@ -356,7 +378,8 @@ Pour les tests, utilisez **`--fixed-clock --seed=1`** (et `--fixed-cycles` quand
 | obtenir un code qui dit comment l'exécution s'est terminée | `-x` (0 fin, 1 vérification échouée, 2 limite de trames, 3 erreur du CPU) |
 | afficher la RAM ou l'écran à la fin | `--dump=N[@ADDR]`, `--console` |
 | exiger qu'un code s'exécute | `--expect-reach LABEL[,LABEL...]` |
-| rendre les exécutions reproductibles | `--fixed-clock`, `--seed=N`, `--fixed-cycles` |
+| rendre les exécutions reproductibles | `--fixed-clock`, `--seed=N`, `--fixed-rng`, `--fixed-cycles` |
+| repérer qu'on compte sur une RAM à zéro | `--dirty-ram` |
 
 Les programmes vus jusqu'ici n'avaient pas d'entrées. Le chapitre 10 appuie sur les boutons depuis le script.
 

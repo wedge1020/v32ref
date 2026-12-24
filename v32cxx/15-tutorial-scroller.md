@@ -20,8 +20,8 @@ The finished game is [`examples/scroller/`](examples/scroller/) and every step b
 program in [`examples/scroller/steps/`](examples/scroller/steps/).
 
 > [!NOTE]
-> Everything here was built with v32cxx `20261217-dev` (no warnings from v32c++, and from the stock
-> `compile` only the harmless `variable "Layer_vtable_instance" is not used`, the vtable of the abstract `Layer`; it also builds with `--compiler=v32cc`), run in v32sim `20261207-release` with scripted input,
+> Everything here was built with v32cxx `20261224-dev` (no warnings from v32c++, and from the stock
+> `compile` only the harmless `variable "Layer_vtable_instance" is not used`, the vtable of the abstract `Layer`; it also builds with `--compiler=v32cc`), run in v32sim `20261224-dev` with scripted input,
 > and measured there. The screenshots and every number come from those runs.
 
 ## Contents
@@ -428,7 +428,7 @@ const char *terrain1[TerrainRows] = {
 
 `'.'` is empty, `'='` grass (the top of the ground), `'#'` dirt and `'R'` the rock of the ceiling.
 (The rows of the real file are 100 characters wide; the listing shows its start.) `TerrainRows` is an
-enum constant because of the array-size rule above.
+enum constant because of the array-size rule above. A map drawn in [Tiled](https://www.mapeditor.org) can take the place of such rows: [chapter 10](10-graphics.md#tile-maps) shows `#tilemap`.
 
 `TileMap` knows how to read such rows and ask questions of them; `TileLayer` is the second `Layer`:
 

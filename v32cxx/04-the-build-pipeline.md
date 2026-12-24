@@ -521,7 +521,7 @@ There are two ways to split a program, and both are in the example.
 v32c++ -o obj/main.c src/main.cpp src/ship.cpp
 ```
 
-`v32c++` merges them into one program and one output file; a `#texture` in any file counts. The whole program goes through the C compiler as one file, so there is no separate compilation and no linker (for C there is also a library mechanism: chapter [18](18-advanced-features.md#libraries)). One consequence to know: if you forget a file, **`v32c++` does not notice** (the undefined-reference check is for C input only), and the error comes from the C compiler, one step later:
+`v32c++` merges them into one program and one output file; a `#texture` in any file counts. The whole program goes through the C compiler as one file, so here there is no separate compilation and no linker (for C there is also a library mechanism: chapter [18](18-advanced-features.md#libraries); with `--target=v32cc` or `standard`, files can also be transpiled one at a time with `-c` and linked, which needs v32cxx 20261222-dev or later: [C_INPUT.md](https://github.com/wedge1020/v32cxx/blob/main/docs/C_INPUT.md)). One consequence to know: if you forget a file, **`v32c++` does not notice** (the undefined-reference check is for C input only), and the error comes from the C compiler, one step later:
 
 ```text
 obj/m2.c:8:15: error: function 'twice__int' has been declared but not fully defined

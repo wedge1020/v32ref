@@ -478,7 +478,7 @@ Para que la sacudida lo mueva todo, todo se dibuja a través de dos pequeños pr
 
 ```basic
 ' un sprite con el desplazamiento de la vista (la sacudida) sumado
-SUB Put (n, x!, y!, tint&)
+SUB PutSprite (n, x!, y!, tint&)
     SPRITE n, (x! + viewX, y! + viewY), , , , tint&
 END SUB
 

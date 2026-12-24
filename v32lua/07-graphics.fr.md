@@ -14,7 +14,7 @@ Ce chapitre explique le modèle (textures, régions, points d'ancrage), comment
 définir des régions à partir d'une planche de sprites, toutes les façons de dessiner, comment fonctionnent les couleurs,
 la teinte et le mélange, et ce que signifie en pratique le budget de pixels.
 
-Ce document décrit v32lua `20261217-dev`. Pour les listes complètes
+Ce document décrit v32lua `20261224-dev`. Pour les listes complètes
 d'arguments, voir [api/native-api.md](api/native-api.fr.md) et le fichier amont
 [API.md](https://github.com/wedge1020/v32lua/blob/main/doc/API.md) ; pour le
 matériel lui-même, voir la [section GPU](../asmref.fr.md#gpu) de la référence.

@@ -47,7 +47,7 @@ Eso es un laboratorio todavía sin terminar. Edita el archivo hasta que se cumpl
 | ★★★ | 6, 7 | escribir código mejor que el del optimizador |
 
 > [!IMPORTANT]
-> Los objetivos y los números de estos laboratorios son los de v32opt `20261207-release`. Un v32opt más nuevo puede encontrar más. `sh check.sh` en la carpeta ejecuta todos los laboratorios y todas las respuestas y dice qué ha cambiado.
+> Los objetivos y los números de estos laboratorios son los de v32opt `20261219-dev`. Un v32opt más nuevo puede encontrar más. `sh check.sh` en la carpeta ejecuta todos los laboratorios y todas las respuestas y dice qué ha cambiado.
 
 ## Laboratorio 1 — ¿Qué instrucciones desaparecen?
 

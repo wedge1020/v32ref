@@ -2,7 +2,7 @@
 
 # 18. Aide-mémoire
 
-Ce chapitre rassemble en quelques pages tout ce qu'enseigne la série : les commandes de session, les options de ligne de commande, les formats, l'environnement, les fichiers et les codes de sortie. Chaque ligne renvoie au chapitre qui l'explique. Il correspond à v32sim `20261207-release`. Pour la référence complète de l'outil lui-même, voyez `v32sim --help`, `help COMMAND` à l'invite, `man v32sim` et la page [USAGE](https://github.com/wedge1020/v32sim/blob/main/docs/USAGE.md).
+Ce chapitre rassemble en quelques pages tout ce qu'enseigne la série : les commandes de session, les options de ligne de commande, les formats, l'environnement, les fichiers et les codes de sortie. Chaque ligne renvoie au chapitre qui l'explique. Il correspond à v32sim `20261224-dev`. Pour la référence complète de l'outil lui-même, voyez `v32sim --help`, `help COMMAND` à l'invite, `man v32sim` et la page [USAGE](https://github.com/wedge1020/v32sim/blob/main/docs/USAGE.md).
 
 ## Sommaire
 
@@ -32,7 +32,7 @@ v32sim [OPTION]... [CARTFILE.v32]
 | exécuter, puis s'arrêter sur un point d'arrêt | `v32sim -r -b main bin/game.v32` | 5 |
 | un script | `v32sim -q -C session.cmd bin/game.v32` ou `... < session.cmd` | 9 |
 | une exécution sans affichage | `v32sim -r --fast --max-frames=600 -x bin/game.v32` | 9, 14 |
-| un programme texte sur ce terminal | `v32sim --tty bin/shell.v32` (Ctrl-] pour le débogueur) | 10 |
+| un programme texte sur ce terminal | `v32sim --tty bin/shell.v32` (Ctrl-] pour le débogueur, Ctrl-\ pour la vitesse) | 10 |
 
 Le BIOS est `-B FILE`, sinon `$V32BIOS`, sinon le StandardBios installé, sinon le StubBios fourni (chapitre 2). La première trame de la cartouche est la **trame 0 de la cartouche**, après que le BIOS a passé la main ; `--max-frames` et `run N` comptent depuis la mise sous tension (chapitre 1).
 
@@ -210,20 +210,23 @@ Agrégats (`NAME.AGG`) : `last` (par défaut), `mean`, `min`, `max`, `p50`, `p95
 | `--symbol-file=FILE` | des symboles de données supplémentaires | 7 |
 | `--source` ; `-L C\|lua\|src` | lignes de source à chaque arrêt ; le mode source | 7, 16 |
 | `--heap[=PROG.asm]` | le tas de v32lua à chaque fin de trame | 16 |
-| `--v32trace=PREFIX` (et `--v32trace-meta`, `--v32trace-labels`, `--v32trace-norestart`) | V32TRACE pour une cartouche traduite | 16 |
+| `--v32trace=PREFIX` (et `--v32trace-meta`, `--v32trace-labels`, `--v32trace-norestart`) | V32TRACE (spécification 2.5) pour une cartouche traduite | 16 |
 
 ### Exécution sans surveillance
 
 | Option | Effet | Chapitre |
 |---|---|---|
 | `--max-frames=N` | s'arrête après N trames (depuis la mise sous tension) | 9 |
-| `--dump=N[@ADDR]` | affiche N mots de la RAM après l'exécution (une étiquette fonctionne ; `NAME` essaie aussi `global_NAME`) | 9 |
+| `--dump=N[@ADDR]` | affiche N mots de la RAM après l'exécution (une étiquette fonctionne ; `NAME` essaie aussi `global_NAME` ; répétable) | 9 |
 | `--expect-reach LABELS` | sort avec 0 quand l'une est atteinte, sinon `EXPECT MISSED` et 1 | 9, 12 |
 | `--warn-halt`, `--halt-status=N` | le signale lors de HLT ; son code de sortie | 9 |
 | `--fixed-clock[=Y,D,S]`, `--seed=N`, `--fixed-cycles` | date, générateur aléatoire et compteur de cycles reproductibles | 9 |
+| `--fixed-rng[=N]` | comme `--seed=N` (1), et les graines du programme deviennent N | 9 |
+| `--dirty-ram[=WORD\|random]` | remplit la RAM avec WORD (`0xFFFFFFFF`) au démarrage de la cartouche | 9 |
+| `--host-math` | flottants et rotation tels que les fait cet ordinateur | 1, 17 |
 | `--input=SCRIPT`, `--input2=SCRIPT`, `--input-port=N` | boutons selon les trames de la cartouche (`BUTTON[+BUTTON]@A-B,...` ou `@FILE`) | 10 |
-| `--v32kbd[=PORT]`, `--kbd-input=SOURCE`, `--kbd-sync` | le clavier v32io | 10 |
-| `--v32mouse[=PORT]` | la souris v32io | 10 |
+| `--v32kbd[=PORT]`, `--kbd-input=SOURCE`, `--kbd-sync` | le clavier v32io (port 2 par défaut) | 10 |
+| `--v32mouse[=PORT]` | la souris v32io (port 3 par défaut) | 10 |
 | `--tty`, `--console-color=MODE`, `--cursor-color=COLOR` | mode texte plein écran | 10, 11 |
 | `--console` | affiche l'écran texte à la fin | 11 |
 
@@ -246,6 +249,7 @@ Agrégats (`NAME.AGG`) : `last` (par défaut), `mean`, `min`, `max`, `p50`, `p95
 | `--profile-out=FILE`, `--profile-format=text\|bin` | le compte de chaque adresse | 13 |
 | `--profile-event=KIND` | compte `instr`, `gpu-draw`, `gpu-portwrite`, `spu-write` ou `cycles` | 13 |
 | `--gpu-trace=FILE`, `--spu-trace=FILE`, `--trace-dump=FILE` | enregistre et affiche des traces de ports | 16, 17 |
+| `--audio=FILE` | le son de l'exécution dans un fichier WAV | 16 |
 | `--time-breakdown`, `--frame-log=FILE` | où passe le temps propre de v32sim | 14 |
 
 > [!TIP]

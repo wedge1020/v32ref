@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generates assets/sheet.png for chapter 10 (Python 3 standard library only).
+"""Generates assets/sheet.png and assets/tiles.png for chapter 10 (Python 3 standard library only).
+(assets/level.tmx, the map of tilemap.cpp, is not generated: edit it in Tiled or by hand.)
 
     256 x 64, transparent where nothing is drawn.  Cells of 32 x 32 on the first row:
       region 0 ship (an arrow pointing UP, so that angle 0 means up)   x = 0
@@ -86,4 +87,30 @@ for i, r in enumerate((8, 11, 14, 11)):
     disc(cx, cy, r - 1, (60, 140, 255, 255))
     disc(cx - 3, cy - 3, r / 2.5, (170, 220, 255, 255))
 write_png("assets/sheet.png")
+
+# tiles.png: the tile set of assets/level.tmx, eight 32 x 32 tiles.  Tile 0 stays
+# empty, because an empty place in a map reads as 0 too.
+W, H = 256, 32
+pix = [[(0, 0, 0, 0)] * W for _ in range(H)]
+rect(32, 0, 63, 31, (150, 80, 60, 255))                  # 1 brick
+for y in (7, 15, 23, 31):
+    rect(32, y, 63, y, (90, 45, 35, 255))
+for i, x in enumerate((43, 55, 37, 49)):
+    rect(x, i * 8, x, i * 8 + 7, (90, 45, 35, 255))
+rect(64, 0, 95, 31, (110, 80, 50, 255))                  # 2 ground
+rect(64, 0, 95, 7, (60, 170, 70, 255))
+rect(96, 0, 127, 31, (130, 130, 145, 255))               # 3 stone
+rect(98, 2, 125, 29, (100, 100, 118, 255))
+for cx, cy, r in ((148, 22, 9), (158, 16, 10)):          # 4 cloud, left half
+    disc(cx, cy, r, (90, 110, 150, 255))
+rect(148, 20, 159, 30, (90, 110, 150, 255))
+for cx, cy, r in ((164, 16, 10), (176, 22, 9)):          # 5 cloud, right half
+    disc(cx, cy, r, (90, 110, 150, 255))
+rect(160, 20, 176, 30, (90, 110, 150, 255))
+for cx, cy, r in ((200, 25, 7), (208, 21, 9), (216, 26, 6)):   # 6 bush
+    disc(cx, cy, r, (30, 100, 60, 255))
+rect(228, 4, 251, 27, (250, 220, 80, 255))               # 7 the player
+rect(234, 10, 237, 15, (30, 30, 30, 255))
+rect(243, 10, 246, 15, (30, 30, 30, 255))
+write_png("assets/tiles.png")
 

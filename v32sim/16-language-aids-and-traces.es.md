@@ -2,11 +2,12 @@
 
 # 16. Ayudas de lenguaje y trazas
 
-Hasta ahora v32sim ha mostrado palabras: registros, RAM, puertos. El capítulo 7 añadió las líneas de código fuente y las variables de C. Este capítulo cubre el resto de lo que v32sim sabe sobre el lenguaje en que se escribió un cartucho, y tres formas de registrar una ejecución para estudiarla después.
+Hasta ahora v32sim ha mostrado palabras: registros, RAM, puertos. El capítulo 7 añadió las líneas de código fuente y las variables de C. Este capítulo cubre el resto de lo que v32sim sabe sobre el lenguaje en que se escribió un cartucho, y formas de registrar una ejecución para estudiarla después.
 
 - **Lua.** Un programa de v32lua guarda sus valores en un formato empaquetado, y sus cadenas y tablas en un montón (heap) que solo crece, salvo que el programa diga lo contrario. `-L lua` muestra los valores como valores de Lua, `--heap` sigue el montón fotograma a fotograma y un punto de vigilancia sobre el puntero del montón encuentra la línea que reserva memoria.
 - **Símbolos de C.** El archivo de símbolos de v32cc, y qué hacer cuando no está junto al cartucho.
 - **Trazas de la GPU y la SPU.** Todo lo que un programa escribe en los chips de vídeo y sonido, fotograma a fotograma, en un archivo que se puede volver a leer como texto.
+- **Sonido.** Lo que reproduce el programa, mezclado en un archivo WAV.
 - **V32TRACE.** La grabadora para cartuchos hechos por un traductor (GBtoV32, NEStoV32, ...): dónde se detuvo por un error un programa traducido, qué estaba haciendo y cómo reproducirlo.
 
 Los programas:
@@ -28,6 +29,7 @@ Los programas:
 - [Una arena](#una-arena)
 - [Símbolos de C](#símbolos-de-c)
 - [Trazas de la GPU y la SPU](#trazas-de-la-gpu-y-la-spu)
+- [El sonido en un archivo WAV: --audio](#el-sonido-en-un-archivo-wav---audio)
 - [V32TRACE: cartuchos de un traductor](#v32trace-cartuchos-de-un-traductor)
 - [Resumen](#resumen)
 
@@ -309,6 +311,19 @@ Lo que hace que una traza sea más que un registro es que se puede **reproducir*
 > [!TIP]
 > La traza de la GPU de una ejecución completa crece unos 3 KB por fotograma en Pong, y mucho más en un juego con cientos de dibujos. Graba solo los fotogramas que necesites: mantén `--max-frames` corto y usa `--input` para llegar rápido a la parte interesante.
 
+## El sonido en un archivo WAV: --audio
+
+La traza de la SPU dice lo que pidió el programa; **`--audio=FILE`** (requiere v32sim 20261224-dev o posterior) escribe cómo suena, mezclado como lo mezcla la consola, en un archivo WAV: 44100 Hz, estéreo de 16 bits, 735 muestras por fotograma. La misma ejecución de Pong:
+
+```text
+$ v32sim -r -q --fast --max-frames=400 --input='START@10' --audio=out/pong.wav \
+      ../../../v32as/examples/pong/bin/pong.v32 < /dev/null
+$ ls -l out/pong.wav
+-rw-r--r-- 1 user user 1178984 Dec 24 16:43 out/pong.wav
+```
+
+Son 401 fotogramas de sonido, unos 6,7 segundos, escritos tan deprisa como corre `--fast`. Los tres sonidos de la traza están ahí, cada uno un fotograma después del que nombra la traza (137, 316, 323), porque el archivo empieza con un fotograma de silencio. Reprodúcelo con cualquier reproductor de audio, o compara dos archivos con `cmp` para comprobar que un cambio no ha alterado el sonido.
+
 ## V32TRACE: cartuchos de un traductor
 
 Algunos cartuchos de Vircon32 no se escribieron para Vircon32 en absoluto. GBtoV32 y NEStoV32 **traducen** programas de Game Boy y NES a código de Vircon32. Un traductor trabaja bloque a bloque. Cada bloque del programa original (el «invitado», *guest*) se convierte en un bloque de código de Vircon32, y el traductor nombra ese bloque según la dirección del invitado de la que procede. Cuando encuentra algo que todavía no sabe traducir, por ejemplo un opcode que no admite o código que el juego escribe en la RAM, inserta una llamada a una **rutina de trampa** (*trap*). Esa rutina detiene el cartucho con un mensaje en la pantalla.
@@ -420,7 +435,7 @@ El informe, abreviado:
 ```text
 $ head -40 out/gap.trace.txt
 # V32TRACE report, spec 1
-# Written by v32sim 20261207-release (V32TRACE, the DesktopEmulator recorder's layout). Send this whole file.
+# Written by v32sim 20261224-dev (V32TRACE, the DesktopEmulator recorder's layout). Send this whole file.
 ...
 labels: gap.labels.txt (4 labels, 2 translated blocks)
 frames: total=400 boot=1 cart=399
@@ -446,6 +461,20 @@ V32_INPUT=A@100-102
 
 El informe tiene los registros en el momento de la trampa, los últimos saltos en términos de Vircon32, la entrada de toda la sesión (`--input=@out/gap.trace.txt` la reproduce) y las secciones `[perf]` y `[hot spots]`, que dejan fuera los fotogramas pasados en la trampa. Sesenta fotogramas después de la trampa, v32sim reinició el cartucho, como pedía `resume`, así que una sesión larga puede reunir varias trampas. Si la misma trampa vuelve tres veces seguidas, deja de reiniciar.
 
+Un cartucho traducido puede perder fotogramas de la consola, así que los fotogramas de `input=` no son los del invitado. Una línea `inputclock ADDR` en el archivo meta nombra una palabra de RAM que cuenta los fotogramas del invitado, y `[input]` da entonces también los botones según ella: `V32_INPUT_CLOCK=` y, con la especificación 2.5 (requiere v32sim 20261213-dev o posterior), `V32_INPUT_READS=`, los fotogramas del invitado cuya lectura del mando cayó mientras se mantenía cada botón. Aquí esa palabra es el contador de fotogramas de `gap`:
+
+```text
+$ echo 'inputclock 100' >> bin/gap.v32trace.meta
+$ v32sim -r -q --fast --max-frames=400 --input='A@100-102' --v32trace=out/clock bin/gap.v32 </dev/null
+...
+$ grep '^V32_INPUT' out/clock.trace.txt
+V32_INPUT=A@100-102
+V32_INPUT_CLOCK=A@101-101
+V32_INPUT_READS=A@101-101
+```
+
+Un solo fotograma del invitado: dejó de contar cuando saltó la trampa. Desde esas mismas versiones, la sección `[perf]` enumera todas las rachas de fotogramas perdidos, sean cuantas sean.
+
 La disposición del informe es la misma que la del DesktopEmulator parcheado, así que un jugador que cae en una trampa en el emulador y un desarrollador que la reproduce en v32sim envían el mismo tipo de archivo. Los programas deberían leer `traps.txt` y `blocks.txt`, cuyo formato fija la especificación; el informe es para personas.
 
 ## Resumen
@@ -460,6 +489,7 @@ La disposición del informe es la misma que la del DesktopEmulator parcheado, as
 | detener una fuga por fotograma | `--#gc arena` con `arena.mark()` / `arena.release()`, o construye la cadena una sola vez |
 | nombres de C para un cartucho alejado de su compilación | `--debug-dir=DIR`, o `--symbol-file=NAME.asm.sym` solo para las globales |
 | registrar lo que un programa le dice a la GPU y a la SPU | `--gpu-trace=FILE`, `--spu-trace=FILE` |
+| escuchar cómo suena una ejecución | `--audio=FILE` |
 | leer una traza | `--trace-dump=FILE`, luego `grep` y `awk` |
 | registrar las trampas de un cartucho traducido | `--v32trace=PREFIX`, con los `.v32trace.meta` y `.labels.txt` del traductor |
 | reproducir una trampa | el `input=` de `traps.txt` con `--input`, o `--input=@PREFIX.trace.txt` |

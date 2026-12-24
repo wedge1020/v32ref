@@ -3,6 +3,10 @@
 #   make            the same as make help
 #   make check      check every relative link and #anchor in the markdown files, and that every page has its
 #                   Spanish and French translation in step with it (needs python3)
+#   make library    write library.json, the list of pages and examples that v32emu's IDE reads (tools/library.py); after
+#                   adding or renaming a page or an example. make check says when it is not up to date
+#   make library-zip  the pages, pictures and examples in one file for the IDE: ../v32ref-library-YYYYMMDD.zip
+#   make site       web pages with the IDE and each series beside it, in SITE (default: ../v32ref-site); tools/site.py
 #   make examples   build every v32as, v32sim, v32cc, v32cxx, v32lua and V32BASIC example with its generated Make.sh (needs v32as,
 #                   v32cc, v32c++, v32lua, V32BASIC, the official compile/assemble/packrom/png2vircon/wav2vircon on the PATH;
 #                   v32sim/examples/visits also needs v32io: V32IO=/path/to/v32io when it is not ../v32io; the V32SYNTH
@@ -24,7 +28,8 @@
 # Layout:  asmref.md the assembly reference   v32as/ v32cc/ v32cxx/ v32lua/ V32BASIC/ the language tutorial series
 #          v32sim/ the v32sim tutorial (debugging and testing; v32sim/README.md)
 #          v32opt/ the v32opt tutorial (the optimizer; v32opt/README.md)
-#          images/ the reference's figures     tools/ checklinks.py, checki18n.py, stampversion.py
+#          images/ the reference's figures     tools/ checklinks.py, checki18n.py, stampversion.py,
+#                                             library.py and site.py (for v32emu's IDE)
 #          Translations: NAME.es.md (Spanish) and NAME.fr.md (French) beside every NAME.md
 
 PROJ      = v32ref
@@ -93,16 +98,25 @@ EXAMPLE_ASM = $(sort v32as/examples/scroller/scroller.asm $(filter-out $(addsuff
                 | while read f; do head -1 $$f | grep -q 'v32ref: expect-fail' && continue; \
                     grep -qs "^%include \"$$(basename $$f)\"" $$(dirname $$f)/*.asm && continue; echo $$f; done | sort)))
 
-.PHONY: all help check test examples clean version archive
+.PHONY: all help check library library-zip site test examples clean version archive
 
 all: help
 
 help:
-	@sed -n '3,22s/^# \{0,1\}//p' Makefile
+	@sed -n '3,27s/^# \{0,1\}//p' Makefile
 
 check:
 	@$(PYTHON) tools/checklinks.py
 	@$(PYTHON) -I tools/checki18n.py
+	@$(PYTHON) -I tools/library.py --check
+
+library:
+	@$(PYTHON) -I tools/library.py
+library-zip:
+	@$(PYTHON) -I tools/library.py --zip ../$(PROJ)-library-$(ARCHDATE).zip
+SITE ?= ../$(PROJ)-site
+site:
+	@$(PYTHON) -I tools/site.py $(SITE)
 
 # The tests of v32sim chapter 12, v32sim/12-testing-a-game.md (build the examples first): the game tests, then the smoke run.
 test:
@@ -188,7 +202,7 @@ version:
 	        -e 's/^\(\*\*Version de v32ref :\*\* \)`[^`]*`/\1`$(VERSION)`/' $$f > $$f.tmp && \
 	    if cmp -s $$f $$f.tmp; then rm -f $$f.tmp; else mv $$f.tmp $$f; echo "stamped $$f"; fi; \
 	done; \
-	echo "$(PROJ) $(VERSION)"; grep -n '^\*\*\(v32ref version:\|Versión de v32ref:\|Version de v32ref :\)\*\*' README.md README.es.md README.fr.md
+	$(PYTHON) -I tools/library.py; echo "$(PROJ) $(VERSION)"; grep -n '^\*\*\(v32ref version:\|Versión de v32ref:\|Version de v32ref :\)\*\*' README.md README.es.md README.fr.md
 
 archive: clean
 	@rm -f $(ARCHIVE)

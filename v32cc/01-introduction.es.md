@@ -73,7 +73,7 @@ La relación tiene dos caras, y vale la pena mantenerlas separadas.
 ```sh
 $ ln -s "$(command -v v32cc)" ~/bin/compile      # basta con un enlace: v32cc encuentra sus propias cabeceras
 $ compile --version
-v32cc 20261217-dev
+v32cc 20261224-dev
 Vircon32 C compiler
 $ compile game.c -o game.asm                      # exactamente como antes
 $ assemble game.asm -o game.vbin
@@ -82,7 +82,7 @@ $ assemble game.asm -o game.vbin
 Esto es solo un adelanto. El capítulo [16](16-replacing-the-stock-compiler.es.md) trata este modo a fondo: la tabla de todo lo que cambia, qué comprobar al portar un proyecto y cómo hacer crecer un proyecto oficial más allá del dialecto oficial sin salir de este modo.
 
 > [!NOTE]
-> v32cc es una herramienta de la comunidad, no forma parte de las DevTools oficiales. El proyecto está en [github.com/wedge1020/v32cc](https://github.com/wedge1020/v32cc). Se contrasta con el compilador oficial usando los propios programas de prueba del compilador oficial y los programas de los repositorios oficiales y de la comunidad (el `make realcheck` del proyecto). Esta serie describe **v32cc `20261217-dev`**; cuando este texto y la herramienta no coincidan, fíate de la herramienta e infórmalo.
+> v32cc es una herramienta de la comunidad, no forma parte de las DevTools oficiales. El proyecto está en [github.com/wedge1020/v32cc](https://github.com/wedge1020/v32cc). Se contrasta con el compilador oficial usando los propios programas de prueba del compilador oficial y los programas de los repositorios oficiales y de la comunidad (el `make realcheck` del proyecto). Esta serie describe **v32cc `20261224-dev`**; cuando este texto y la herramienta no coincidan, fíate de la herramienta e infórmalo.
 
 ## De un archivo .c a un cartucho
 
@@ -241,7 +241,7 @@ Esta es cada pieza, en el orden en que la atraviesan los datos, con para qué si
 
 **La BIOS.** Un programa fijo en la memoria de solo lectura de la consola. Al encenderla se ejecuta primero: muestra el logotipo (durante unos 250 fotogramas en la BIOS estándar) y luego salta al inicio de tu cartucho. También proporciona una **textura de fuente** (la textura número -1) con la que dibuja `print_at`, para que puedas imprimir texto sin una textura propia ([texto de la BIOS](../asmref.es.md#texto-de-la-bios)). No tienes que compilar la BIOS (`-b` crea una si alguna vez la quieres); el emulador trae la estándar.
 
-**Código de arranque y `main`.** v32cc empieza cada programa con dos instrucciones, `call __function_main` y `hlt`: llamar a `main` y detener la CPU si retorna. No hay nada más: ni `argc` ni `argv`, ni constructores estáticos, ni manejadores de `exit`. Se supone que la RAM está a cero al arrancar, así que las variables globales sin inicializador empiezan valiendo cero. El `main` de un juego es un bucle que nunca retorna.
+**Código de arranque y `main`.** v32cc empieza cada programa con `call __function_main` y `hlt`: llamar a `main` y detener la CPU si retorna. Si el programa tiene variables globales, unas pocas instrucciones antes de la llamada ponen a cero sus palabras (requiere v32cc `20261218-dev` o posterior). No hay nada más: ni `argc` ni `argv`, ni constructores estáticos, ni manejadores de `exit`. Así, las variables globales sin inicializador empiezan valiendo cero. El `main` de un juego es un bucle que nunca retorna.
 
 **Las cabeceras oficiales: la API de la consola.** `video.h`, `input.h`, `audio.h`, `time.h`, `memcard.h`, `misc.h`, `math.h` y `string.h` son cabeceras de C normales, y las funciones que contienen son funciones de C normales cuyo cuerpo son una o dos líneas de ensamblador en línea. `select_texture( n )` es `out GPU_SelectedTexture, R0`; `end_frame()` es `wait`. Por eso la API es tan fácil de entender: detrás de ella no hay nada más que los puertos del hardware. Las cabeceras vienen con v32cc, sin modificar, en la ruta de inclusión por defecto:
 
@@ -333,7 +333,7 @@ Para ajustar las expectativas desde el principio. El README del proyecto y [NOTE
 - **No optimiza.** Con `-O0` o con `-O3` el código es el mismo; `-O1` y superiores solo añaden comentarios para `v32opt`. Si un fotograma es demasiado lento, las soluciones están primero en tu algoritmo y después en `v32opt` (capítulo [18](18-advanced-features.es.md)).
 - **No tiene bytes.** Todos los tipos son una palabra de 32 bits: `sizeof( char ) == sizeof( int ) == sizeof( long long ) == sizeof( double ) == 1`. Un `char` normal es una palabra entera y no da la vuelta; `signed char`, `unsigned char`, `short`, `unsigned short` e `int8_t` a `uint16_t` sí dan la vuelta a 8 y 16 bits, pero siguen ocupando una palabra cada uno. Un array de 1.000 `char` son 1.000 palabras, así que empaqueta los datos de otra forma si la memoria importa.
 - **`long long` es de 32 bits y `double` es un número de coma flotante de 32 bits.** Cada uso de `long long` da un aviso (`-Wlong-long`), pero `int64_t` y `uint64_t` son typedefs silenciosos de 32 bits, así que el código que espera 64 bits compila y se comporta mal.
-- **Se supone que la RAM está a cero al arrancar**, y **la división entre cero provoca una excepción** en la CPU.
+- **El código de arranque solo pone a cero las globales**; el resto de la RAM queda como lo dejó la BIOS, y **la división entre cero provoca una excepción** en la CPU.
 - **Rechaza parte de C, con un diagnóstico:** `asm` a nivel de archivo, `goto` calculado y direcciones de etiquetas (`&&label`), arrays de longitud variable y `_Complex`. `_Alignas` se comprueba y se ignora, ya que todo objeto ocupa un número entero de palabras.
 - **No hay biblioteca de C salvo que la pidas.** Sin `--hosted` tienes las cabeceras oficiales y nada más: no hay `printf`, y `malloc` es el oficial de `misc.h`. Con ella obtienes una biblioteca *hosted* hecha para una consola sin terminal ni sistema de archivos, así que `stdout` pasa por un gancho y los archivos viven en memoria o en la tarjeta.
 - **No es el compilador oficial.** Está escrito para leer lo que lee el oficial, pero no copia sus diagnósticos y acepta más. Un programa que compila con v32cc puede no compilar con `compile` si usa `static`, `?:`, `int main`, etc. Cíñete al dialecto si necesitas compilar con ambos.

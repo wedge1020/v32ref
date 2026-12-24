@@ -135,7 +135,7 @@ El entorno de ejecución, `basrt.h` y `basrt.c`, viene con V32BASIC (en `lib/V32
 
 ## Lo que V32BASIC no hace (todavía)
 
-V32BASIC es un piloto. Estas partes de QBasic no están: archivos (`OPEN`, `PRINT #`; `SAVEDATA` y `LOADDATA` de la tarjeta de memoria ocupan su lugar), `ON ERROR`, `STATIC`, cadenas de longitud fija y campos de cadena en `TYPE`, `PLAY` y `SOUND` (los sonidos del cartucho ocupan su lugar), `GET`, `PUT`, `PAINT`, `DRAW`, `VIEW` y `WINDOW` (las texturas y los sprites ocupan su lugar). El [capítulo 5](05-basic-on-vircon32.es.md#diferencias-con-qbasic) tiene la lista completa. Ninguno de los juegos de esta serie los ha necesitado.
+V32BASIC es un piloto. Estas partes de QBasic no están: archivos de acceso aleatorio y binarios, `ON ERROR`, `STATIC`, cadenas de longitud fija y campos de cadena en `TYPE`, `DRAW`, `WINDOW` y la forma gráfica de `VIEW` (las texturas y los sprites ocupan su lugar). Los archivos de texto en la tarjeta de memoria (`OPEN`, `PRINT #`), `PLAY`, `SOUND`, `PAINT`, `GET` y `PUT` sí están, desde V32BASIC `20261221-dev`. El [capítulo 5](05-basic-on-vircon32.es.md#diferencias-con-qbasic) tiene la lista completa. Ninguno de los juegos de esta serie los ha necesitado.
 
 ---
 

@@ -19,6 +19,7 @@ Il vous faut le chapitre [3](03-hello-world.fr.md) (et les outils du [chapitre 2
   - [Variables d'environnement](#variables-denvironnement)
   - [Règles de régénération](#règles-de-régénération)
   - [Reprendre la main sur le script de compilation](#reprendre-la-main-sur-le-script-de-compilation)
+  - [Sans script : --pack](#sans-script----pack)
 - [Autres formats de médias : MEDIAtoVIRCON](#autres-formats-de-médias--mediatovircon)
 - [Organisation des projets](#organisation-des-projets)
 - [Le Makefile généré](#le-makefile-généré)
@@ -374,6 +375,26 @@ Quand il vous faut plus que ce que le générateur offre (une étape de conversi
 2. Modifiez-le. `v32as` le laissera désormais tranquille, avec un avertissement d'une ligne à chaque fois que vous lancez `--build-scripts` ; utilisez `--no-build-scripts` (ou lancez simplement le script) pour le faire taire.
 
 Retenez qu'après cela, un nouveau `%texture` n'est plus pris en compte tout seul : ajoutez la ligne de conversion à la main. C'est le prix de la reprise en main, et la raison de préférer le script généré tant qu'il fait l'affaire. La vraie alternative pour les projets qui le dépassent est un Makefile, juste après.
+
+### Sans script : --pack
+
+`--pack` fait toute la construction dans la seule commande `v32as` et n'écrit aucun script (il demande v32as `20261220-dev` ou plus récent) : il assemble, écrit la définition (`obj/main.xml`), convertit les textures et les sons, et lance `packrom` pour produire `bin/main.v32`, là où `Make.sh` le met. Il crée les dossiers. Dans le projet de ce chapitre :
+
+```sh
+$ v32as --pack -o obj/main.vbin src/main.asm
+v32as: packed bin/main.v32
+```
+
+La cartouche est identique à celle que construit `Make.sh` avec `NO_OPT=1`. `--pack=ship.v32` donne un autre nom au fichier de sortie. S'il manque un fichier de texture ou de son, rien n'est converti ni empaqueté, `v32as` se termine avec le statut 2, et le VBIN et le XML restent. En retirant `beep.wav` :
+
+```text
+src/resources.inc:7:1: warning: cannot find the sound file "../assets/beep.wav" (next to src/resources.inc or in the -I directories)
+src/main.asm:7: note: included from here
+v32as: --pack: cannot find the sound file '../assets/beep.wav'
+v32as: --pack: 1 file that the ROM definition names is missing: the cartridge is not packed (the VBIN and the definition are written)
+```
+
+Il ne construit que la cartouche normale, et convertit tout à chaque exécution ; la jumelle optimisée et la reconstruction de ce qui a seulement changé relèvent de `--build-scripts`. Les variables `PACKROM`, `PNG2VIRCON`, `WAV2VIRCON` et `MEDIACONV` désignent les programmes, comme pour les scripts.
 
 ## Autres formats de médias : MEDIAtoVIRCON
 

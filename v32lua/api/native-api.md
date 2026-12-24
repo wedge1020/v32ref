@@ -10,7 +10,7 @@ what it does, and what it costs), a handful of gotchas where the compiler
 or the hardware surprised somebody, and links to the tutorial chapters
 that teach each area.
 
-It describes v32lua `20261217-dev`, and was checked against the compiler
+It describes v32lua `20261224-dev`, and was checked against the compiler
 source (`src/intrinsics/*.c`, `src/runtime/*.s`) as well as against
 upstream's [doc/API.md](https://github.com/wedge1020/v32lua/blob/main/doc/API.md).
 Where the two disagree, the source wins and the difference is noted in
@@ -679,14 +679,23 @@ tilemap.set(MAP, x, y, v)                                   -> v
 tilemap.render(MAP, sx, sy, w, h, x, y, tile_w, tile_h [, skip])
 ```
 
-`MAP` is a bare name declared by `--#tilemap MAP "file.csv"`, resolved at
-compile time, never a runtime value. All three calls are **call** class.
+`MAP` is a bare name declared by `--#tilemap MAP "file.csv"` or
+`--#tilemap MAP "level.tmx" ["Layer"]`, resolved at compile time, never a
+runtime value. All three calls are **call** class.
 
-* **The file** is plain CSV: one line per row, comma-separated tile ids,
+* **A CSV file** is plain text: one line per row, comma-separated tile ids,
   every row the same length (a ragged map is a compile error rather than a
   silent read of garbage). Tiled's *Export As CSV* output works unchanged.
   A tile id has no fixed meaning, but `tilemap.render` treats it as a
   region id to hand to `spr()`.
+* **A Tiled map** (`.tmx`, needs v32lua `20261224-dev` or later) gives one
+  tile layer, the first or the one named. Its numbers are those of
+  `tiled2vircon`: tiles count from 0 and an empty place is 0 too, so leave
+  the first tile empty and pass 0 as `skip`. Layer data may be CSV, XML or
+  Base64 (plain, zlib, gzip); infinite maps are not read.
+* **Constants.** `MAP_WIDTH` and `MAP_HEIGHT` (in tiles) come with every
+  map; `MAP_TILE_WIDTH` and `MAP_TILE_HEIGHT` (in pixels) with a `.tmx`.
+  A name the program declares itself is left alone.
 * **Where it lives.** The data is embedded as literals in the program ROM,
   not as a cartridge-XML resource. `tilemap.get` reads it from ROM at no RAM
   cost. The **first** `tilemap.set` on a map allocates a RAM copy of the
@@ -706,8 +715,8 @@ compile time, never a runtime value. All three calls are **call** class.
 * **Scrolling is whole cells.** There is no sub-tile offset; a smooth
   scroller draws an extra row/column and shifts the block's origin itself
   (see [chapter 12](../12-tutorial-scroller.md)).
-* No layers, no collision helpers, no TMX/TSX parsing: declare several
-  maps and render in order; "is this a wall" is comparing the tile id.
+* No collision helpers: each layer is a map of its own, rendered in order;
+  "is this a wall" is comparing the tile id.
 
 The file path is resolved **relative to the folder of the source file you
 compile** (also for a hint in an included file), like
@@ -1086,7 +1095,7 @@ and the hint is ignored.
 | `--#version` | `"1.2"` | all | none | Cartridge version in the XML. |
 | `--#texture` | `NAME "path.png"` | native | none | Adds a texture; `NAME` becomes a global holding its index (0, 1, ... in source order). Quotes required. Other image formats are converted by [MEDIAtoVIRCON](../04-build-pipeline.md#other-media-formats-mediatovircon). PICO-8 reserves texture 0, TIC-80 textures 0-16. |
 | `--#sound` | `NAME "path.wav"` | native | none | Adds a sound; `NAME` holds its index. WAVs must be 44100 Hz 16-bit stereo for `wav2vircon`; other sound formats are converted by MEDIAtoVIRCON. |
-| `--#tilemap` | `NAME "path.csv"` | native | none | Embeds a tile map. Path relative to the source file's folder. Declaring a name twice is an error. |
+| `--#tilemap` | `NAME "path.csv"` or `NAME "path.tmx" ["Layer"]` | native | none | Embeds a tile map. Path relative to the source file's folder. Declaring a name twice is an error. |
 | `--#include` | `"file.lua"` | all | none | Textual splice before parsing; search order above. |
 | `--#api` | `"pico8"`, `"tic80"` or `"vircon32"` | all | `--api` | Same values as the option (`native` and `v32` also mean the native API). |
 | `--#p8` | `"cart.p8"` | PICO-8 | none | Take sprites, flags, map and sound from a `.p8`; implies `--#api "pico8"`. |

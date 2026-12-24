@@ -13,8 +13,8 @@ the **rectangle** helpers. It ends with the pixel budget and the surprising fact
 You need [chapter 9](09-game-loop-and-scenes.md) (the frame loop and `Scene`). The hardware in full depth is in
 [v32as chapter 8](../v32as/08-graphics.md) and the [assembly reference](../asmref.md#gpu-textures-and-regions); here
 it is shown through C++ classes. The programs are in [`examples/ch10-graphics/`](examples/ch10-graphics/); their
-assets (`assets/sheet.png`) are made by `make_assets.py`. Build each with
-`v32c++ -o obj/NAME.c NAME.cpp && ./Make.sh`.
+assets (`assets/sheet.png` and `assets/tiles.png`) are made by `make_assets.py`, and the map `assets/level.tmx` is
+written by hand. Build each with `v32c++ -o obj/NAME.c NAME.cpp && ./Make.sh`.
 
 ## Contents
 
@@ -24,6 +24,7 @@ assets (`assets/sheet.png`) are made by `make_assets.py`. Build each with
 - [Text](#text)
 - [Rectangles](#rectangles)
 - [The pixel budget](#the-pixel-budget)
+- [Tile maps](#tile-maps)
 - [Putting it together](#putting-it-together)
 
 ## Textures and regions
@@ -661,6 +662,134 @@ and the game slows down instead of dropping draws.
 > little more than 230,400), draw sprites at their natural size when you can (zoom and rotation add 15% and 25%), and
 > keep an eye on both numbers with `--frame-stats`. In a game of a few hundred small sprites, the CPU time of the *logic*
 > will matter long before the GPU does.
+
+## Tile maps
+
+A level made of tiles is a grid of small numbers, and drawing it by hand in the source gets old quickly. **`#tilemap NAME "level.tmx" ["Layer"]`** (needs v32cxx 20261224-dev or later) takes one layer of a [Tiled](https://www.mapeditor.org) map and makes it a table in the cartridge's ROM, `NAME[y][x]`, row 0 at the top. v32c++ reads the `.tmx` itself: there is no conversion step, and the build depends on the file. The example's map, [`assets/level.tmx`](examples/ch10-graphics/assets/level.tmx), has 40 x 12 tiles of 32 x 32 pixels in two layers: `scenery` (clouds and bushes) and `walls` (what the player cannot cross). Its tile set is `assets/tiles.png`, eight tiles in a row. You can edit it in Tiled or in the tile map editor of the [v32emu IDE](../v32emu-ide.md).
+
+```cpp
+#texture Tiles "assets/tiles.png"
+#tilemap Scenery "assets/level.tmx" "scenery"
+#tilemap Walls   "assets/level.tmx" "walls"
+```
+
+Each name also brings `NAME_WIDTH` and `NAME_HEIGHT` (in tiles) and `NAME_TILE_WIDTH` and `NAME_TILE_HEIGHT` (in pixels). Without a layer name you get the first tile layer.
+
+> [!IMPORTANT]
+> A cell holds the tile's number in the tile set, counted from 0, and **an empty place is also 0**. Leave the first tile of the picture empty, so that both mean "nothing". These are the numbers of the official `tiled2vircon`. A flipped tile keeps its number and loses the flip, with a warning. Layers saved as CSV, XML or Base64 (plain, zlib or gzip) are read; infinite maps and Zstandard compression are not.
+
+The program's `TileMap` class holds a **pointer to the first cell** and the size, and does two jobs: it draws the tiles the screen can see, and it answers collision questions. A pointer lets one class serve any layer of any size, and it avoids a cost of the stock target: there, each `NAME[y][x]` in the generated C calls a small function for the table's address.
+
+```cpp
+// One layer of a map: where its numbers are, and how many columns and rows.
+class TileMap {
+public:
+    const int *cells;     // cols * rows tile numbers, row after row
+    int cols;
+    int rows;
+
+    TileMap(const int *table, int c, int r) : cells(table), cols(c), rows(r) {}
+
+    int width() const  { return cols * TileSize; }     // in pixels
+    int height() const { return rows * TileSize; }
+
+    // Is the point inside a tile?  Everything outside the map counts as solid.
+    bool solidAt(int x, int y) const {
+        if (x < 0 || y < 0 || x >= width() || y >= height()) return true;
+        return cells[y / TileSize * cols + x / TileSize] != 0;
+    }
+
+    // Does a box touch a solid tile?  Testing the four corners is enough for a box that
+    // is no larger than a tile.
+    bool boxHits(int x, int y, int w, int h) const {
+        return solidAt(x, y) || solidAt(x + w - 1, y)
+            || solidAt(x, y + h - 1) || solidAt(x + w - 1, y + h - 1);
+    }
+
+    // Draws the tiles the screen can see; (camX, camY) is the map pixel at its top-left.
+    void draw(const SpriteSheet &sheet, int camX, int camY) const {
+        int firstCol = camX / TileSize;
+        int firstRow = camY / TileSize;
+        int lastCol = (camX + screen_width - 1) / TileSize;
+        int lastRow = (camY + screen_height - 1) / TileSize;
+        if (lastCol >= cols) lastCol = cols - 1;
+        if (lastRow >= rows) lastRow = rows - 1;
+
+        select_texture(sheet.texture);
+        for (int row = firstRow; row <= lastRow; row++) {
+            for (int col = firstCol; col <= lastCol; col++) {
+                int tile = cells[row * cols + col];
+                if (tile == 0) continue;                  // nothing there
+                select_region(tile);                      // region n shows tile n
+                draw_region_at(col * TileSize - camX, row * TileSize - camY);
+            }
+        }
+    }
+};
+```
+
+The draw loop goes straight to the SDK: the texture is selected once, and each tile is one region and one draw. Only the columns and rows on screen are visited, at most 21 x 12 of them, however large the map is. The scene moves the player one axis at a time and draws the two layers in order, shifted by the camera:
+
+```cpp
+// The camera's position on one axis: the player in the middle, the screen inside the map.
+int follow(int player, int screen, int map) {
+    int cam = player - screen / 2;
+    if (cam > map - screen) cam = map - screen;
+    if (cam < 0) cam = 0;
+    return cam;
+}
+
+class MapScene : public Scene {
+public:
+    TileMap scenery;
+    TileMap walls;
+    int x;                // the player's top-left corner, in map pixels
+    int y;
+    Text t;
+
+    MapScene()
+        : scenery(&Scenery[0][0], Scenery_WIDTH, Scenery_HEIGHT),
+          walls(&Walls[0][0], Walls_WIDTH, Walls_HEIGHT),
+          x(64), y(64), t() {}
+
+    void update() {
+        int dx = 3 * game->pad1.dx();
+        int dy = 3 * game->pad1.dy();
+        // one axis at a time, so that the player can slide along a wall
+        if (!walls.boxHits(x + dx, y, PlayerSize, PlayerSize)) x += dx;
+        if (!walls.boxHits(x, y + dy, PlayerSize, PlayerSize)) y += dy;
+    }
+
+    void draw() {
+        int camX = follow(x, screen_width, walls.width());
+        int camY = follow(y, screen_height, walls.height());
+        scenery.draw(tiles, camX, camY);
+        walls.draw(tiles, camX, camY);
+        select_region(PlayerTile);
+        draw_region_at(x - 4 - camX, y - 4 - camY);       // the tile has a 4 pixel margin
+        t.draw(40, 40, "X");
+        t.number(60, 40, x);
+        t.draw(120, 40, "Y");
+        t.number(140, 40, y);
+    }
+};
+
+void main() {
+    // one region per tile, hotspot at its top-left corner
+    for (int n = 0; n < 8; n++)
+        tiles.define(n, n * TileSize, 0, TileSize, TileSize, 0, 0);
+    Game game;
+    game.run(new MapScene());
+}
+```
+
+![tilemap: two layers, the camera scrolled, the player stopped by a wall](images/ch10-tilemap.png)
+
+The d-pad moves; the screenshot was taken after walking right, down and right again, with the camera 518 pixels into the map and the player against a wall. There a frame costs about 17,700 CPU cycles (7% of the budget) and 197,696 pixels. Build it like the others:
+
+```sh
+v32c++ -o obj/tilemap.c tilemap.cpp && ./Make.sh
+```
 
 ## Putting it together
 

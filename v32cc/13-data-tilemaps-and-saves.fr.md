@@ -6,7 +6,7 @@ Un jeu, c'est du code et des **données**, et sur Vircon32 la différence entre 
 
 Le [chapitre 5](05-c-on-vircon32.fr.md#const-la-rom-et-lemplacement-des-données) a présenté la ROM et la RAM, et le [chapitre 11](11-tutorial-snake.fr.md#étape-4--la-carte-mémoire) a construit une table des meilleurs scores sur la carte avec une signature, une version et une somme de contrôle. Ce chapitre s'appuie sur les deux sans les répéter : si vous n'avez pas lu la [section sur la carte](11-tutorial-snake.fr.md#étape-4--la-carte-mémoire) du chapitre Snake, lisez-la d'abord, car les six états d'une carte et l'ordre des vérifications sont utilisés ici sans être réexpliqués. Le [chapitre 12](12-tutorial-scroller.fr.md) dessine sa carte à partir de simples tableaux de chaînes ; ce chapitre montre ce qu'une carte peut être d'autre et ce que coûte chaque choix. Les programmes se trouvent dans [`examples/ch13-data/`](examples/ch13-data/README.fr.md).
 
-**Ce qui a été exécuté.** Chaque programme de ce chapitre a été compilé avec v32cc `20261217-dev`, assemblé avec v32as `20261217-dev`, empaqueté avec le `packrom` officiel, et exécuté sans affichage sur v32sim `20261207-release` avec des entrées de manette scriptées (`--input`), un fichier de carte mémoire (`-M`) et des captures d'écran ; les captures et les chiffres ci-dessous proviennent de ces exécutions, et les commandes se trouvent dans [Compilez et lancez](#compilez-et-lancez).
+**Ce qui a été exécuté.** Chaque programme de ce chapitre a été compilé avec v32cc `20261224-dev`, assemblé avec v32as `20261224-dev`, empaqueté avec le `packrom` officiel, et exécuté sans affichage sur v32sim `20261224-dev` avec des entrées de manette scriptées (`--input`), un fichier de carte mémoire (`-M`) et des captures d'écran ; les captures et les chiffres ci-dessous proviennent de ces exécutions, et les commandes se trouvent dans [Compilez et lancez](#compilez-et-lancez).
 
 ## Sommaire
 
@@ -24,6 +24,7 @@ Le [chapitre 5](05-c-on-vircon32.fr.md#const-la-rom-et-lemplacement-des-données
   - [#embed : un fichier sous forme de liste d'octets](#embed--un-fichier-sous-forme-de-liste-doctets)
   - [Lequel choisir, et où le fichier est cherché](#lequel-choisir-et-où-le-fichier-est-cherché)
 - [Les cartes de tuiles sous forme de données](#les-cartes-de-tuiles-sous-forme-de-données)
+  - [Une carte depuis un éditeur : `#tilemap`](#une-carte-depuis-un-éditeur--tilemap)
   - [Quatre formats et ce qu'ils coûtent](#quatre-formats-et-ce-quils-coûtent)
   - [Convertir une carte à la compilation](#convertir-une-carte-à-la-compilation)
   - [Une seule fonction devant tous](#une-seule-fonction-devant-tous)
@@ -316,7 +317,91 @@ Les deux sont cherchés, écrits et enregistrés de la même façon :
 
 ## Les cartes de tuiles sous forme de données
 
-Une carte de tuiles est une grille de petits nombres, chacun indiquant quelle tuile se trouve dans cette case. C'est la façon la moins coûteuse de faire un grand niveau : l'image fait 40 x 40 tuiles tirées d'une poignée de régions, et le *niveau* fait quelques centaines de mots. Le [chapitre 12](12-tutorial-scroller.fr.md) écrit sa carte sous forme de tableau de chaînes ; cette section examine ce qu'une carte peut être d'autre. La carte de test est [`assets/level.txt`](examples/ch13-data/assets/level.txt) : 100 colonnes sur 9 lignes de tuiles de 40 pixels, donc 4 000 pixels de large et exactement la hauteur de l'écran (la même taille que celle du scroller) :
+Une carte de tuiles est une grille de petits nombres, chacun indiquant quelle tuile se trouve dans cette case. C'est la façon la moins coûteuse de faire un grand niveau : l'image fait 40 x 40 tuiles tirées d'une poignée de régions, et le *niveau* fait quelques centaines de mots. Le [chapitre 12](12-tutorial-scroller.fr.md) écrit sa carte sous forme de tableau de chaînes ; cette section examine ce qu'une carte peut être d'autre.
+
+**Pour mettre dans un jeu une carte dessinée dans un éditeur de cartes, utilisez [`#tilemap`](#une-carte-depuis-un-éditeur--tilemap)** : c'est le chemin direct. Les formats qui suivent concernent la façon de *stocker* une carte, ce qui compte quand la carte est produite par votre propre outil ou script, ou quand sa taille en ROM compte.
+
+### Une carte depuis un éditeur : `#tilemap`
+
+Un fichier `.tmx` est le fichier de carte de [Tiled](https://www.mapeditor.org) ; il peut aussi être dessiné avec l'éditeur de cartes de tuiles de l'[IDE de v32emu](../v32emu-ide.fr.md). Une ligne par couche le fait entrer dans le programme, sans étape de conversion (nécessite v32cc `20261224-dev` ou plus récent). [`tiled.c`](examples/ch13-data/tiled.c) est un exemple d'un seul écran sur [`assets/level.tmx`](examples/ch13-data/assets/level.tmx), 16 x 9 tuiles en deux couches, `Sky` (des nuages, seulement dessinés) et `Walls` (dessinée et solide) :
+
+```c
+#texture TEX_TILES "assets/tiled_tiles.png"     // 9 pictures in a row; picture 0 is clear
+#tilemap SKY   "assets/level.tmx" "Sky"         // SKY[ y ][ x ], SKY_WIDTH, SKY_HEIGHT, ...
+#tilemap WALLS "assets/level.tmx" "Walls"       // WALLS[ y ][ x ], WALLS_WIDTH, ...
+```
+
+Chaque ligne crée un tableau `static const int` en ROM, indexé par `[ y ][ x ]` avec la ligne du haut en premier, et quatre constantes à son nom : `WALLS_WIDTH` et `WALLS_HEIGHT` (la taille en tuiles), `WALLS_TILE_WIDTH` et `WALLS_TILE_HEIGHT` (une tuile en pixels). Sans nom de couche, c'est la première couche de tuiles de la carte qui est lue. Le `.tmx` est cherché comme le fichier d'un `#texture`, d'abord à côté du fichier qui contient la ligne, et `-MD` le liste, de sorte qu'un Makefile recompile quand la carte change. Un tableau que rien ne lit n'est pas stocké. `#tilemap` ne lit que les numéros : l'image des tuiles reste votre `#texture` et vos régions.
+
+**Les numéros, et pourquoi l'image 0 est vide.** Le numéro d'une tuile est sa place dans le jeu de tuiles, comptée à partir de 0, les mêmes numéros que ceux qu'écrit `tiled2vircon`. Une case vide de la carte vaut **aussi 0**. Laissez donc vide la première tuile de l'image : 0 signifie alors toujours « rien ici », et les tuiles dessinées sont 1, 2, 3 et ainsi de suite. `tiled_tiles.png` reprend les tuiles de `tiles.png` décalées d'une place vers la droite (suivies d'un nuage et du joueur), de sorte que la tuile 1 est l'herbe et la 3 la roche, et `tiled.c` utilise le numéro de tuile comme numéro de région. Le début du fichier montre l'autre face de la chose : dans un `.tmx` les numéros valent un de plus (`firstgid="1"`), et `#tilemap` le retire.
+
+```xml
+<map version="1.10" orientation="orthogonal" renderorder="right-down" width="16" height="9" tilewidth="40" tileheight="40" infinite="0" nextlayerid="3" nextobjectid="1">
+ <tileset firstgid="1" name="tiled_tiles" tilewidth="40" tileheight="40" tilecount="9" columns="9">
+  <image source="tiled_tiles.png" width="360" height="40"/>
+ </tileset>
+ <layer id="1" name="Sky" width="16" height="9">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,8,8,0,0,0,0,0,0,0,0,0,8,8,0,
+```
+
+Le nuage, tuile 7, s'écrit donc `8` dans le fichier.
+
+**La collision avec la seconde couche.** Le ciel est dessiné puis ignoré ; seule `WALLS` est consultée, et toute tuile qui s'y trouve est solide :
+
+```c
+// is the pixel inside a wall? Left and right of the map are solid, above and below it are not.
+int solid( int x, int y )
+{
+    if( x < 0 || x >= WALLS_WIDTH * TILE_W )
+        return 1;
+    if( y < 0 || y >= WALLS_HEIGHT * TILE_H )
+        return 0;
+    return WALLS[ y / TILE_H ][ x / TILE_W ] != 0;
+}
+```
+
+Le joueur est plus petit qu'une tuile, donc `blocked()` interroge `solid()` sur les quatre coins de sa boîte, et le joueur avance d'un pixel à la fois jusqu'à ce que le suivant soit bloqué. Le dessin parcourt les deux couches, le ciel d'abord, en sautant les zéros :
+
+```c
+            if( SKY[ row ][ col ] )             // 0: nothing to draw
+            {
+                select_region( SKY[ row ][ col ] );
+                draw_region_at( col * TILE_W, row * TILE_H );
+            }
+```
+
+![L'écran de tiled.c : deux couches d'une carte de 16 x 9, des nuages et des plates-formes de roche au-dessus d'un sol herbeux, le joueur debout sur une plate-forme](images/ch13-tiled.png)
+
+Pour une carte plus large que l'écran, ajoutez une caméra et ne dessinez que les [colonnes visibles](#ne-dessiner-que-ce-qui-est-visible) ; pour des tuiles qui agissent différemment, indexez une [table d'attributs](#attributs-de-tuiles-et-collision) avec le numéro de tuile. Les deux fonctionnent sur `WALLS[ row ][ col ]` tel quel.
+
+**Quand cela échoue.** Un fichier ou une couche absents, un second `#tilemap` du même nom pour autre chose, une carte infinie et la compression Zstandard sont des erreurs de compilation ; une tuile retournée ou pivotée garde son numéro, perd le retournement et provoque un avertissement. Les données d'une couche peuvent être en CSV, XML ou Base64 (brut, zlib ou gzip).
+
+```text
+tiled.c:1:12: error: #tilemap file "assets/nomap.tmx" not found (looked in '.', ...)
+tiled.c:1:12: error: #tilemap: ".../assets/level.tmx" has no layer "walls"; it has "Sky", "Walls"
+tiled.c:2:10: error: #tilemap: 'M' is already another file or layer
+tiled.c:1:12: error: #tilemap: the map is infinite: turn off Infinite in Tiled's map properties
+tiled.c:1:12: error: #tilemap: layer "Sky" is compressed with zstd: set Tile Layer Format to CSV in Tiled's map properties
+tiled.c:1:12: warning: #tilemap "assets/level.tmx": flip marks dropped; 1 tiles [-Wrom-hint]
+```
+
+**La méthode d'origine.** Le compilateur d'origine ne connaît pas `#tilemap`. L'outil officiel `tiled2vircon` convertit la carte en un fichier `.vmap` par couche, au nom de la couche, qu'`embedded` intègre ([plus bas](#embedded--un-fichier-sous-forme-de-mots)) :
+
+```sh
+$ tiled2vircon assets/level.tmx -o obj          # obj/Sky.vmap and obj/Walls.vmap; obj must exist
+```
+
+```c
+embedded int[ 9 ][ 16 ] walls = "obj/Walls.vmap";      // walls[ y ][ x ], the same numbers as WALLS
+```
+
+C'est une étape de compilation de plus, et les tailles sont écrites par vous. Les deux méthodes ont donné les mêmes 144 numéros pour chaque couche de cette carte. `MEDIAtoVIRCON assets/level.tmx -o obj` écrit les mêmes fichiers `.vmap`.
+
+### Quatre formats et ce qu'ils coûtent
+
+La carte de test est [`assets/level.txt`](examples/ch13-data/assets/level.txt) : 100 colonnes sur 9 lignes de tuiles de 40 pixels, donc 4 000 pixels de large et exactement la hauteur de l'écran (la même taille que celle du scroller) :
 
 ```text
 ....................................................................................................
@@ -332,8 +417,6 @@ Une carte de tuiles est une grille de petits nombres, chacun indiquant quelle tu
 
 `.` est vide, `=` de l'herbe, `#` de la terre, `R` un rocher, `^` des pics, `o` une pièce, `~` de l'eau : sept types, numérotés de 0 à 6 dans cet ordre (`enum Tile`).
 
-### Quatre formats et ce qu'ils coûtent
-
 | Format | Comment il est stocké | Mots de ROM (cette carte) | Lire une tuile | Idéal pour |
 |---|---|---|---|---|
 | **Lignes de chaînes** | `const char* const rows[ 9 ] = { "....", ... }` | 918 (900 caractères, 9 terminateurs, 9 pointeurs) | `rows[ r ][ c ]` est un caractère ; convertissez-le en nombre en cherchant parmi les 7 caractères de tuiles | la lisibilité : on voit le niveau dans le source ; l'édition à la main |
@@ -347,7 +430,7 @@ Ne surinterprétez pas non plus les tailles. Le jeu entier fait environ 3 000 mo
 
 ### Convertir une carte à la compilation
 
-[`maptool.py`](examples/ch13-data/maptool.py) est un petit script qui n'utilise que la bibliothèque standard et convertit la carte dans les quatre formats. Il lit soit la carte texte (`level.txt`, la tuile d'un caractère est sa position dans `".=#R^o~"`), soit un **CSV de numéros de tuiles**, une ligne par ligne de la carte, ce qu'exporte un éditeur de cartes comme Tiled :
+[`maptool.py`](examples/ch13-data/maptool.py) est un petit script qui n'utilise que la bibliothèque standard et convertit la carte dans les quatre formats. Il lit soit la carte texte (`level.txt`, la tuile d'un caractère est sa position dans `".=#R^o~"`), soit un **CSV de numéros de tuiles**, une ligne par ligne de la carte, ce qu'exporte un éditeur de cartes comme Tiled (à partir d'un `.tmx`, aucun script n'est nécessaire : [`#tilemap`](#une-carte-depuis-un-éditeur--tilemap)) :
 
 ```sh
 $ python3 maptool.py assets/level.txt
@@ -528,7 +611,7 @@ Le système vous donne donc un bloc de mots qui peut être absent, et une conven
 
 | | `memcard.h` (d'origine) | `<v32card.h>` (la bibliothèque C, `--hosted`) |
 |---|---|---|
-| **Ce que vous obtenez** | sept fonctions sur des mots bruts : `card_is_connected`, `card_is_empty`, `card_signature_matches`, `card_read_signature`, `card_write_signature`, `card_read_data( dest, offset, size )`, `card_write_data( source, offset, size )` | `v32_card_use( "SIGNATURE" )`, `v32_card_state`, `v32_card_format`, `v32_card_free_words`, puis `fopen`, `fclose`, `fread`, `fwrite`, `fprintf`, `fgets`, `remove`, `rename`, `stat` sur des **fichiers nommés** |
+| **Ce que vous obtenez** | sept fonctions sur des mots bruts : `card_is_connected`, `card_is_empty`, `card_signature_matches`, `card_read_signature`, `card_write_signature`, `card_read_data( dest, offset, size )`, `card_write_data( source, offset, size )` | `v32_card_use( "SIGNATURE" )`, `v32_card_state`, `v32_card_format`, `v32_card_free_words`, `v32_card_file` (liste les fichiers ; nécessite v32cc `20261218-dev` ou plus récent), puis `fopen`, `fclose`, `fread`, `fwrite`, `fprintf`, `fgets`, `remove`, `rename`, `stat` sur des **fichiers nommés** |
 | **L'organisation** | la vôtre : décalages, structures, versions | celle de la bibliothèque : la signature, un nombre magique et une version de format, un répertoire de 16 entrées (un nom d'au plus 23 caractères, un début et une taille), puis chaque fichier d'un seul tenant ; premier emplacement libre qui convient (*first fit*) |
 | **Compiler avec** | rien : n'importe quel programme | `--hosted`, qui lie la bibliothèque C ([chapitre 15](15-the-c-library.fr.md)) |
 | **Ce que ça coûte** | dans les mesures de ce chapitre, `slots.c` fait 3 468 mots de ROM et 103 mots de RAM ; les appels bruts à `memcard.h` seuls, 140 mots de ROM et 21 de RAM | `files.c` fait 12 171 mots de ROM et 2 112 mots de RAM ; l'essentiel vient de `stdio` et du code de terminal qu'apporte la bibliothèque, pas du code de la carte |
@@ -812,6 +895,8 @@ La logique du format peut aussi être testée **sur un PC, sans aucun simulateur
 | `file-scope initializer = a function call` pour une table | `error: not a compile-time constant` | rendez les données constantes, ou remplissez-les dans `main` |
 | Construire une table de valeurs de `sin` | fonctionne, et coûte de la ROM pour ce que fait une seule instruction | appelez `sin()` |
 | Regrouper des tuiles dans un `int` signé et décaler à droite | fonctionne ; 7 instructions de gestion du signe par décalage | gardez les données compactées en `unsigned` |
+| Mettre une tuile d'une carte `.tmx` dans la première image de la planche | chaque case vide est dessinée comme cette tuile, ou cette tuile ne se distingue jamais d'une case vide | laissez l'image 0 vide ; 0 signifie les deux |
+| Un nom de couche dans `#tilemap` différent de celui de la carte, même par la casse | `error: #tilemap: ".../level.tmx" has no layer "walls"; it has "Sky", "Walls"` | copiez le nom depuis le message |
 | Lire la carte sans `card_is_connected()` | une erreur processeur qui arrête le programme, quand la carte est absente | demandez d'abord, toujours |
 | Traiter une signature entièrement nulle comme « pas de données » | une carte avec des données et une signature remise à zéro est « vide » selon la convention : ne la formatez que si vous voulez vraiment l'écraser | vérifiez toute la zone de sauvegarde avant de formater si la carte peut contenir des restes |
 | Sauvegarder un pointeur, un pointeur de fonction ou un `enum` que vous pourriez renuméroter | la sauvegarde se charge et plante, ou signifie autre chose, dans la compilation suivante | sauvegardez des index et reconstruisez les pointeurs |
@@ -831,6 +916,14 @@ $ v32cc tilemap.c -o obj/tilemap.asm --rom-xml obj/tilemap.xml && ./Make.sh
 BUILD SUCCESSFUL
 $ v32sim -r --fast --max-frames=400 --input='RIGHT@20-200,A@60-62,A@140-142' \
       --screenshot-at=330 --screenshot-file=obj/tilemap-%d.png bin/tilemap.v32 </dev/null
+```
+
+`tiled.c` se compile de la même façon ; cette exécution marche vers la droite, saute sur une plate-forme et prend la capture ci-dessus :
+
+```sh
+$ v32cc tiled.c -o obj/tiled.asm --rom-xml obj/tiled.xml && ./Make.sh
+$ v32sim -r --fast --max-frames=400 --input='RIGHT@10-45,A@25-27' \
+      --screenshot-at=150 --screenshot-file=obj/tiled-%d.png bin/tiled.v32 </dev/null
 ```
 
 Les autres formats : ajoutez `-D MAP_FORMAT=1` (mots à plat), `2` (compacté) ou `3` (plages). Les cycles par trame : ajoutez `--frame-stats=obj/fs.csv --frame-stats-skip=250` et lisez la ligne `cpu.cycles` du rapport qu'affiche v32sim. `where.c`, `embed.c` et `tables.c` se compilent de la même façon et n'ont besoin d'aucune entrée (`tables.c` prend `RIGHT` pour changer de niveau).
@@ -858,6 +951,7 @@ Les tailles citées dans ce chapitre sont les tailles des fichiers `.vbin` de v3
 | une table de chaînes en ROM | `const char* const t[] = { "a", "b" };` |
 | une table de structures, par nom de champ | `const Info t[] = { { .name = "x", .speed = 2.0 }, ... };` |
 | un fichier de mots en ROM | `const embedded int data[] = "path/file.bin";` |
+| une couche d'une carte Tiled | `#tilemap NAME "level.tmx" "Layer"`, puis `NAME[ y ][ x ]`, `NAME_WIDTH`, `NAME_HEIGHT` |
 | un fichier d'octets, un par élément | `const char data[] = {` saut de ligne `#embed "path/file.txt"` saut de ligne `};` |
 | seulement une partie, avec un terminateur | `#embed "f" limit( 4 ) suffix( , 0 )` |
 | comment est écrit le chemin d'un fichier inclus | `--embed-paths=auto|absolute|relative|name` |
@@ -877,7 +971,7 @@ Les tailles citées dans ce chapitre sont les tailles des fichiers `.vbin` de v3
 - **Sauvegarder la surcouche.** Mettez `taken[ MAP_W ]` (100 mots) dans un `Save`, augmentez la version, écrivez la migration depuis la version qui ne l'a pas, et voyez un niveau revenir avec les pièces déjà ramassées.
 - **Une troisième version.** Ajoutez un champ à `SaveV2` de la bonne façon : `SaveV3`, `migrate_v2_to_v3`, un `payload_words` plus long, et une carte créée par `cardtool.py v1` qui migre deux fois.
 - **Un emplacement de copie.** Copiez un emplacement dans un autre avec un `card_read_data` et un `card_write_data` de 64 mots.
-- **Une carte en CSV.** Exportez une carte depuis un éditeur de cartes en CSV, lancez `maptool.py` dessus, et modifiez `TILES` pour qu'il corresponde ; le chemin CSV de l'outil n'a été testé contre l'export réel d'aucun éditeur.
+- **Une carte d'éditeur plus grande.** Ouvrez `assets/level.tmx` dans un éditeur de cartes, portez-la à 100 colonnes de large, et donnez à `tiled.c` une caméra et le dessin des seules colonnes visibles.
 
 ---
 

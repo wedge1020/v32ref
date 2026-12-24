@@ -6,8 +6,8 @@
 -- tile collision, and coins picked up with tilemap.set().
 
 TILE     = 32
-MAP_W    = 64            -- must match assets/level.csv
-MAP_H    = 11
+MAP_W    = LEVEL_WIDTH   -- in tiles: --#tilemap LEVEL provides it (64)
+MAP_H    = LEVEL_HEIGHT  -- (11)
 VIEW_W   = 640
 CAM_MAX  = MAP_W * TILE - VIEW_W      -- the camera never shows past the map
 

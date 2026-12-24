@@ -2,7 +2,7 @@
 
 # 9. Sound
 
-The console's sound chip plays recorded sounds from the cartridge, up to 16 at once. V32BASIC names a WAV file with `SOUNDFILE`, plays it with `PLAYSOUND`, and controls the 16 channels with a handful of statements. QBasic's `PLAY` and `SOUND` are not there: music and effects are WAV files, which is how most console games do it. The end of the chapter shows the other way, [music written as notes](#music-as-notes-v32synth) and played by V32SYNTH, for a small part of the cartridge space.
+The console's sound chip plays recorded sounds from the cartridge, up to 16 at once. V32BASIC names a WAV file with `SOUNDFILE`, plays it with `PLAYSOUND`, and controls the 16 channels with a handful of statements. Music and effects are WAV files, which is how most console games do it; QBasic's `PLAY` and `SOUND` are there too, as a single square wave on channel 3 (needs V32BASIC `20261221-dev` or later). The end of the chapter shows the other way, [music written as notes](#music-as-notes-v32synth) and played by V32SYNTH, for a small part of the cartridge space.
 
 The example is [examples/ch09-sound/sound.bas](examples/ch09-sound/sound.bas): music on a channel of its own, effects on whatever channel is free, and the 16 channels drawn as boxes that light while they play. A second one, [examples/ch09-sound/synth/](examples/ch09-sound/synth/), plays the same tune as notes and as a recording.
 
@@ -149,7 +149,7 @@ Keep effects quieter than 1 (most of the games use 0.4 to 0.8), so that several 
 
 ## Music as notes: V32SYNTH
 
-QBasic's `PLAY "o3 l8 c e g"` played music written as notes, in a little language called MML. V32BASIC has no `PLAY`, but it has something close: **V32SYNTH**, a small tone synth shared by all the v32 tools. You write the music in a text file, a `.tone` file, in the same kind of MML; V32BASIC turns it into a table of notes in the cartridge plus one short looped sound per waveform, and the synth plays the notes on channels 4 to 15 while your program runs. It matters because a recorded song costs a lot of cartridge (the last section has the numbers), and notes cost almost none.
+QBasic's `PLAY "o3 l8 c e g"` played music written as notes, in a little language called MML. V32BASIC's `PLAY` plays that too, on one voice; for instruments and several voices it has **V32SYNTH**, a small tone synth shared by all the v32 tools. You write the music in a text file, a `.tone` file, in the same kind of MML; V32BASIC turns it into a table of notes in the cartridge plus one short looped sound per waveform, and the synth plays the notes on channels 4 to 15 while your program runs. It matters because a recorded song costs a lot of cartridge (the last section has the numbers), and notes cost almost none.
 
 The example is [examples/ch09-sound/synth/](examples/ch09-sound/synth/): one tune played two ways, as V32SYNTH notes and as a recording made from the same file, with A switching between them so that you can hear they match.
 
@@ -175,7 +175,7 @@ sfx coin
 end
 ```
 
-An **instrument** is a waveform (`sine`, `triangle`, `nestri`, `saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`), a volume and an envelope: `adsr=1,8,0.6,8` rises in 1 frame, falls in 8 to 60%, holds, and fades in 8 frames when the note ends. A **song** has up to eight channel lines played together, in MML as in `PLAY`: `c d e f g a b` are notes, `8` an eighth, `o5` an octave, `>` and `<` one up and down, `l8` the length of the notes that follow, `[ ... ]2` a repeat. A **sfx** is a short song that plays over the music. The whole format is in the V32SYNTH documents of the v32 tools (`docs/SYNTH.md` with v32cc).
+An **instrument** is a waveform (`sine`, `triangle`, `nestri`, `saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`, and from V32BASIC `20261219-dev` eight mellower ones, `epiano`, `organ`, `strings`, `reed`, `flute`, `brass`, `marimba` and `choir`), a volume and an envelope: `adsr=1,8,0.6,8` rises in 1 frame, falls in 8 to 60%, holds, and fades in 8 frames when the note ends. A **song** has up to eight channel lines played together, in MML as in `PLAY`: `c d e f g a b` are notes, `8` an eighth, `o5` an octave, `>` and `<` one up and down, `l8` the length of the notes that follow, `[ ... ]2` a repeat. A **sfx** is a short song that plays over the music. The whole format is in the V32SYNTH documents of the v32 tools (`docs/SYNTH.md` with v32cc).
 
 ### '$TONE and the SYNTH statements
 
@@ -190,7 +190,7 @@ DO
 LOOP
 ```
 
-`'$TONE` reads the file when the program is translated (a mistake in it is an error that names the `.tone` file and the line) and writes the waveforms as WAV files beside it, which become cartridge sounds like any `SOUNDFILE`. `TONE("name")` gives a song, effect or instrument as a number. `SYNTHPLAY` starts a song (the one playing stops), `SYNTHSFX` an effect (several overlap), `SYNTHSTOP` stops the music, `SYNTHPLAYING` is -1 while it plays, `SYNTHVOLUME` sets the volume from 0 to 15, and `SYNTHNOTE voice, instrument, note` plays one note from the program. The synth moves on by one frame at every `VSYNC` (and `SLEEP`, `INPUT`, `END`): a loop without `VSYNC` holds the music still.
+`'$TONE` reads the file when the program is translated (a mistake in it is an error that names the `.tone` file and the line) and writes the waveforms as WAV files beside it, which become cartridge sounds like any `SOUNDFILE`. `TONE("name")` gives a song, effect or instrument as a number. `SYNTHPLAY` starts a song (the one playing stops), `SYNTHSFX` an effect (several overlap), `SYNTHSTOP` stops the music, `SYNTHPLAYING` is -1 while it plays, `SYNTHVOLUME` sets the volume from 0 to 15 (`SYNTHVOLUME level, 1` for the music voices alone and `, 2` for the effects; `SYNTHVOICEVOLUME voice, level` for one voice), and `SYNTHNOTE voice, instrument, note` plays one note from the program. The synth moves on by one frame at every `VSYNC` (and `SLEEP`, `INPUT`, `END`): a loop without `VSYNC` holds the music still.
 
 The synth uses **channels 4 to 15**. With a `'$TONE` in the program, `PLAYSOUND` with no channel picks from 0 to 3, and `STOPSOUND`, `PAUSESOUND` and `RESUMESOUND` with no channel act on those four, so your sounds and the synth's notes never meet. A sound you put on a channel yourself should be on 0 to 3 too: the example plays its recording on channel 0.
 
@@ -214,7 +214,7 @@ $ MEDIAtoVIRCON --song theme --loops 2 -o long.wav tune.tone
 | the cartridge, with one or the other | 59,924 bytes | about 2.45 MB |
 | time a frame | about 1,200 cycles, 0.5% of a frame | none: the sound chip plays it |
 | change the tempo or an instrument | edit the `.tone` | record it again |
-| what it can sound like | the nine waveforms: chiptune | anything |
+| what it can sound like | the built-in waveforms: chiptune | anything |
 
 The synth tune is about **40 times smaller**, and a longer song adds only its notes. Its price is a little time each frame and the sound itself: square waves and noise, not an orchestra. A game can have both: the synth for music and effects, a recording on channels 0 to 3 for a voice or a sound that must be real.
 

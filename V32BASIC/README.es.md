@@ -8,6 +8,9 @@ Esta serie forma parte de **v32ref**, una referencia más amplia de documentaci�
 
 Te invitamos a consultar los demás documentos desde el [README principal](../README.es.md).
 
+> [!TIP]
+> **Pruébalo en tu navegador**, sin instalar nada: [wedge1020.github.io/v32ref/V32BASIC](https://wedge1020.github.io/v32ref/V32BASIC/) muestra esta serie junto a un editor, las herramientas y el emulador, con su primer programa listo para ejecutar. [Cómo seguir los tutoriales](../v32emu-ide.es.md).
+
 ## Para quién es
 
 Sabes programar, en cualquier lenguaje, y quizá recuerdes algo de QBasic o GW-BASIC. No necesitas conocer Vircon32, C, el lenguaje ensamblador ni cómo funcionan los compiladores. El objetivo es que tengas un cartucho funcionando pronto *y* que entiendas las piezas, para que cuando algo falle sepas dónde mirar.
@@ -34,7 +37,7 @@ Lee los cuatro primeros capítulos en orden. Después, los capítulos 5 a 9 son 
 | 10 | [Tutorial: Pong](10-tutorial-pong.es.md) | Un Pong completo para uno o dos jugadores, con un rival controlado por el ordenador |
 | 11 | [Tutorial: Snake](11-tutorial-snake.es.md) | Un Snake completo: un búfer circular, comida, un jugador controlado por el ordenador y puntuaciones máximas en la tarjeta de memoria |
 | 12 | [Tutorial: un scroller](12-tutorial-scroller.es.md) | Starfall, un shooter de desplazamiento lateral: una cámara, parallax, mapas de tiles desde `DATA`, reservas de registros, enemigos que apuntan, música y pantallas |
-| 13 | [Datos, inclusiones y guardado](13-data-includes-and-saves.es.md) | `DATA`, `READ` y `RESTORE`, `'$INCLUDE`, la tarjeta de memoria a fondo |
+| 13 | [Datos, inclusiones y guardado](13-data-includes-and-saves.es.md) | `DATA`, `READ` y `RESTORE`, `'$INCLUDE`, mapas de Tiled con `TILEMAP`, la tarjeta de memoria a fondo |
 | 14 | [Memoria y ensamblador](14-memory-and-assembly.es.md) | `VARPTR`, `PEEK`, `POKE`, `SADD`, puertos de E/S, `ASM`, una `FUNCTION` escrita en ensamblador, depuración |
 | | **Referencia** | |
 | | Uso y dialecto de V32BASIC (`docs/USAGE.md` y `man V32BASIC` en el paquete de V32BASIC) | Cada sentencia, función, opción y diferencia con QBasic, en una sola página |
@@ -56,4 +59,4 @@ Lee los cuatro primeros capítulos en orden. Después, los capítulos 5 a 9 son 
 
 ## Las versiones que describe esta serie
 
-V32BASIC 20261217-dev, con v32cc, v32as y v32sim de la misma serie. Cada programa de [examples/](examples/) se compiló y ejecutó con ellas, y las imágenes de [images/](images/) son capturas de esas ejecuciones.
+V32BASIC 20261224-dev, con v32cc, v32as y v32sim de la misma serie. Cada programa de [examples/](examples/) se compiló y ejecutó con ellas, y las imágenes de [images/](images/) son capturas de esas ejecuciones.

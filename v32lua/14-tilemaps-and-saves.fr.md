@@ -8,18 +8,22 @@ dessinées tuile par tuile) et la **carte mémoire** (le périphérique de sauve
 de la console). Toutes deux fonctionnent par mots et toutes deux ont quelques pièges
 qu'il vaut mieux apprendre ici que dans un rapport de bogue.
 
-Ce chapitre comporte deux programmes d'exemple complets dans
+Ce chapitre comporte trois programmes d'exemple complets dans
 [`examples/ch14-tilemap-save/`](examples/ch14-tilemap-save/) : une
-promenade à défilement horizontal dans un niveau de tuiles, avec une caméra et des collisions, et
-un enregistrement de sauvegarde avec une somme de contrôle.
+promenade à défilement horizontal dans un niveau de tuiles, avec une caméra et des collisions,
+une salle à deux calques lue dans une carte Tiled, et un enregistrement de sauvegarde avec une
+somme de contrôle.
 
 ## Sommaire
 
 - [Les cartes de tuiles](#les-cartes-de-tuiles)
   - [Déclarer une carte de tuiles](#déclarer-une-carte-de-tuiles)
   - [Le format CSV et ses limites](#le-format-csv-et-ses-limites)
+  - [Les cartes Tiled (.tmx)](#les-cartes-tiled-tmx)
+  - [Les constantes de taille](#les-constantes-de-taille)
   - [tilemap.get, tilemap.set, tilemap.render](#tilemapget-tilemapset-tilemaprender)
   - [D'abord en ROM, en RAM à la première écriture](#dabord-en-rom-en-ram-à-la-première-écriture)
+  - [Deux calques d'un .tmx](#deux-calques-dun-tmx)
   - [Dessiner une carte qui défile avec une caméra](#dessiner-une-carte-qui-défile-avec-une-caméra)
   - [Les collisions avec les tuiles](#les-collisions-avec-les-tuiles)
   - [Le programme complet](#le-programme-complet)
@@ -39,7 +43,7 @@ que chaque nombre est un **identifiant de région du GPU** : l'identifiant que v
 `spr()` pour dessiner cette tuile.
 
 Les cartes de tuiles de v32lua sont volontairement modestes : une grille plate par
-déclaration, pas de calques, pas de tuiles animées, pas de listes d'objets. Les calques, ce sont
+déclaration, pas de tuiles animées, pas de listes d'objets. Les calques, ce sont
 plusieurs cartes de tuiles dessinées dans l'ordre ; tout le reste relève de la logique de votre jeu.
 
 ### Déclarer une carte de tuiles
@@ -111,6 +115,56 @@ L'identifiant de tuile 0 n'est qu'un nombre. Si vous l'utilisez pour « vide »,
 code : soit sautez-le vous-même, soit passez-le comme `skip_id` à
 `tilemap.render()`.
 
+### Les cartes Tiled (.tmx)
+
+La même indication lit aussi une carte enregistrée par
+[Tiled](https://www.mapeditor.org) : il n'y a donc pas d'étape
+d'exportation (il faut v32lua `20261224-dev` ou plus récent). Une
+indication est un calque de tuiles : le premier, ou celui dont le nom
+suit le chemin.
+
+```lua
+--#tilemap LEVEL "assets/level.tmx"          -- the map's first tile layer
+--#tilemap WALLS "assets/level.tmx" "walls"  -- the layer called "walls"
+```
+
+Un `.tmx` peut se dessiner dans Tiled ou dans l'éditeur de cartes de
+tuiles de l'[IDE v32emu](../v32emu-ide.fr.md). Les règles :
+
+* Les numéros sont ceux du `tiled2vircon` officiel : les tuiles se
+  comptent à partir de 0, ligne par ligne, celle du haut d'abord, et
+  **une case vide vaut aussi 0**. Laissez vide la première tuile de
+  l'image du jeu de tuiles, pour que 0 n'ait qu'un sens. Un export CSV de
+  Tiled écrit -1 pour une case vide : changez `skip_id` ou vos tests quand
+  une carte passe de `.csv` à `.tmx`.
+* Les tuiles retournées ou pivotées ne gardent que leur numéro, avec un
+  avertissement.
+* Les données d'un calque peuvent être en CSV, XML ou Base64 (brut, zlib
+  ou gzip). Les cartes infinies et Zstandard ne sont pas lus.
+* Le chemin suit les règles ci-dessus. Un calque absent est une erreur qui
+  énumère les calques présents :
+
+```text
+[Semantic Error] on line 1: --#tilemap 'M': "assets/level.tmx" has no layer "nope"; it has "scenery", "walls"
+```
+
+### Les constantes de taille
+
+Chaque carte de tuiles vient avec `NAME_WIDTH` et `NAME_HEIGHT`, sa taille
+en tuiles, depuis un `.csv` comme depuis un `.tmx`. Un `.tmx` donne aussi
+`NAME_TILE_WIDTH` et `NAME_TILE_HEIGHT`, la taille d'une tuile en pixels ;
+un `.csv` ne l'enregistre pas. Ce sont des nombres fixés avant l'exécution
+de votre première instruction : le programme n'a pas à répéter ce que dit
+le fichier :
+
+```lua
+MAP_W = LEVEL_WIDTH      -- instead of MAP_W = 64, "must match the file"
+MAP_H = LEVEL_HEIGHT
+```
+
+Un nom que votre programme affecte au niveau supérieur, ou déclare comme
+fonction, reste le vôtre et ne reçoit pas la constante.
+
 ### tilemap.get, tilemap.set, tilemap.render
 
 ```text
@@ -171,6 +225,93 @@ Conséquences :
   (ou garder une table séparée « quels blocs sont encore là », ce que
   fait la démo Breakout fournie : la carte de tuiles est la conception immuable du
   niveau, et une table garde trace de ce qui a été détruit).
+
+### Deux calques d'un .tmx
+
+[`examples/ch14-tilemap-save/layers.lua`](examples/ch14-tilemap-save/layers.lua)
+lit deux calques de
+[`assets/level.tmx`](examples/ch14-tilemap-save/assets/level.tmx), une
+salle de 20 x 11 : `scenery`, qui est seulement dessiné, et `walls`, qui
+est dessiné et arrête aussi le joueur. La première tuile de `layers.png`
+est vide : `tilemap.render()` reçoit donc 0 comme `skip_id`, et
+l'identifiant d'une région est le numéro de la tuile. La croix
+directionnelle déplace le joueur.
+
+![Une salle aux murs de briques, des buissons verts et un petit joueur jaune arrêté contre un mur qui pend du plafond](images/ch14-layers.png)
+
+<details>
+<summary>layers.lua</summary>
+
+```lua
+--#title "Ch14: two layers from a .tmx"
+--#texture TILES "assets/layers.png"
+--#tilemap SCENERY "assets/level.tmx"            -- le premier calque de tuiles
+--#tilemap WALLS   "assets/level.tmx" "walls"    -- le calque nommé walls
+
+PLAYER = 3               -- région du joueur (les murs sont la tuile 2)
+SIZE   = 24              -- le joueur fait 24 x 24 pixels
+px, py = 64, 64
+
+function define_region(id, x, w, h)
+    ioports.gpu.region = id
+    ioports.gpu.minX = x
+    ioports.gpu.minY = 0
+    ioports.gpu.maxX = x + w - 1
+    ioports.gpu.maxY = h - 1
+    ioports.gpu.hotX = x
+    ioports.gpu.hotY = 0
+end
+
+function init()
+    ioports.gpu.texture = TILES
+    define_region(1, 32, 32, 32)          -- la région n est la tuile n : le buisson
+    define_region(2, 64, 32, 32)          -- la brique
+    define_region(PLAYER, 96, SIZE, SIZE)
+end
+
+-- Y a-t-il un mur sous le pixel (x, y) ?  Hors de la carte, tilemap.get()
+-- donne nil, qui n'est pas 0 non plus : l'extérieur est donc solide.
+function wall_at(x, y)
+    return tilemap.get(WALLS, x // WALLS_TILE_WIDTH, y // WALLS_TILE_HEIGHT) ~= 0
+end
+
+-- la boîte du joueur peut-elle avoir son coin supérieur gauche en (x, y) ?
+function free(x, y)
+    local r, b = x + SIZE - 1, y + SIZE - 1
+    return not (wall_at(x, y) or wall_at(r, y) or wall_at(x, b) or wall_at(r, b))
+end
+
+function draw_layers()
+    tilemap.render(SCENERY, 0, 0, SCENERY_WIDTH, SCENERY_HEIGHT, 0, 0,
+                   SCENERY_TILE_WIDTH, SCENERY_TILE_HEIGHT, 0)    -- 0 : sauter le vide
+    tilemap.render(WALLS, 0, 0, WALLS_WIDTH, WALLS_HEIGHT, 0, 0,
+                   WALLS_TILE_WIDTH, WALLS_TILE_HEIGHT, 0)
+end
+
+function game_loop()
+    local dx, dy = 0, 0
+    if btn(0) then dx = -2 end
+    if btn(1) then dx = 2 end
+    if btn(2) then dy = -2 end
+    if btn(3) then dy = 2 end
+    if free(px + dx, py) then px = px + dx end    -- un axe à la fois
+    if free(px, py + dy) then py = py + dy end
+
+    ioports.gpu.clear(rgba(100, 170, 255))
+    draw_layers()
+    spr(PLAYER, px, py)
+end
+```
+
+</details>
+
+```sh
+cd examples/ch14-tilemap-save
+v32lua -o obj/layers.asm layers.lua && ./Make.sh      # bin/layers.v32
+```
+
+Rien dans le programme ne dit la taille de la carte ni de ses tuiles.
+Changez la carte, recompilez, et les boucles et les collisions suivent.
 
 ### Dessiner une carte qui défile avec une caméra
 
@@ -311,6 +452,7 @@ est complet. Ses ressources sont générées par
 [`make_assets.py`](examples/ch14-tilemap-save/make_assets.py) (bibliothèque
 standard de Python et Pillow) : une planche de 128 x 32 avec trois tuiles de 32 x 32
 (herbe, terre, pièce) et un joueur de 20 x 28, plus un `level.csv` de 64 x 11.
+Le programme tire la taille de la carte de `LEVEL_WIDTH` et `LEVEL_HEIGHT`.
 Commandes : gauche et droite pour marcher, A pour sauter.
 
 <details>
@@ -325,8 +467,8 @@ Commandes : gauche et droite pour marcher, A pour sauter.
 -- collisions avec les tuiles, et pièces ramassées avec tilemap.set().
 
 TILE     = 32
-MAP_W    = 64            -- doit correspondre à assets/level.csv
-MAP_H    = 11
+MAP_W    = LEVEL_WIDTH   -- en tuiles : fourni par --#tilemap LEVEL (64)
+MAP_H    = LEVEL_HEIGHT  -- (11)
 VIEW_W   = 640
 CAM_MAX  = MAP_W * TILE - VIEW_W      -- la caméra ne montre jamais au-delà de la carte
 

@@ -13,6 +13,7 @@
 %title   "v32sim: typer"
 %version 1.0
 
+%define KBD_PORT     2           ; the gamepad port of the keyboard: the third gamepad
 %define LINE_MAX     40          ; characters in a line
 %define BUSY_FRAMES  30          ; frames spent on each line after Enter
 
@@ -54,9 +55,9 @@ _frame_draw:
     wait
     jmp   _frame
 
-; _read_key: look at the keyboard (gamepad 0) once; act on a new event.   Clobbers R0-R3.
+; _read_key: look at the keyboard (gamepad 2, the third) once; act on a new event.   Clobbers R0-R3.
 _read_key:
-    SELECT_PAD 0
+    SELECT_PAD KBD_PORT
     mov   R1, 0                     ; the side the strobe is on now
     in    R0, INP_GamepadLeft
     igt   R0, 0

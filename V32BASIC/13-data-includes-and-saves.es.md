@@ -4,6 +4,8 @@
 
 Un juego es, sobre todo, datos: mapas, niveles, oleadas, nombres, tablas de números. Este capítulo trata de los tres sitios donde viven esos datos en un programa de V32BASIC. `DATA` los guarda dentro del programa, donde el código puede leerlos en orden. `'$INCLUDE` los guarda en un archivo propio, que un script puede generar o una persona puede editar sin tocar el código. Y la tarjeta de memoria guarda lo que el jugador ha conseguido, las puntuaciones máximas y los mejores tiempos, de una ejecución del cartucho a la siguiente.
 
+Los mapas dibujados en un editor de mapas no necesitan `DATA`: consulta [Mapas de tiles desde Tiled](#mapas-de-tiles-desde-tiled).
+
 El ejemplo es un pequeño juego de laberintos, [ch13-data/data.bas](examples/ch13-data/data.bas). Sus dos laberintos son `DATA` en un archivo de inclusión, y el mejor tiempo de cada uno se guarda en la tarjeta de memoria.
 
 ![FIRST STEPS, un laberinto de pasillos oscuros entre paredes azules, un cuadrado verde en la salida y uno amarillo en la meta, TIME 0.3, BEST 3.8, y BEST TIMES LOADED FROM THE CARD abajo](images/ch13-mazes.png)
@@ -17,6 +19,7 @@ El ejemplo es un pequeño juego de laberintos, [ch13-data/data.bas](examples/ch1
   - [Dónde se guarda DATA](#dónde-se-guarda-data)
 - [Archivos de inclusión](#archivos-de-inclusión)
   - [Archivos de inclusión generados](#archivos-de-inclusión-generados)
+- [Mapas de tiles desde Tiled](#mapas-de-tiles-desde-tiled)
 - [El juego de laberintos](#el-juego-de-laberintos)
 - [Guardar en la tarjeta de memoria](#guardar-en-la-tarjeta-de-memoria)
   - [SAVEDATA y LOADDATA](#savedata-y-loaddata)
@@ -155,6 +158,88 @@ Los mejores archivos de inclusión son los que nadie escribe a mano. El `make_as
 
 Cualquier herramienta que sepa escribir texto puede hacerlo: un editor de niveles que guarde líneas `DATA`, un script que convierta lo exportado por un editor de tiles en un `.bi`, una hoja de cálculo guardada como texto. Pon un comentario al principio que diga que el archivo es generado y con qué, para que nadie lo edite a mano y pierda el cambio la próxima vez que se genere.
 
+## Mapas de tiles desde Tiled
+
+Un nivel dibujado en un editor de mapas no tiene que convertirse antes en `DATA`. `TILEMAP` lee una capa de un mapa guardado por [Tiled](https://www.mapeditor.org) (hacen falta V32BASIC y v32cc `20261224-dev` o posterior):
+
+```basic
+TILEMAP level, "maps/level.tmx"             ' the map's first tile layer
+TILEMAP walls, "maps/level.tmx", "walls"    ' the layer called "walls"
+```
+
+Un `.tmx` se puede dibujar en Tiled o en el editor de mapas de tiles del [IDE de v32emu](../v32emu-ide.es.md). Sin nombre de capa, es la primera capa de tiles. La sentencia da al programa:
+
+- `name(row, column)`, el tile de ese sitio. Las filas y las columnas se cuentan desde 0, la de arriba primero. Es de solo lectura: el mapa se queda en la ROM del cartucho, y asignar a un tile es un error. Un mapa que cambia durante la partida se copia en un array tuyo.
+- Las constantes `name_WIDTH` y `name_HEIGHT` (el tamaño en tiles) y `name_TILE_WIDTH` y `name_TILE_HEIGHT` (el tamaño de un tile en píxeles). Sirven en `CONST` y como límites de arrays, así que `DIM seen(level_HEIGHT - 1, level_WIDTH - 1)` sigue al mapa.
+
+Los números son los del `tiled2vircon` oficial: los tiles se cuentan desde 0, y **un hueco vacío también es 0**. Deja vacío el primer tile de la imagen del conjunto de tiles, para que 0 tenga un solo significado. Un tile volteado o girado conserva solo su número, con un aviso. Los datos de capa pueden ser CSV, XML o Base64 (sin comprimir, zlib o gzip); no se leen mapas infinitos ni Zstandard. La ruta es relativa a la carpeta del programa, una fila o columna fuera del mapa es `Subscript out of range`, y una capa que no existe es un error que enumera las que hay:
+
+```text
+bad.bas:1: error: TILEMAP: "./assets/room.tmx" has no layer "nope"; it has "scenery", "walls"
+```
+
+[room.bas](examples/ch13-data/room.bas) lee dos capas de [assets/room.tmx](examples/ch13-data/assets/room.tmx), una sala de 20 x 11: `scenery`, que solo se dibuja, y `walls`, que además detiene al jugador. Como el número de un tile es el de su sprite, dibujar es `SPRITE t`. Las paredes cierran la sala, así que el jugador nunca pregunta por un sitio fuera del mapa.
+
+![Una sala con paredes de ladrillo, arbustos verdes y un pequeño jugador amarillo detenido contra una pared que cuelga del techo](images/ch13-room.png)
+
+```basic
+' room.bas -- dos capas de un mapa de Tiled: una solo se dibuja, otra se dibuja y es sólida
+'$TITLE: 'V32BASIC ROOM'
+DEFINT A-Z
+
+CONST SHEET = TEXTURE("assets/room.png")
+CONST SPBUSH = 1, SPBRICK = 2, SPPLAYER = 3     ' el número de un tile es el de su sprite
+CONST SIZE = 24                                 ' el jugador mide 24 x 24 píxeles
+CONST BLEFT = 0, BRIGHT = 1, BUP = 2, BDOWN = 3
+
+TILEMAP scenery, "assets/room.tmx"              ' la primera capa de tiles del mapa
+TILEMAP walls, "assets/room.tmx", "walls"       ' la capa llamada "walls"
+
+SPRITEDEF SPBUSH, SHEET, (32, 0)-(63, 31)
+SPRITEDEF SPBRICK, SHEET, (64, 0)-(95, 31)
+SPRITEDEF SPPLAYER, SHEET, (96, 0)-(119, 23)
+
+px = 64: py = 64
+COLOR , RGB(100, 170, 255)
+DO
+    nx = px + 2 * (PAD(BLEFT) - PAD(BRIGHT))    ' PAD vale -1 mientras se mantiene el botón
+    ny = py + 2 * (PAD(BUP) - PAD(BDOWN))
+    IF IsFree(nx, py) THEN px = nx              ' un eje cada vez
+    IF IsFree(px, ny) THEN py = ny
+
+    CLS
+    FOR row = 0 TO scenery_HEIGHT - 1
+        FOR column = 0 TO scenery_WIDTH - 1
+            x = column * scenery_TILE_WIDTH
+            y = row * scenery_TILE_HEIGHT
+            t = scenery(row, column)
+            IF t THEN SPRITE t, (x, y)          ' 0 es un hueco vacío
+            t = walls(row, column)
+            IF t THEN SPRITE t, (x, y)
+        NEXT
+    NEXT
+    SPRITE SPPLAYER, (px, py)
+    VSYNC
+LOOP
+
+' ¿está el píxel (x, y) en una pared?
+FUNCTION WallAt (x, y)
+    WallAt = walls(y \ walls_TILE_HEIGHT, x \ walls_TILE_WIDTH) <> 0
+END FUNCTION
+
+' ¿puede estar el jugador con la esquina superior izquierda en (x, y)?
+FUNCTION IsFree (x, y)
+    r = x + SIZE - 1
+    b = y + SIZE - 1
+    IsFree = NOT (WallAt(x, y) OR WallAt(r, y) OR WallAt(x, b) OR WallAt(r, b))
+END FUNCTION
+```
+
+```sh
+$ cd examples/ch13-data
+$ V32BASIC room.bas -o obj/room.vbin --rom-xml=obj/room.xml && ./Make.sh        # bin/room.v32
+```
+
 ## El juego de laberintos
 
 [data.bas](examples/ch13-data/data.bas) recorre dos laberintos, un paso por cada pulsación de la cruceta. Llegar a la meta lleva al otro laberinto, y un tiempo mejor que el mejor se guarda en la tarjeta.
@@ -194,7 +279,7 @@ Todos los laberintos están cerrados por paredes, así que `nx` y `ny` nunca pue
 
 ## Guardar en la tarjeta de memoria
 
-Una consola Vircon32 tiene una ranura para una tarjeta de memoria, y una tarjeta pertenece a un juego. V32BASIC guarda en ella hasta 16 archivos pequeños para el programa, cada uno una lista de números y cadenas con un nombre.
+Una consola Vircon32 tiene una ranura para una tarjeta de memoria, y una tarjeta pertenece a un juego. V32BASIC guarda en ella hasta 16 archivos pequeños para el programa, cada uno una lista de números y cadenas con un nombre. Los archivos de texto escritos con `OPEN`, `PRINT #` e `INPUT #` de QBasic viven también en la tarjeta y cuentan entre los 16 (hace falta V32BASIC `20261221-dev` o posterior). `CARDFILE$(n)` da el nombre del archivo n de la tarjeta y `CARDFREE` es el número de palabras todavía libres.
 
 ### SAVEDATA y LOADDATA
 
@@ -210,7 +295,7 @@ LOADDATA "OPTIONS", volume, difficulty, name$
 
 - Un elemento es cualquier expresión para `SAVEDATA`, y cualquier variable, elemento de array o campo de registro para `LOADDATA`. `name()` es un array entero, que ya debe estar dimensionado con `DIM` al tamaño que se guardó. Una variable de registro se guarda y se carga campo a campo.
 - Volver a guardar sustituye el archivo. `KILL "BEST1"` lo elimina, y `FILEEXISTS("BEST1")` pregunta si existe.
-- Un nombre de archivo tiene de 1 a 24 caracteres.
+- Un nombre de archivo tiene de 1 a 23 caracteres.
 - `LOADDATA` comprueba el archivo entero antes de cambiar nada: o todas las variables reciben su valor o, ante un error, ninguna lo recibe. Un número guardado como INTEGER se carga en un SINGLE y al revés; una cadena donde se lee un número es `Type mismatch`. Un archivo puede contener más elementos de los que se leen, así que una versión más nueva de un juego puede añadir elementos al final y una más antigua sigue leyendo su parte.
 
 El juego de laberintos guarda un array de mejores tiempos, una entrada por laberinto:
@@ -289,7 +374,7 @@ Una sentencia de tarjeta que no puede hacer lo que se le pide detiene el program
 | `Disk full` | se han agotado las 256K palabras de la tarjeta, o sus 16 archivos |
 | `Input past end of file` | `LOADDATA` pide más elementos de los que contiene el archivo |
 | `Type mismatch` | `LOADDATA` lee una cadena en un número, o al revés |
-| `Bad file name` | un nombre vacío o de más de 24 caracteres |
+| `Bad file name` | un nombre vacío o de más de 23 caracteres |
 
 No hay `ON ERROR` para capturarlos. En su lugar, pregunta antes: `CARDSTATE` antes de cualquier sentencia de tarjeta, `FILEEXISTS` antes de `LOADDATA` y `KILL`, y el mismo número de elementos en un `LOADDATA` que en el `SAVEDATA` que escribió el archivo. El juego de laberintos hace las tres cosas, y que no haya tarjeta, que esté en blanco o que sea de otro juego nunca es un error.
 

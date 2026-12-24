@@ -2,7 +2,7 @@
 
 # 18. Quick reference
 
-This chapter gathers everything the series teaches on a few pages: the session commands, the command-line options, the formats, the environment, the files and the exit statuses. Each row points to the chapter that explains it. It follows v32sim `20261207-release`. For the tool's own complete reference, see `v32sim --help`, `help COMMAND` at the prompt, `man v32sim` and the [USAGE](https://github.com/wedge1020/v32sim/blob/main/docs/USAGE.md) page.
+This chapter gathers everything the series teaches on a few pages: the session commands, the command-line options, the formats, the environment, the files and the exit statuses. Each row points to the chapter that explains it. It follows v32sim `20261224-dev`. For the tool's own complete reference, see `v32sim --help`, `help COMMAND` at the prompt, `man v32sim` and the [USAGE](https://github.com/wedge1020/v32sim/blob/main/docs/USAGE.md) page.
 
 ## Contents
 
@@ -32,7 +32,7 @@ v32sim [OPTION]... [CARTFILE.v32]
 | run, then stop at a breakpoint | `v32sim -r -b main bin/game.v32` | 5 |
 | a script | `v32sim -q -C session.cmd bin/game.v32` or `... < session.cmd` | 9 |
 | a headless run | `v32sim -r --fast --max-frames=600 -x bin/game.v32` | 9, 14 |
-| a text program on this terminal | `v32sim --tty bin/shell.v32` (Ctrl-] for the debugger) | 10 |
+| a text program on this terminal | `v32sim --tty bin/shell.v32` (Ctrl-] for the debugger, Ctrl-\ for speed) | 10 |
 
 The BIOS is `-B FILE`, else `$V32BIOS`, else the installed StandardBios, else the bundled StubBios (chapter 2). The cartridge's first frame is **cartridge frame 0**, after the BIOS hands over; `--max-frames` and `run N` count from power-on (chapter 1).
 
@@ -210,20 +210,23 @@ Aggregates (`NAME.AGG`): `last` (default), `mean`, `min`, `max`, `p50`, `p95`, `
 | `--symbol-file=FILE` | more data symbols | 7 |
 | `--source`; `-L C\|lua\|src` | source lines at each stop; the source mode | 7, 16 |
 | `--heap[=PROG.asm]` | v32lua heap at every frame end | 16 |
-| `--v32trace=PREFIX` (and `--v32trace-meta`, `--v32trace-labels`, `--v32trace-norestart`) | V32TRACE for a translated cartridge | 16 |
+| `--v32trace=PREFIX` (and `--v32trace-meta`, `--v32trace-labels`, `--v32trace-norestart`) | V32TRACE (spec 2.5) for a translated cartridge | 16 |
 
 ### Running unattended
 
 | Option | Does | Chapter |
 |---|---|---|
 | `--max-frames=N` | stop after N frames (from power-on) | 9 |
-| `--dump=N[@ADDR]` | print N RAM words after the run (a label works; `NAME` also tries `global_NAME`) | 9 |
+| `--dump=N[@ADDR]` | print N RAM words after the run (a label works; `NAME` also tries `global_NAME`; repeatable) | 9 |
 | `--expect-reach LABELS` | exit 0 when one is reached, else `EXPECT MISSED` and 1 | 9, 12 |
 | `--warn-halt`, `--halt-status=N` | say so at HLT; its exit status | 9 |
 | `--fixed-clock[=Y,D,S]`, `--seed=N`, `--fixed-cycles` | reproducible date, RNG and cycle counter | 9 |
+| `--fixed-rng[=N]` | as `--seed=N` (1), and the program's own seeds become N | 9 |
+| `--dirty-ram[=WORD\|random]` | fill RAM with WORD (`0xFFFFFFFF`) when the cartridge starts | 9 |
+| `--host-math` | floats and rotation as this computer does them | 1, 17 |
 | `--input=SCRIPT`, `--input2=SCRIPT`, `--input-port=N` | buttons by cartridge frame (`BUTTON[+BUTTON]@A-B,...` or `@FILE`) | 10 |
-| `--v32kbd[=PORT]`, `--kbd-input=SOURCE`, `--kbd-sync` | the v32io keyboard | 10 |
-| `--v32mouse[=PORT]` | the v32io mouse | 10 |
+| `--v32kbd[=PORT]`, `--kbd-input=SOURCE`, `--kbd-sync` | the v32io keyboard (default port 2) | 10 |
+| `--v32mouse[=PORT]` | the v32io mouse (default port 3) | 10 |
 | `--tty`, `--console-color=MODE`, `--cursor-color=COLOR` | full-screen text mode | 10, 11 |
 | `--console` | print the text screen at the end | 11 |
 
@@ -246,6 +249,7 @@ Aggregates (`NAME.AGG`): `last` (default), `mean`, `min`, `max`, `p50`, `p95`, `
 | `--profile-out=FILE`, `--profile-format=text\|bin` | every address's count | 13 |
 | `--profile-event=KIND` | count `instr`, `gpu-draw`, `gpu-portwrite`, `spu-write` or `cycles` | 13 |
 | `--gpu-trace=FILE`, `--spu-trace=FILE`, `--trace-dump=FILE` | record and print port traces | 16, 17 |
+| `--audio=FILE` | the sound of the run as a WAV file | 16 |
 | `--time-breakdown`, `--frame-log=FILE` | where v32sim's own time goes | 14 |
 
 > [!TIP]

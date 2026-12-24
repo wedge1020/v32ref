@@ -13,7 +13,7 @@ Este capítulo no es un curso de Lua. Trata el subconjunto de Lua que necesitas 
 juegos y, sobre todo, lo que aquí es distinto. Si nunca has visto Lua, lee antes un tutorial corto
 (el libro "Programming in Lua" está gratis en internet) y vuelve.
 
-Este documento describe v32lua `20261217-dev`. El subconjunto del lenguaje sigue creciendo, así que
+Este documento describe v32lua `20261224-dev`. El subconjunto del lenguaje sigue creciendo, así que
 donde algo probablemente vaya a cambiar se indica «en el momento de escribir esto».
 
 ## Contenido

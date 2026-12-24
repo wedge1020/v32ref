@@ -29,7 +29,7 @@ et chaque étape est un programme complet dans
 [`examples/pong/steps/`](examples/pong/steps/).
 
 > [!NOTE]
-> Tout ce qui suit a été assemblé avec v32as `20261217-dev`, empaqueté avec le
+> Tout ce qui suit a été assemblé avec v32as `20261224-dev`, empaqueté avec le
 > `packrom` officiel, et exécuté dans v32sim avec une entrée scriptée sur les
 > deux manettes ; les captures d'écran et les nombres (nombres de cycles, traces
 > sonores) proviennent de ces exécutions.

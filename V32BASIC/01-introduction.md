@@ -135,7 +135,7 @@ The run time, `basrt.h` and `basrt.c`, ships with V32BASIC (in `lib/V32BASIC/` o
 
 ## What V32BASIC does not do (yet)
 
-V32BASIC is a pilot. These parts of QBasic are not there: files (`OPEN`, `PRINT #`; the memory card's `SAVEDATA` and `LOADDATA` take their place), `ON ERROR`, `STATIC`, fixed-length strings and string fields in `TYPE`, `PLAY` and `SOUND` (cartridge sounds take their place), `GET`, `PUT`, `PAINT`, `DRAW`, `VIEW` and `WINDOW` (textures and sprites take their place). [Chapter 5](05-basic-on-vircon32.md#differences-from-qbasic) has the full list. None of the games in this series needed them.
+V32BASIC is a pilot. These parts of QBasic are not there: random-access and binary files, `ON ERROR`, `STATIC`, fixed-length strings and string fields in `TYPE`, `DRAW`, `WINDOW` and the graphics form of `VIEW` (textures and sprites take their place). Text files on the memory card (`OPEN`, `PRINT #`), `PLAY`, `SOUND`, `PAINT`, `GET` and `PUT` are there, from V32BASIC `20261221-dev`. [Chapter 5](05-basic-on-vircon32.md#differences-from-qbasic) has the full list. None of the games in this series needed them.
 
 ---
 

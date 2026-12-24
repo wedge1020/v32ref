@@ -8,7 +8,7 @@ splitting a program into **objects** and linking them, asking the assembler to b
 the official one (**`--standard`**), **self-patching code** that rewrites its own instructions, the
 **optimizer** `v32opt` on hand-written code, **mixing** your assembly with what a compiler (v32cc,
 v32lua) writes, the **address files** `-r` and `--symbols`, building a **BIOS** with `-b`, the
-`--v32x` executable format in a few lines, and finally **performance**: what an instruction costs,
+`--v32x` executable format in a few lines, **machine code** written in hexadecimal (`--hex`), and finally **performance**: what an instruction costs,
 measured instead of guessed.
 
 Nothing here is needed to write a game, and most of it you will use rarely, but each topic fixes
@@ -17,7 +17,7 @@ must build with the stock tools, the loop that is too slow. You need chapters
 [5](05-build-pipeline.md) (the build) and [6](06-preprocessor-and-macros.md) (macros and `%include`), and
 [15](15-debugging.md) for the debugger sessions. All the programs are in
 [`examples/ch16-advanced/`](examples/ch16-advanced/), one folder per section. Everything was run with
-v32as, v32asld and v32opt `20261207-release` and v32sim `20261207-release` with the StandardBios (`$BIOS` is
+v32as, v32asld and v32opt `20261219-dev` and v32sim `20261224-dev` with the StandardBios (`$BIOS` is
 the path of its `StandardBios.v32`); the output you see is real, trimmed where said.
 
 ## Contents
@@ -30,6 +30,7 @@ the path of its `StandardBios.v32`); the output you see is real, trimmed where s
 - [Address files: -r and --symbols](#address-files--r-and---symbols)
 - [BIOS builds](#bios-builds)
 - [--v32x, briefly](#--v32x-briefly)
+- [Machine code: --hex](#machine-code---hex)
 - [Performance](#performance)
 - [Where to go from here](#where-to-go-from-here)
 
@@ -703,7 +704,7 @@ obj/trapOpt.asm:2
 $ rm trap.asm
 ```
 
-(`v32opt -t` of the same file no longer says `dce:6`, as it did with `v32opt` `20261207-release`, where
+(`v32opt -t` of the same file no longer says `dce:6`, as it did with `v32opt` `20261219-dev`, where
 `__function_fill` and `__function_checksum` were gone from `trapOpt.asm`.) If you have an older
 `v32opt`, name your entry `__function_main` or leave it unlabelled. In any case, when you use `v32opt`
 on hand-written assembly, **run the Opt cartridge** and compare it with the plain one (as with the
@@ -993,6 +994,67 @@ $ od -A d -t x4 obj/cart.v32x | head -n 3
 of the header, and `8` for the program: the same eight words as in `cart.vbin`, with a header of its own,
 then the entry `0` and the base `0x100000`.) The linker has the same switch, `v32asld --v32x --data=N`.
 v32nix itself is a different project; this is all the chapter says about the format.
+
+## Machine code: --hex
+
+`v32as --hex` reads 32-bit words written in hexadecimal instead of assembly, checks that they are instructions and writes the VBIN (needs v32as `20261220-dev` or later). A file whose name ends in `.hex` is read that way without the option. [`hex/clear.hex`](examples/ch16-advanced/hex/clear.hex) is a whole program in seven words; `;` starts a comment:
+
+```text
+62000202 FF0080FF       ; out GPU_ClearColor, 0xFF0080FF
+62000200 00000010       ; out GPU_Command, GPUCommand_ClearScreen
+04000000                ; wait
+0A000000 20000000       ; jmp 0x20000000
+```
+
+Each instruction word is built from the fields of the [instruction format](../asmref.md#instruction-format): the opcode in bits 31 to 26, the immediate flag in bit 25, the registers in bits 24 to 17, the `MOV` mode in bits 16 to 14 and the port number in bits 13 to 0.
+
+| Word | Opcode | Immediate flag | Port | Next word |
+|---|---|---|---|---|
+| `62000202` | `0x18` `OUT` | 1 | `0x202` `GPU_ClearColor` | the colour, orange |
+| `62000200` | `0x18` `OUT` | 1 | `0x200` `GPU_Command` | `0x10`, clear the screen |
+| `04000000` | `0x01` `WAIT` | 0 | | |
+| `0A000000` | `0x02` `JMP` | 1 | | the cartridge's first address |
+
+For `out`, `0x18 << 26` is `0x60000000`, the immediate flag adds `0x02000000`, and the port is added at the bottom: `0x62000202`. When the flag is set the following word is the operand, so these four instructions take seven words.
+
+`--hex` cannot write a ROM definition or be combined with `--pack`, so [`clear.xml`](examples/ch16-advanced/hex/clear.xml) is written by hand ([chapter 3](03-hello-world.md#the-rom-definition-by-hand)):
+
+```sh
+$ v32as --hex clear.hex                     # writes clear.vbin
+$ packrom clear.xml -o clear.v32
+$ v32sim -B $BIOS clear.v32
+```
+
+The screen is orange. `-T` goes the other way and writes each instruction out as a comment, a check on your arithmetic:
+
+```sh
+$ v32as --hex -T -c clear.hex
+OFFSET:      0x20000000
+instruction: 0x62000202   ; out GPU_ClearColor, 0xFF0080FF
+immediate:   0xFF0080FF
+-----------------------
+OFFSET:      0x20000002
+instruction: 0x62000200   ; out GPU_Command, 16
+immediate:   0x00000010
+-----------------------
+OFFSET:      0x20000004
+instruction: 0x04000000   ; wait
+-----------------------
+OFFSET:      0x20000005
+instruction: 0x0A000000   ; jmp 0x20000000
+immediate:   0x20000000
+-----------------------
+```
+
+A word the assembler could never have written is an error, and nothing is written. A file whose second line is `72000000`, after one good instruction:
+
+```text
+bad.hex:2: error: 0x72000000: CIF takes no immediate word (the immediate bit is set)
+bad.hex:2: error: the immediate word of 0x72000000 is missing: its immediate bit is set and the input ends
+v32as: 2 errors: nothing written
+```
+
+Words that are data and not instructions are marked with `data:` in front of them.
 
 ## Performance
 

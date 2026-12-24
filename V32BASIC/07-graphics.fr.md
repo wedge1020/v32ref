@@ -62,6 +62,8 @@ Le point d'ancrage (*hotspot*) est le point du sprite que `SPRITE` place à la p
 | une tuile d'une carte, un chiffre, tout ce qui se place sur une grille | le coin supérieur gauche : omettez-le |
 | un personnage posé sur le sol | le milieu de ses pieds : `(w \ 2, h - 1)` |
 
+Une carte de telles tuiles dessinée dans Tiled se lit avec [`TILEMAP`](13-data-includes-and-saves.fr.md#les-cartes-de-tuiles-de-tiled).
+
 ### Découper une planche avec une boucle
 
 Une rangée d'images de même taille, c'est une boucle :
@@ -140,7 +142,7 @@ CIRCLE (80, 200), 40, sky
 PSET (20, 280), RGB(0, 255, 160)                      ' un pixel
 ```
 
-Un cadre plein (`BF`) est un seul rectangle pour le GPU et coûte aussi peu qu'un sprite : les jeux s'en servent pour les murs, les barres, le plateau et l'assombrissement d'un jeu en pause. Une ligne, un cercle et `PSET` se dessinent point par point, ce qui convient pour quelques-uns et devient lent pour beaucoup ([plus bas](#ce-que-coûte-le-dessin)).
+Un cadre plein (`BF`) est un seul rectangle pour le GPU et coûte aussi peu qu'un sprite : les jeux s'en servent pour les murs, les barres, le plateau et l'assombrissement d'un jeu en pause. Une ligne, un cercle et `PSET` se dessinent point par point, ce qui convient pour quelques-uns et devient lent pour beaucoup ([plus bas](#ce-que-coûte-le-dessin)). `CIRCLE` dessine aussi des arcs, et `POINT`, `PAINT`, `GET`, `PUT` et `PALETTE` de QBasic sont là aussi (il faut V32BASIC `20261221-dev` ou plus récent) ; un programme qui les utilise garde une copie de l'écran en RAM, ce qui coûte du temps de CPU.
 
 ## Texte
 

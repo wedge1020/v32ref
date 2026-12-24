@@ -413,6 +413,8 @@ Un programme fonctionne dans l'émulateur et pas dans v32sim, ou l'inverse. Suiv
    - Si l'**oracle est d'accord avec l'émulateur**, c'est v32sim qui a tort. Passez à l'étape 4.
 4. **Réduisez.** Ramenez le programme au plus petit nombre d'instructions qui sont toujours en désaccord, comme `shift.asm` le fait pour les décalages. Consultez [V32SIMGAPS](https://github.com/wedge1020/v32sim/blob/main/docs/V32SIMGAPS.md) pour voir s'il s'agit d'une différence connue. Si ce n'est pas le cas, signalez-la.
 
+Si les résultats flottants diffèrent entre votre ordinateur et un autre, lancez v32sim avec `--host-math` (chapitre 1) pour le comparer à un oracle compilé sur votre ordinateur. Pour le son, `v32orun --audio=FILE` écrit la sortie de la logique de console elle-même en stéréo 16 bits brute, 735 échantillons par trame, à mettre en regard des échantillons du `--audio` de v32sim (chapitre 16).
+
 L'oracle tranche la question parce qu'il est le propre code de l'émulateur. La seule exception est le rendu : l'émulateur dessine avec OpenGL, que l'oracle laisse de côté, et `v32shot` utilise son propre rastériseur logiciel. Que les quadrilatères pivotés et mis à l'échelle soient identiques au pixel près n'a jamais été vérifié (V32SIMGAPS G14) ; la comparaison de Pong ci-dessus n'utilise ni l'un ni l'autre. Pour un doute sur un dessin pivoté ou mis à l'échelle, comparez aussi avec une capture d'écran du véritable émulateur.
 
 ## Signaler un bogue

@@ -73,7 +73,7 @@ Cette relation a deux faces, et il vaut la peine de les distinguer.
 ```sh
 $ ln -s "$(command -v v32cc)" ~/bin/compile      # un lien suffit : v32cc trouve ses propres en-têtes
 $ compile --version
-v32cc 20261217-dev
+v32cc 20261224-dev
 Vircon32 C compiler
 $ compile game.c -o game.asm                      # exactement comme avant
 $ assemble game.asm -o game.vbin
@@ -82,7 +82,7 @@ $ assemble game.asm -o game.vbin
 Ce n'est qu'un aperçu. Le chapitre [16](16-replacing-the-stock-compiler.fr.md) traite ce mode en entier : le tableau de tout ce qui diffère, ce qu'il faut vérifier quand vous portez un projet, et comment faire évoluer un projet d'origine au-delà du dialecte d'origine sans quitter ce mode.
 
 > [!NOTE]
-> v32cc est un outil communautaire, qui ne fait pas partie des DevTools officiels. Le projet se trouve sur [github.com/wedge1020/v32cc](https://github.com/wedge1020/v32cc). Il est vérifié par rapport au compilateur d'origine avec les propres programmes de test de celui-ci et avec les programmes des dépôts officiels et communautaires (le `make realcheck` du projet). Cette série décrit **v32cc `20261217-dev`** ; quand ce texte et l'outil ne sont pas d'accord, fiez-vous à l'outil et signalez-le.
+> v32cc est un outil communautaire, qui ne fait pas partie des DevTools officiels. Le projet se trouve sur [github.com/wedge1020/v32cc](https://github.com/wedge1020/v32cc). Il est vérifié par rapport au compilateur d'origine avec les propres programmes de test de celui-ci et avec les programmes des dépôts officiels et communautaires (le `make realcheck` du projet). Cette série décrit **v32cc `20261224-dev`** ; quand ce texte et l'outil ne sont pas d'accord, fiez-vous à l'outil et signalez-le.
 
 ## D'un fichier .c à une cartouche
 
@@ -241,7 +241,7 @@ Voici chaque pièce, dans l'ordre où les données la traversent, avec son rôle
 
 **Le BIOS.** Un programme fixe dans la mémoire en lecture seule de la console. À la mise sous tension, il s'exécute en premier : il affiche le logo (pendant environ 250 trames avec le BIOS standard) puis saute au début de votre cartouche. Il fournit aussi une **texture de police** (texture numéro -1) avec laquelle dessine `print_at`, pour que vous puissiez afficher du texte sans texture à vous ([texte du BIOS](../asmref.fr.md#texte-du-bios)). Vous ne compilez pas le BIOS (`-b` en crée un si jamais vous le voulez) ; l'émulateur apporte le BIOS standard.
 
-**Le code de démarrage et `main`.** v32cc commence chaque programme par deux instructions, `call __function_main` et `hlt` : appeler `main`, et arrêter le processeur s'il revient. Il n'y a rien d'autre : pas d'`argc` ni d'`argv`, pas de constructeurs statiques, pas de gestionnaires `exit`. La RAM est supposée à zéro au démarrage, donc les variables globales sans initialiseur commencent à zéro. Le `main` d'un jeu est une boucle qui ne revient jamais.
+**Le code de démarrage et `main`.** v32cc commence chaque programme par `call __function_main` et `hlt` : appeler `main`, et arrêter le processeur s'il revient. Si le programme a des variables globales, quelques instructions avant l'appel mettent leurs mots à zéro (nécessite v32cc `20261218-dev` ou plus récent). Il n'y a rien d'autre : pas d'`argc` ni d'`argv`, pas de constructeurs statiques, pas de gestionnaires `exit`. Les variables globales sans initialiseur commencent donc à zéro. Le `main` d'un jeu est une boucle qui ne revient jamais.
 
 **Les en-têtes d'origine : l'API de la console.** `video.h`, `input.h`, `audio.h`, `time.h`, `memcard.h`, `misc.h`, `math.h` et `string.h` sont des en-têtes C ordinaires, et leurs fonctions sont des fonctions C ordinaires dont le corps tient en une ou deux lignes d'assembleur en ligne. `select_texture( n )`, c'est `out GPU_SelectedTexture, R0` ; `end_frame()`, c'est `wait`. C'est pourquoi l'API est si facile à comprendre : il n'y a derrière que les ports du matériel. Les en-têtes sont livrés avec v32cc, non modifiés, dans le chemin d'inclusion par défaut :
 
@@ -333,7 +333,7 @@ Pour fixer les attentes dès le départ. Le README du projet et [NOTES.md](https
 - **Il n'optimise pas.** À `-O0` comme à `-O3`, le code est le même ; `-O1` et au-delà ne font qu'ajouter des commentaires pour `v32opt`. Si une trame est trop lente, les solutions se trouvent d'abord dans votre algorithme et ensuite dans `v32opt` (chapitre [18](18-advanced-features.fr.md)).
 - **Il n'a pas d'octets.** Chaque type occupe un mot de 32 bits : `sizeof( char ) == sizeof( int ) == sizeof( long long ) == sizeof( double ) == 1`. Un `char` simple est un mot entier et ne reboucle pas ; `signed char`, `unsigned char`, `short`, `unsigned short` et `int8_t` à `uint16_t` rebouclent bien à 8 et 16 bits, mais occupent tout de même un mot chacun. Un tableau de 1 000 `char` fait 1 000 mots, donc compactez les données autrement si la mémoire compte.
 - **`long long` fait 32 bits et `double` est un flottant de 32 bits.** Chaque utilisation de `long long` produit un avertissement (`-Wlong-long`), mais `int64_t` et `uint64_t` sont des typedefs silencieux de 32 bits, si bien que du code qui attend 64 bits compile et se comporte mal.
-- **La RAM est supposée à zéro au démarrage**, et **la division par zéro déclenche une exception** sur le processeur.
+- **Le code de démarrage ne met à zéro que les globales** ; le reste de la RAM est tel que le BIOS l'a laissé, et **la division par zéro déclenche une exception** sur le processeur.
 - **Une partie du C est refusée, avec un diagnostic :** `asm` au niveau du fichier, `goto` calculé et adresses d'étiquettes (`&&label`), tableaux de longueur variable et `_Complex`. `_Alignas` est vérifié puis ignoré, puisque chaque objet occupe un nombre entier de mots.
 - **Il n'y a pas de bibliothèque C à moins de la demander.** Sans `--hosted`, vous avez les en-têtes d'origine et rien d'autre : pas de `printf`, et `malloc` est celui d'origine, de `misc.h`. Avec, vous obtenez une bibliothèque hébergée conçue pour une console sans terminal ni système de fichiers, si bien que `stdout` passe par un crochet (*hook*) et que les fichiers vivent en mémoire ou sur la carte.
 - **Ce n'est pas le compilateur officiel.** Il est écrit pour lire ce que lit le compilateur officiel, mais il ne copie pas ses diagnostics, et il accepte davantage. Un programme qui se compile avec v32cc peut ne pas se compiler avec `compile` s'il utilise `static`, `?:`, `int main` et ainsi de suite. Restez dans le dialecte si vous devez compiler avec les deux.

@@ -332,7 +332,7 @@ The first lines of the file:
 
 This is everything that runs before your program. The console starts executing at the first instruction of the cartridge, so the compiler puts a tiny entry there: call `main`, and if it returns, `hlt` (halt the CPU, [asmref: HLT](../asmref.md#hlt)). No operating system, no runtime: the first thing the cartridge does is call your function.
 
-If the program had global variables with initial values (`int counter = 5;`), a second call would come first: `call __global_scope_initialization`, a compiler-written function that stores the initial values into RAM before `main` starts. `hello.c` has none, so the call is not there.
+If the program had global variables, a few instructions would come first to set their words to zero, and if any had an initial value (`int counter = 5;`), a second call would follow: `call __global_scope_initialization`, a compiler-written function that stores the initial values into RAM before `main` starts. `hello.c` has no globals, so neither is there.
 
 ### main, line by line
 

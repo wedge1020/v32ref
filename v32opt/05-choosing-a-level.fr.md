@@ -97,7 +97,7 @@ Les trois Pong des séries de langages, et le scroller de la série v32cc, un je
 
 Chaque compilation de chaque jeu avait la même signature que sa cartouche simple. (Les Pong en assembleur et en Lua ont aussi la même signature l'un que l'autre : ce sont des portages d'une même conception, qui dessinent les mêmes trames.)
 
-Tout cela a été exécuté avec v32opt `20261207-release`, v32as `20261217-dev`, v32cc `20261217-dev`, v32lua `20261217-dev` et v32sim `20261207-release`.
+Tout cela a été exécuté avec v32opt `20261219-dev`, v32as `20261224-dev`, v32cc `20261224-dev`, v32lua `20261224-dev` et v32sim `20261224-dev`.
 
 ## Ce que disent les chiffres
 

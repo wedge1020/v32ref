@@ -17,6 +17,9 @@ composant.
 Vous êtes invité à découvrir les autres documents en consultant (le [README
 principal](../README.fr.md)).
 
+> [!TIP]
+> **Essayez-la dans votre navigateur**, sans rien installer : [wedge1020.github.io/v32ref/v32lua](https://wedge1020.github.io/v32ref/v32lua/) affiche cette série à côté d'un éditeur, des outils et de l'émulateur, avec son premier programme prêt à exécuter. [Comment suivre les tutoriels](../v32emu-ide.fr.md).
+
 ## À qui elle s'adresse
 
 Vous savez programmer, dans n'importe quel langage, et vous connaissez peut-être
@@ -50,7 +53,7 @@ sont des projets complets, et les suivants vont plus loin.
 | 11 | [Tutoriel : Snake](11-tutorial-snake.fr.md) | Un Snake complet |
 | 12 | [Tutoriel : un jeu à défilement](12-tutorial-scroller.fr.md) | Starfall, un jeu de tir à défilement horizontal (side-scroller) : caméra, parallaxe, cartes de tuiles, réserves, ennemis qui visent, musique, écrans et arènes |
 | 13 | [Mémoire, arènes et ramasse-miettes](13-memory-and-arenas.fr.md) | Le modèle du tas, l'allocateur linéaire, `--gc arena`, les motifs mark et release, `--gc-check`, `--gc marksweep` et ce que coûte un passage du ramasse-miettes |
-| 14 | [Cartes de tuiles et sauvegardes](14-tilemaps-and-saves.fr.md) | `--#tilemap` et `tilemap.*`, la carte mémoire et `memcard.*` |
+| 14 | [Cartes de tuiles et sauvegardes](14-tilemaps-and-saves.fr.md) | `--#tilemap` (`.csv` ou `.tmx` de Tiled) et `tilemap.*`, la carte mémoire et `memcard.*` |
 | 15 | [Bibliothèques et structure de projet](15-libraries-and-structure.fr.md) | `--#include`, la bibliothèque `lib/*.lua`, les projets multi-fichiers, les motifs à base de métatables et d'objets |
 | 16 | [Fonctionnalités avancées](16-advanced-features.fr.md) | Assembleur en ligne, débogage avec `-g` et `v32sim`, `v32opt`, le mode entier (`--int`), les compilations BIOS, `--skip-fn` et `--hook-fn`, l'interopérabilité C, la performance, le NaN-boxing, les limites |
 | | **Référence** | |
@@ -93,7 +96,7 @@ index, chapitre suivant.
 
 ## Conventions
 
-- **Version.** La série décrit **v32lua `20261217-dev`**.
+- **Version.** La série décrit **v32lua `20261224-dev`**.
   Là où le comportement risque de changer, elle précise « au moment de la
   rédaction ». Lancez `v32lua --version` pour voir ce que vous avez ; les
   différences entre les versions du projet se trouvent dans son

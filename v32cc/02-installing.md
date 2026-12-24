@@ -4,6 +4,8 @@
 
 This chapter gets a working toolchain on your computer: the official Vircon32 DevTools and emulator, `v32cc` itself, the assembler it writes for, and the optional extras. It ends with a checklist that proves everything is in place, and a troubleshooting table built from the failures you are most likely to meet (each message in it was provoked and copied from a real run).
 
+You do not need to install anything to try the series: the IDE at [wedge1020.github.io/v32ref/v32cc](https://wedge1020.github.io/v32ref/v32cc/) has the tools in it, and [Following along in the v32emu IDE](../v32emu-ide.md) says what differs. This chapter is for building on your own computer.
+
 You need a terminal and, to build anything from source, a C compiler and `make`. The official-tools part is the same as in the [assembly series](../v32as/02-installing.md#step-1-the-official-vircon32-tools-and-emulator), which this chapter stays consistent with.
 
 ## Contents
@@ -121,7 +123,7 @@ bin/v32cc -c --hosted --null 0 -w libc/arena.c -o build/libc/enhanced/arena.v32o
 ...
 bin/v32cc --archive -o bin/lib/libc-v32nix-std.v32a build/libc/standard/arena.v32o ...
 $ bin/v32cc --version
-v32cc 20261217-dev
+v32cc 20261224-dev
 Vircon32 C compiler
 ```
 
@@ -450,17 +452,17 @@ Run these in a **new** terminal. Each check should succeed.
 
    ```sh
    $ v32cc --version
-   v32cc 20261217-dev
+   v32cc 20261224-dev
    Vircon32 C compiler
    ```
 
-   Your version may be newer than the `20261207-release` this series describes.
+   Your version may be newer than the `20261224-dev` this series describes.
 
 2. **The assembler runs.**
 
    ```sh
    $ v32as --version
-   v32as 20261217-dev
+   v32as 20261224-dev
    ```
 
    With the stock assembler instead, `assemble --version` prints `assemble v26.11.05`.

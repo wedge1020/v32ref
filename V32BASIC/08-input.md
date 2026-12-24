@@ -145,7 +145,7 @@ QBasic's keyboard input works too, for programs that are more program than game:
 - `INPUT` and `LINE INPUT` read a line.
 - `KEYDOWN(key)` is -1 while a key is held: a letter or digit by its code (`KEYDOWN(ASC("A"))`), or 1 to 4 for the arrows.
 
-They read a **v32kbd keyboard**, which plugs into a gamepad port: port 1 by default, `--kbd-port=N` for another, `--kbd-port=0` for none. Without a keyboard, gamepad 1 types: the d-pad gives the arrow keys, A and START give Enter, B Esc and X a space, so a program written for the arrow keys plays with a gamepad. `INPUT` without a keyboard opens an on-screen keyboard (d-pad and A to type, START for Enter).
+They read a **v32kbd keyboard**, which plugs into a gamepad port, any but the first: the program finds it when a key is pressed (needs V32BASIC `20261218-dev` or later). `--kbd-port=N` fixes the port, 1 to 3, and `--kbd-port=0` means no keyboard. Without a keyboard, gamepad 1 types: the d-pad gives the arrow keys, A and START give Enter, B Esc and X a space, so a program written for the arrow keys plays with a gamepad. `INPUT` without a keyboard opens an on-screen keyboard (d-pad and A to type, START for Enter). A game that reads the first gamepad with `PAD` and takes typing from a keyboard too can put `'$PADKEYS: 'OFF'` at the top, so that the gamepad types nothing.
 
 ---
 

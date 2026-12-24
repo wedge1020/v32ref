@@ -33,7 +33,7 @@ On emploie souvent les deux mots pour la même chose. Dans cette série, ils dé
 
 Un **émulateur** sert à *jouer*. Il doit avoir la bonne image et le bon son et suivre le temps réel ; la manière dont il y parvient le regarde. L'émulateur officiel de Vircon32 dessine avec OpenGL, joue le son avec OpenAL et lit votre clavier et vos manettes.
 
-Un **simulateur** sert à *étudier*. Il doit calculer la même chose que la machine, pas à pas, et vous laisser regarder chaque pas ; il n'a pas besoin d'être rapide ni joli. v32sim n'a pas de fenêtre et ne joue aucun son. Il calcule l'image en logiciel, pour qu'une capture d'écran montre ce que la console montrerait, et il fait avancer l'état de la puce sonore (quel son, quel canal, quelle position) sans produire d'audio.
+Un **simulateur** sert à *étudier*. Il doit calculer la même chose que la machine, pas à pas, et vous laisser regarder chaque pas ; il n'a pas besoin d'être rapide ni joli. v32sim n'a ni fenêtre ni haut-parleur. Il calcule l'image en logiciel, pour qu'une capture d'écran montre ce que la console montrerait, et il fait avancer l'état de la puce sonore (quel son, quel canal, quelle position). Il mixe aussi le son, mais seulement vers un fichier : `--audio=FILE` écrit un WAV (nécessite v32sim 20261224-dev ou plus récent, chapitre [16](16-language-aids-and-traces.fr.md#le-son-dans-un-fichier-wav----audio)).
 
 La conséquence pour vous : v32sim est l'endroit où vous *trouvez* un bogue, et l'émulateur celui où vous *profitez* du jeu. Une cartouche qui s'exécute correctement dans v32sim s'exécute correctement sur la console, en ce qui concerne le processeur, la mémoire et les ports ; vérifier qu'elle a la bonne *image* et le bon *son* dans l'émulateur reste utile.
 
@@ -45,7 +45,7 @@ La conséquence pour vous : v32sim est l'endroit où vous *trouvez* un bogue, et
 | **Mémoire** | les quatre pages : RAM (4M mots), BIOS, cartouche, carte mémoire, avec leurs règles de lecture et d'écriture |
 | **Minuterie et générateur aléatoire** | les compteurs de date, d'heure, de trames et de cycles, et le générateur de nombres aléatoires, tels que la console les calcule |
 | **GPU** | un moteur de rendu logiciel de l'écran 640 x 360 : effacement, dessin de régions avec zoom, rotation et mélange, la couleur de multiplication, et le **budget de pixels** par trame |
-| **SPU** | les 16 canaux et la table des sons : ce qui joue, où, à quel volume et à quelle vitesse ; **pas d'audio** |
+| **SPU** | les 16 canaux et la table des sons : ce qui joue, où, à quel volume et à quelle vitesse ; **pas d'audio en direct**, un fichier WAV avec `--audio` |
 | **Manettes** | quatre, pilotées par des commandes ou un script (pas par votre clavier) |
 | **Cartouche** | le programme, les textures et les sons d'un fichier `.v32`, vérifiés comme la console les vérifie |
 | **Carte mémoire** | un fichier de carte tenu à jour avec le programme, trame par trame, comme le fait l'émulateur |
@@ -62,10 +62,12 @@ Ce qui diffère, d'après ce relevé, est petit et connu :
 - les comportements que la console laisse à l'ordinateur hôte : `INT_MIN / -1`, et les nombres de décalages de 32 ou plus sur des hôtes autres que x86-64 ;
 - les pixels exacts de l'écran rendu (le moteur de rendu de v32sim est le sien ; le budget, le mélange et les positions correspondent, un pixel au bord d'un sprite tourné peut ne pas correspondre).
 
+Les instructions flottantes et la rotation des régions dessinées donnent le même résultat sur tous les ordinateurs hôtes (nécessite v32sim 20261224-dev ou plus récent) ; `--host-math` les laisse à la bibliothèque C et au processeur de votre ordinateur, comme le ferait une compilation de la logique de la console sur celui-ci.
+
 Le chapitre 17 montre comment exécuter vous-même une cartouche sur l'oracle, le jour où vous soupçonnez v32sim plutôt que votre programme.
 
 > [!IMPORTANT]
-> « Conforme à la console » ne veut pas dire « conforme à ce que vous vouliez ». La surprise la plus fréquente lors d'une première session, c'est v32sim faisant exactement ce que dit le programme : une manette non connectée ignore ses boutons, la RAM n'est pas ce que vous supposiez au démarrage, une instruction flottante additionne volontiers deux entiers. Le chapitre [4](04-looking-at-the-machine.fr.md) rencontre le premier de ces cas.
+> « Conforme à la console » ne veut pas dire « conforme à ce que vous vouliez ». La surprise la plus fréquente lors d'une première session, c'est v32sim faisant exactement ce que dit le programme : une manette non connectée ignore ses boutons, la RAM n'est pas ce que vous supposiez au démarrage (`--dirty-ram`, chapitre [9](09-scripts-and-batch-mode.fr.md#des-exécutions-qui-se-répètent), le met à l'épreuve), une instruction flottante additionne volontiers deux entiers. Le chapitre [4](04-looking-at-the-machine.fr.md) rencontre le premier de ces cas.
 
 ## Trois façons de l'utiliser
 
@@ -144,9 +146,11 @@ flowchart LR
 
 v32sim les trouve tout seul : à côté de la cartouche, dans un dossier `obj/` voisin ou au-dessus, ou dans le dossier courant. Une cartouche construite sans eux s'exécute quand même ; vous voyez simplement des adresses au lieu de noms. Le chapitre 7 passe en revue chaque langage.
 
+La console contenue dans v32sim est aussi une bibliothèque (`libv32core`, où un mot de la console occupe quatre octets de la mémoire de votre ordinateur), et l'émulateur v32emu est construit dessus.
+
 ## Ce que v32sim ne fait pas
 
-- **Ce n'est pas un lecteur de jeux.** Pas de fenêtre, pas de son, ni votre clavier ni votre manette. Utilisez l'émulateur pour jouer.
+- **Ce n'est pas un lecteur de jeux.** Pas de fenêtre, pas de son en direct, ni votre clavier ni votre manette. Utilisez l'émulateur pour jouer.
 - **Il ne construit pas de cartouches.** Il lit des fichiers `.v32` ; votre compilateur, votre assembleur et `packrom` les fabriquent.
 - **Il ne remplace pas les vraies règles du matériel par des règles plus indulgentes.** Une cartouche qui écrit dans la ROM reçoit la même erreur que sur la console ; le travail de v32sim est de s'arrêter et de vous montrer où.
 - **Il ne devine pas ce que votre programme voulait dire.** Sans fichiers de débogage, il connaît des adresses et des instructions, pas des variables. Un mot de RAM est un nombre tant qu'un fichier de débogage ou une commande `label` ne le nomme pas (chapitre [4](04-looking-at-the-machine.fr.md#étiquettes-et-symboles)).

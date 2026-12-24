@@ -413,6 +413,8 @@ Un programa funciona en el emulador y no en v32sim, o al revés. Sigue estos pas
    - Si el **oráculo coincide con el emulador**, v32sim se equivoca. Ve al paso 4.
 4. **Hazlo pequeño.** Recorta el programa hasta las mínimas instrucciones que sigan discrepando, como hace `shift.asm` con los desplazamientos. Consulta [V32SIMGAPS](https://github.com/wedge1020/v32sim/blob/main/docs/V32SIMGAPS.md) para ver si es una diferencia conocida. Si no lo es, infórmala.
 
+Si los resultados en coma flotante difieren entre tu ordenador y otro, ejecuta v32sim con `--host-math` (capítulo 1) para compararlo con un oráculo compilado en tu ordenador. Para el sonido, `v32orun --audio=FILE` escribe la salida de la propia lógica de la consola como estéreo de 16 bits sin cabecera, 735 muestras por fotograma, para ponerla junto a las muestras del `--audio` de v32sim (capítulo 16).
+
 El oráculo zanja la cuestión porque es el propio código del emulador. La única excepción es el renderizado: el emulador dibuja con OpenGL, que el oráculo deja fuera, y `v32shot` usa su propio rasterizador por software. Nunca se comprobó si los cuadriláteros rotados y escalados son idénticos a nivel de píxel (V32SIMGAPS G14); la comparación de Pong de arriba no usa ninguno de los dos. Si tienes dudas sobre un dibujo rotado o escalado, compara también con una captura de pantalla del emulador real.
 
 ## Informar de un fallo

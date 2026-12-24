@@ -18,3 +18,5 @@ obj/
 *.vars
 *.v32o
 *.v32a
+# written by hand, not made by a build
+!ch16-stock/game.xml

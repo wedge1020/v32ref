@@ -1,0 +1,17 @@
+<texture-regions>
+    <texture name="sheet" path="../assets/sheet.png"/>
+    <region name="Ship" left="0" top="0" right="31" bottom="31" hotspot-x="16" hotspot-y="16"/>
+    <region name="Glow" left="32" top="0" right="63" bottom="31" hotspot-x="48" hotspot-y="16"/>
+    <region name="Block" left="64" top="0" right="95" bottom="31" hotspot-x="64" hotspot-y="0"/>
+    <region name="Gem" left="96" top="0" right="127" bottom="31" hotspot-x="112" hotspot-y="16"/>
+    <region name="Banner" left="0" top="64" right="43" bottom="87" hotspot-x="0" hotspot-y="64"/>
+    <region name="Heart" left="64" top="64" right="79" bottom="79" hotspot-x="72" hotspot-y="72"/>
+    <region name="Tower" left="96" top="64" right="119" bottom="111" hotspot-x="108" hotspot-y="111"/>
+    <region name="Arrow" left="128" top="64" right="159" bottom="79" hotspot-x="159" hotspot-y="72"/>
+    <matrix columns = "4" rows="1" separation="0">
+        <region name="Orb1" left="128" top="0" right="159" bottom="31" hotspot-x="144" hotspot-y="16"/>
+    </matrix>
+    <matrix columns = "8" rows="1" separation="0">
+        <region name="Tile1" left="0" top="32" right="15" bottom="47" hotspot-x="0" hotspot-y="32"/>
+    </matrix>
+</texture-regions>

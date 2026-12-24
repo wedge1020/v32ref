@@ -427,7 +427,7 @@ END SUB
 ' ------------------------------------------------------------------------------------- drawing
 
 ' a sprite with the view offset (the shake) added
-SUB Put (n, x!, y!, tint&)
+SUB PutSprite (n, x!, y!, tint&)
     SPRITE n, (x! + viewX, y! + viewY), , , , tint&
 END SUB
 
@@ -446,17 +446,17 @@ SUB DrawCourt
     FillRect 0, 0, 640, WALLH, colWall
     FillRect 0, FIELDBOTTOM, 640, WALLH, colWall
     FOR y = FIELDTOP + 4 TO FIELDBOTTOM - 9 STEP 28
-        Put SPNET, MIDX - 2, y, colNet
+        PutSprite SPNET, MIDX - 2, y, colNet
     NEXT
 END SUB
 
 ' the court, the paddles and the scores: what every state but the title shows
 SUB DrawField
     DrawCourt
-    Put SPDIGIT + score(0), MIDX - 90 - 16, FIELDTOP + 14, colLeft
-    Put SPDIGIT + score(1), MIDX + 90 - 16, FIELDTOP + 14, colRight
-    Put SPPADDLE, paddle(0).x, paddle(0).y, colLeft
-    Put SPPADDLE, paddle(1).x, paddle(1).y, colRight
+    PutSprite SPDIGIT + score(0), MIDX - 90 - 16, FIELDTOP + 14, colLeft
+    PutSprite SPDIGIT + score(1), MIDX + 90 - 16, FIELDTOP + 14, colRight
+    PutSprite SPPADDLE, paddle(0).x, paddle(0).y, colLeft
+    PutSprite SPPADDLE, paddle(1).x, paddle(1).y, colRight
 END SUB
 
 ' the name of a side in the messages
@@ -480,8 +480,8 @@ SUB GameDraw
     CLS
     IF state = STTITLE THEN
         DrawCourt
-        Put SPPADDLE, paddle(0).x, paddle(0).y, colLeft
-        Put SPPADDLE, paddle(1).x, paddle(1).y, colRight
+        PutSprite SPPADDLE, paddle(0).x, paddle(0).y, colLeft
+        PutSprite SPPADDLE, paddle(1).x, paddle(1).y, colRight
         TextCentered 50, "PONG", 6, colText
         FOR i = 0 TO 2
             IF i = menu THEN c& = colLeft ELSE c& = colNet
@@ -492,7 +492,7 @@ SUB GameDraw
         DrawField
         ' the ball is hidden while a point is shown, and blinks while it waits to be served
         IF state = STPLAY OR state = STPAUSED OR (state = STSERVE AND (clock \ 8) MOD 2 = 0) THEN
-            Put SPBALL, ball.x, ball.y, RGB(255, 255, 255)
+            PutSprite SPBALL, ball.x, ball.y, RGB(255, 255, 255)
         END IF
     END IF
 

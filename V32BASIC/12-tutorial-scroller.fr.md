@@ -145,7 +145,7 @@ LOOP
 
 ### La carte de tuiles
 
-Une carte s'écrit sous forme de texte, une chaîne par ligne de tuiles, un caractère par tuile, pour pouvoir la lire et la modifier à l'œil. `terrain1.bi` la contient sous forme de `DATA` sous une étiquette :
+(Une carte dessinée dans Tiled peut aussi se lire directement, avec [`TILEMAP`](13-data-includes-and-saves.fr.md#les-cartes-de-tuiles-de-tiled).) Une carte s'écrit sous forme de texte, une chaîne par ligne de tuiles, un caractère par tuile, pour pouvoir la lire et la modifier à l'œil. `terrain1.bi` la contient sous forme de `DATA` sous une étiquette :
 
 ```basic
 Terrain1:

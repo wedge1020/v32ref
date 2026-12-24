@@ -15,7 +15,7 @@ ensamblador, cada uno con su síntoma y la forma más rápida de encontrarlo.
 Necesitas los capítulos [3](03-hello-world.es.md) a [5](05-build-pipeline.es.md) (escribir y compilar un
 cartucho), y el capítulo [6](06-preprocessor-and-macros.es.md) para los ejemplos de macros. Todos los
 programas están en [`examples/ch15-debugging/`](examples/ch15-debugging/). Todo se ejecutó con v32as
-`20261217-dev` y v32sim `20261207-release`, con la StandardBios (`$BIOS` es, más abajo, la ruta de
+`20261224-dev` y v32sim `20261224-dev`, con la StandardBios (`$BIOS` es, más abajo, la ruta de
 su `StandardBios.v32`); las sesiones son salida real, recortada con `head` o `...` donde se
 indica.
 
@@ -257,7 +257,7 @@ mov R2, [R1+2]
 .dump
 .quit
 EOF
-v32as 20261217-dev interactive mode: .help for commands, Ctrl-D to quit
+v32as 20261224-dev interactive mode: .help for commands, Ctrl-D to quit
 v32as> mov R0, 5
 instruction: 0x4E000000
 immediate:   0x00000005
@@ -302,7 +302,7 @@ mov R0, 1
 out GPU_Command, GPUCommand_ClearScreen
 .quit
 EOF
-v32as 20261217-dev interactive mode: .help for commands, Ctrl-D to quit
+v32as 20261224-dev interactive mode: .help for commands, Ctrl-D to quit
 [0x20000000] > mov R0, 1
 OFFSET:      0x20000000
 instruction: 0x4E000000
@@ -404,7 +404,7 @@ este capítulo con información de depuración y arráncalo mostrando el código
 
 ```sh
 $ v32sim -B $BIOS --fast --source bin/sum.v32 < sessions/tour.cmd 2>&1 | sed -n 1,5p
-Vircon32 Simulator / Debugger  (v32sim 20261207-release)
+Vircon32 Simulator / Debugger  (v32sim 20261224-dev)
 =======================================
 [ OFFSET ] [HEXVALUES] [OPC] [DST]
 [10000004] 0E 00 00 00 CALL  0x10000009

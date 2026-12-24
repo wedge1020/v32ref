@@ -2,11 +2,12 @@
 
 # 16. Language aids and traces
 
-Up to now v32sim has shown words: registers, RAM, ports. Chapter 7 added source lines and C variables. This chapter covers the rest of what v32sim knows about the language a cartridge was written in, and three ways of recording a run so it can be studied afterwards.
+Up to now v32sim has shown words: registers, RAM, ports. Chapter 7 added source lines and C variables. This chapter covers the rest of what v32sim knows about the language a cartridge was written in, and ways of recording a run so it can be studied afterwards.
 
 - **Lua.** A v32lua program keeps its values in a packed format, and its strings and tables in a heap that only grows unless the program says otherwise. `-L lua` shows the values as Lua values, `--heap` follows the heap frame by frame, and a watchpoint on the heap pointer finds the line that allocates.
 - **C symbols.** v32cc's symbol file, and what to do when it is not beside the cartridge.
 - **GPU and SPU traces.** Everything a program writes to the video and sound chips, frame by frame, in a file that can be read back as text.
+- **Sound.** What the program plays, mixed into a WAV file.
 - **V32TRACE.** The recorder for cartridges made by a translator (GBtoV32, NEStoV32, ...): where a translated program trapped, what it was doing, and how to replay it.
 
 The programs:
@@ -28,6 +29,7 @@ The programs:
 - [An arena](#an-arena)
 - [C symbols](#c-symbols)
 - [GPU and SPU traces](#gpu-and-spu-traces)
+- [The sound in a WAV file: --audio](#the-sound-in-a-wav-file---audio)
 - [V32TRACE: cartridges from a translator](#v32trace-cartridges-from-a-translator)
 - [Summary](#summary)
 
@@ -309,6 +311,19 @@ What makes a trace more than a log is that it can be **replayed** without the pr
 > [!TIP]
 > A whole run's GPU trace grows by about 3 KB a frame for Pong, and much more for a game with hundreds of draws. Record only the frames you need: keep `--max-frames` short, and use `--input` to get to the interesting part quickly.
 
+## The sound in a WAV file: --audio
+
+The SPU trace says what the program asked for; **`--audio=FILE`** (needs v32sim 20261224-dev or later) writes what that sounds like, mixed as the console mixes it, to a WAV file: 44100 Hz, 16-bit stereo, 735 samples a frame. The same Pong run:
+
+```text
+$ v32sim -r -q --fast --max-frames=400 --input='START@10' --audio=out/pong.wav \
+      ../../../v32as/examples/pong/bin/pong.v32 < /dev/null
+$ ls -l out/pong.wav
+-rw-r--r-- 1 user user 1178984 Dec 24 16:43 out/pong.wav
+```
+
+That is 401 frames of sound, about 6.7 seconds, written as fast as `--fast` runs. The three sounds of the trace are in it, each a frame after the frame the trace names (137, 316, 323), because the file starts with a frame of silence. Play it with any audio player, or compare two files with `cmp` to check that a change left the sound alone.
+
 ## V32TRACE: cartridges from a translator
 
 Some Vircon32 cartridges are not written for Vircon32 at all. GBtoV32 and NEStoV32 **translate** Game Boy and NES programs into Vircon32 code. A translator works block by block. Each block of the original ("guest") program becomes a block of Vircon32 code, and the translator names that block after the guest address it came from. When it meets something it cannot translate yet, for example an opcode it does not support or code that the game writes into RAM, it puts in a call to a **trap routine**. That routine stops the cartridge with a message on the screen.
@@ -420,7 +435,7 @@ The report, shortened:
 ```text
 $ head -40 out/gap.trace.txt
 # V32TRACE report, spec 1
-# Written by v32sim 20261207-release (V32TRACE, the DesktopEmulator recorder's layout). Send this whole file.
+# Written by v32sim 20261224-dev (V32TRACE, the DesktopEmulator recorder's layout). Send this whole file.
 ...
 labels: gap.labels.txt (4 labels, 2 translated blocks)
 frames: total=400 boot=1 cart=399
@@ -446,6 +461,20 @@ V32_INPUT=A@100-102
 
 The report has the registers at the trap, the last jumps in Vircon32 terms, the whole session's input (`--input=@out/gap.trace.txt` replays it), and `[perf]` and `[hot spots]` sections that leave out the frames spent in the trap. Sixty frames after the trap, v32sim restarted the cartridge, as `resume` asked, so a long session can collect several traps. If the same trap comes back three times in a row, it stops restarting.
 
+A translated cartridge may drop console frames, so that the frames in `input=` are not the guest's frames. An `inputclock ADDR` line in the meta file names a RAM word that counts guest frames, and `[input]` then also gives the buttons keyed by it: `V32_INPUT_CLOCK=` and, with spec 2.5 (needs v32sim 20261213-dev or later), `V32_INPUT_READS=`, the guest frames whose pad read fell while each button was held. Here `gap`'s frame counter is that word:
+
+```text
+$ echo 'inputclock 100' >> bin/gap.v32trace.meta
+$ v32sim -r -q --fast --max-frames=400 --input='A@100-102' --v32trace=out/clock bin/gap.v32 </dev/null
+...
+$ grep '^V32_INPUT' out/clock.trace.txt
+V32_INPUT=A@100-102
+V32_INPUT_CLOCK=A@101-101
+V32_INPUT_READS=A@101-101
+```
+
+One guest frame only: the guest stopped counting when the trap fired. Since the same releases, the `[perf]` section lists every run of dropped frames, however many there are.
+
 The report's layout is the same as the patched DesktopEmulator's, so a player who hits a trap on the emulator and a developer who replays it in v32sim send the same kind of file. Programs should read `traps.txt` and `blocks.txt`, whose format the specification fixes; the report is for people.
 
 ## Summary
@@ -460,6 +489,7 @@ The report's layout is the same as the patched DesktopEmulator's, so a player wh
 | stop a per-frame leak | `--#gc arena` with `arena.mark()` / `arena.release()`, or build the string once |
 | C names for a cartridge moved away from its build | `--debug-dir=DIR`, or `--symbol-file=NAME.asm.sym` for the globals only |
 | record what a program tells the GPU and SPU | `--gpu-trace=FILE`, `--spu-trace=FILE` |
+| hear what a run sounds like | `--audio=FILE` |
 | read a trace | `--trace-dump=FILE`, then `grep` and `awk` |
 | record a translated cartridge's traps | `--v32trace=PREFIX`, with the translator's `.v32trace.meta` and `.labels.txt` |
 | replay a trap | the `input=` of `traps.txt` with `--input`, or `--input=@PREFIX.trace.txt` |

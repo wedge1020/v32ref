@@ -12,7 +12,7 @@ Everything here is plain markdown, meant to be read on GitHub: the tables,
 diagrams (mermaid) and notes render there. The example programs of every
 tutorial are in the series' `examples/` folders, complete and buildable.
 
-**v32ref version:** `20261219-dev`
+**v32ref version:** `20261224-dev`
 
 ## Contents
 
@@ -28,6 +28,7 @@ tutorial are in the series' `examples/` folders, complete and buildable.
 
 | If you want to... | Read |
 | --- | --- |
+| try things at once, without installing anything | [the pages with the IDE](https://wedge1020.github.io/v32ref/), and [how to follow along in it](v32emu-ide.md) |
 | look up an instruction, a port, a register or a file format | the [assembly language reference](asmref.md) |
 | write games in assembly, and understand the machine from the bottom up | the [v32as series](v32as/README.md) |
 | write games in Lua (or port PICO-8 / TIC-80 carts) | the [v32lua series](v32lua/README.md) |
@@ -36,6 +37,10 @@ tutorial are in the series' `examples/` folders, complete and buildable.
 | write games in C++ (or C), with classes, `virtual` and RAII on a 32-bit word machine | the [v32cxx series](v32cxx/README.md) |
 | optimise | the [v32opt series](v32opt/README.md): turning the optimizer on and checking its result without reading assembly, reading what it did, learning assembly with it, and steering it; also the advanced-features chapters of the [v32as](v32as/16-advanced-features.md) and [v32cc](v32cc/18-advanced-features.md) series |
 | debug | the v32as series ([debugging](v32as/15-debugging.md), [advanced features](v32as/16-advanced-features.md)) and the debugging chapters of the v32cxx series; the [v32sim series](v32sim/README.md) covers debugging, testing and measuring a cartridge in any language, and the v32cc series has its own ([debugging](v32cc/17-debugging.md), [advanced features](v32cc/18-advanced-features.md)) |
+
+**In your browser, with nothing to install:** [wedge1020.github.io/v32ref](https://wedge1020.github.io/v32ref/) has a page for each series,
+with an editor, the tools, the emulator and the tutorial side by side, and the first program ready to run. [Following along in the v32emu
+IDE](v32emu-ide.md) says how to use it, also from your own computer.
 
 The series are independent: each starts from installing its tools. They
 share the reference, and they build the same three games (Pong, Snake and a
@@ -97,6 +102,7 @@ flowchart LR
     c[".c"] -->|"v32cc / compile"| asm
     cpp[".cpp"] -->|v32cxx| c
     bas[".bas"] -->|V32BASIC| c
+    cs[".cs"] -->|v32cs| c
     asm[".asm"] -->|"v32opt (optional)"| asm
     asm -->|"v32as / assemble"| vbin[".vbin"]
     png[".png"] -->|png2vircon| vtex[".vtex"]
@@ -109,6 +115,7 @@ flowchart LR
     xml["ROM definition .xml"] --> packrom
     packrom --> v32[".v32 cartridge"]
     v32 --> emu["Vircon32 emulator"]
+    v32 --> emu2["v32emu (desktop, browser)"]
     v32 --> sim["v32sim (debugger)"]
 ```
 
@@ -125,8 +132,10 @@ flowchart LR
 | [v32cxx] | C++ to C transpiler (`v32c++`, `v32c`) | v32tools |
 | [V32BASIC] | BASIC translator: a QBasic dialect with sprites, sound and memory card saves, to C for v32cc | v32tools |
 | [v32lua] | Lua compiler: `.lua` (or PICO-8 / TIC-80 carts) to `.asm`, ROM XML and build scripts | v32tools |
+| [v32cs] | C# translator: a C# subset to C for v32cc | v32tools |
 | [v32opt] | peephole and dataflow optimizer for generated assembly | v32tools |
 | [v32sim] | text-mode debugger and simulator: breakpoints, watchpoints, headless runs, screenshots, profiling | v32tools |
+| [v32emu] | emulator for the desktop and the web browser, with v32sim's debugger and v32io's devices; its web version has an [IDE](v32emu-ide.md) with all these tools in it | v32tools |
 | [v32io] | keyboard, mouse, storage and serial libraries for Vircon32 peripherals | v32tools |
 | [MEDIAtoVIRCON] | media converter: other image and sound formats (JPEG, GIF, MP3, Ogg, FLAC, ...) to `.vtex` / `.vsnd`, with FFmpeg | v32tools |
 
@@ -156,6 +165,8 @@ tests and installs any selection of the community tools in one go.
 ```text
 README.md        this overview
 asmref.md        the Vircon32 assembly language and hardware reference
+v32emu-ide.md    following along in the IDE of v32emu, in a browser
+library.json     the list of pages and examples for that IDE (make library writes it)
 images/          the reference's figures (from the specification documents)
 v32as/           the v32as tutorial series and its examples/
 v32lua/          the v32lua tutorial series, API references and examples/
@@ -165,7 +176,9 @@ starfall.md      the shared spec of the scroller game (identical in every series
 v32cc/           the v32cc tutorial series and its examples/
 v32opt/          the v32opt tutorial series and its examples/
 v32sim/          the v32sim tutorial series and its examples/
-tools/           checklinks.py (links and #anchors), checki18n.py (translations)
+tools/           checklinks.py (links and #anchors), checki18n.py (translations), stampversion.py (tool versions),
+                 library.py (library.json), site.py (the web pages)
+.github/         the workflow that publishes the web pages
 *.es.md *.fr.md  the Spanish and French translation beside every page
 Makefile         version, archive, check
 VERSION          the version of this repository
@@ -175,6 +188,9 @@ VERSION          the version of this repository
 
 ```sh
 make check        # every relative link and #anchor resolves, and the translations are in step (python3)
+make library      # after adding or renaming a page or an example: write library.json anew (make check says when)
+make library-zip  # ../v32ref-library-YYYYMMDD.zip: pages and examples in one file, for the IDE without a server
+make site         # ../v32ref-site: the web pages with the IDE, as .github/workflows/pages.yml publishes them
 make examples     # build every v32as, v32cc, v32cxx, v32lua and V32BASIC example (needs the tools of each series on the PATH)
 make clean        # remove the examples' build products
 make version      # stamp v32ref's version (VERSION) and report the tool versions the documents describe
@@ -216,6 +232,10 @@ match the English page. `make version` stamps the version line of all three
 READMEs, and `tools/stampversion.py` also recognizes the Spanish and French
 wording around a tool's version.
 
+The web pages come from the repository's `main` branch: `.github/workflows/pages.yml` makes them with `tools/site.py` and publishes
+them with GitHub Pages (Settings, Pages, Source: GitHub Actions). The IDE is not copied into this repository; the pages load it from
+[v32emu]'s own pages, which stand beside them at `wedge1020.github.io/v32emu/`.
+
 Corrections and new material are welcome as issues or pull requests.
 Keeping every example compiling against the current tools is the best
 check on the text, so please build the examples (and run `make check`)
@@ -226,6 +246,8 @@ before sending a change.
 [v32cxx]: https://github.com/wedge1020/v32cxx
 [v32lua]: https://github.com/wedge1020/v32lua
 [V32BASIC]: V32BASIC/README.md
+[v32cs]: https://github.com/wedge1020/v32cs
+[v32emu]: https://github.com/wedge1020/v32emu
 [v32opt]: https://github.com/wedge1020/v32opt
 [v32sim]: https://github.com/wedge1020/v32sim
 [v32io]: https://github.com/wedge1020/v32io

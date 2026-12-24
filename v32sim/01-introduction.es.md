@@ -33,7 +33,7 @@ A menudo se usan las dos palabras para lo mismo. En esta serie significan cosas 
 
 Un **emulador** es para *jugar*. Tiene que verse y sonar bien y seguir el ritmo del tiempo real; cómo lo consigue es asunto suyo. El emulador oficial de Vircon32 dibuja con OpenGL, reproduce el sonido con OpenAL y lee tu teclado y tus mandos.
 
-Un **simulador** es para *estudiar*. Tiene que calcular lo mismo que calcula la máquina, paso a paso, y dejarte mirar cada paso; no necesita ser rápido ni bonito. v32sim no tiene ventana y no reproduce sonido. Calcula la imagen por software, para que una captura de pantalla muestre lo que mostraría la consola, y hace avanzar el estado del chip de sonido (qué sonido, qué canal, qué posición) sin producir audio.
+Un **simulador** es para *estudiar*. Tiene que calcular lo mismo que calcula la máquina, paso a paso, y dejarte mirar cada paso; no necesita ser rápido ni bonito. v32sim no tiene ventana ni altavoz. Calcula la imagen por software, para que una captura de pantalla muestre lo que mostraría la consola, y hace avanzar el estado del chip de sonido (qué sonido, qué canal, qué posición). También mezcla el sonido, pero solo hacia un archivo: `--audio=FILE` escribe un WAV (requiere v32sim 20261224-dev o posterior, capítulo [16](16-language-aids-and-traces.es.md#el-sonido-en-un-archivo-wav---audio)).
 
 La consecuencia para ti: v32sim es donde *encuentras* un error, y el emulador es donde *disfrutas* del juego. Un cartucho que se ejecuta correctamente en v32sim se ejecuta correctamente en la consola, en lo que respecta a la CPU, la memoria y los puertos; si además *se ve* y *suena* bien sigue mereciendo la pena comprobarlo en el emulador.
 
@@ -45,7 +45,7 @@ La consecuencia para ti: v32sim es donde *encuentras* un error, y el emulador es
 | **Memoria** | las cuatro páginas: RAM (4M palabras), BIOS, cartucho y tarjeta de memoria, con sus reglas de lectura y escritura |
 | **Temporizador y RNG** | los contadores de fecha, hora, fotogramas y ciclos, y el generador de números aleatorios, tal como los calcula la consola |
 | **GPU** | un renderizador por software de la pantalla de 640 x 360: borrado, dibujo de regiones con zoom, rotación y mezcla, el color de multiplicación y el **presupuesto de píxeles** por fotograma |
-| **SPU** | los 16 canales y la tabla de sonidos: qué suena, dónde, a qué volumen y a qué velocidad; **sin audio** |
+| **SPU** | los 16 canales y la tabla de sonidos: qué suena, dónde, a qué volumen y a qué velocidad; **sin audio en directo**, un archivo WAV con `--audio` |
 | **Mandos** | cuatro, controlados por órdenes o por un script (no por tu teclado) |
 | **Cartucho** | el programa, las texturas y los sonidos de un archivo `.v32`, comprobados como los comprueba la consola |
 | **Tarjeta de memoria** | un archivo de tarjeta que se mantiene sincronizado con el programa, fotograma a fotograma, como hace el emulador |
@@ -62,10 +62,12 @@ Lo que difiere, según ese registro, es poco y conocido:
 - el comportamiento que la consola deja en manos del ordenador anfitrión: `INT_MIN / -1`, y desplazamientos de 32 o más en anfitriones que no son x86-64;
 - los píxeles exactos de la pantalla renderizada (el renderizador de v32sim es propio; el presupuesto, la mezcla y las posiciones coinciden, pero un píxel en el borde de un sprite rotado puede no coincidir).
 
+Las instrucciones de coma flotante y la rotación de las regiones dibujadas salen iguales en cualquier ordenador anfitrión (requiere v32sim 20261224-dev o posterior); `--host-math` las deja en manos de la biblioteca de C y la CPU de tu ordenador, como haría una compilación de la lógica de la consola en él.
+
 El capítulo 17 muestra cómo ejecutar tú mismo un cartucho en el oráculo, para el día en que sospeches de v32sim y no de tu programa.
 
 > [!IMPORTANT]
-> «Coincide con la consola» no es «coincide con lo que querías decir». La sorpresa más común en una primera sesión es que v32sim haga exactamente lo que dice el programa: un mando que no está conectado ignora sus botones, la RAM no es lo que suponías al arrancar, una instrucción de coma flotante suma tan tranquila dos enteros. El capítulo [4](04-looking-at-the-machine.es.md) se encuentra con la primera de estas.
+> «Coincide con la consola» no es «coincide con lo que querías decir». La sorpresa más común en una primera sesión es que v32sim haga exactamente lo que dice el programa: un mando que no está conectado ignora sus botones, la RAM no es lo que suponías al arrancar (`--dirty-ram`, capítulo [9](09-scripts-and-batch-mode.es.md#ejecuciones-que-se-repiten), lo pone a prueba), una instrucción de coma flotante suma tan tranquila dos enteros. El capítulo [4](04-looking-at-the-machine.es.md) se encuentra con la primera de estas.
 
 ## Tres formas de usarlo
 
@@ -144,9 +146,11 @@ flowchart LR
 
 v32sim los encuentra por sí solo: junto al cartucho, en una carpeta `obj/` a su lado o por encima, o en la carpeta actual. Un cartucho compilado sin ellos se sigue ejecutando; simplemente ves direcciones en lugar de nombres. El capítulo 7 repasa cada lenguaje.
 
+La consola que hay dentro de v32sim es también una biblioteca (`libv32core`, donde una palabra de la consola ocupa cuatro bytes de la memoria de tu ordenador), y el emulador v32emu está construido sobre ella.
+
 ## Qué no hace v32sim
 
-- **No es un reproductor.** Ni ventana, ni sonido, ni tu teclado o tu joystick. Usa el emulador para jugar.
+- **No es un reproductor.** Ni ventana, ni sonido en directo, ni tu teclado o tu joystick. Usa el emulador para jugar.
 - **No compila cartuchos.** Lee archivos `.v32`; los crean tu compilador, tu ensamblador y `packrom`.
 - **No sustituye las reglas del hardware real por otras más amables.** Un cartucho que escribe en la ROM recibe el mismo error que le da la consola; el trabajo de v32sim es detenerse y mostrarte dónde.
 - **No adivina lo que quería decir tu programa.** Sin archivos de depuración conoce direcciones e instrucciones, no variables. Una palabra de RAM es un número hasta que un archivo de depuración o una orden `label` le pone nombre (capítulo [4](04-looking-at-the-machine.es.md#etiquetas-y-símbolos)).

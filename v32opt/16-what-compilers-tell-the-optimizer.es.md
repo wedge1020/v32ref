@@ -120,6 +120,15 @@ Los 40 ciclos son dos `PUSH` y dos `POP` en cada una de diez llamadas.
 
 La cabecera es una promesa sobre **todas** las funciones del archivo, incluidas las escritas a mano. Una función que cuenta con que un registro conserve su valor a través de una llamada, o que devuelve un segundo resultado en un registro a un llamador que la alcanza mediante `CALL R0`, rompe esa promesa. No pongas la cabecera en un archivo así.
 
+Una llamada a través de un registro (`call R0`, como con un puntero a función) oculta qué función se ejecuta, así que v32opt tiene que suponer que puede leer cualquier registro. v32cc 20261219-dev o posterior marca sus propias llamadas y prólogos con `;@stackargs`, una promesa de que los argumentos están en la pila:
+
+```
+  push BP  ;@stackargs
+  call R0  ;@stackargs
+```
+
+Con la marca, v32opt 20261219-dev o posterior puede mantener valores en registros en los bucles que están por encima de una llamada así. Esas mismas versiones ven además que no se lee nada después de una llamada a una función `noreturn` (una comprobación en tiempo de ejecución que falla y detiene el programa), y siguen la tabla de saltos de un `switch`. Escribe la marca a mano solo en una función que no lea ningún registro puesto por quien la llama.
+
 ## Qué registros cambia una llamada
 
 ```

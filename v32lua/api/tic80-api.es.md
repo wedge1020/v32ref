@@ -13,7 +13,7 @@ sonido, el modelo de memoria, las opciones de compilación específicas de
 TIC-80 (`--tic80-commit`, `--bdr-step`, `--hook-fn`, `--skip-fn`), qué falta y
 cómo escribir programas nuevos al estilo de TIC-80.
 
-Describe v32lua `20261217-dev`, comprobado contra el código fuente del
+Describe v32lua `20261224-dev`, comprobado contra el código fuente del
 compilador (`src/intrinsics/tic80.c`, `src/intrinsics/core.c`,
 `src/runtime/tic80.s`, `src/generator.c`) y el
 [doc/TIC80.md](https://github.com/wedge1020/v32lua/blob/main/doc/TIC80.md) del proyecto original.

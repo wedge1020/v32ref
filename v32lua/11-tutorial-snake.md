@@ -17,7 +17,7 @@ done [Pong](10-tutorial-pong.md), read its first section on the frame
 model first; this chapter assumes `game_loop()` and `rectfill()`.
 
 > [!NOTE]
-> Everything below was checked by compiling with v32lua `20261217-dev`.
+> Everything below was checked by compiling with v32lua `20261224-dev`.
 
 ## Contents
 

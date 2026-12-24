@@ -10,7 +10,7 @@ la boucle (`main()` ou `game_loop()`), comment compter le temps en trames, comme
 structurer un jeu en états, comment fonctionnent les nombres aléatoires, et comment mesurer
 quelle part d'une trame vous utilisez.
 
-Ce document décrit v32lua `20261217-dev`.
+Ce document décrit v32lua `20261224-dev`.
 
 ## Sommaire
 

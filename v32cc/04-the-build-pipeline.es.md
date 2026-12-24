@@ -171,6 +171,8 @@ Una indicación es una línea de tu código fuente C que empieza por `#`, como u
 | `#texture NAME "path.png"` | añade una textura; `NAME` se convierte en una macro para su índice | sin texturas |
 | `#sound NAME "path.wav"` | añade un sonido; `NAME` se convierte en una macro para su índice | sin sonidos |
 
+Otras dos indicaciones meten datos en el cartucho: `#tone NAME "file.tone"`, música y efectos de sonido ([capítulo 9](09-sound.es.md#música-con-v32synth)), y `#tilemap NAME "level.tmx" "Layer"`, una capa de un mapa de Tiled como array ([capítulo 13](13-data-tilemaps-and-saves.es.md#un-mapa-desde-un-editor-de-mapas-tilemap)).
+
 `#title` recibe una cadena entre comillas y `#version` el texto que la sigue. `packrom` solo acepta una versión con la forma *número punto número* (`1.2`, `0.9`, `12.0`): un `3` a secas **no** es una versión válida para él. v32cc lo dice al compilar, con un aviso de tipo `rom-hint`:
 
 ```text

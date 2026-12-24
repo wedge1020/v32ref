@@ -7,6 +7,9 @@ Needs only the Python standard library and Pillow.
                      20x28 player at x = 96
   assets/level.csv   the tilemap: 64 columns x 11 rows of region ids
                      (0 = empty, 1 = grass, 2 = dirt, 3 = coin)
+  assets/layers.png  sheet of assets/level.tmx (written by hand, or in a
+                     map editor): tile 0 empty, 1 bush, 2 brick, then a
+                     24x24 player at x = 96
 """
 import os
 from PIL import Image, ImageDraw
@@ -35,6 +38,24 @@ d.rectangle((100, 8, 103, 12), fill=(255, 255, 255, 255))
 d.rectangle((108, 8, 111, 12), fill=(255, 255, 255, 255))
 img.save(os.path.join(ASSETS, "tiles.png"))
 
+# --- the sheet of level.tmx --------------------------------------------------
+img = Image.new("RGBA", (128, 32), (0, 0, 0, 0))     # tile 0 stays empty
+d = ImageDraw.Draw(img)
+# tile 1: a bush
+for box in ((34, 14, 50, 29), (42, 6, 58, 25), (48, 15, 62, 29)):
+    d.ellipse(box, fill=(50, 130, 70, 255))
+# tile 2: bricks
+d.rectangle((64, 0, 95, 31), fill=(170, 80, 55, 255))
+for y in (0, 8, 16, 24):
+    d.line((64, y, 95, y), fill=(220, 200, 180, 255))
+    for x in ((72, 88) if y % 16 == 0 else (64, 80)):
+        d.line((x, y, x, y + 7), fill=(220, 200, 180, 255))
+# the player, 24 x 24
+d.rectangle((96, 0, 119, 23), fill=(250, 210, 60, 255))
+d.rectangle((101, 6, 105, 11), fill=(40, 40, 60, 255))
+d.rectangle((110, 6, 114, 11), fill=(40, 40, 60, 255))
+img.save(os.path.join(ASSETS, "layers.png"))
+
 # --- the map -----------------------------------------------------------------
 W, H = 64, 11
 grid = [[0] * W for _ in range(H)]
@@ -60,4 +81,4 @@ for x in (14, 33, 34, 55, 56):               # coins over the pits / ground
 with open(os.path.join(ASSETS, "level.csv"), "w", newline="\n") as f:
     for row in grid:
         f.write(",".join(str(v) for v in row) + "\n")
-print("wrote assets/tiles.png and assets/level.csv")
+print("wrote assets/tiles.png, assets/layers.png and assets/level.csv")

@@ -120,6 +120,15 @@ Les 40 cycles sont deux `PUSH` et deux `POP` dans chacun des dix appels.
 
 L'en-tête est une promesse sur **chaque** fonction du fichier, y compris celles écrites à la main. Une fonction qui compte sur un registre pour garder sa valeur à travers un appel, ou qui rend un second résultat dans un registre à un appelant qui l'atteint par `CALL R0`, rompt cette promesse. Ne mettez pas l'en-tête dans un tel fichier.
 
+Un appel par registre (`call R0`, comme pour un pointeur de fonction) cache quelle fonction s'exécute : v32opt doit donc supposer qu'elle peut lire n'importe quel registre. v32cc 20261219-dev ou plus récent marque ses propres appels et prologues avec `;@stackargs`, la promesse que les arguments sont sur la pile :
+
+```
+  push BP  ;@stackargs
+  call R0  ;@stackargs
+```
+
+Avec cette marque, v32opt 20261219-dev ou plus récent peut garder des valeurs dans des registres dans les boucles situées au-dessus d'un tel appel. Ces mêmes versions voient aussi que rien n'est lu après un appel à une fonction `noreturn` (une vérification à l'exécution qui échoue et arrête le programme), et suivent la table de sauts d'un `switch`. N'écrivez la marque à la main que pour une fonction qui ne lit aucun registre fixé par son appelant.
+
 ## Quels registres un appel modifie
 
 ```

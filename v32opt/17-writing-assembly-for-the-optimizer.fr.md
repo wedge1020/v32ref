@@ -239,7 +239,7 @@ Depuis v32opt `20261218-dev`, un appel de macro est du **code inconnu**. Comme u
 Le corps d'un bloc `%rep` est aussi du code inconnu, et le corps d'une `%macro` définie dans le fichier que reçoit v32opt est laissé exactement tel qu'écrit.
 
 > [!WARNING]
-> Les versions antérieures à `20261218-dev` prenaient un appel de macro pour une ligne de données, qui n'utilise aucun registre. À `-O2`, v32opt `20261215-dev` supprime `mov R1, [0x1000]` et `mov R1, [0x1001]` de `_start`, car rien de ce qu'il voit ne lit `R1` avant le chargement suivant, et le programme affiche des nombres faux. Avec ces versions, donnez à v32opt uniquement le fichier développé.
+> Les versions antérieures à `20261218-dev` prenaient un appel de macro pour une ligne de données, qui n'utilise aucun registre. À `-O2`, v32opt `20261219-dev` supprime `mov R1, [0x1000]` et `mov R1, [0x1001]` de `_start`, car rien de ce qu'il voit ne lit `R1` avant le chargement suivant, et le programme affiche des nombres faux. Avec ces versions, donnez à v32opt uniquement le fichier développé.
 
 Le code inconnu est sûr, mais v32opt n'en apprend rien. Pour qu'il voie chaque instruction, développez d'abord le fichier, comme le font les scripts de compilation générés ([chapitre 4](04-the-optimized-twin.fr.md#de-quoi-est-fait-le-jumeau)) :
 

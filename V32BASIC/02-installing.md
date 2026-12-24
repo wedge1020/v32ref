@@ -4,6 +4,8 @@
 
 This chapter gets V32BASIC working on your computer. V32BASIC stands on the C toolchain, so most of the work is installing what the [v32cc series](../v32cc/02-installing.md) installs, and then adding one command and its run-time library. The chapter ends with a checklist and a table of the failures you are most likely to meet (each message in it was provoked and copied from a real run).
 
+You do not need to install anything to try the series: the IDE at [wedge1020.github.io/v32ref/V32BASIC](https://wedge1020.github.io/v32ref/V32BASIC/) has the tools in it, and [Following along in the v32emu IDE](../v32emu-ide.md) says what differs. This chapter is for building on your own computer.
+
 ## Contents
 
 - [What you need](#what-you-need)
@@ -44,7 +46,7 @@ Follow [chapter 2 of the v32cc series](../v32cc/02-installing.md) up to its chec
 
 ### Option A: a release zip
 
-A release build of V32BASIC is a zip named `V32BASIC-VERSION-OS-ARCH.zip` (for example `V32BASIC-20261217-dev-linux-x86_64.zip`), one for each system: Windows, macOS, Linux, Raspberry Pi, and OpenBSD and Haiku when their builds succeed. The project's release workflow makes them, and `make dist` makes one for the machine you build on. Each unpacks straight into your `v32tools` folder:
+A release build of V32BASIC is a zip named `V32BASIC-VERSION-OS-ARCH.zip` (for example `V32BASIC-20261224-dev-linux-x86_64.zip`), one for each system: Windows, macOS, Linux, Raspberry Pi, and OpenBSD and Haiku when their builds succeed. The project's release workflow makes them, and `make dist` makes one for the machine you build on. Each unpacks straight into your `v32tools` folder:
 
 ```text
 /usr/local/Vircon32/v32tools/          (C:\Program Files\Vircon32\v32tools on Windows)
@@ -56,9 +58,9 @@ A release build of V32BASIC is a zip named `V32BASIC-VERSION-OS-ARCH.zip` (for e
 ```
 
 ```sh
-$ sudo unzip V32BASIC-20261217-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
+$ sudo unzip V32BASIC-20261224-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
 $ /usr/local/Vircon32/v32tools/V32BASIC --version
-V32BASIC 20261217-dev
+V32BASIC 20261224-dev
 ```
 
 V32BASIC finds the run time in `include/V32BASIC/` beside itself, so keep the two together.
@@ -86,7 +88,7 @@ $ make
 cc -O2 -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -std=gnu99 -Iinc -c src/util.c -o build/util.o
 ...
 $ bin/V32BASIC --version
-V32BASIC 20261217-dev
+V32BASIC 20261224-dev
 ```
 
 (On FreeBSD and OpenBSD, use `gmake`.) To install it with its run time and manual page:
@@ -155,7 +157,7 @@ The page lists the options. The whole dialect, statement by statement, is in `do
 Run each line; the comment says what to expect.
 
 ```sh
-$ V32BASIC --version                 # V32BASIC 20261217-dev
+$ V32BASIC --version                 # V32BASIC 20261224-dev
 $ v32cc --version                    # v32cc 20261208-dev or later
 $ v32as --version                    # v32as 20261207-release or later
 $ command -v packrom png2vircon wav2vircon    # three paths

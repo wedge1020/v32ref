@@ -8,18 +8,22 @@ drawn tile by tile) and the **memory card** (the console's persistent
 save device). Both are word-based and both have a few sharp edges that
 are easier to learn here than from a bug report.
 
-This chapter has two complete example programs in
+This chapter has three complete example programs in
 [`examples/ch14-tilemap-save/`](examples/ch14-tilemap-save/): a
-side-scrolling walk through a tile level with a camera and collision, and
-a save-game record with a checksum.
+side-scrolling walk through a tile level with a camera and collision, a
+room of two layers read from a Tiled map, and a save-game record with a
+checksum.
 
 ## Contents
 
 - [Tilemaps](#tilemaps)
   - [Declaring a tilemap](#declaring-a-tilemap)
   - [The CSV format and its limits](#the-csv-format-and-its-limits)
+  - [Tiled maps (.tmx)](#tiled-maps-tmx)
+  - [Size constants](#size-constants)
   - [tilemap.get, tilemap.set, tilemap.render](#tilemapget-tilemapset-tilemaprender)
   - [ROM first, RAM on the first write](#rom-first-ram-on-the-first-write)
+  - [Two layers from a .tmx](#two-layers-from-a-tmx)
   - [Drawing a scrolling map with a camera](#drawing-a-scrolling-map-with-a-camera)
   - [Tile collision](#tile-collision)
   - [The whole program](#the-whole-program)
@@ -39,8 +43,8 @@ that each number is a **GPU region id**: the id you would hand to
 `spr()` to draw that tile.
 
 Tilemaps in v32lua are deliberately small: one flat grid per
-declaration, no layers, no animated tiles, no object lists. Layers are
-several tilemaps drawn in order; everything else is your game's logic.
+declaration, no animated tiles, no object lists. Layers are several
+tilemaps drawn in order; everything else is your game's logic.
 
 ### Declaring a tilemap
 
@@ -111,6 +115,52 @@ Tile id 0 is just a number. If you use it for "empty", say so in your
 code: either skip it yourself, or pass it as `skip_id` to
 `tilemap.render()`.
 
+### Tiled maps (.tmx)
+
+The same hint also reads a map saved by
+[Tiled](https://www.mapeditor.org), so there is no export step (needs
+v32lua `20261224-dev` or later). One hint is one tile layer: the first,
+or the one whose name follows the path.
+
+```lua
+--#tilemap LEVEL "assets/level.tmx"          -- the map's first tile layer
+--#tilemap WALLS "assets/level.tmx" "walls"  -- the layer called "walls"
+```
+
+A `.tmx` can be drawn in Tiled or in the tile map editor of the
+[v32emu IDE](../v32emu-ide.md). The rules:
+
+* The numbers are those of the official `tiled2vircon`: tiles count from
+  0, row by row, top row first, and **an empty place is also 0**. Leave
+  the first tile of the tileset's picture empty, so that 0 has one
+  meaning. A Tiled CSV export writes -1 for an empty place, so change
+  `skip_id` or your tests when a map moves from `.csv` to `.tmx`.
+* Flipped or rotated tiles keep only their number, with a warning.
+* Layer data may be CSV, XML or Base64 (plain, zlib or gzip). Infinite
+  maps and Zstandard are not read.
+* The path follows the rules above. A missing layer is an error that
+  lists the layers there are:
+
+```text
+[Semantic Error] on line 1: --#tilemap 'M': "assets/level.tmx" has no layer "nope"; it has "scenery", "walls"
+```
+
+### Size constants
+
+Each tilemap comes with `NAME_WIDTH` and `NAME_HEIGHT`, its size in
+tiles, from a `.csv` as well as from a `.tmx`. A `.tmx` also gives
+`NAME_TILE_WIDTH` and `NAME_TILE_HEIGHT`, the size of a tile in pixels; a
+`.csv` does not record it. They are numbers set before your first
+statement runs, so the program need not repeat what the file says:
+
+```lua
+MAP_W = LEVEL_WIDTH      -- instead of MAP_W = 64, "must match the file"
+MAP_H = LEVEL_HEIGHT
+```
+
+A name your program assigns at top level, or declares as a function,
+stays yours and does not get the constant.
+
 ### tilemap.get, tilemap.set, tilemap.render
 
 ```text
@@ -171,6 +221,92 @@ Consequences:
   (or keep a separate "which blocks are still alive" table, which is
   what the shipped Breakout demo does: the tilemap is the immutable
   level design, and a table tracks what has been destroyed).
+
+### Two layers from a .tmx
+
+[`examples/ch14-tilemap-save/layers.lua`](examples/ch14-tilemap-save/layers.lua)
+reads two layers of
+[`assets/level.tmx`](examples/ch14-tilemap-save/assets/level.tmx), a
+20 x 11 room: `scenery`, which is only drawn, and `walls`, which is drawn
+and also stops the player. The first tile of `layers.png` is empty, so
+`tilemap.render()` gets 0 as its `skip_id`, and a region's id is the tile
+number. The d-pad moves the player.
+
+![A room with brick walls, green bushes and a small yellow player stopped against a wall hanging from the ceiling](images/ch14-layers.png)
+
+<details>
+<summary>layers.lua</summary>
+
+```lua
+--#title "Ch14: two layers from a .tmx"
+--#texture TILES "assets/layers.png"
+--#tilemap SCENERY "assets/level.tmx"            -- the first tile layer
+--#tilemap WALLS   "assets/level.tmx" "walls"    -- the layer named walls
+
+PLAYER = 3               -- region of the player (the walls are tile 2)
+SIZE   = 24              -- the player is 24 x 24 pixels
+px, py = 64, 64
+
+function define_region(id, x, w, h)
+    ioports.gpu.region = id
+    ioports.gpu.minX = x
+    ioports.gpu.minY = 0
+    ioports.gpu.maxX = x + w - 1
+    ioports.gpu.maxY = h - 1
+    ioports.gpu.hotX = x
+    ioports.gpu.hotY = 0
+end
+
+function init()
+    ioports.gpu.texture = TILES
+    define_region(1, 32, 32, 32)          -- region n is tile n: the bush
+    define_region(2, 64, 32, 32)          -- the brick
+    define_region(PLAYER, 96, SIZE, SIZE)
+end
+
+-- Is there a wall under the pixel (x, y)?  Outside the map tilemap.get()
+-- gives nil, which is not 0 either, so the outside is solid too.
+function wall_at(x, y)
+    return tilemap.get(WALLS, x // WALLS_TILE_WIDTH, y // WALLS_TILE_HEIGHT) ~= 0
+end
+
+-- can the player's box stand with its top-left corner at (x, y)?
+function free(x, y)
+    local r, b = x + SIZE - 1, y + SIZE - 1
+    return not (wall_at(x, y) or wall_at(r, y) or wall_at(x, b) or wall_at(r, b))
+end
+
+function draw_layers()
+    tilemap.render(SCENERY, 0, 0, SCENERY_WIDTH, SCENERY_HEIGHT, 0, 0,
+                   SCENERY_TILE_WIDTH, SCENERY_TILE_HEIGHT, 0)    -- 0: skip empty
+    tilemap.render(WALLS, 0, 0, WALLS_WIDTH, WALLS_HEIGHT, 0, 0,
+                   WALLS_TILE_WIDTH, WALLS_TILE_HEIGHT, 0)
+end
+
+function game_loop()
+    local dx, dy = 0, 0
+    if btn(0) then dx = -2 end
+    if btn(1) then dx = 2 end
+    if btn(2) then dy = -2 end
+    if btn(3) then dy = 2 end
+    if free(px + dx, py) then px = px + dx end    -- one axis at a time
+    if free(px, py + dy) then py = py + dy end
+
+    ioports.gpu.clear(rgba(100, 170, 255))
+    draw_layers()
+    spr(PLAYER, px, py)
+end
+```
+
+</details>
+
+```sh
+cd examples/ch14-tilemap-save
+v32lua -o obj/layers.asm layers.lua && ./Make.sh      # bin/layers.v32
+```
+
+Nothing in the program says how big the map or its tiles are. Change the
+map, build again, and the loops and the collision follow.
 
 ### Drawing a scrolling map with a camera
 
@@ -311,6 +447,7 @@ is complete. Its assets are generated by
 [`make_assets.py`](examples/ch14-tilemap-save/make_assets.py) (Python
 standard library and Pillow): a 128 x 32 sheet with three 32 x 32 tiles
 (grass, dirt, coin) and a 20 x 28 player, plus a 64 x 11 `level.csv`.
+The program takes the map's size from `LEVEL_WIDTH` and `LEVEL_HEIGHT`.
 Controls: left and right to walk, A to jump.
 
 <details>
@@ -325,8 +462,8 @@ Controls: left and right to walk, A to jump.
 -- tile collision, and coins picked up with tilemap.set().
 
 TILE     = 32
-MAP_W    = 64            -- must match assets/level.csv
-MAP_H    = 11
+MAP_W    = LEVEL_WIDTH   -- in tiles: --#tilemap LEVEL provides it (64)
+MAP_H    = LEVEL_HEIGHT  -- (11)
 VIEW_W   = 640
 CAM_MAX  = MAP_W * TILE - VIEW_W      -- the camera never shows past the map
 

@@ -2,7 +2,7 @@
 
 # 9. Son
 
-La puce sonore de la console joue des sons enregistrés provenant de la cartouche, jusqu'à 16 à la fois. V32BASIC désigne un fichier WAV avec `SOUNDFILE`, le joue avec `PLAYSOUND`, et contrôle les 16 canaux avec une poignée d'instructions. Les `PLAY` et `SOUND` de QBasic n'y figurent pas : musique et effets sont des fichiers WAV, comme dans la plupart des jeux sur console. La fin du chapitre montre l'autre approche, la [musique écrite en notes](#la-musique-en-notes--v32synth) et jouée par V32SYNTH, pour une petite fraction de l'espace de la cartouche.
+La puce sonore de la console joue des sons enregistrés provenant de la cartouche, jusqu'à 16 à la fois. V32BASIC désigne un fichier WAV avec `SOUNDFILE`, le joue avec `PLAYSOUND`, et contrôle les 16 canaux avec une poignée d'instructions. La musique et les effets sont des fichiers WAV, comme dans la plupart des jeux de console ; `PLAY` et `SOUND` de QBasic sont là aussi, sous la forme d'une seule onde carrée sur le canal 3 (il faut V32BASIC `20261221-dev` ou plus récent). La fin du chapitre montre l'autre approche, la [musique écrite en notes](#la-musique-en-notes--v32synth) et jouée par V32SYNTH, pour une petite fraction de l'espace de la cartouche.
 
 L'exemple est [examples/ch09-sound/sound.bas](examples/ch09-sound/sound.bas) : la musique sur un canal à elle, les effets sur n'importe quel canal libre, et les 16 canaux dessinés sous forme de cases qui s'allument pendant qu'ils jouent. Un second exemple, [examples/ch09-sound/synth/](examples/ch09-sound/synth/), joue le même air sous forme de notes et sous forme d'enregistrement.
 
@@ -149,7 +149,7 @@ Gardez les effets en dessous de 1 (la plupart des jeux utilisent de 0,4 à 0,8),
 
 ## La musique en notes : V32SYNTH
 
-Le `PLAY "o3 l8 c e g"` de QBasic jouait une musique écrite en notes, dans un petit langage appelé MML. V32BASIC n'a pas de `PLAY`, mais il a quelque chose d'approchant : **V32SYNTH**, un petit synthétiseur partagé par tous les outils v32. Vous écrivez la musique dans un fichier texte, un fichier `.tone`, dans le même genre de MML ; V32BASIC le transforme en une table de notes dans la cartouche plus un court son en boucle par forme d'onde, et le synthétiseur joue les notes sur les canaux 4 à 15 pendant que votre programme s'exécute. C'est important parce qu'un morceau enregistré coûte beaucoup de place dans la cartouche (la dernière section donne les chiffres), alors que les notes ne coûtent presque rien.
+Le `PLAY "o3 l8 c e g"` de QBasic jouait une musique écrite en notes, dans un petit langage appelé MML. Le `PLAY` de V32BASIC joue cela aussi, sur une seule voix ; pour des instruments et plusieurs voix, il y a **V32SYNTH**, un petit synthétiseur partagé par tous les outils v32. Vous écrivez la musique dans un fichier texte, un fichier `.tone`, dans le même genre de MML ; V32BASIC le transforme en une table de notes dans la cartouche plus un court son en boucle par forme d'onde, et le synthétiseur joue les notes sur les canaux 4 à 15 pendant que votre programme s'exécute. C'est important parce qu'un morceau enregistré coûte beaucoup de place dans la cartouche (la dernière section donne les chiffres), alors que les notes ne coûtent presque rien.
 
 L'exemple est [examples/ch09-sound/synth/](examples/ch09-sound/synth/) : un même air joué de deux façons, sous forme de notes V32SYNTH et sous forme d'un enregistrement réalisé à partir du même fichier, A permettant de passer de l'un à l'autre pour entendre qu'ils correspondent.
 
@@ -175,7 +175,7 @@ sfx coin
 end
 ```
 
-Un **instrument** est une forme d'onde (`sine`, `triangle`, `nestri`, `saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`), un volume et une enveloppe : `adsr=1,8,0.6,8` monte en 1 trame, redescend en 8 trames jusqu'à 60 %, se maintient, puis s'éteint en 8 trames à la fin de la note. Un **song** (morceau) comporte jusqu'à huit lignes de canal jouées ensemble, en MML comme dans `PLAY` : `c d e f g a b` sont des notes, `8` une croche, `o5` une octave, `>` et `<` montent et descendent d'une octave, `l8` est la durée des notes qui suivent, `[ ... ]2` une répétition. Un **sfx** est un court morceau joué par-dessus la musique. Le format complet est décrit dans les documents V32SYNTH des outils v32 (`docs/SYNTH.md` avec v32cc).
+Un **instrument** est une forme d'onde (`sine`, `triangle`, `nestri`, `saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`, et depuis V32BASIC `20261219-dev` huit plus douces, `epiano`, `organ`, `strings`, `reed`, `flute`, `brass`, `marimba` et `choir`), un volume et une enveloppe : `adsr=1,8,0.6,8` monte en 1 trame, redescend en 8 trames jusqu'à 60 %, se maintient, puis s'éteint en 8 trames à la fin de la note. Un **song** (morceau) comporte jusqu'à huit lignes de canal jouées ensemble, en MML comme dans `PLAY` : `c d e f g a b` sont des notes, `8` une croche, `o5` une octave, `>` et `<` montent et descendent d'une octave, `l8` est la durée des notes qui suivent, `[ ... ]2` une répétition. Un **sfx** est un court morceau joué par-dessus la musique. Le format complet est décrit dans les documents V32SYNTH des outils v32 (`docs/SYNTH.md` avec v32cc).
 
 ### '$TONE et les instructions SYNTH
 
@@ -190,7 +190,7 @@ DO
 LOOP
 ```
 
-`'$TONE` lit le fichier au moment de la traduction du programme (une faute dans ce fichier est une erreur qui nomme le fichier `.tone` et la ligne) et écrit à côté les formes d'onde sous forme de fichiers WAV, qui deviennent des sons de la cartouche comme n'importe quel `SOUNDFILE`. `TONE("name")` donne un morceau, un effet ou un instrument sous forme de numéro. `SYNTHPLAY` lance un morceau (celui en cours s'arrête), `SYNTHSFX` un effet (plusieurs peuvent se chevaucher), `SYNTHSTOP` arrête la musique, `SYNTHPLAYING` vaut -1 tant qu'elle joue, `SYNTHVOLUME` règle le volume de 0 à 15, et `SYNTHNOTE voice, instrument, note` joue une note depuis le programme. Le synthétiseur avance d'une trame à chaque `VSYNC` (ainsi qu'à `SLEEP`, `INPUT` et `END`) : une boucle sans `VSYNC` fige la musique.
+`'$TONE` lit le fichier au moment de la traduction du programme (une faute dans ce fichier est une erreur qui nomme le fichier `.tone` et la ligne) et écrit à côté les formes d'onde sous forme de fichiers WAV, qui deviennent des sons de la cartouche comme n'importe quel `SOUNDFILE`. `TONE("name")` donne un morceau, un effet ou un instrument sous forme de numéro. `SYNTHPLAY` lance un morceau (celui en cours s'arrête), `SYNTHSFX` un effet (plusieurs peuvent se chevaucher), `SYNTHSTOP` arrête la musique, `SYNTHPLAYING` vaut -1 tant qu'elle joue, `SYNTHVOLUME` règle le volume de 0 à 15 (`SYNTHVOLUME level, 1` pour les seules voix de la musique et `, 2` pour les effets ; `SYNTHVOICEVOLUME voice, level` pour une voix), et `SYNTHNOTE voice, instrument, note` joue une note depuis le programme. Le synthétiseur avance d'une trame à chaque `VSYNC` (ainsi qu'à `SLEEP`, `INPUT` et `END`) : une boucle sans `VSYNC` fige la musique.
 
 Le synthétiseur utilise les **canaux 4 à 15**. Quand le programme contient un `'$TONE`, `PLAYSOUND` sans canal choisit parmi 0 à 3, et `STOPSOUND`, `PAUSESOUND` et `RESUMESOUND` sans canal agissent sur ces quatre-là, si bien que vos sons et les notes du synthétiseur ne se rencontrent jamais. Un son que vous placez vous-même sur un canal doit lui aussi être sur 0 à 3 : l'exemple joue son enregistrement sur le canal 0.
 
@@ -214,7 +214,7 @@ $ MEDIAtoVIRCON --song theme --loops 2 -o long.wav tune.tone
 | la cartouche, avec l'un ou l'autre | 59 924 octets | environ 2,45 Mo |
 | temps par trame | environ 1 200 cycles, 0,5 % d'une trame | aucun : la puce sonore s'en charge |
 | changer le tempo ou un instrument | modifier le `.tone` | réenregistrer |
-| à quoi cela peut ressembler | les neuf formes d'onde : de la chiptune | n'importe quoi |
+| à quoi cela peut ressembler | les formes d'onde intégrées : de la chiptune | n'importe quoi |
 
 L'air synthétisé est environ **40 fois plus petit**, et un morceau plus long n'ajoute que ses notes. Son prix est un peu de temps à chaque trame et le son lui-même : des ondes carrées et du bruit, pas un orchestre. Un jeu peut avoir les deux : le synthétiseur pour la musique et les effets, un enregistrement sur les canaux 0 à 3 pour une voix ou un son qui doit être réel.
 

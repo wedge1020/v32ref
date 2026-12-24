@@ -16,7 +16,7 @@ d'écriture qui rendent les erreurs faciles, et V32SYNTH, un petit synthétiseur
 logiciel qui joue de la musique écrite sous forme de notes pour une fraction de
 la place qu'occuperait un enregistrement dans la cartouche.
 
-Ce document décrit v32lua `20261217-dev`.
+Ce document décrit v32lua `20261224-dev`.
 
 ## Sommaire
 
@@ -478,8 +478,9 @@ end
 ```
 
 Un instrument est une forme d'onde (`sine`, `triangle`, le `nestri` façon NES,
-`saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`), un volume et une
-enveloppe : `adsr=1,8,0.6,8` monte en 1 trame, redescend en 8 jusqu'à 60 %, se maintient, et
+`saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`, et huit plus douces, `epiano`,
+`organ`, `strings`, `reed`, `flute`, `brass`, `marimba` et `choir`, qui demandent v32lua
+`20261219-dev` ou plus récent), un volume et une enveloppe : `adsr=1,8,0.6,8` monte en 1 trame, redescend en 8 jusqu'à 60 %, se maintient, et
 s'éteint en 8 trames quand la note se termine. `vibrato`, `slide` (la grosse caisse est une
 sinusoïde qui glisse vers le bas) et `pitch` (chaque note de charleston est un `c8`) le façonnent.
 Une ligne de canal est du MML : `c d e f g a b` sont des notes, `8` une croche, `>` `<` une
@@ -513,7 +514,9 @@ lui-même à la fin de chaque `game_loop()` (ou à chaque `system.wait()`), donc
 il n'y a pas d'appel de mise à jour à oublier. Le reste de l'API est
 `synth.stop([cue])`, `synth.playing([cue])`, `synth.volume(0..15)` et
 `synth.note(voice, tunes.lead, note [, frames [, vol]])` pour jouer une note depuis le
-code.
+code. `synth.volume(level, "music")` et `synth.volume(level, "sfx")` baissent la chanson ou les
+effets seuls, et `synth.voicevolume(voice, level)` une seule voix (il faut v32lua `20261221-dev`
+ou plus récent).
 
 Le synthétiseur possède les **canaux 4 à 15**. Avec `--#tone` dans le programme,
 `music.play` utilise toujours par défaut le canal 0 et `sfx.play()` sans canal
@@ -551,7 +554,7 @@ programme sans aucun synthétiseur :
 | la cartouche | 48 136 octets | 2 438 816 octets |
 | CPU par trame | environ 660 cycles (0,26 % de 250 000) | aucun : le SPU le joue |
 | changer le tempo, les instruments | modifier le `.tone` | le réenregistrer |
-| le son possible | chiptune : neuf formes d'onde | n'importe lequel |
+| le son possible | chiptune : dix-sept formes d'onde | n'importe lequel |
 
 L'air synthétisé est environ **50 fois plus petit**, et un morceau plus long n'ajoute que
 ses notes. Son prix : quelques centaines de cycles par trame, et le son lui-même :

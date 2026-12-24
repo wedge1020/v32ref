@@ -13,7 +13,7 @@ mémoire, les options de compilation propres à TIC-80 (`--tic80-commit`, `--bdr
 `--hook-fn`, `--skip-fn`), ce qui manque, et comment écrire de nouveaux programmes à la
 manière de TIC-80.
 
-Elle décrit v32lua `20261217-dev`, vérifié par rapport aux sources du compilateur
+Elle décrit v32lua `20261224-dev`, vérifié par rapport aux sources du compilateur
 (`src/intrinsics/tic80.c`, `src/intrinsics/core.c`, `src/runtime/tic80.s`,
 `src/generator.c`) et au
 [doc/TIC80.md](https://github.com/wedge1020/v32lua/blob/main/doc/TIC80.md) du projet amont.

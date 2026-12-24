@@ -34,6 +34,8 @@ A **metacommand** is a comment that starts with `$`, as in QBasic. V32BASIC read
 | `'$VERSION: '1.0'` | the cartridge's version, `major.minor` (default 1.0) |
 | `'$SAVEID: 'V32BASIC SNAKE'` | the name that marks the memory card as this game's ([chapter 13](13-data-includes-and-saves.md#whose-card-it-is)) |
 | `'$INCLUDE: 'file.bi'` | reads another source file in its place ([chapter 13](13-data-includes-and-saves.md#include-files)) |
+| `'$PADKEYS: 'OFF'` | gamepad 0 no longer types keys into `INKEY$` ([chapter 8](08-input.md#the-keyboard)) |
+| `'$ARROWKEYS: 'V32DOS'` | arrow keys arrive in `INKEY$` as single characters, as in V32DOS BASIC |
 
 They also work after `REM` (`REM $TITLE: 'Pong'`). Other metacommands, such as QBasic's `'$DYNAMIC`, are read and ignored, so old programs need no editing.
 
@@ -254,7 +256,7 @@ The options, by what they are for:
 | `--bounds-check` / `--no-bounds-check` | checked | array subscripts checked (`Subscript out of range`) or not; unchecked is about three times faster in array-heavy loops |
 | `--tmp-words=N` | 16384 | the string scratch space, in words ([chapter 5](05-basic-on-vircon32.md#strings-without-a-garbage-collector)) |
 | `--gosub-depth=N` | 64 | how deep `GOSUB`s may nest in one procedure |
-| `--kbd-port=N` | 1 | the gamepad port of a v32kbd keyboard for `INKEY$` and `INPUT` (0: none) |
+| `--kbd-port=N` | `auto` | the gamepad port of a v32kbd keyboard for `INKEY$` and `INPUT`, 1 to 3; `auto` finds it on any of them (0: none) |
 | `-Werror` | | warnings are errors |
 
 Keep `--bounds-check` on while a game is being written: an index off by one then stops the program with a message instead of quietly overwriting another variable. Turn it off, with `--cc-opt` and friends, only when a measurement says the time matters ([chapter 6](06-game-loop-and-timing.md#measuring)).

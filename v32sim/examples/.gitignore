@@ -17,3 +17,5 @@ Make.bat
 bin/
 obj/
 *.png
+# the pictures the tests compare with
+!tests/golden/*.png

@@ -16,7 +16,7 @@ order rules that make it easy to get wrong, and V32SYNTH, a small tone
 synth in software that plays music written as notes for a fraction of
 the cartridge space of a recording.
 
-This document describes v32lua `20261217-dev`.
+This document describes v32lua `20261224-dev`.
 
 ## Contents
 
@@ -478,8 +478,10 @@ end
 ```
 
 An instrument is a waveform (`sine`, `triangle`, the NES-style `nestri`,
-`saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`), a volume and an
-envelope: `adsr=1,8,0.6,8` rises in 1 frame, falls in 8 to 60%, holds, and
+`saw`, `square`, `pulse25`, `pulse12`, `noise`, `pnoise`, and eight
+mellower ones, `epiano`, `organ`, `strings`, `reed`, `flute`, `brass`,
+`marimba` and `choir`, which need v32lua `20261219-dev` or later), a volume
+and an envelope: `adsr=1,8,0.6,8` rises in 1 frame, falls in 8 to 60%, holds, and
 fades in 8 frames when the note ends. `vibrato`, `slide` (the kick is a
 sine that slides down) and `pitch` (every hi-hat note is a `c8`) shape it.
 A channel line is MML: `c d e f g a b` are notes, `8` an eighth, `>` `<` an
@@ -513,7 +515,9 @@ itself at the end of each `game_loop()` (or at each `system.wait()`), so
 there is no update call to forget. The rest of the API is
 `synth.stop([cue])`, `synth.playing([cue])`, `synth.volume(0..15)` and
 `synth.note(voice, tunes.lead, note [, frames [, vol]])` for one note from
-code.
+code. `synth.volume(level, "music")` and `synth.volume(level, "sfx")` turn
+down the song or the effects alone, and `synth.voicevolume(voice, level)`
+one voice (needs v32lua `20261221-dev` or later).
 
 The synth owns **channels 4 to 15**. With `--#tone` in the program,
 `music.play` still defaults to channel 0 and `sfx.play()` without a channel
@@ -551,7 +555,7 @@ program with no synth at all:
 | the cartridge | 48,136 bytes | 2,438,816 bytes |
 | CPU a frame | about 660 cycles (0.26% of 250,000) | none: the SPU plays it |
 | change tempo, instruments | edit the `.tone` | record it again |
-| what it can sound like | chiptune: nine waveforms | anything |
+| what it can sound like | chiptune: seventeen waveforms | anything |
 
 The synth tune is about **50 times smaller**, and a longer song adds only
 its notes. Its price is a few hundred cycles a frame and the sound itself:

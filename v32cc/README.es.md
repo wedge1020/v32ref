@@ -8,6 +8,9 @@ La serie enseña todo el camino: obtener e instalar las herramientas, compilar u
 
 Esta serie forma parte de **v32ref**, una colección más amplia de documentación y tutoriales para las v32tools: consulta la [visión general](../README.es.md). El hardware y el conjunto de instrucciones se documentan una sola vez, en la [referencia del lenguaje ensamblador](../asmref.es.md), y los capítulos enlazan con ella.
 
+> [!TIP]
+> **Pruébalo en tu navegador**, sin instalar nada: [wedge1020.github.io/v32ref/v32cc](https://wedge1020.github.io/v32ref/v32cc/) muestra esta serie junto a un editor, las herramientas y el emulador, con su primer programa listo para ejecutar. [Cómo seguir los tutoriales](../v32emu-ide.es.md).
+
 ## Para quién es
 
 Sabes programar, y sabes leer y escribir C sencillo: variables, funciones, `if` y bucles, arrays, structs y punteros. No necesitas conocer Vircon32, su CPU ni sus chips de gráficos y sonido. El objetivo es que pongas un cartucho en marcha rápido *y* que entiendas las piezas: qué hace la consola en cada fotograma, qué hace cada herramienta de la compilación y por qué, en qué se convierte tu C, y qué tiene que hacer tu programa por sí mismo porque nadie más lo hará. Cuando algo vaya mal, deberías saber dónde mirar.
@@ -86,7 +89,7 @@ Cada capítulo termina con una línea de enlaces: capítulo anterior, este índi
 
 ## Convenciones
 
-- **Versiones.** La serie describe **v32cc `20261217-dev`** y las herramientas de desarrollo oficiales **v26.11.05**, con v32as `20261217-dev`, v32opt `20261207-release` y v32sim `20261207-release`. Ejecuta `v32cc --version` para ver qué tienes. Lo que cambió entre versiones está en el archivo [CHANGES](https://github.com/wedge1020/v32cc/blob/main/CHANGES.md) del proyecto.
+- **Versiones.** La serie describe **v32cc `20261224-dev`** y las herramientas de desarrollo oficiales **v26.11.05**, con v32as `20261224-dev`, v32opt `20261219-dev` y v32sim `20261224-dev`. Ejecuta `v32cc --version` para ver qué tienes. Lo que cambió entre versiones está en el archivo [CHANGES](https://github.com/wedge1020/v32cc/blob/main/CHANGES.md) del proyecto.
 - **Fuente de verdad.** Estos capítulos enseñan; los documentos propios del proyecto son la referencia: el [README](https://github.com/wedge1020/v32cc/blob/main/README.md) de v32cc, la guía de usuario [USAGE](https://github.com/wedge1020/v32cc/blob/main/docs/USAGE.md), la [página de manual](https://github.com/wedge1020/v32cc/blob/main/man/man1/v32cc.1) con todas las opciones, y [CONFORMANCE](https://github.com/wedge1020/v32cc/blob/main/docs/CONFORMANCE.md), que enumera lo que cubren el lenguaje y la biblioteca y en qué difieren de los estándares de C y de las herramientas oficiales. Cuando un detalle de aquí parezca no coincidir con la herramienta, fíate de la herramienta e infórmanos.
 - **Máquina direccionada por palabras.** Vircon32 no tiene bytes: cada dirección y cada tamaño se cuentan en **palabras** de 32 bits, y `char`, `short`, `int`, `long long`, `float`, `double` y los punteros ocupan una palabra cada uno (`sizeof` lo dice: [capítulo 5](05-c-on-vircon32.es.md)).
 - **Pantalla.** 640 x 360 píxeles, origen arriba a la izquierda, x hacia la derecha, y hacia abajo, 60 fotogramas por segundo. Los colores son `0xAABBGGRR`.

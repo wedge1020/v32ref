@@ -4,6 +4,8 @@
 
 Este capítulo deja una cadena de herramientas funcionando en tu ordenador: las Dev Tools y el emulador oficiales de Vircon32, el propio `v32cxx` (`v32c++` y `v32c`), y los extras opcionales. Termina con una lista de comprobación que demuestra que todo está en su sitio, y una sección de solución de problemas.
 
+No necesitas instalar nada para probar la serie: el IDE de [wedge1020.github.io/v32ref/v32cxx](https://wedge1020.github.io/v32ref/v32cxx/) ya trae las herramientas, y [Seguir los tutoriales en el IDE de v32emu](../v32emu-ide.es.md) explica qué cambia. Este capítulo es para compilar en tu propio ordenador.
+
 La instalación es la parte menos portable de cualquier tutorial, así que este capítulo deja claro qué se ha verificado. Los comandos de compilación e instalación de `v32cxx`, la búsqueda de cabeceras, los pasos de verificación y los mensajes de error de abajo se ejecutaron en Linux. Donde algo no se ejecutó (macOS, Windows, BSD, los instaladores oficiales, un zip de versión), el texto dice "no probado". La parte de las herramientas oficiales es la misma que en la [serie de ensamblador](../v32as/02-installing.es.md#paso-1-las-herramientas-y-el-emulador-oficiales-de-vircon32), con la que este capítulo se mantiene coherente.
 
 ## Contenido
@@ -87,10 +89,10 @@ bin/v32c++ --version
 ```
 
 ```text
-v32c++ 20261207-release
+v32c++ 20261224-dev
 ```
 
-(Esto se ejecutó sobre una copia del código fuente: la compilación tardó unos tres segundos. La serie describe v32cxx `20261217-dev`.) `make test` transpila cada ejemplo de `tests/`; `make realcheck` va más allá y pasa la salida por la cadena de herramientas real de Vircon32.
+(Esto se ejecutó sobre una copia del código fuente: la compilación tardó unos tres segundos. La serie describe v32cxx `20261224-dev`.) `make test` transpila cada ejemplo de `tests/`; `make realcheck` va más allá y pasa la salida por la cadena de herramientas real de Vircon32.
 
 Instálalo con uno de estos:
 
@@ -221,12 +223,12 @@ Ejecuta esto en un terminal **nuevo**. Cada comprobación debería salir bien.
 
    ```sh
    $ v32c++ --version
-   v32c++ 20261207-release
+   v32c++ 20261224-dev
    C/C++ Transpiler for Vircon32 (v32cxx) by Matthew Haas
      github: https://github.com/wedge1020/v32cxx
    ```
 
-   Tu versión puede ser más reciente que la `20261207-release` que describe esta serie.
+   Tu versión puede ser más reciente que la `20261224-dev` que describe esta serie.
 
 2. **Las herramientas están en el PATH.**
 

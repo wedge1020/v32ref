@@ -521,7 +521,7 @@ Hay dos formas de dividir un programa, y las dos están en el ejemplo.
 v32c++ -o obj/main.c src/main.cpp src/ship.cpp
 ```
 
-`v32c++` los fusiona en un solo programa y un solo archivo de salida; un `#texture` en cualquier archivo cuenta. Todo el programa pasa por el compilador de C como un único archivo, así que no hay compilación separada ni enlazador (para C también hay un mecanismo de bibliotecas: capítulo [18](18-advanced-features.es.md#bibliotecas)). Una consecuencia que conviene saber: si olvidas un archivo, **`v32c++` no se da cuenta** (la comprobación de referencias no definidas es solo para entrada en C), y el error viene del compilador de C, un paso después:
+`v32c++` los fusiona en un solo programa y un solo archivo de salida; un `#texture` en cualquier archivo cuenta. Todo el programa pasa por el compilador de C como un único archivo, así que aquí no hay compilación separada ni enlazador (para C también hay un mecanismo de bibliotecas: capítulo [18](18-advanced-features.es.md#bibliotecas); con `--target=v32cc` o `standard`, los archivos también se pueden transpilar de uno en uno con `-c` y enlazar, lo que requiere v32cxx 20261222-dev o posterior: [C_INPUT.es.md](https://github.com/wedge1020/v32cxx/blob/main/docs/C_INPUT.es.md)). Una consecuencia que conviene saber: si olvidas un archivo, **`v32c++` no se da cuenta** (la comprobación de referencias no definidas es solo para entrada en C), y el error viene del compilador de C, un paso después:
 
 ```text
 obj/m2.c:8:15: error: function 'twice__int' has been declared but not fully defined

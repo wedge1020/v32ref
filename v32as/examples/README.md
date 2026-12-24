@@ -27,6 +27,6 @@ A file whose first line ends in `; v32ref: expect-fail` is a diagnostics demo th
 | [`pong/`](pong/) | Pong: the finished game and `steps/` (one complete program per step) | [11](../11-tutorial-pong.md) |
 | [`snake/`](snake/) | Snake: the finished game and `steps/` | [12](../12-tutorial-snake.md) |
 | [`scroller/`](scroller/) | the side-scroller, split into modules, and `steps/` | [13](../13-tutorial-scroller.md) |
-| [`ch14-data/`](ch14-data/) | tables, `datafile`, generated tables, tilemaps, `movs`, the memory card | [14](../14-data-tilemaps-and-saves.md) |
+| [`ch14-data/`](ch14-data/) | tables, `datafile`, generated tables, tilemaps, `%tilemap` with a Tiled map, `movs`, the memory card | [14](../14-data-tilemaps-and-saves.md) |
 | [`ch15-debugging/`](ch15-debugging/) | programs with bugs on purpose, `diagnostics/` (files that fail to assemble), v32sim `sessions/` | [15](../15-debugging.md) |
-| [`ch16-advanced/`](ch16-advanced/) | `two-files/` (objects, archive), `standard/`, `selfpatch/`, `optimize/`, `mixed/` (C and assembly), `mybios/`, `perf/` | [16](../16-advanced-features.md) |
+| [`ch16-advanced/`](ch16-advanced/) | `two-files/` (objects, archive), `standard/`, `selfpatch/`, `optimize/`, `mixed/` (C and assembly), `mybios/`, `hex/` (machine code for `v32as --hex`), `perf/` | [16](../16-advanced-features.md) |

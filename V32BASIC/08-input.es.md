@@ -145,7 +145,7 @@ La entrada por teclado de QBasic también funciona, para programas que son más 
 - `INPUT` y `LINE INPUT` leen una línea.
 - `KEYDOWN(key)` vale -1 mientras se mantiene una tecla: una letra o un dígito por su código (`KEYDOWN(ASC("A"))`), o de 1 a 4 para las flechas.
 
-Leen un **teclado v32kbd**, que se conecta a un puerto de mando: el puerto 1 por defecto, `--kbd-port=N` para otro, `--kbd-port=0` para ninguno. Sin teclado, escribe el mando 1: la cruceta da las teclas de flecha, A y START dan Enter, B da Esc y X un espacio, así que un programa escrito para las teclas de flecha se puede jugar con un mando. `INPUT` sin teclado abre un teclado en pantalla (cruceta y A para escribir, START para Enter).
+Leen un **teclado v32kbd**, que se conecta a un puerto de mando, cualquiera salvo el primero: el programa lo encuentra cuando se pulsa una tecla (hace falta V32BASIC `20261218-dev` o posterior). `--kbd-port=N` fija el puerto, de 1 a 3, y `--kbd-port=0` significa sin teclado. Sin teclado, escribe el mando 1: la cruceta da las teclas de flecha, A y START dan Enter, B da Esc y X un espacio, así que un programa escrito para las teclas de flecha se puede jugar con un mando. `INPUT` sin teclado abre un teclado en pantalla (cruceta y A para escribir, START para Enter). Un juego que lee el primer mando con `PAD` y además admite escritura desde un teclado puede poner `'$PADKEYS: 'OFF'` al principio, para que el mando no escriba nada.
 
 ---
 

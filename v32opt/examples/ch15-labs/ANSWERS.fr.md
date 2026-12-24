@@ -2,7 +2,7 @@
 
 # Chapitre 15 : corrigés détaillés
 
-Les travaux pratiques se trouvent au [chapitre 15](../../15-labs.fr.md). Chaque nombre ici a été affiché par `lab.sh` avec v32opt `20261207-release` ;
+Les travaux pratiques se trouvent au [chapitre 15](../../15-labs.fr.md). Chaque nombre ici a été affiché par `lab.sh` avec v32opt `20261219-dev` ;
 `sh check.sh` exécute de nouveau les travaux pratiques et les corrigés.
 
 > [!WARNING]

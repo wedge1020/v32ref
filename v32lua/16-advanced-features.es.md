@@ -10,7 +10,7 @@ las opciones para sustituir funciones, la interoperabilidad con C prevista, háb
 lo que el compilador genera de verdad, cómo se representan los valores y los
 límites que debes conocer.
 
-Describe v32lua `20261217-dev`. Varias de estas áreas cambian deprisa;
+Describe v32lua `20261224-dev`. Varias de estas áreas cambian deprisa;
 donde es plausible que el comportamiento cambie, el texto dice «en el momento de
 escribir esto».
 

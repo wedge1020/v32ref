@@ -168,7 +168,7 @@ Le clavier, **v32kbd**, envoie un *événement de touche* par trame. Chaque év�
 
 [`typer.asm`](examples/typer/typer.asm) le décode en quelques courtes routines : `_read_key` regarde le signal de bascule, `_key_code` additionne les sept bits, `_key_event` tient compte de Maj et édite une ligne de texte. Il affiche la ligne en cours de frappe, la dernière ligne validée, et le nombre de lignes et d'appuis de touche qu'il a vus.
 
-`--v32kbd` place un clavier émulé sur la manette 0 (`--v32kbd=N` sur la manette N, ou `kbd attach N` dans un script). Dès lors, v32sim transforme du texte en événements de touche comme le ferait un clavier américain : une lettre majuscule donne Maj enfoncée, la lettre, Maj relâchée.
+`--v32kbd` place un clavier émulé sur la manette 2, la troisième (on compte à partir de 0 ; nécessite v32sim 20261224-dev ou plus récent, auparavant c'était la manette 0). `--v32kbd=N` le place sur la manette N, comme `kbd attach N` dans un script. `typer` lit la manette 2. Dès lors, v32sim transforme du texte en événements de touche comme le ferait un clavier américain : une lettre majuscule donne Maj enfoncée, la lettre, Maj relâchée.
 
 ## Taper dans un programme
 
@@ -185,7 +185,7 @@ $ printf 'run 10\nkbd type "Hello, v32sim\\n"\nrun 60\nconsole\nkbd\n' | v32sim 
 
   LINES 1
   KEYS  14
-v32kbd: on gamepad 0 (connected)
+v32kbd: on gamepad 2 (connected)
   events waiting: 0 of 256   text waiting: 0 bytes   modifiers held: none
   delivered: 30 events   dropped: 0   characters typed: 14   not in the BIOS font: 0
   replaced before the program read them: 0   sync: off (0 frames held)
@@ -217,7 +217,7 @@ $ v32sim -q --fast --v32kbd bin/typer.v32 < sessions/lost.cmd
 
   LINES 1
   KEYS  4
-v32kbd: on gamepad 0 (connected)
+v32kbd: on gamepad 2 (connected)
   events waiting: 0 of 256   text waiting: 0 bytes   modifiers held: none
   delivered: 16 events   dropped: 0   characters typed: 8   not in the BIOS font: 0
   replaced before the program read them: 8   sync: off (0 frames held)
@@ -287,17 +287,17 @@ Avec `--kbd-input=stdin`, l'entrée standard est le clavier : un script de comma
 
 ## Votre propre terminal : --tty
 
-`--tty` donne votre terminal à un programme texte : v32sim affiche la console texte en plein écran, la redessine quand elle change, et envoie vos touches à un v32kbd sur la manette 0.
+`--tty` donne votre terminal à un programme texte : v32sim affiche la console texte en plein écran, la redessine quand elle change, et envoie vos touches à un v32kbd sur la manette 2 (`--v32kbd=N` pour une autre).
 
 ```sh
 v32sim --tty bin/typer.v32
 ```
 
-Les flèches, Suppr, F1 à F12 et les combinaisons avec Ctrl et Alt sont traduites. **Ctrl-]** revient à l'invite du débogueur (le terminal vous est rendu), et `continue` revient au programme. `--tty` demande un vrai terminal sur l'entrée et la sortie standard : il est donc destiné aux personnes, pas aux scripts. Il ne fonctionne qu'avec des programmes qui lisent un v32kbd. Un programme dont le texte n'est pas sur la grille de la police du BIOS (chapitre 11) s'affiche vide.
+Les flèches, Suppr, F1 à F12 et les combinaisons avec Ctrl et Alt sont traduites. **Ctrl-]** revient à l'invite du débogueur (le terminal vous est rendu), et `continue` revient au programme. **Ctrl-\** bascule entre le temps réel et la vitesse maximale (nécessite v32sim 20261220-dev ou plus récent) : pratique quand le programme a un long travail à faire. `--tty` demande un vrai terminal sur l'entrée et la sortie standard : il est donc destiné aux personnes, pas aux scripts. Il ne fonctionne qu'avec des programmes qui lisent un v32kbd. Un programme dont le texte n'est pas sur la grille de la police du BIOS (chapitre 11) s'affiche vide.
 
 ## La souris v32io
 
-La souris, **v32mouse**, se compose de deux compteurs à 12 positions pour les deux axes et de trois boutons, elle aussi sur un port de manette. La décoder est plus compliqué que pour le clavier (voir le `lib/v32io/mouse.h` du projet v32io). `--v32mouse` en place une sur la manette 1 (`--v32mouse=N` pour un autre port, ou `mouse attach N`), et la commande `mouse` la pilote :
+La souris, **v32mouse**, se compose de deux compteurs à 12 positions pour les deux axes et de trois boutons, elle aussi sur un port de manette. La décoder est plus compliqué que pour le clavier (voir le `lib/v32io/mouse.h` du projet v32io). `--v32mouse` en place une sur la manette 3, la quatrième (`--v32mouse=N` pour un autre port, ou `mouse attach N`), et la commande `mouse` la pilote :
 
 ```text
 mouse move 12 -3        déplacer de 12 pas vers la droite et de 3 vers le haut
@@ -310,7 +310,7 @@ mouse                   l'état : compteurs, boutons, actions en attente
 Le périphérique envoie au plus 5 pas par axe et par trame : un long déplacement prend donc plusieurs trames. Les actions se mettent en file et sont délivrées une par trame, dans l'ordre, et `mouse` indique combien sont encore en attente :
 
 ```text
-v32mouse: on gamepad 1 (connected)
+v32mouse: on gamepad 3 (connected)
   counters: x 1   y 10   buttons: left
   actions waiting: 2 of 4096   delivered: 5 frames   steps: x 12 y -3   dropped: 0
 ```
@@ -326,7 +326,7 @@ v32mouse: on gamepad 1 (connected)
 | brancher un clavier | `--v32kbd[=N]`, `kbd attach [N]` |
 | taper | `kbd type "text\n"`, `kbd key NAME [down\|up]`, `--kbd-input=FILE\|stdin\|fd:N` |
 | voir les touches perdues, ou les éviter | `kbd` (replaced before the program read them), `kbd sync on`, `--kbd-sync` |
-| taper dans votre propre terminal | `--tty` (Ctrl-] pour l'invite) |
+| taper dans votre propre terminal | `--tty` (Ctrl-] pour l'invite, Ctrl-\ pour la vitesse) |
 | brancher une souris | `--v32mouse[=N]`, `mouse move DX DY`, `mouse click` |
 
 Jusqu'ici, l'écran était lu sous forme de texte. Le chapitre 11 s'intéresse aux pixels.

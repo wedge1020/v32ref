@@ -73,7 +73,7 @@ The relationship has two faces, and it is worth keeping them apart.
 ```sh
 $ ln -s "$(command -v v32cc)" ~/bin/compile      # a link is enough: v32cc finds its own headers
 $ compile --version
-v32cc 20261217-dev
+v32cc 20261224-dev
 Vircon32 C compiler
 $ compile game.c -o game.asm                      # exactly as before
 $ assemble game.asm -o game.vbin
@@ -82,7 +82,7 @@ $ assemble game.asm -o game.vbin
 This is only a preview. Chapter [16](16-replacing-the-stock-compiler.md) gives the mode its full treatment: the table of everything that differs, what to check when you port a project, and how to grow a stock project past the stock dialect without leaving the mode.
 
 > [!NOTE]
-> v32cc is a community tool, not part of the official DevTools. The project is at [github.com/wedge1020/v32cc](https://github.com/wedge1020/v32cc). It is checked against the stock compiler with the stock compiler's own test programs and with the programs of the official and community repositories (the project's `make realcheck`). This series describes **v32cc `20261217-dev`**; when this text and the tool disagree, trust the tool and report it.
+> v32cc is a community tool, not part of the official DevTools. The project is at [github.com/wedge1020/v32cc](https://github.com/wedge1020/v32cc). It is checked against the stock compiler with the stock compiler's own test programs and with the programs of the official and community repositories (the project's `make realcheck`). This series describes **v32cc `20261224-dev`**; when this text and the tool disagree, trust the tool and report it.
 
 ## From a .c file to a cartridge
 
@@ -241,7 +241,7 @@ Here is each piece, in the order the data flows through it, with what it is for 
 
 **The BIOS.** A fixed program in the console's read-only memory. At power-on it runs first: it shows the logo (for about 250 frames in the standard BIOS) and then jumps to the start of your cartridge. It also supplies a **font texture** (texture number -1) that `print_at` draws with, so you can print text without a texture of your own ([BIOS text](../asmref.md#bios-text)). You do not build the BIOS (`-b` makes one if you ever want to); the emulator brings the standard one.
 
-**Start-up code and `main`.** v32cc starts every program with two instructions, `call __function_main` and `hlt`: call `main`, and stop the CPU if it returns. There is nothing else: no `argc` and `argv`, no static constructors, no `exit` handlers. RAM is assumed to be zero at start, so global variables without an initializer start at zero. A game's `main` is a loop that never returns.
+**Start-up code and `main`.** v32cc starts every program with `call __function_main` and `hlt`: call `main`, and stop the CPU if it returns. If the program has global variables, a few instructions before the call set their words to zero (needs v32cc `20261218-dev` or later). There is nothing else: no `argc` and `argv`, no static constructors, no `exit` handlers. So global variables without an initializer start at zero. A game's `main` is a loop that never returns.
 
 **The stock headers: the console's API.** `video.h`, `input.h`, `audio.h`, `time.h`, `memcard.h`, `misc.h`, `math.h` and `string.h` are ordinary C headers, and the functions in them are ordinary C functions whose bodies are one or two lines of inline assembly. `select_texture( n )` is `out GPU_SelectedTexture, R0`; `end_frame()` is `wait`. This is why the API is so cheap to understand: there is nothing behind it but the hardware ports. The headers ship with v32cc, unmodified, on the default include path:
 
@@ -333,7 +333,7 @@ To set expectations early. The project's README and [NOTES.md](https://github.co
 - **It does not optimize.** At `-O0` or `-O3` the code is the same; `-O1` and up only add comments for `v32opt`. If a frame is too slow, the fixes are in your algorithm first and in `v32opt` second (chapter [18](18-advanced-features.md)).
 - **It has no bytes.** Every type is one 32-bit word: `sizeof( char ) == sizeof( int ) == sizeof( long long ) == sizeof( double ) == 1`. A plain `char` is a whole word and does not wrap; `signed char`, `unsigned char`, `short`, `unsigned short` and `int8_t` to `uint16_t` do wrap at 8 and 16 bits, but still take a word each. An array of 1,000 `char` is 1,000 words, so pack data some other way if memory matters.
 - **`long long` is 32 bits and `double` is a 32-bit float.** Every `long long` use warns (`-Wlong-long`), but `int64_t` and `uint64_t` are silent 32-bit typedefs, so code that expects 64 bits compiles and misbehaves.
-- **RAM is assumed to be zero at start**, and **division by zero traps** on the CPU.
+- **The start code zeroes the globals only**; the rest of RAM is as the BIOS left it, and **division by zero traps** on the CPU.
 - **Some C is refused, with a diagnostic:** file-scope `asm`, computed `goto` and label addresses (`&&label`), variable-length arrays and `_Complex`. `_Alignas` is checked and ignored, since every object is a whole number of words.
 - **There is no C library unless you ask for it.** Without `--hosted` you have the stock headers and nothing else: no `printf`, and `malloc` is the stock one from `misc.h`. With it you get a hosted library built for a console with no terminal and no file system, so `stdout` goes through a hook and files live in memory or on the card.
 - **It is not the official compiler.** It is written to read what the official one reads, but it does not copy its diagnostics, and it accepts more. A program that builds with v32cc may not build with `compile` if it uses `static`, `?:`, `int main` and so on. Keep to the dialect if you need to build with both.

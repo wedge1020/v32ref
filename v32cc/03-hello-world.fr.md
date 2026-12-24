@@ -332,7 +332,7 @@ Les premières lignes du fichier :
 
 C'est tout ce qui s'exécute avant votre programme. La console commence l'exécution à la première instruction de la cartouche, donc le compilateur y place une minuscule entrée : appeler `main`, et s'il revient, `hlt` (arrêter le processeur, [asmref : HLT](../asmref.fr.md#hlt)). Pas de système d'exploitation, pas d'environnement d'exécution : la première chose que fait la cartouche est d'appeler votre fonction.
 
-Si le programme avait des variables globales avec des valeurs initiales (`int counter = 5;`), un second appel viendrait en premier : `call __global_scope_initialization`, une fonction écrite par le compilateur qui range les valeurs initiales en RAM avant le début de `main`. `hello.c` n'en a aucune, donc l'appel n'est pas là.
+Si le programme avait des variables globales, quelques instructions viendraient d'abord mettre leurs mots à zéro, et si l'une avait une valeur initiale (`int counter = 5;`), un second appel suivrait : `call __global_scope_initialization`, une fonction écrite par le compilateur qui range les valeurs initiales en RAM avant le début de `main`. `hello.c` n'a aucune globale, donc ni l'un ni l'autre n'est là.
 
 ### main, ligne par ligne
 

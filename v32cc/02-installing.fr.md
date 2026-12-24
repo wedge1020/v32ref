@@ -4,6 +4,8 @@
 
 Ce chapitre installe une chaîne d'outils opérationnelle sur votre ordinateur : les DevTools officiels de Vircon32 et l'émulateur, `v32cc` lui-même, l'assembleur pour lequel il écrit, et les compléments facultatifs. Il se termine par une liste de vérification qui prouve que tout est en place, et par un tableau de dépannage construit à partir des échecs que vous avez le plus de chances de rencontrer (chaque message qui y figure a été provoqué et copié depuis une exécution réelle).
 
+Vous n'avez rien à installer pour essayer la série : l'IDE à l'adresse [wedge1020.github.io/v32ref/v32cc](https://wedge1020.github.io/v32ref/v32cc/) contient les outils, et [Suivre les tutoriels dans l'IDE de v32emu](../v32emu-ide.fr.md) dit ce qui change. Ce chapitre sert à compiler sur votre propre ordinateur.
+
 Il vous faut un terminal et, pour compiler quoi que ce soit à partir des sources, un compilateur C et `make`. La partie sur les outils officiels est la même que dans la [série sur l'assembleur](../v32as/02-installing.fr.md#étape-1--les-outils-et-lémulateur-officiels-de-vircon32), avec laquelle ce chapitre reste cohérent.
 
 ## Sommaire
@@ -121,7 +123,7 @@ bin/v32cc -c --hosted --null 0 -w libc/arena.c -o build/libc/enhanced/arena.v32o
 ...
 bin/v32cc --archive -o bin/lib/libc-v32nix-std.v32a build/libc/standard/arena.v32o ...
 $ bin/v32cc --version
-v32cc 20261217-dev
+v32cc 20261224-dev
 Vircon32 C compiler
 ```
 
@@ -450,17 +452,17 @@ Lancez ces commandes dans un **nouveau** terminal. Chaque vérification doit ré
 
    ```sh
    $ v32cc --version
-   v32cc 20261217-dev
+   v32cc 20261224-dev
    Vircon32 C compiler
    ```
 
-   Votre version peut être plus récente que la `20261207-release` décrite par cette série.
+   Votre version peut être plus récente que la `20261224-dev` décrite par cette série.
 
 2. **L'assembleur fonctionne.**
 
    ```sh
    $ v32as --version
-   v32as 20261217-dev
+   v32as 20261224-dev
    ```
 
    Avec l'assembleur d'origine à la place, `assemble --version` affiche `assemble v26.11.05`.

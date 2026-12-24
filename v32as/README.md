@@ -18,6 +18,9 @@ hardware and instruction set are documented once, in the
 [assembly language reference](../asmref.md), and the chapters link into
 it.
 
+> [!TIP]
+> **Try it in your browser**, with nothing to install: [wedge1020.github.io/v32ref/v32as](https://wedge1020.github.io/v32ref/v32as/) shows this series beside an editor, the tools and the emulator, with its first program ready to run. [How to follow along](../v32emu-ide.md).
+
 ## Who it is for
 
 You know how to program, in any language. You may have seen some assembly
@@ -115,7 +118,7 @@ next chapter.
 
 ## Conventions
 
-- **Version.** The series describes **v32as `20261217-dev`** and the
+- **Version.** The series describes **v32as `20261224-dev`** and the
   official development tools **v26.11.05**. Run `v32as --version` to see what you have; what
   changed between versions is in the project's
   [CHANGES](https://github.com/wedge1020/v32as/blob/main/CHANGES.md).

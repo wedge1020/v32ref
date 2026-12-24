@@ -13,7 +13,7 @@ rival controlado por el ordenador y efectos de sonido. El juego terminado está 
 [`examples/pong/pong.lua`](examples/pong/pong.lua).
 
 > [!NOTE]
-> Todo lo que sigue se comprobó compilando con v32lua `20261217-dev`.
+> Todo lo que sigue se comprobó compilando con v32lua `20261224-dev`.
 
 ## Contenido
 

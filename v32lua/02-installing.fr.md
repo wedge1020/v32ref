@@ -7,6 +7,12 @@ officiels de Vircon32 et l'émulateur, v32lua lui-même, et les compléments opt
 (`v32opt`, `v32sim`, `v32as`). Il se termine par une liste de vérification qui prouve
 que tout est en place, et par une section de dépannage.
 
+Vous n'avez rien à installer pour essayer la série : l'IDE à l'adresse
+[wedge1020.github.io/v32ref/v32lua](https://wedge1020.github.io/v32ref/v32lua/)
+contient les outils, et [Suivre les tutoriels dans l'IDE de
+v32emu](../v32emu-ide.fr.md) dit ce qui change. Ce chapitre sert à
+compiler sur votre propre ordinateur.
+
 ## Sommaire
 
 - [Ce qu'il vous faut](#ce-quil-vous-faut)
@@ -172,7 +178,7 @@ outils :
 
 ```sh
 sudo mkdir -p /usr/local/Vircon32/v32tools
-sudo unzip v32lua-20261217-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
+sudo unzip v32lua-20261224-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
 ```
 
 > [!IMPORTANT]
@@ -478,7 +484,7 @@ Lancez ces commandes dans un **nouveau** terminal. Chaque vérification doit ré
    ```
 
    ```text
-   v32lua 20261217-dev
+   v32lua 20261224-dev
    Lua Compiler for Vircon32 (v32lua) by Matthew Haas
      github: https://github.com/wedge1020/v32lua
    ```

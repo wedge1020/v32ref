@@ -343,7 +343,7 @@ end
 ```
 
 Un instrument, c'est une forme d'onde (`sine`, `triangle`, `nestri`, `saw`, `square`, `pulse25`, `pulse12`, `noise`,
-`pnoise`), un volume et une enveloppe (`adsr=1,8,0.6,8` : montée en 1 trame, descente en 8 jusqu'à 60 %, maintien,
+`pnoise`, ou l'une des ondes douces `epiano`, `organ`, `strings`, `reed`, `flute`, `brass`, `marimba` et `choir`, qui demandent v32as `20261219-dev` ou plus récent), un volume et une enveloppe (`adsr=1,8,0.6,8` : montée en 1 trame, descente en 8 jusqu'à 60 %, maintien,
 extinction en 8). Une ligne de canal est en MML : `c d e f g a b` les notes, `8` une croche, `>` `<` une octave plus haut
 et plus bas, `l8` la durée par défaut, `[ ... ]2` une répétition. Chaque forme d'onde est un son de P + 1 échantillons
 bouclé de 0 à P (P = 256 pour les sons tonals) ; la période de la boucle vaut donc exactement P (encore la
@@ -378,7 +378,7 @@ les ajoute aux sons de la cartouche comme le ferait `%sound`, place le lecteur e
 donne une étiquette à chaque morceau, effet et instrument : `_tunes_theme`, `_tunes_coin`, `_tunes_lead`. Les appels
 préservent tous les registres sauf R0 : `_synth_play` et `_synth_sfx` (R0 = un morceau ou un effet), `_synth_stop` (R0 =
 une entrée, ou 0 pour la musique), `_synth_playing`, `_synth_volume` (R0 = 0..15) et `_synth_note` (R0 voix, R1
-instrument, R2 note MIDI, R3 trames, R4 volume). Le lecteur garde 243 mots de RAM à 0x3F0000 (un `%define V32SYNTH_RAM`
+instrument, R2 note MIDI, R3 trames, R4 volume). `_synth_volume_music` et `_synth_volume_sfx` (R0 = 0..15) règlent les deux groupes séparément, et `_synth_volume_voice` (R0 voix 1..12, R1 0..15 ; demande v32as `20261220-dev` ou plus récent) une seule voix. Le lecteur garde 247 mots de RAM à 0x3F0000 (un `%define V32SYNTH_RAM`
 avant le `%tone` les déplace), à zéro à la mise sous tension ; il n'y a donc rien à préparer.
 
 Le synthétiseur possède les **canaux 4 à 15**, et il sélectionne des canaux au fil de son travail : après tout appel à
@@ -414,7 +414,7 @@ V32BASIC de l'exemple.
 | la cartouche, avec l'un ou l'autre | 30 244 octets | environ 2,42 Mo |
 | processeur par trame (`v32sim --frame-stats`) | environ 520 cycles (0,2 % de 250 000) | rien : le SPU le joue |
 | changer le tempo, les instruments | modifier le `.tone` | le réenregistrer |
-| le rendu possible | chiptune : neuf formes d'onde | n'importe quoi |
+| le rendu possible | chiptune et sons doux : les formes d'onde fournies | n'importe quoi |
 
 Environ **80 fois plus petit**, et un morceau plus long n'ajoute que ses notes. Le prix, ce sont quelques centaines de
 cycles par trame et le son lui-même ; un jeu peut garder des enregistrements pour ce qui doit sonner réel, sur les canaux 0

@@ -15,7 +15,7 @@ explique ce codage, les deux couches que v32lua propose par-dessus
 (`ioports.inp.*` et `btn()`/`btnp()`), les pièges liés à la sélection
 de la manette que vous lisez, les entrées à deux joueurs, et le masque de bits compacté.
 
-Ce document décrit v32lua `20261217-dev`.
+Ce document décrit v32lua `20261224-dev`.
 
 ## Sommaire
 

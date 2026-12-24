@@ -150,7 +150,7 @@ El [capítulo 5](05-choosing-a-level.es.md#lo-que-dicen-las-cifras) vio que para
 
 ### Lua en modo entero (`--int`)
 
-v32lua 20261217-dev puede hacer que cada número sea un entero de 32 bits (`v32lua --int`, o `--#int` en el programa). Su cabecera termina entonces en `num=int`, y v32opt 20261214-dev la lee. Cambian dos cosas para el optimizador:
+v32lua 20261224-dev puede hacer que cada número sea un entero de 32 bits (`v32lua --int`, o `--#int` en el programa). Su cabecera termina entonces en `num=int`, y v32opt 20261219-dev la lee. Cambian dos cosas para el optimizador:
 
 - **La comprobación de número es otra prueba.** Antes de cada operación aritmética v32lua comprueba que el valor es un número, y convierte una cadena numérica en uno en un bloque que se ejecuta pocas veces (`;@cold`). En modo entero un número es cualquier palabra hasta `0x7EFFFFFF` (`math.maxinteger`), y los valores en caja (tablas, cadenas, `nil`) están por encima, en `0x7F000000`-`0x7FFFFFFF`. `peephole-lua-checks` sigue el rango de cada valor y elimina una comprobación cuando el rango demuestra que es un número: una constante pequeña, un valor comprobado justo antes, un contador de `for` con límites conocidos, o `x & 0xFF`.
 - **La aritmética entera de la CPU da la vuelta.** `2130706431 + 1` ya no es un número: es la etiqueta de una función. Así que por defecto v32opt conserva la comprobación de un resultado que *podría* dar la vuelta hasta las etiquetas. En `for i = 1, 10 do g = i + 1 end` la comprobación de `g` desaparece; en `for i = 1, n do g = i + 1 end` se queda, porque nada dice lo grande que es `n`.
@@ -160,7 +160,7 @@ Si tu programa nunca sale de `math.mininteger`..`math.maxinteger` (ningún hash 
 | Breakout `--int` con `-O3` | comprobaciones de número |
 |---|---|
 | v32opt 20261207 | 313 |
-| v32opt 20261214-dev | 303 |
+| v32opt 20261219-dev | 303 |
 | ... con `-fint-assume-no-tag-wrap` | 289 |
 
 Estos recuentos salen del ensamblador; para este capítulo no se cronometraron los gemelos en la consola.
@@ -169,7 +169,7 @@ Estos recuentos salen del ensamblador; para este capítulo no se cronometraron l
 
 Un juego en Lua guarda gran parte de su estado en tablas globales (`tiles`, `enemies`), y las recorre en bucles: `for i = 1, n do total = total + tiles[i] end`. v32lua comprueba, en cada `tiles[i]`, que `tiles` contiene una tabla y, en modo entero, que `i` está dentro de la parte de array de la tabla. En un bucle esa comprobación se ejecuta en cada vuelta, porque una llamada o un almacenamiento dentro del bucle podría haber puesto otra cosa en `tiles`.
 
-Con `-O3`, v32opt 20261214-dev añade `lua-loop-version`, que **copia** un bucle así. Delante de la copia comprueba una vez que las globales contienen tablas; en modo entero, para un bucle `for` contado indexado por su propia variable, comprueba también una vez que todo el rango `1..n` cabe en la parte de array. La copia se ejecuta sin esas comprobaciones, y si una prueba falla, se ejecuta en su lugar el bucle original. Donde el bucle podría cambiar una de las globales (una asignación a ella, o una llamada a una función que pueda asignar globales), la copia continúa en el bucle original desde ese punto, así que el resultado es siempre el mismo. `-d` marca cada bucle copiado (`; [DEBUG lua-loop-version] loop ... copied`), y `-fno-lua-loop-version` desactiva la pasada; `-Os` la deja fuera, porque la copia hace más grande el cartucho.
+Con `-O3`, v32opt 20261219-dev añade `lua-loop-version`, que **copia** un bucle así. Delante de la copia comprueba una vez que las globales contienen tablas; en modo entero, para un bucle `for` contado indexado por su propia variable, comprueba también una vez que todo el rango `1..n` cabe en la parte de array. La copia se ejecuta sin esas comprobaciones, y si una prueba falla, se ejecuta en su lugar el bucle original. Donde el bucle podría cambiar una de las globales (una asignación a ella, o una llamada a una función que pueda asignar globales), la copia continúa en el bucle original desde ese punto, así que el resultado es siempre el mismo. `-d` marca cada bucle copiado (`; [DEBUG lua-loop-version] loop ... copied`), y `-fno-lua-loop-version` desactiva la pasada; `-Os` la deja fuera, porque la copia hace más grande el cartucho.
 
 En el juego en modo entero ARCAVITA (en el simulador, una sesión de 4400 fotogramas, el mismo estado de juego con y sin la pasada) el uso de CPU pasó del 22,76 % al 21,75 % por fotograma, y en la escena más cargada del 34,12 % al 31,94 %; su código creció un 2,8 %. Breakout ejecutó un 3,6 % menos de ciclos en modo entero y un 3,8 % menos en modo float a lo largo de 3000 fotogramas. Así que, para un juego en Lua que recorre tablas globales, ahora vale la pena probar `-O3` frente a `-O2`.
 

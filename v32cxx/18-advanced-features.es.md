@@ -4,7 +4,7 @@
 
 Los capítulos anteriores usaron v32cxx como lo harán la mayoría de los programas: clases de C++, el SDK, un solo archivo fuente, el compilador oficial. Este capítulo trata todo lo que hay alrededor: la entrada en **C** puro y cómo se encuentran C y C++, **varios archivos** y **bibliotecas**, **ensamblador en línea**, **tipos `native`** para los structs de las cabeceras de C, **`--yield-points`** para cálculos largos, compilar una **BIOS** en lugar de un cartucho, soporte de **teclado y ratón** (v32io), el backend **v32cc** y lo que cuestan las construcciones de C++.
 
-Necesitas los capítulos [3](03-hello-world.es.md) y [4](04-the-build-pipeline.es.md) (compilar) y el [17](17-debugging.es.md) (leer los diagnósticos y el C generado). Los programas están en [`examples/ch18-advanced/`](examples/ch18-advanced/). Todo se ejecutó con v32cxx 20261217-dev, v32cc 20261217-dev, v32as, v32opt y v32sim 20261207-release, las DevTools oficiales v26.11.05 y la StandardBios (`$BIOS` es la ruta de su `StandardBios.v32`).
+Necesitas los capítulos [3](03-hello-world.es.md) y [4](04-the-build-pipeline.es.md) (compilar) y el [17](17-debugging.es.md) (leer los diagnósticos y el C generado). Los programas están en [`examples/ch18-advanced/`](examples/ch18-advanced/). Todo se ejecutó con v32cxx 20261224-dev, v32cc 20261224-dev, v32as, v32opt y v32sim 20261224-dev, las DevTools oficiales v26.11.05 y la StandardBios (`$BIOS` es la ruta de su `StandardBios.v32`).
 
 ## Contenido
 
@@ -598,7 +598,7 @@ $ ./Make.sh | tail -n 1
 BUILD SUCCESSFUL
 ```
 
-v32sim hace de teclado con `--v32kbd=1` (el puerto 1 es el Gamepad 2) y un archivo de comandos que teclea:
+v32sim hace de teclado con `--v32kbd=1` (el puerto 1 es el Gamepad 2; sin número, v32sim 20261224-dev o posterior usa el puerto 2, el Gamepad 3, así que un programa escrito para ese puerto pasa `v32::ThirdGamepadPort`) y un archivo de comandos que teclea:
 
 ```sh
 $ cat typing.cmd

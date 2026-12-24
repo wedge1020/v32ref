@@ -27,6 +27,6 @@ Un fichier dont la première ligne se termine par `; v32ref: expect-fail` est un
 | [`pong/`](pong/) | Pong : le jeu terminé et `steps/` (un programme complet par étape) | [11](../11-tutorial-pong.fr.md) |
 | [`snake/`](snake/README.fr.md) | Snake : le jeu terminé et `steps/` | [12](../12-tutorial-snake.fr.md) |
 | [`scroller/`](scroller/) | le jeu à défilement horizontal, découpé en modules, et `steps/` | [13](../13-tutorial-scroller.fr.md) |
-| [`ch14-data/`](ch14-data/README.fr.md) | tables, `datafile`, tables générées, cartes de tuiles, `movs`, la carte mémoire | [14](../14-data-tilemaps-and-saves.fr.md) |
+| [`ch14-data/`](ch14-data/README.fr.md) | tables, `datafile`, tables générées, cartes de tuiles, `%tilemap` avec une carte Tiled, `movs`, la carte mémoire | [14](../14-data-tilemaps-and-saves.fr.md) |
 | [`ch15-debugging/`](ch15-debugging/) | des programmes bogués exprès, `diagnostics/` (des fichiers qui échouent à l'assemblage), des `sessions/` v32sim | [15](../15-debugging.fr.md) |
-| [`ch16-advanced/`](ch16-advanced/) | `two-files/` (objets, archive de bibliothèque), `standard/`, `selfpatch/`, `optimize/`, `mixed/` (C et assembleur), `mybios/`, `perf/` | [16](../16-advanced-features.fr.md) |
+| [`ch16-advanced/`](ch16-advanced/) | `two-files/` (objets, archive de bibliothèque), `standard/`, `selfpatch/`, `optimize/`, `mixed/` (C et assembleur), `mybios/`, `hex/` (du code machine pour `v32as --hex`), `perf/` | [16](../16-advanced-features.fr.md) |

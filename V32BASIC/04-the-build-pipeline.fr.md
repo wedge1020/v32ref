@@ -34,6 +34,8 @@ Une **métacommande** est un commentaire qui commence par `$`, comme en QBasic. 
 | `'$VERSION: '1.0'` | la version de la cartouche, `major.minor` (par défaut 1.0) |
 | `'$SAVEID: 'V32BASIC SNAKE'` | le nom qui marque la carte mémoire comme appartenant à ce jeu ([chapitre 13](13-data-includes-and-saves.fr.md#à-qui-appartient-la-carte)) |
 | `'$INCLUDE: 'file.bi'` | lit un autre fichier source à sa place ([chapitre 13](13-data-includes-and-saves.fr.md#fichiers-dinclusion)) |
+| `'$PADKEYS: 'OFF'` | la manette 0 ne tape plus de touches dans `INKEY$` ([chapitre 8](08-input.fr.md#le-clavier)) |
+| `'$ARROWKEYS: 'V32DOS'` | les flèches arrivent dans `INKEY$` sous forme d'un seul caractère, comme en V32DOS BASIC |
 
 Elles fonctionnent aussi après `REM` (`REM $TITLE: 'Pong'`). Les autres métacommandes, comme le `'$DYNAMIC` de QBasic, sont lues puis ignorées : les anciens programmes n'ont donc pas besoin d'être modifiés.
 
@@ -254,7 +256,7 @@ Les options, selon leur usage :
 | `--bounds-check` / `--no-bounds-check` | vérifiés | les indices de tableaux sont vérifiés (`Subscript out of range`) ou non ; sans vérification, c'est environ trois fois plus rapide dans les boucles qui manipulent beaucoup de tableaux |
 | `--tmp-words=N` | 16384 | l'espace de travail des chaînes, en mots ([chapitre 5](05-basic-on-vircon32.fr.md#des-chaînes-sans-ramasse-miettes)) |
 | `--gosub-depth=N` | 64 | la profondeur maximale d'imbrication des `GOSUB` dans une procédure |
-| `--kbd-port=N` | 1 | le port de manette d'un clavier v32kbd pour `INKEY$` et `INPUT` (0 : aucun) |
+| `--kbd-port=N` | `auto` | le port de manette d'un clavier v32kbd pour `INKEY$` et `INPUT`, de 1 à 3 ; `auto` le trouve sur n'importe lequel (0 : aucun) |
 | `-Werror` | | les avertissements deviennent des erreurs |
 
 Laissez `--bounds-check` activé pendant l'écriture d'un jeu : un indice décalé de un arrête alors le programme avec un message, au lieu d'écraser discrètement une autre variable. Ne le désactivez, avec `--cc-opt` et consorts, que lorsqu'une mesure montre que le temps compte ([chapitre 6](06-game-loop-and-timing.fr.md#mesurer)).

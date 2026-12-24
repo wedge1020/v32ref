@@ -239,7 +239,7 @@ From v32opt `20261218-dev` on, a macro call is **unknown code**. Like a `call` t
 The body of a `%rep` block is unknown code too, and the body of a `%macro` defined in the file v32opt is given is left exactly as written.
 
 > [!WARNING]
-> Versions before `20261218-dev` took a macro call for a line of data, which uses no register. At `-O2`, v32opt `20261215-dev` deletes `mov R1, [0x1000]` and `mov R1, [0x1001]` from `_start`, because nothing it can see reads `R1` before the next load, and the program shows the wrong numbers. With those versions, give v32opt only the expanded file.
+> Versions before `20261218-dev` took a macro call for a line of data, which uses no register. At `-O2`, v32opt `20261219-dev` deletes `mov R1, [0x1000]` and `mov R1, [0x1001]` from `_start`, because nothing it can see reads `R1` before the next load, and the program shows the wrong numbers. With those versions, give v32opt only the expanded file.
 
 Unknown code is safe, but v32opt learns nothing from it. To let it see every instruction, expand the file first, as the generated build scripts do ([chapter 4](04-the-optimized-twin.md#what-the-twin-is-made-of)):
 

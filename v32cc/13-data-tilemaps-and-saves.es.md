@@ -6,7 +6,7 @@ Un juego es código y **datos**, y en Vircon32 la diferencia entre ambos importa
 
 El [capítulo 5](05-c-on-vircon32.es.md#const-la-rom-y-dónde-viven-los-datos) presentó la ROM y la RAM, y el [capítulo 11](11-tutorial-snake.es.md#paso-4-la-tarjeta-de-memoria) construyó una tabla de puntuaciones máximas en la tarjeta con una firma, una versión y una suma de comprobación. Este capítulo se apoya en los dos y no los repite: si no has leído la [sección de la tarjeta](11-tutorial-snake.es.md#paso-4-la-tarjeta-de-memoria) del capítulo de Snake, léela antes, porque los seis estados de una tarjeta y el orden de las comprobaciones se usan aquí sin volver a explicarlos. El [capítulo 12](12-tutorial-scroller.es.md) dibuja su mapa a partir de simples arrays de cadenas; este capítulo muestra qué más puede ser un mapa y qué cuesta cada opción. Los programas están en [`examples/ch13-data/`](examples/ch13-data/README.es.md).
 
-**Qué se ejecutó.** Todos los programas de este capítulo se compilaron con v32cc `20261217-dev`, se ensamblaron con v32as `20261217-dev`, se empaquetaron con el `packrom` oficial y se ejecutaron sin interfaz en v32sim `20261207-release` con entrada de mando programada (`--input`), un archivo de tarjeta de memoria (`-M`) y capturas de pantalla; las capturas y los números de abajo salen de esas ejecuciones, y los comandos están en [Compílalo y ejecútalo](#compílalo-y-ejecútalo).
+**Qué se ejecutó.** Todos los programas de este capítulo se compilaron con v32cc `20261224-dev`, se ensamblaron con v32as `20261224-dev`, se empaquetaron con el `packrom` oficial y se ejecutaron sin interfaz en v32sim `20261224-dev` con entrada de mando programada (`--input`), un archivo de tarjeta de memoria (`-M`) y capturas de pantalla; las capturas y los números de abajo salen de esas ejecuciones, y los comandos están en [Compílalo y ejecútalo](#compílalo-y-ejecútalo).
 
 ## Contenido
 
@@ -24,6 +24,7 @@ El [capítulo 5](05-c-on-vircon32.es.md#const-la-rom-y-dónde-viven-los-datos) p
   - [#embed: un archivo como lista de bytes](#embed-un-archivo-como-lista-de-bytes)
   - [Cuál usar y dónde se busca el archivo](#cuál-usar-y-dónde-se-busca-el-archivo)
 - [Mapas de tiles como datos](#mapas-de-tiles-como-datos)
+  - [Un mapa desde un editor de mapas: `#tilemap`](#un-mapa-desde-un-editor-de-mapas-tilemap)
   - [Cuatro formatos y lo que cuestan](#cuatro-formatos-y-lo-que-cuestan)
   - [Convertir un mapa al compilar](#convertir-un-mapa-al-compilar)
   - [Una función delante de todos](#una-función-delante-de-todos)
@@ -316,7 +317,91 @@ Los dos se buscan, se escriben y se registran de la misma forma:
 
 ## Mapas de tiles como datos
 
-Un mapa de tiles es una cuadrícula de números pequeños, cada uno de los cuales dice qué tile hay en esa celda. Es la forma más barata de hacer un nivel grande: la imagen son 40 x 40 tiles dibujados a partir de un puñado de regiones, y el *nivel* son unos cientos de palabras. El [capítulo 12](12-tutorial-scroller.es.md) escribe su mapa como un array de cadenas; esta sección ve qué más puede ser un mapa. El mapa de prueba es [`assets/level.txt`](examples/ch13-data/assets/level.txt): 100 columnas por 9 filas de tiles de 40 píxeles, es decir, 4.000 píxeles de ancho y exactamente la altura de la pantalla (el mismo tamaño que el del scroller):
+Un mapa de tiles es una cuadrícula de números pequeños, cada uno de los cuales dice qué tile hay en esa celda. Es la forma más barata de hacer un nivel grande: la imagen son 40 x 40 tiles dibujados a partir de un puñado de regiones, y el *nivel* son unos cientos de palabras. El [capítulo 12](12-tutorial-scroller.es.md) escribe su mapa como un array de cadenas; esta sección ve qué más puede ser un mapa.
+
+**Para meter en un juego un mapa dibujado en un editor de mapas, usa [`#tilemap`](#un-mapa-desde-un-editor-de-mapas-tilemap)**: es el camino directo. Los formatos que vienen después tratan de cómo se *almacena* un mapa, lo que importa cuando el mapa lo genera una herramienta o un script tuyo, o cuando importa lo que ocupa en ROM.
+
+### Un mapa desde un editor de mapas: `#tilemap`
+
+Un archivo `.tmx` es el archivo de mapa de [Tiled](https://www.mapeditor.org); también se puede dibujar con el editor de mapas de tiles del [IDE de v32emu](../v32emu-ide.es.md). Una línea por capa lo incorpora al programa, sin paso de conversión (requiere v32cc `20261224-dev` o posterior). [`tiled.c`](examples/ch13-data/tiled.c) es un ejemplo de una sola pantalla sobre [`assets/level.tmx`](examples/ch13-data/assets/level.tmx), de 16 x 9 tiles en dos capas, `Sky` (nubes, solo se dibujan) y `Walls` (se dibuja y es sólida):
+
+```c
+#texture TEX_TILES "assets/tiled_tiles.png"     // 9 pictures in a row; picture 0 is clear
+#tilemap SKY   "assets/level.tmx" "Sky"         // SKY[ y ][ x ], SKY_WIDTH, SKY_HEIGHT, ...
+#tilemap WALLS "assets/level.tmx" "Walls"       // WALLS[ y ][ x ], WALLS_WIDTH, ...
+```
+
+Cada línea crea un array `static const int` en ROM, indexado como `[ y ][ x ]` con la fila de arriba primero, y cuatro constantes con su nombre: `WALLS_WIDTH` y `WALLS_HEIGHT` (el tamaño en tiles), `WALLS_TILE_WIDTH` y `WALLS_TILE_HEIGHT` (un tile en píxeles). Sin el nombre de una capa se lee la primera capa de tiles del mapa. El `.tmx` se busca como el archivo de un `#texture`, primero junto al archivo que contiene la línea, y `-MD` lo incluye, así que un Makefile recompila cuando cambia el mapa. Un array que nadie lee no se guarda. `#tilemap` solo lee los números: la imagen de los tiles sigue siendo tu `#texture` y tus regiones.
+
+**Los números, y por qué la imagen 0 está vacía.** El número de un tile es su posición en el conjunto de tiles, contando desde 0, los mismos números que escribe `tiled2vircon`. Un hueco vacío del mapa es **también 0**. Así que deja vacío el primer tile de la imagen: entonces 0 siempre significa «aquí no hay nada», y los tiles dibujados son 1, 2, 3 y sucesivos. `tiled_tiles.png` son los tiles de `tiles.png` desplazados un lugar a la derecha (con una nube y el jugador detrás), así que el tile 1 es hierba y el 3 es roca, y `tiled.c` usa el número de tile como número de región. El principio del archivo muestra la otra cara: dentro de un `.tmx` los números son uno más (`firstgid="1"`), y `#tilemap` lo descuenta.
+
+```xml
+<map version="1.10" orientation="orthogonal" renderorder="right-down" width="16" height="9" tilewidth="40" tileheight="40" infinite="0" nextlayerid="3" nextobjectid="1">
+ <tileset firstgid="1" name="tiled_tiles" tilewidth="40" tileheight="40" tilecount="9" columns="9">
+  <image source="tiled_tiles.png" width="360" height="40"/>
+ </tileset>
+ <layer id="1" name="Sky" width="16" height="9">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,8,8,0,0,0,0,0,0,0,0,0,8,8,0,
+```
+
+Así que la nube, el tile 7, se escribe `8` en el archivo.
+
+**Colisión contra la segunda capa.** El cielo se dibuja y se ignora; solo se consulta `WALLS`, y cualquier tile que haya en ella es sólido:
+
+```c
+// is the pixel inside a wall? Left and right of the map are solid, above and below it are not.
+int solid( int x, int y )
+{
+    if( x < 0 || x >= WALLS_WIDTH * TILE_W )
+        return 1;
+    if( y < 0 || y >= WALLS_HEIGHT * TILE_H )
+        return 0;
+    return WALLS[ y / TILE_H ][ x / TILE_W ] != 0;
+}
+```
+
+El jugador es más pequeño que un tile, así que `blocked()` pregunta a `solid()` por las cuatro esquinas de su caja, y el jugador se mueve un píxel cada vez hasta que el siguiente está bloqueado. El dibujo recorre las dos capas, primero el cielo, saltándose los ceros:
+
+```c
+            if( SKY[ row ][ col ] )             // 0: nothing to draw
+            {
+                select_region( SKY[ row ][ col ] );
+                draw_region_at( col * TILE_W, row * TILE_H );
+            }
+```
+
+![La pantalla de tiled.c: dos capas de un mapa de 16 x 9, nubes y plataformas de roca sobre un suelo de hierba, con el jugador de pie en una plataforma](images/ch13-tiled.png)
+
+Para un mapa más ancho que la pantalla, añade una cámara y dibuja solo las [columnas visibles](#dibujar-solo-lo-visible); para tiles que hagan cosas distintas, indexa una [tabla de atributos](#atributos-de-tiles-y-colisiones) con el número de tile. Las dos cosas funcionan con `WALLS[ row ][ col ]` tal cual.
+
+**Cuando algo falla.** Un archivo o una capa que no existen, un segundo `#tilemap` con el mismo nombre para otra cosa, un mapa infinito y la compresión Zstandard son errores de compilación; un tile volteado o girado conserva su número, pierde el volteo y produce un aviso. Los datos de una capa pueden ser CSV, XML o Base64 (sin comprimir, zlib o gzip).
+
+```text
+tiled.c:1:12: error: #tilemap file "assets/nomap.tmx" not found (looked in '.', ...)
+tiled.c:1:12: error: #tilemap: ".../assets/level.tmx" has no layer "walls"; it has "Sky", "Walls"
+tiled.c:2:10: error: #tilemap: 'M' is already another file or layer
+tiled.c:1:12: error: #tilemap: the map is infinite: turn off Infinite in Tiled's map properties
+tiled.c:1:12: error: #tilemap: layer "Sky" is compressed with zstd: set Tile Layer Format to CSV in Tiled's map properties
+tiled.c:1:12: warning: #tilemap "assets/level.tmx": flip marks dropped; 1 tiles [-Wrom-hint]
+```
+
+**A la manera estándar.** El compilador estándar no conoce `#tilemap`. La herramienta oficial `tiled2vircon` convierte el mapa en un archivo `.vmap` por capa, con el nombre de la capa, que se incorpora con `embedded` ([abajo](#embedded-un-archivo-como-palabras)):
+
+```sh
+$ tiled2vircon assets/level.tmx -o obj          # obj/Sky.vmap and obj/Walls.vmap; obj must exist
+```
+
+```c
+embedded int[ 9 ][ 16 ] walls = "obj/Walls.vmap";      // walls[ y ][ x ], the same numbers as WALLS
+```
+
+Es un paso más en la compilación, y los tamaños los escribes tú. Las dos formas dieron los mismos 144 números para cada capa de este mapa. `MEDIAtoVIRCON assets/level.tmx -o obj` escribe los mismos archivos `.vmap`.
+
+### Cuatro formatos y lo que cuestan
+
+El mapa de prueba es [`assets/level.txt`](examples/ch13-data/assets/level.txt): 100 columnas por 9 filas de tiles de 40 píxeles, es decir, 4.000 píxeles de ancho y exactamente la altura de la pantalla (el mismo tamaño que el del scroller):
 
 ```text
 ....................................................................................................
@@ -332,8 +417,6 @@ Un mapa de tiles es una cuadrícula de números pequeños, cada uno de los cuale
 
 `.` es vacío, `=` hierba, `#` tierra, `R` roca, `^` pinchos, `o` una moneda, `~` agua: siete tipos, numerados del 0 al 6 en ese orden (`enum Tile`).
 
-### Cuatro formatos y lo que cuestan
-
 | Formato | Cómo se guarda | Palabras de ROM (este mapa) | Consultar un tile | Bueno para |
 |---|---|---|---|---|
 | **Filas de cadenas** | `const char* const rows[ 9 ] = { "....", ... }` | 918 (900 caracteres, 9 terminadores, 9 punteros) | `rows[ r ][ c ]` es un carácter; se convierte en número buscándolo entre los 7 caracteres de tile | legibilidad: ves el nivel en el código fuente; edición a mano |
@@ -347,7 +430,7 @@ Tampoco le des demasiada importancia a los tamaños. El juego entero ocupa unas 
 
 ### Convertir un mapa al compilar
 
-[`maptool.py`](examples/ch13-data/maptool.py) es un pequeño script que solo usa la biblioteca estándar y convierte el mapa a los cuatro formatos. Lee o bien el mapa de texto (`level.txt`; el tile de un carácter es su posición en `".=#R^o~"`) o bien un **CSV de números de tile**, una fila por línea, que es lo que exporta un editor de mapas como Tiled:
+[`maptool.py`](examples/ch13-data/maptool.py) es un pequeño script que solo usa la biblioteca estándar y convierte el mapa a los cuatro formatos. Lee o bien el mapa de texto (`level.txt`; el tile de un carácter es su posición en `".=#R^o~"`) o bien un **CSV de números de tile**, una fila por línea, que es lo que exporta un editor de mapas como Tiled (para un `.tmx` no hace falta ningún script: [`#tilemap`](#un-mapa-desde-un-editor-de-mapas-tilemap)):
 
 ```sh
 $ python3 maptool.py assets/level.txt
@@ -528,7 +611,7 @@ Así que el sistema te da un bloque de palabras que puede faltar y una convenci�
 
 | | `memcard.h` (estándar) | `<v32card.h>` (la biblioteca de C, `--hosted`) |
 |---|---|---|
-| **Qué obtienes** | siete funciones sobre palabras en bruto: `card_is_connected`, `card_is_empty`, `card_signature_matches`, `card_read_signature`, `card_write_signature`, `card_read_data( dest, offset, size )`, `card_write_data( source, offset, size )` | `v32_card_use( "SIGNATURE" )`, `v32_card_state`, `v32_card_format`, `v32_card_free_words`, y después `fopen`, `fclose`, `fread`, `fwrite`, `fprintf`, `fgets`, `remove`, `rename`, `stat` sobre **archivos con nombre** |
+| **Qué obtienes** | siete funciones sobre palabras en bruto: `card_is_connected`, `card_is_empty`, `card_signature_matches`, `card_read_signature`, `card_write_signature`, `card_read_data( dest, offset, size )`, `card_write_data( source, offset, size )` | `v32_card_use( "SIGNATURE" )`, `v32_card_state`, `v32_card_format`, `v32_card_free_words`, `v32_card_file` (lista los archivos; requiere v32cc `20261218-dev` o posterior), y después `fopen`, `fclose`, `fread`, `fwrite`, `fprintf`, `fgets`, `remove`, `rename`, `stat` sobre **archivos con nombre** |
 | **La disposición** | la tuya: desplazamientos, structs, versiones | la de la biblioteca: la firma, un número mágico y una versión de formato, un directorio de 16 entradas (un nombre de hasta 23 caracteres, un inicio y un tamaño) y después cada archivo en un único bloque contiguo; primer hueco que quepa |
 | **Compilar con** | nada: cualquier programa | `--hosted`, que enlaza la biblioteca de C ([capítulo 15](15-the-c-library.es.md)) |
 | **Qué cuesta** | en las mediciones de este capítulo `slots.c` ocupa 3.468 palabras de ROM y 103 palabras de RAM; las llamadas de `memcard.h` en bruto, solas, 140 palabras de ROM y 21 de RAM | `files.c` ocupa 12.171 palabras de ROM y 2.112 palabras de RAM; la mayor parte es `stdio` y el código de terminal que trae la biblioteca, no el código de la tarjeta |
@@ -812,6 +895,8 @@ La lógica del formato también se puede probar **en un PC sin ningún simulador
 | `file-scope initializer = a function call` para una tabla | `error: not a compile-time constant` | haz que los datos sean constantes, o rellénalos en `main` |
 | Construir una tabla de valores de `sin` | funciona, y cuesta ROM para lo que hace una instrucción | llama a `sin()` |
 | Empaquetar tiles en un `int` con signo y desplazar a la derecha | funciona; 7 instrucciones de tratamiento del signo por desplazamiento | guarda los datos empaquetados como `unsigned` |
+| Poner un tile de un mapa `.tmx` en la primera imagen de la hoja | cada hueco vacío se dibuja como ese tile, o ese tile no se distingue nunca de un hueco vacío | deja vacía la imagen 0; 0 significa las dos cosas |
+| Un nombre de capa en `#tilemap` distinto del del mapa, aunque sea en las mayúsculas | `error: #tilemap: ".../level.tmx" has no layer "walls"; it has "Sky", "Walls"` | copia el nombre del mensaje |
 | Leer la tarjeta sin `card_is_connected()` | un error de CPU que detiene el programa cuando no hay tarjeta | pregunta antes, siempre |
 | Tratar una firma toda a cero como «sin datos» | una tarjeta con datos y la firma a cero está «vacía» por convención: formatéala solo cuando quieras sobrescribirla | comprueba toda la zona de guardado antes de formatear si la tarjeta puede ser un resto anterior |
 | Guardar un puntero, un puntero a función o un `enum` que puedas renumerar | la partida carga y se cuelga, o significa otra cosa, en la siguiente compilación | guarda índices y reconstruye los punteros |
@@ -831,6 +916,14 @@ $ v32cc tilemap.c -o obj/tilemap.asm --rom-xml obj/tilemap.xml && ./Make.sh
 BUILD SUCCESSFUL
 $ v32sim -r --fast --max-frames=400 --input='RIGHT@20-200,A@60-62,A@140-142' \
       --screenshot-at=330 --screenshot-file=obj/tilemap-%d.png bin/tilemap.v32 </dev/null
+```
+
+`tiled.c` se compila igual; esta ejecución camina a la derecha, salta a una plataforma y toma la captura de arriba:
+
+```sh
+$ v32cc tiled.c -o obj/tiled.asm --rom-xml obj/tiled.xml && ./Make.sh
+$ v32sim -r --fast --max-frames=400 --input='RIGHT@10-45,A@25-27' \
+      --screenshot-at=150 --screenshot-file=obj/tiled-%d.png bin/tiled.v32 </dev/null
 ```
 
 Los otros formatos: añade `-D MAP_FORMAT=1` (palabras planas), `2` (empaquetado) o `3` (tramos). Los ciclos por fotograma: añade `--frame-stats=obj/fs.csv --frame-stats-skip=250` y lee la línea `cpu.cycles` del informe que imprime v32sim. `where.c`, `embed.c` y `tables.c` se compilan igual y no necesitan entrada (`tables.c` acepta `RIGHT` para cambiar de nivel).
@@ -858,6 +951,7 @@ Los tamaños que se citan en este capítulo son los tamaños de los archivos `.v
 | una tabla de cadenas en ROM | `const char* const t[] = { "a", "b" };` |
 | una tabla de structs, por nombre | `const Info t[] = { { .name = "x", .speed = 2.0 }, ... };` |
 | un archivo de palabras en ROM | `const embedded int data[] = "path/file.bin";` |
+| una capa de un mapa de Tiled | `#tilemap NAME "level.tmx" "Layer"`, luego `NAME[ y ][ x ]`, `NAME_WIDTH`, `NAME_HEIGHT` |
 | un archivo de bytes, un elemento cada uno | `const char data[] = {` salto de línea `#embed "path/file.txt"` salto de línea `};` |
 | solo una parte, con un terminador | `#embed "f" limit( 4 ) suffix( , 0 )` |
 | cómo se escribe la ruta de un archivo incrustado | `--embed-paths=auto|absolute|relative|name` |
@@ -877,7 +971,7 @@ Los tamaños que se citan en este capítulo son los tamaños de los archivos `.v
 - **Guarda la capa superpuesta.** Pon `taken[ MAP_W ]` (100 palabras) en un `Save`, sube la versión, escribe la migración desde la versión que no la tenía y observa cómo un nivel vuelve con las monedas ya recogidas.
 - **Una tercera versión.** Añade un campo a `SaveV2` de la forma correcta: `SaveV3`, `migrate_v2_to_v3`, un `payload_words` más largo y una tarjeta creada con `cardtool.py v1` que se migre dos veces.
 - **Una ranura de copia.** Copia una ranura en otra con un `card_read_data` y un `card_write_data` de 64 palabras.
-- **Un mapa en CSV.** Exporta un mapa desde un editor de mapas como CSV, pásale `maptool.py` y cambia `TILES` para que coincida; la ruta CSV de la herramienta no se ha probado con la exportación real de ningún editor.
+- **Un mapa de editor más grande.** Abre `assets/level.tmx` en un editor de mapas, hazlo de 100 columnas de ancho y dale a `tiled.c` una cámara y el dibujo de las columnas visibles solamente.
 
 ---
 

@@ -4,7 +4,7 @@
 
 Les chapitres précédents ont utilisé v32cxx comme le feront la plupart des programmes : des classes C++, le SDK, un seul fichier source, le compilateur d'origine. Ce chapitre couvre tout ce qui gravite autour : l'entrée en **C** pur et la façon dont C et C++ se rencontrent, **plusieurs fichiers** et les **bibliothèques**, l'**assembleur en ligne**, les **types `native`** pour les structures des en-têtes C, **`--yield-points`** pour les calculs longs, la compilation d'un **BIOS** au lieu d'une cartouche, la prise en charge du **clavier et de la souris** (v32io), le backend **v32cc**, et ce que coûtent les constructions du C++.
 
-Il vous faut les chapitres [3](03-hello-world.fr.md) et [4](04-the-build-pipeline.fr.md) (la compilation) et [17](17-debugging.fr.md) (lire les diagnostics et le C généré). Les programmes se trouvent dans [`examples/ch18-advanced/`](examples/ch18-advanced/). Tout a été lancé avec v32cxx 20261217-dev, v32cc 20261217-dev, v32as, v32opt et v32sim 20261207-release, les DevTools officiels v26.11.05 et le StandardBios (`$BIOS` est le chemin de son `StandardBios.v32`).
+Il vous faut les chapitres [3](03-hello-world.fr.md) et [4](04-the-build-pipeline.fr.md) (la compilation) et [17](17-debugging.fr.md) (lire les diagnostics et le C généré). Les programmes se trouvent dans [`examples/ch18-advanced/`](examples/ch18-advanced/). Tout a été lancé avec v32cxx 20261224-dev, v32cc 20261224-dev, v32as, v32opt et v32sim 20261224-dev, les DevTools officiels v26.11.05 et le StandardBios (`$BIOS` est le chemin de son `StandardBios.v32`).
 
 ## Sommaire
 
@@ -598,7 +598,7 @@ $ ./Make.sh | tail -n 1
 BUILD SUCCESSFUL
 ```
 
-v32sim joue le rôle du clavier avec `--v32kbd=1` (le port 1 est la Gamepad 2) et un fichier de commandes qui tape :
+v32sim joue le rôle du clavier avec `--v32kbd=1` (le port 1 est la Gamepad 2 ; sans numéro, v32sim 20261224-dev ou plus récent utilise le port 2, la Gamepad 3, si bien qu'un programme écrit pour ce port passe `v32::ThirdGamepadPort`) et un fichier de commandes qui tape :
 
 ```sh
 $ cat typing.cmd

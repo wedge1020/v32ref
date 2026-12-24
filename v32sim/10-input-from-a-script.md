@@ -168,7 +168,7 @@ The keyboard, **v32kbd**, sends one *key event* per frame. Each event is a key c
 
 [`typer.asm`](examples/typer/typer.asm) decodes it in a few short routines: `_read_key` looks at the strobe, `_key_code` adds up the seven bits, `_key_event` keeps track of Shift and edits a line of text. It shows the line being typed, the last line entered, and how many lines and key presses it has seen.
 
-`--v32kbd` puts an emulated keyboard on gamepad 0 (`--v32kbd=N` on gamepad N, or `kbd attach N` in a script). From then on, v32sim turns text into key events the way a US keyboard would: an upper-case letter is Shift pressed, the letter, Shift released.
+`--v32kbd` puts an emulated keyboard on gamepad 2, the third (they count from 0; needs v32sim 20261224-dev or later, before that it was gamepad 0). `--v32kbd=N` puts it on gamepad N, as does `kbd attach N` in a script. `typer` reads gamepad 2. From then on, v32sim turns text into key events the way a US keyboard would: an upper-case letter is Shift pressed, the letter, Shift released.
 
 ## Typing into a program
 
@@ -185,7 +185,7 @@ $ printf 'run 10\nkbd type "Hello, v32sim\\n"\nrun 60\nconsole\nkbd\n' | v32sim 
 
   LINES 1
   KEYS  14
-v32kbd: on gamepad 0 (connected)
+v32kbd: on gamepad 2 (connected)
   events waiting: 0 of 256   text waiting: 0 bytes   modifiers held: none
   delivered: 30 events   dropped: 0   characters typed: 14   not in the BIOS font: 0
   replaced before the program read them: 0   sync: off (0 frames held)
@@ -217,7 +217,7 @@ $ v32sim -q --fast --v32kbd bin/typer.v32 < sessions/lost.cmd
 
   LINES 1
   KEYS  4
-v32kbd: on gamepad 0 (connected)
+v32kbd: on gamepad 2 (connected)
   events waiting: 0 of 256   text waiting: 0 bytes   modifiers held: none
   delivered: 16 events   dropped: 0   characters typed: 8   not in the BIOS font: 0
   replaced before the program read them: 8   sync: off (0 frames held)
@@ -287,17 +287,17 @@ With `--kbd-input=stdin`, standard input is the keyboard, so a script of command
 
 ## Your own terminal: --tty
 
-`--tty` gives a text program your terminal: v32sim shows the text console full-screen, repaints it when it changes, and sends your keys to a v32kbd on gamepad 0.
+`--tty` gives a text program your terminal: v32sim shows the text console full-screen, repaints it when it changes, and sends your keys to a v32kbd on gamepad 2 (`--v32kbd=N` for another).
 
 ```sh
 v32sim --tty bin/typer.v32
 ```
 
-Arrow keys, Delete, F1 to F12, Ctrl and Alt combinations are translated. **Ctrl-]** returns to the debugger prompt (the terminal is given back), and `continue` returns to the program. `--tty` needs a real terminal on standard input and output, so it is for people, not for scripts. It only works with programs that read a v32kbd. A program whose text is not on the BIOS font grid (chapter 11) shows as blank.
+Arrow keys, Delete, F1 to F12, Ctrl and Alt combinations are translated. **Ctrl-]** returns to the debugger prompt (the terminal is given back), and `continue` returns to the program. **Ctrl-\** switches between real time and as fast as possible, and back (needs v32sim 20261220-dev or later): handy when the program has a long job to do. `--tty` needs a real terminal on standard input and output, so it is for people, not for scripts. It only works with programs that read a v32kbd. A program whose text is not on the BIOS font grid (chapter 11) shows as blank.
 
 ## The v32io mouse
 
-The mouse, **v32mouse**, is two counters of 12 positions for the two axes and three buttons, also on a gamepad port. Decoding it is more involved than the keyboard (see `lib/v32io/mouse.h` of the v32io project). `--v32mouse` puts one on gamepad 1 (`--v32mouse=N` for another port, or `mouse attach N`), and the `mouse` command drives it:
+The mouse, **v32mouse**, is two counters of 12 positions for the two axes and three buttons, also on a gamepad port. Decoding it is more involved than the keyboard (see `lib/v32io/mouse.h` of the v32io project). `--v32mouse` puts one on gamepad 3, the fourth (`--v32mouse=N` for another port, or `mouse attach N`), and the `mouse` command drives it:
 
 ```text
 mouse move 12 -3        move by 12 steps right and 3 up
@@ -310,7 +310,7 @@ mouse                   the state: counters, buttons, actions waiting
 The device sends at most 5 steps per axis per frame, so a long move takes several frames. Actions queue up and are delivered one per frame, in order, and `mouse` shows how many are still waiting:
 
 ```text
-v32mouse: on gamepad 1 (connected)
+v32mouse: on gamepad 3 (connected)
   counters: x 1   y 10   buttons: left
   actions waiting: 2 of 4096   delivered: 5 frames   steps: x 12 y -3   dropped: 0
 ```
@@ -326,7 +326,7 @@ v32mouse: on gamepad 1 (connected)
 | plug in a keyboard | `--v32kbd[=N]`, `kbd attach [N]` |
 | type | `kbd type "text\n"`, `kbd key NAME [down\|up]`, `--kbd-input=FILE\|stdin\|fd:N` |
 | see lost keys, or prevent them | `kbd` (replaced before the program read them), `kbd sync on`, `--kbd-sync` |
-| type in your own terminal | `--tty` (Ctrl-] for the prompt) |
+| type in your own terminal | `--tty` (Ctrl-] for the prompt, Ctrl-\ for speed) |
 | plug in a mouse | `--v32mouse[=N]`, `mouse move DX DY`, `mouse click` |
 
 So far the screen was read as text. Chapter 11 looks at the pixels.

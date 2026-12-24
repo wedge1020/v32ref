@@ -150,7 +150,7 @@ So the Lua passes are worth about 500 bytes and 1% of the time here, and `-L lua
 
 ### Lua in integer mode (`--int`)
 
-v32lua 20261217-dev can make every number a 32-bit integer (`v32lua --int`, or `--#int` in the program). Its header then ends in `num=int`, and v32opt 20261214-dev reads it. Two things change for the optimizer:
+v32lua 20261224-dev can make every number a 32-bit integer (`v32lua --int`, or `--#int` in the program). Its header then ends in `num=int`, and v32opt 20261219-dev reads it. Two things change for the optimizer:
 
 - **The number check is a different test.** Before every arithmetic operation v32lua checks that the value is a number, and turns a numeric string into one in a rarely run block (`;@cold`). In integer mode a number is any word up to `0x7EFFFFFF` (`math.maxinteger`), and the boxed values (tables, strings, `nil`) sit above it, at `0x7F000000`-`0x7FFFFFFF`. `peephole-lua-checks` follows the range of each value and removes a check when the range proves a number: a small constant, a value checked just before, a `for` counter with known bounds, or `x & 0xFF`.
 - **The CPU's integer arithmetic wraps.** `2130706431 + 1` is no longer a number: it is the tag of a function. So by default v32opt keeps the check on a result that *could* wrap into the tags. In `for i = 1, 10 do g = i + 1 end` the check on `g` goes; in `for i = 1, n do g = i + 1 end` it stays, because nothing says how big `n` is.
@@ -160,7 +160,7 @@ If your program never leaves `math.mininteger`..`math.maxinteger` (no hash or ra
 | Breakout `--int` at `-O3` | number checks |
 |---|---|
 | v32opt 20261207 | 313 |
-| v32opt 20261214-dev | 303 |
+| v32opt 20261219-dev | 303 |
 | ... with `-fint-assume-no-tag-wrap` | 289 |
 
 These counts come from the assembly; the twins were not timed on the console for this chapter.
@@ -169,7 +169,7 @@ These counts come from the assembly; the twins were not timed on the console for
 
 A Lua game keeps much of its state in global tables (`tiles`, `enemies`), and walks them in loops: `for i = 1, n do total = total + tiles[i] end`. v32lua checks, at every `tiles[i]`, that `tiles` holds a table and, in integer mode, that `i` is inside the table's array part. In a loop that check runs every round, because a call or a store in the loop could have put something else in `tiles`.
 
-At `-O3`, v32opt 20261214-dev adds `lua-loop-version`, which **copies** such a loop. In front of the copy it checks once that the globals hold tables; in integer mode, for a counted `for` loop indexed by its own variable, it also checks once that the whole range `1..n` fits the array part. The copy runs without those checks, and if a test fails, the original loop runs instead. Where the loop might change one of the globals (an assignment to it, or a call to a function that may assign globals), the copy goes on in the original loop from that point, so the result is always the same. `-d` marks every copied loop (`; [DEBUG lua-loop-version] loop ... copied`), and `-fno-lua-loop-version` turns the pass off; `-Os` leaves it out, because the copy makes the cartridge bigger.
+At `-O3`, v32opt 20261219-dev adds `lua-loop-version`, which **copies** such a loop. In front of the copy it checks once that the globals hold tables; in integer mode, for a counted `for` loop indexed by its own variable, it also checks once that the whole range `1..n` fits the array part. The copy runs without those checks, and if a test fails, the original loop runs instead. Where the loop might change one of the globals (an assignment to it, or a call to a function that may assign globals), the copy goes on in the original loop from that point, so the result is always the same. `-d` marks every copied loop (`; [DEBUG lua-loop-version] loop ... copied`), and `-fno-lua-loop-version` turns the pass off; `-Os` leaves it out, because the copy makes the cartridge bigger.
 
 On the integer-mode game ARCAVITA (in the simulator, a 4400-frame session, the same game state with and without the pass) the CPU use went from 22.76% to 21.75% per frame, and in the busiest scene from 34.12% to 31.94%; its code grew by 2.8%. Breakout ran 3.6% fewer cycles in integer mode and 3.8% fewer in float mode over 3000 frames. So for a Lua game that walks global tables, `-O3` is now worth trying against `-O2`.
 
