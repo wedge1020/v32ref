@@ -211,8 +211,8 @@ $ MEDIAtoVIRCON --song theme --loops 2 -o long.wav tune.tone
 |---|---|---|
 | la canción | unos 3 KB de notas | 2.419.632 bytes (13,72 segundos) |
 | las formas de onda | 21.600 bytes | ninguna |
-| el cartucho, con uno u otro | 59.924 bytes | unos 2,45 MB |
-| tiempo por fotograma | unos 1.200 ciclos, el 0,5% de un fotograma | ninguno: la reproduce el chip de sonido |
+| el cartucho, con uno u otro | 64.240 bytes | unos 2,45 MB |
+| tiempo por fotograma | unos 2.100 ciclos, el 0,8% de un fotograma | ninguno: la reproduce el chip de sonido |
 | cambiar el tempo o un instrumento | editar el `.tone` | volver a grabarla |
 | cómo puede sonar | las formas de onda incorporadas: chiptune | cualquier cosa |
 

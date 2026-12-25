@@ -75,7 +75,7 @@ en une cartouche.
 Il a été écrit pour se placer à côté du compilateur C officiel, pas par-dessus.
 Dans la chaîne d'outils officielle, vous choisissez un langage, C ou Lua, et à partir de
 l'étape d'assemblage la compilation est la même dans les deux cas. Au moment de la
-rédaction (v32lua `20261224-dev`), c'est un travail en cours : le sous-ensemble du
+rédaction (v32lua `20261225-dev`), c'est un travail en cours : le sous-ensemble du
 langage est large, mais pas complet (le chapitre [5](05-lua-on-vircon32.fr.md)
 liste ce qui manque).
 

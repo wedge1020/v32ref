@@ -203,7 +203,7 @@ The synth advances one frame at each `Time.EndFrame()` (or `Time.Wait`), so a lo
 
 It uses **channels 4 to 15**. Play your own WAV files on channels 0 to 3, so that the synth's notes and your sounds do not cut each other: `PlaySound` takes the first stopped channel, which is one of those as long as no more than four of your sounds overlap.
 
-In the cartridge the example's song is a few thousand bytes of notes and six tiny waveforms, and the whole cartridge is about 71 KB. The same 13.7 seconds recorded as a WAV would be 2.4 MB. The price is a little CPU time in each frame, and the sound of square waves, triangles and noise. A recording can sound like anything.
+In the cartridge the example's song is a few thousand bytes of notes and six tiny waveforms, and the whole cartridge is about 75 KB. The same 13.7 seconds recorded as a WAV would be 2.4 MB. The price is a little CPU time in each frame, and the sound of square waves, triangles and noise. A recording can sound like anything.
 
 ## Checking sound without listening
 

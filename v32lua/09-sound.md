@@ -16,7 +16,7 @@ order rules that make it easy to get wrong, and V32SYNTH, a small tone
 synth in software that plays music written as notes for a fraction of
 the cartridge space of a recording.
 
-This document describes v32lua `20261224-dev`.
+This document describes v32lua `20261225-dev`.
 
 ## Contents
 
@@ -550,15 +550,15 @@ program with no synth at all:
 
 | | V32SYNTH | recorded |
 |---|---|---|
-| the song | notes and player: 7,352 bytes of program | 2,419,632 bytes (13.72 s) |
+| the song | notes and player: 9,392 bytes of program | 2,419,632 bytes (13.72 s) |
 | the waveforms | 21,600 bytes (16,400 of it `noise`) | none |
-| the cartridge | 48,136 bytes | 2,438,816 bytes |
-| CPU a frame | about 660 cycles (0.26% of 250,000) | none: the SPU plays it |
+| the cartridge | 50,176 bytes | 2,438,816 bytes |
+| CPU a frame | about 1,060 cycles (0.42% of 250,000) | none: the SPU plays it |
 | change tempo, instruments | edit the `.tone` | record it again |
 | what it can sound like | chiptune: seventeen waveforms | anything |
 
 The synth tune is about **50 times smaller**, and a longer song adds only
-its notes. Its price is a few hundred cycles a frame and the sound itself:
+its notes. Its price is about 1,000 cycles a frame and the sound itself:
 square waves and noise. Both can live in one game: the synth for music and
 effects, recordings for a voice or a jingle, on channels 0 to 3.
 

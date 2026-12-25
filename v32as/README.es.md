@@ -105,7 +105,7 @@ Cada capítulo termina con una línea de enlaces: capítulo anterior, este índi
 
 ## Convenciones
 
-- **Versión.** La serie describe **v32as `20261224-dev`** y las herramientas de desarrollo oficiales
+- **Versión.** La serie describe **v32as `20261225-dev`** y las herramientas de desarrollo oficiales
   **v26.11.05**. Ejecuta `v32as --version` para ver cuál tienes; lo que cambió entre versiones está en
   el [CHANGES](https://github.com/wedge1020/v32as/blob/main/CHANGES.md) del proyecto.
 - **Fuente de verdad.** Estos capítulos enseñan; los documentos del propio proyecto son la referencia:

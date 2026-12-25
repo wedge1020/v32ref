@@ -255,7 +255,7 @@ the WAV was). Most game music is a few instruments playing notes. **V32SYNTH**, 
 keeps it that way: a `.tone` text file holds instruments and songs written in MML, `%tone` turns it into a bank of notes
 (2 words a note) plus one short looped sound per waveform, and a player of about 800 words, called once a frame, starts
 those sounds on channels 4 to 15 and writes their volume (the envelope) and speed (the pitch, with vibrato and slides)
-every frame. It uses nothing but the ports of this chapter: a note is Stop, assign the wave, volume, speed, Play.
+every frame. It uses nothing but the ports of this chapter: a note is Stop, assign the wave, Play, position, speed, volume.
 
 [`examples/ch10-sound/synth/`](examples/ch10-sound/synth/) plays one tune two ways, as V32SYNTH notes and as a recording
 made from the same file, and A switches between them.
@@ -348,12 +348,12 @@ synth plays or the recording does, and the same as the v32cc, v32c++, v32lua and
 |---|---|---|
 | the song | 3,000 bytes of notes | 2,419,632 bytes (13.72 s) |
 | the waveforms | 21,600 bytes (16,400 of it `noise`) | none |
-| the cartridge, with one or the other | 30,244 bytes | about 2.42 MB |
-| CPU a frame (`v32sim --frame-stats`) | about 520 cycles (0.2% of 250,000) | none: the SPU plays it |
+| the cartridge, with one or the other | 32,348 bytes | about 2.42 MB |
+| CPU a frame (`v32sim --frame-stats`) | about 930 cycles (0.4% of 250,000) | none: the SPU plays it |
 | change tempo, instruments | edit the `.tone` | record it again |
 | what it can sound like | chiptune and soft tones: the built-in waveforms | anything |
 
-About **80 times smaller**, and a longer song adds only its notes. The price is a few hundred cycles a frame and the sound
+About **75 times smaller**, and a longer song adds only its notes. The price is about 900 cycles a frame and the sound
 itself; a game can keep recordings for what must sound real, on channels 0 to 3.
 
 ### MIDI

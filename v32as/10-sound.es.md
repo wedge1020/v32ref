@@ -321,7 +321,7 @@ mantiene así: un archivo de texto `.tone` contiene instrumentos y canciones esc
 un banco de notas (2 palabras por nota) más un sonido corto en bucle por cada forma de onda, y un reproductor de
 unas 800 palabras, llamado una vez por fotograma, pone en marcha esos sonidos en los canales 4 a 15 y escribe su
 volumen (la envolvente) y su velocidad (el tono, con vibrato y glissandos) en cada fotograma. No usa nada más que
-los puertos de este capítulo: una nota es Stop, asignar la onda, volumen, velocidad, Play.
+los puertos de este capítulo: una nota es Stop, asignar la onda, Play, posición, velocidad, volumen.
 
 [`examples/ch10-sound/synth/`](examples/ch10-sound/synth/) reproduce una misma melodía de dos maneras, como notas de
 V32SYNTH y como una grabación hecha a partir del mismo archivo, y A alterna entre ellas.
@@ -417,12 +417,12 @@ suene el sintetizador o la grabación, e igual que las versiones del ejemplo en 
 |---|---|---|
 | la canción | 3.000 bytes de notas | 2.419.632 bytes (13,72 s) |
 | las formas de onda | 21.600 bytes (16.400 de ellos de `noise`) | ninguna |
-| el cartucho, con uno u otro | 30.244 bytes | unos 2,42 MB |
-| CPU por fotograma (`v32sim --frame-stats`) | unos 520 ciclos (el 0,2% de 250.000) | nada: lo reproduce la SPU |
+| el cartucho, con uno u otro | 32.348 bytes | unos 2,42 MB |
+| CPU por fotograma (`v32sim --frame-stats`) | unos 930 ciclos (el 0,4% de 250.000) | nada: lo reproduce la SPU |
 | cambiar el tempo, los instrumentos | editar el `.tone` | volver a grabarlo |
 | cómo puede sonar | chiptune y tonos suaves: las formas de onda incluidas | cualquier cosa |
 
-Unas **80 veces más pequeño**, y una canción más larga solo añade sus notas. El precio son unos cientos de ciclos por
+Unas **75 veces más pequeño**, y una canción más larga solo añade sus notas. El precio son unos 900 ciclos por
 fotograma y el propio sonido; un juego puede conservar grabaciones para lo que tenga que sonar real, en los canales
 0 a 3.
 

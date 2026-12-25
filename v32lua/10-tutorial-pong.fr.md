@@ -15,7 +15,7 @@ sonores. Le jeu terminé se trouve dans
 [`examples/pong/pong.lua`](examples/pong/pong.lua).
 
 > [!NOTE]
-> Tout ce qui suit a été vérifié en compilant avec v32lua `20261224-dev`.
+> Tout ce qui suit a été vérifié en compilant avec v32lua `20261225-dev`.
 
 ## Sommaire
 

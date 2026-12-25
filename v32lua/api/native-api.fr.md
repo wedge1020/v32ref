@@ -10,7 +10,7 @@ effet et coût), quelques pièges là où le compilateur ou le matériel a
 surpris quelqu'un, et des liens vers les chapitres du tutoriel qui
 enseignent chaque domaine.
 
-Elle décrit v32lua `20261224-dev`, et a été vérifiée par rapport aux sources
+Elle décrit v32lua `20261225-dev`, et a été vérifiée par rapport aux sources
 du compilateur (`src/intrinsics/*.c`, `src/runtime/*.s`) ainsi qu'au
 [doc/API.md](https://github.com/wedge1020/v32lua/blob/main/doc/API.md) du projet amont.
 Là où les deux divergent, les sources l'emportent et la différence est signalée dans

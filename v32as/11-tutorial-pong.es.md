@@ -31,7 +31,7 @@ y cada paso es un programa completo en
 [`examples/pong/steps/`](examples/pong/steps/).
 
 > [!NOTE]
-> Todo lo que sigue se ensambló con v32as `20261224-dev`, se empaquetó con el
+> Todo lo que sigue se ensambló con v32as `20261225-dev`, se empaquetó con el
 > `packrom` oficial y se ejecutó en v32sim con entrada guionizada en ambos
 > mandos; las capturas y los números (recuentos de ciclos, trazas de sonido)
 > salen de esas ejecuciones.

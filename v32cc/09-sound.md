@@ -664,12 +664,12 @@ Measured on this example: the cartridge with only the synth tune, with only the 
 |---|---|---|
 | the song in ROM | 3,000 bytes of notes | 2,419,632 bytes (13.72 s) |
 | the waveforms | 21,600 bytes (16,400 of it the noise wave) | none |
-| the cartridge (`synth.c` with one or the other) | 34,392 bytes | about 2.42 MB |
-| CPU a frame | about 1,000 cycles (0.4% of 250,000) | none: the SPU plays it |
+| the cartridge (`synth.c` with one or the other) | 38,708 bytes | about 2.42 MB |
+| CPU a frame | about 1,900 cycles (0.7% of 250,000) | none: the SPU plays it |
 | change tempo, volume, instruments | in the `.tone`, or at run time | record it again |
 | what it can sound like | chiptune and soft tones: the synth's fixed waveforms | anything: voices, real instruments |
 
-The synth tune is about **70 times smaller**, and a longer song costs only its notes: twice the music is a few more KB, against another 2.4 MB recorded. Its price is the 1,000 cycles a frame (the text on the example's screen costs more than ten times as much) and the sound: square waves and noise, not an orchestra. A game can have both: the synth for music and effects, a recording for a voice or a jingle that must sound real, on channels 0 to 3.
+The synth tune is about **60 times smaller**, and a longer song costs only its notes: twice the music is a few more KB, against another 2.4 MB recorded. Its price is the 1,900 cycles a frame (the text on the example's screen costs about seven times as much) and the sound: square waves and noise, not an orchestra. A game can have both: the synth for music and effects, a recording for a voice or a jingle that must sound real, on channels 0 to 3.
 
 ### MIDI
 
@@ -719,7 +719,7 @@ For a sound that *should* repeat while held (a machine gun), count frames and pl
 - `stop_channel`, `pause_channel`, `play_channel` (resumes), and the three `_all_channels` functions control playback; `get_channel_state` returns `0x40` stopped, `0x41` paused or `0x42` playing, and **selects the channel as a side effect**.
 - Effects: trigger on the **event**, vary the pitch a little with `rand`, and give each **kind** of effect a channel, set in a table. Music: a looping sound on its own channel, started and faded at scene changes.
 - A `sfx.h` of an effect table, `sfx_play` and music functions keeps channels and levels out of game code. Sound costs 176,400 bytes per second of ROM.
-- **V32SYNTH** plays music as notes: `#tone NAME "file.tone"`, `synth_play`/`synth_sfx`, and `synth_update()` once a frame, on channels 4 to 15. A 13.7 s song is 3 KB of notes plus 22 KB of waveforms instead of 2.4 MB, for about 1,000 cycles a frame. `MEDIAtoVIRCON` records a `.tone` to a WAV or VSND and imports MIDI.
+- **V32SYNTH** plays music as notes: `#tone NAME "file.tone"`, `synth_play`/`synth_sfx`, and `synth_update()` once a frame, on channels 4 to 15. A 13.7 s song is 3 KB of notes plus 22 KB of waveforms instead of 2.4 MB, for about 1,900 cycles a frame. `MEDIAtoVIRCON` records a `.tone` to a WAV or VSND and imports MIDI.
 
 Next: three complete games. [Chapter 10](10-tutorial-pong.md) builds Pong, with a bounce, a score jingle and a pause, on this chapter's manager.
 

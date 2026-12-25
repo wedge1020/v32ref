@@ -178,7 +178,7 @@ outils :
 
 ```sh
 sudo mkdir -p /usr/local/Vircon32/v32tools
-sudo unzip v32lua-20261224-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
+sudo unzip v32lua-20261225-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
 ```
 
 > [!IMPORTANT]
@@ -484,7 +484,7 @@ Lancez ces commandes dans un **nouveau** terminal. Chaque vérification doit ré
    ```
 
    ```text
-   v32lua 20261224-dev
+   v32lua 20261225-dev
    Lua Compiler for Vircon32 (v32lua) by Matthew Haas
      github: https://github.com/wedge1020/v32lua
    ```

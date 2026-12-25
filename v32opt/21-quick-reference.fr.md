@@ -175,7 +175,7 @@ Les commentaires qui commencent par `;@` disent à v32opt ce que sait le compila
 |---|---|---|
 | `;@hints 1 abi=caller-save` | la première ligne : aucun registre ne survit à un appel (la convention de v32cc et de v32lua) | v32cc `-O1`, v32lua |
 | `;@hints 1 ... lang=lua` | le fichier est une sortie de v32lua (comme `-L lua`) | v32lua |
-| `;@hints 1 ... num=int` | les nombres sont des entiers 32 bits (`v32lua --int`) : vérifications de nombres entiers et constantes de boucle | v32lua 20261224-dev |
+| `;@hints 1 ... num=int` | les nombres sont des entiers 32 bits (`v32lua --int`) : vérifications de nombres entiers et constantes de boucle | v32lua 20261225-dev |
 | `;@fn F leaf` | `F` n'appelle rien (enregistré ; aucune passe ne l'utilise encore) | v32cc `-O1` |
 | `;@fn F escapes=none\|-2,+3..+4\|all` | quels mots du cadre un pointeur peut atteindre | v32cc `-O1`, v32lua |
 | `;@fn F clobbers=R0-R2` | les registres qu'un appel de `F` peut modifier, y compris par les fonctions qu'elle appelle ; v32opt garde les listes exactes | v32cc `-O1`, v32lua |
@@ -183,7 +183,7 @@ Les commentaires qui commencent par `;@` disent à v32opt ce que sait le compila
 | `;@fn F inline\|alwaysinline\|noinline` | la limite de l'intégration en ligne pour `F`, ou jamais | v32cc (`inline`, attributs) |
 | `;@fn F hot\|cold` | intégrer davantage ou jamais ; chaque boucle de `F` compte comme chaude ou froide | v32cc (attributs) |
 | `;@fn F nonzero` | `R0` ne vaut jamais 0 après un appel (avec `-L lua`) | v32lua |
-| `;@stackargs` | sur un `call Rn` ou le `push BP` d'une fonction : arguments sur la pile, aucun registre de l'appelant n'est lu | v32cc 20261224-dev |
+| `;@stackargs` | sur un `call Rn` ou le `push BP` d'une fonction : arguments sur la pile, aucun registre de l'appelant n'est lu | v32cc 20261225-dev |
 | `;@loop unroll=N\|unroll=full\|nounroll\|hot\|cold` | avant une boucle : comment les passes de boucles la traitent | v32cc `#pragma unroll`, `#pragma v32cc loop` |
 | `;@loop kind=for ...` | une boucle `for` numérique, son compteur, sa limite et son pas | v32lua |
 | `;@cold` | avant une étiquette : du code rarement exécuté ; la promotion peut fonctionner à travers ses appels | v32lua |

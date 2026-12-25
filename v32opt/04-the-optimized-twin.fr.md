@@ -85,7 +85,7 @@ Les trois séries de langages ont chacune un Pong. Compilés avec leurs propres 
 | C (v32cc, [`../v32cc/examples/pong/`](../v32cc/examples/pong/README.fr.md)) | 18972 octets | 17412 octets | −8,2 % |
 | Lua (v32lua, [`../v32lua/examples/pong/`](../v32lua/examples/pong/)) | 71380 octets | 67376 octets | −5,6 % |
 
-(Compilé avec v32as `20261224-dev`, v32cc `20261224-dev`, v32lua `20261224-dev` et v32opt `20261219-dev`. Un `.vbin` a un en-tête de 12 octets, et chaque instruction fait 4 ou 8 octets.)
+(Compilé avec v32as `20261225-dev`, v32cc `20261225-dev`, v32lua `20261225-dev` et v32opt `20261219-dev`. Un `.vbin` a un en-tête de 12 octets, et chaque instruction fait 4 ou 8 octets.)
 
 Deux choses dans ce tableau méritent qu'on s'y arrête, même si vous ne lisez jamais d'assembleur :
 

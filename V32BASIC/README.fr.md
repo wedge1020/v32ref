@@ -59,4 +59,4 @@ Lisez les quatre premiers chapitres dans l'ordre. Ensuite, les chapitres 5 à 9 
 
 ## Les versions décrites par cette série
 
-V32BASIC 20261224-dev, avec v32cc, v32as et v32sim de la même série. Chaque programme de [examples/](examples/) a été compilé et exécuté avec elles, et les images de [images/](images/) sont des captures d'écran de ces exécutions.
+V32BASIC 20261225-dev, avec v32cc, v32as et v32sim de la même série. Chaque programme de [examples/](examples/) a été compilé et exécuté avec elles, et les images de [images/](images/) sont des captures d'écran de ces exécutions.

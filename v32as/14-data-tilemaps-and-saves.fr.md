@@ -7,7 +7,7 @@ Un jeu, c'est du code et des *données* : dispositions de niveaux, tables de con
 Il vous faut [4. L'essentiel de l'assembleur](04-assembly-essentials.fr.md), [6. Le préprocesseur et les macros](06-preprocessor-and-macros.fr.md) et [8. Graphismes](08-graphics.fr.md) ; [12. Tutoriel : Snake](12-tutorial-snake.fr.md) utilise une première forme, simple, de la carte mémoire. Les programmes sont dans [`examples/ch14-data/`](examples/ch14-data/README.fr.md), qui contient aussi un [README](examples/ch14-data/README.fr.md) décrivant le format de carte de tuiles. La version Lua de ce chapitre est [14. Cartes de tuiles et sauvegardes](../v32lua/14-tilemaps-and-saves.fr.md) ; là-bas, le compilateur cache la plus grande partie de la mémoire ; ici, vous la voyez tout entière.
 
 > [!NOTE]
-> Tout ce qui suit a été assemblé avec v32as `20261224-dev` et exécuté dans [v32sim](https://github.com/wedge1020/v32sim) avec des entrées scriptées ; chaque bloc de sortie est réel. Compilez n'importe quel programme du chapitre depuis `examples/ch14-data/` avec `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
+> Tout ce qui suit a été assemblé avec v32as `20261225-dev` et exécuté dans [v32sim](https://github.com/wedge1020/v32sim) avec des entrées scriptées ; chaque bloc de sortie est réel. Compilez n'importe quel programme du chapitre depuis `examples/ch14-data/` avec `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
 
 ## Sommaire
 

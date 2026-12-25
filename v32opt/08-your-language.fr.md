@@ -150,7 +150,7 @@ Le [chapitre 5](05-choosing-a-level.fr.md#ce-que-disent-les-chiffres) a constat�
 
 ### Lua en mode entier (`--int`)
 
-v32lua 20261224-dev peut faire de chaque nombre un entier de 32 bits (`v32lua --int`, ou `--#int` dans le programme). Son en-tête se termine alors par `num=int`, et v32opt 20261219-dev le lit. Deux choses changent pour l'optimiseur :
+v32lua 20261225-dev peut faire de chaque nombre un entier de 32 bits (`v32lua --int`, ou `--#int` dans le programme). Son en-tête se termine alors par `num=int`, et v32opt 20261219-dev le lit. Deux choses changent pour l'optimiseur :
 
 - **La vérification de nombre est un autre test.** Avant chaque opération arithmétique, v32lua vérifie que la valeur est un nombre, et convertit une chaîne numérique en nombre dans un bloc rarement exécuté (`;@cold`). En mode entier, un nombre est n'importe quel mot jusqu'à `0x7EFFFFFF` (`math.maxinteger`), et les valeurs encapsulées (tables, chaînes, `nil`) se trouvent au-dessus, à `0x7F000000`-`0x7FFFFFFF`. `peephole-lua-checks` suit la plage de chaque valeur et supprime une vérification quand la plage prouve qu'il s'agit d'un nombre : une petite constante, une valeur vérifiée juste avant, un compteur de `for` aux bornes connues, ou `x & 0xFF`.
 - **L'arithmétique entière du CPU boucle.** `2130706431 + 1` n'est plus un nombre : c'est l'étiquette d'une fonction. Par défaut, v32opt garde donc la vérification sur un résultat qui *pourrait* déborder dans les étiquettes. Dans `for i = 1, 10 do g = i + 1 end`, la vérification sur `g` disparaît ; dans `for i = 1, n do g = i + 1 end`, elle reste, car rien ne dit quelle est la taille de `n`.

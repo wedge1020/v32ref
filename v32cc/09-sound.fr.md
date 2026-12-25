@@ -664,12 +664,12 @@ Mesuré sur cet exemple : la cartouche avec seulement l'air synthétisé, avec s
 |---|---|---|
 | le morceau en ROM | 3 000 octets de notes | 2 419 632 octets (13,72 s) |
 | les formes d'onde | 21 600 octets (dont 16 400 pour l'onde de bruit) | aucune |
-| la cartouche (`synth.c` avec l'un ou l'autre) | 34 392 octets | environ 2,42 Mo |
-| CPU par trame | environ 1 000 cycles (0,4 % de 250 000) | aucun : le SPU le joue |
+| la cartouche (`synth.c` avec l'un ou l'autre) | 38 708 octets | environ 2,42 Mo |
+| CPU par trame | environ 1 900 cycles (0,7 % de 250 000) | aucun : le SPU le joue |
 | changer le tempo, le volume, les instruments | dans le `.tone`, ou à l'exécution | l'enregistrer de nouveau |
 | ce que cela peut donner | du chiptune et des sons doux : les formes d'onde fixes du synthétiseur | n'importe quoi : voix, vrais instruments |
 
-L'air synthétisé est environ **70 fois plus petit**, et un morceau plus long ne coûte que ses notes : deux fois plus de musique, c'est quelques Ko de plus, contre 2,4 Mo de plus enregistrés. Son prix, ce sont les 1 000 cycles par trame (le texte à l'écran de l'exemple coûte plus de dix fois plus) et le son : des ondes carrées et du bruit, pas un orchestre. Un jeu peut avoir les deux : le synthétiseur pour la musique et les effets, un enregistrement pour une voix ou un jingle qui doit sonner vrai, sur les canaux 0 à 3.
+L'air synthétisé est environ **60 fois plus petit**, et un morceau plus long ne coûte que ses notes : deux fois plus de musique, c'est quelques Ko de plus, contre 2,4 Mo de plus enregistrés. Son prix, ce sont les 1 900 cycles par trame (le texte à l'écran de l'exemple coûte environ sept fois plus) et le son : des ondes carrées et du bruit, pas un orchestre. Un jeu peut avoir les deux : le synthétiseur pour la musique et les effets, un enregistrement pour une voix ou un jingle qui doit sonner vrai, sur les canaux 0 à 3.
 
 ### MIDI
 
@@ -719,7 +719,7 @@ Pour un son qui *doit* se répéter tant que le bouton est maintenu (une mitrail
 - `stop_channel`, `pause_channel`, `play_channel` (qui reprend), et les trois fonctions `_all_channels` contrôlent la lecture ; `get_channel_state` renvoie `0x40` arrêté, `0x41` en pause ou `0x42` en lecture, et **sélectionne le canal comme effet de bord**.
 - Les effets : déclencher sur l'**événement**, varier un peu la hauteur avec `rand`, et donner à chaque **sorte** d'effet un canal, fixé dans une table. La musique : un son en boucle sur son propre canal, lancé et estompé aux changements de scène.
 - Un `sfx.h` fait d'une table d'effets, de `sfx_play` et de fonctions de musique garde les canaux et les niveaux hors du code du jeu. Le son coûte 176 400 octets de ROM par seconde.
-- **V32SYNTH** joue la musique sous forme de notes : `#tone NAME "file.tone"`, `synth_play`/`synth_sfx`, et `synth_update()` une fois par trame, sur les canaux 4 à 15. Un morceau de 13,7 s fait 3 Ko de notes plus 22 Ko de formes d'onde au lieu de 2,4 Mo, pour environ 1 000 cycles par trame. `MEDIAtoVIRCON` enregistre un `.tone` en WAV ou VSND et importe le MIDI.
+- **V32SYNTH** joue la musique sous forme de notes : `#tone NAME "file.tone"`, `synth_play`/`synth_sfx`, et `synth_update()` une fois par trame, sur les canaux 4 à 15. Un morceau de 13,7 s fait 3 Ko de notes plus 22 Ko de formes d'onde au lieu de 2,4 Mo, pour environ 1 900 cycles par trame. `MEDIAtoVIRCON` enregistre un `.tone` en WAV ou VSND et importe le MIDI.
 
 Ensuite : trois jeux complets. Le [chapitre 10](10-tutorial-pong.fr.md) construit Pong, avec un rebond, un jingle de score et une pause, sur le gestionnaire de ce chapitre.
 

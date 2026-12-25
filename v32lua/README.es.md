@@ -92,7 +92,7 @@ capítulo siguiente.
 
 ## Convenciones
 
-- **Versión.** La serie describe **v32lua `20261224-dev`**.
+- **Versión.** La serie describe **v32lua `20261225-dev`**.
   Donde es probable que el comportamiento cambie, dice «en el momento
   de escribir esto». Ejecuta `v32lua --version` para ver cuál tienes;
   las diferencias entre versiones del proyecto se pueden encontrar en su

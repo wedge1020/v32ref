@@ -7,7 +7,7 @@ Un juego es código y *datos*: diseños de niveles, tablas de consulta, rectáng
 Necesitas [4. Lo esencial del ensamblador](04-assembly-essentials.es.md), [6. El preprocesador y las macros](06-preprocessor-and-macros.es.md) y [8. Gráficos](08-graphics.es.md); [12. Tutorial: Snake](12-tutorial-snake.es.md) usa una primera forma, sencilla, de la tarjeta de memoria. Los programas están en [`examples/ch14-data/`](examples/ch14-data/README.es.md), que también tiene un [README](examples/ch14-data/README.es.md) con el formato del mapa de tiles. La versión de Lua de este capítulo es [14. Mapas de tiles y guardado](../v32lua/14-tilemaps-and-saves.es.md); allí el compilador oculta la mayor parte de la memoria; aquí la ves entera.
 
 > [!NOTE]
-> Todo lo que sigue se ensambló con v32as `20261224-dev` y se ejecutó en [v32sim](https://github.com/wedge1020/v32sim) con entrada guionizada; todos los bloques de salida son reales. Compila cualquier programa del capítulo desde `examples/ch14-data/` con `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
+> Todo lo que sigue se ensambló con v32as `20261225-dev` y se ejecutó en [v32sim](https://github.com/wedge1020/v32sim) con entrada guionizada; todos los bloques de salida son reales. Compila cualquier programa del capítulo desde `examples/ch14-data/` con `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
 
 ## Contenido
 

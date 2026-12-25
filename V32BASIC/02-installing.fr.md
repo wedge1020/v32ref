@@ -46,7 +46,7 @@ Suivez le [chapitre 2 de la série v32cc](../v32cc/02-installing.fr.md) jusqu'à
 
 ### Option A : un zip de version
 
-Une version compilée de V32BASIC est un zip nommé `V32BASIC-VERSION-OS-ARCH.zip` (par exemple `V32BASIC-20261224-dev-linux-x86_64.zip`), un par système : Windows, macOS, Linux, Raspberry Pi et, quand leurs compilations réussissent, OpenBSD et Haiku. Le processus de publication du projet les produit, et `make dist` en produit un pour la machine sur laquelle vous compilez. Chacun se décompresse directement dans votre dossier `v32tools` :
+Une version compilée de V32BASIC est un zip nommé `V32BASIC-VERSION-OS-ARCH.zip` (par exemple `V32BASIC-20261225-dev-linux-x86_64.zip`), un par système : Windows, macOS, Linux, Raspberry Pi et, quand leurs compilations réussissent, OpenBSD et Haiku. Le processus de publication du projet les produit, et `make dist` en produit un pour la machine sur laquelle vous compilez. Chacun se décompresse directement dans votre dossier `v32tools` :
 
 ```text
 /usr/local/Vircon32/v32tools/          (C:\Program Files\Vircon32\v32tools sous Windows)
@@ -58,9 +58,9 @@ Une version compilée de V32BASIC est un zip nommé `V32BASIC-VERSION-OS-ARCH.zi
 ```
 
 ```sh
-$ sudo unzip V32BASIC-20261224-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
+$ sudo unzip V32BASIC-20261225-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
 $ /usr/local/Vircon32/v32tools/V32BASIC --version
-V32BASIC 20261224-dev
+V32BASIC 20261225-dev
 ```
 
 V32BASIC trouve l'environnement d'exécution dans `include/V32BASIC/`, à côté de lui-même : gardez donc les deux ensemble.
@@ -88,7 +88,7 @@ $ make
 cc -O2 -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -std=gnu99 -Iinc -c src/util.c -o build/util.o
 ...
 $ bin/V32BASIC --version
-V32BASIC 20261224-dev
+V32BASIC 20261225-dev
 ```
 
 (Sous FreeBSD et OpenBSD, utilisez `gmake`.) Pour l'installer avec son environnement d'exécution et sa page de manuel :
@@ -157,7 +157,7 @@ La page liste les options. Le dialecte complet, instruction par instruction, se 
 Lancez chaque ligne ; le commentaire indique ce qu'il faut attendre.
 
 ```sh
-$ V32BASIC --version                 # V32BASIC 20261224-dev
+$ V32BASIC --version                 # V32BASIC 20261225-dev
 $ v32cc --version                    # v32cc 20261208-dev ou plus récent
 $ v32as --version                    # v32as 20261207-release ou plus récent
 $ command -v packrom png2vircon wav2vircon    # trois chemins

@@ -14,7 +14,7 @@ dos capas que v32lua ofrece por encima (`ioports.inp.*` y `btn()`/`btnp()`), las
 a la selección del mando que estás leyendo, la entrada para dos jugadores y la máscara de bits
 empaquetada.
 
-Este documento describe v32lua `20261224-dev`.
+Este documento describe v32lua `20261225-dev`.
 
 ## Contenido
 

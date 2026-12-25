@@ -211,8 +211,8 @@ $ MEDIAtoVIRCON --song theme --loops 2 -o long.wav tune.tone
 |---|---|---|
 | le morceau | environ 3 Ko de notes | 2 419 632 octets (13,72 secondes) |
 | les formes d'onde | 21 600 octets | aucune |
-| la cartouche, avec l'un ou l'autre | 59 924 octets | environ 2,45 Mo |
-| temps par trame | environ 1 200 cycles, 0,5 % d'une trame | aucun : la puce sonore s'en charge |
+| la cartouche, avec l'un ou l'autre | 64 240 octets | environ 2,45 Mo |
+| temps par trame | environ 2 100 cycles, 0,8 % d'une trame | aucun : la puce sonore s'en charge |
 | changer le tempo ou un instrument | modifier le `.tone` | réenregistrer |
 | à quoi cela peut ressembler | les formes d'onde intégrées : de la chiptune | n'importe quoi |
 

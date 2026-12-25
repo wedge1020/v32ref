@@ -10,7 +10,7 @@ function override options, the planned C interop, performance habits grounded in
 what the compiler actually generates, how values are represented, and the
 limits you should know about.
 
-It describes v32lua `20261224-dev`. Several of these areas move quickly;
+It describes v32lua `20261225-dev`. Several of these areas move quickly;
 where behaviour is plausibly in flux the text says "at the time of
 writing".
 

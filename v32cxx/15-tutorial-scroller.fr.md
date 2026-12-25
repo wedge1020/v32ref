@@ -20,7 +20,7 @@ Le jeu terminé se trouve dans [`examples/scroller/`](examples/scroller/) et cha
 complet dans [`examples/scroller/steps/`](examples/scroller/steps/).
 
 > [!NOTE]
-> Tout ce qui suit a été compilé avec v32cxx `20261224-dev` (aucun avertissement de v32c++, et du `compile` d'origine
+> Tout ce qui suit a été compilé avec v32cxx `20261225-dev` (aucun avertissement de v32c++, et du `compile` d'origine
 > seulement l'inoffensif `variable "Layer_vtable_instance" is not used`, la vtable de la classe abstraite `Layer` ; le jeu se compile aussi avec `--compiler=v32cc`), lancé dans v32sim `20261224-dev` avec des entrées scriptées,
 > et mesuré là. Les captures d'écran et tous les nombres viennent de ces exécutions.
 

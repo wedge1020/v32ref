@@ -13,7 +13,7 @@ Este capítulo explica el modelo (texturas, regiones, puntos de anclaje), cómo 
 partir de una hoja de sprites, todas las formas de dibujar, cómo funcionan los colores, el tinte y
 la mezcla, y qué significa en la práctica el presupuesto de píxeles.
 
-Este documento describe v32lua `20261224-dev`. Para las listas completas de argumentos consulta
+Este documento describe v32lua `20261225-dev`. Para las listas completas de argumentos consulta
 [api/native-api.md](api/native-api.es.md) y el
 [API.md](https://github.com/wedge1020/v32lua/blob/main/doc/API.md) original; para el hardware en sí,
 consulta la [sección GPU](../asmref.es.md#gpu) de la referencia.

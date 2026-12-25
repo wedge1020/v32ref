@@ -664,12 +664,12 @@ Medido en este ejemplo: el cartucho solo con la melodía del sintetizador, solo 
 |---|---|---|
 | la canción en ROM | 3.000 bytes de notas | 2.419.632 bytes (13,72 s) |
 | las formas de onda | 21.600 bytes (16.400 de ellos la onda de ruido) | ninguna |
-| el cartucho (`synth.c` con una o la otra) | 34.392 bytes | unos 2,42 MB |
-| CPU por fotograma | unos 1.000 ciclos (el 0,4% de 250.000) | nada: la reproduce la SPU |
+| el cartucho (`synth.c` con una o la otra) | 38.708 bytes | unos 2,42 MB |
+| CPU por fotograma | unos 1.900 ciclos (el 0,7% de 250.000) | nada: la reproduce la SPU |
 | cambiar el tempo, el volumen, los instrumentos | en el `.tone`, o en tiempo de ejecución | volver a grabarla |
 | cómo puede sonar | chiptune y tonos suaves: las formas de onda fijas del sintetizador | cualquier cosa: voces, instrumentos reales |
 
-La melodía del sintetizador es unas **70 veces más pequeña**, y una canción más larga solo cuesta sus notas: el doble de música son unos pocos KB más, frente a otros 2,4 MB grabados. Su precio son los 1.000 ciclos por fotograma (el texto de la pantalla del ejemplo cuesta más de diez veces eso) y el sonido: ondas cuadradas y ruido, no una orquesta. Un juego puede tener las dos cosas: el sintetizador para la música y los efectos, y una grabación para una voz o una sintonía que deba sonar real, en los canales 0 a 3.
+La melodía del sintetizador es unas **60 veces más pequeña**, y una canción más larga solo cuesta sus notas: el doble de música son unos pocos KB más, frente a otros 2,4 MB grabados. Su precio son los 1.900 ciclos por fotograma (el texto de la pantalla del ejemplo cuesta unas siete veces eso) y el sonido: ondas cuadradas y ruido, no una orquesta. Un juego puede tener las dos cosas: el sintetizador para la música y los efectos, y una grabación para una voz o una sintonía que deba sonar real, en los canales 0 a 3.
 
 ### MIDI
 
@@ -719,7 +719,7 @@ Para un sonido que *debe* repetirse mientras se mantiene pulsado (una ametrallad
 - `stop_channel`, `pause_channel`, `play_channel` (reanuda) y las tres funciones `_all_channels` controlan la reproducción; `get_channel_state` devuelve `0x40` detenido, `0x41` en pausa o `0x42` sonando, y **selecciona el canal como efecto secundario**.
 - Efectos: dispáralos con el **evento**, varía un poco el tono con `rand` y da a cada **tipo** de efecto un canal, fijado en una tabla. Música: un sonido en bucle en su propio canal, iniciado y fundido en los cambios de escena.
 - Un `sfx.h` con una tabla de efectos, `sfx_play` y funciones de música mantiene los canales y los niveles fuera del código del juego. El sonido cuesta 176.400 bytes de ROM por segundo.
-- **V32SYNTH** reproduce la música como notas: `#tone NAME "file.tone"`, `synth_play`/`synth_sfx` y `synth_update()` una vez por fotograma, en los canales 4 a 15. Una canción de 13,7 s son 3 KB de notas más 22 KB de formas de onda en vez de 2,4 MB, a cambio de unos 1.000 ciclos por fotograma. `MEDIAtoVIRCON` graba un `.tone` en un WAV o un VSND e importa MIDI.
+- **V32SYNTH** reproduce la música como notas: `#tone NAME "file.tone"`, `synth_play`/`synth_sfx` y `synth_update()` una vez por fotograma, en los canales 4 a 15. Una canción de 13,7 s son 3 KB de notas más 22 KB de formas de onda en vez de 2,4 MB, a cambio de unos 1.900 ciclos por fotograma. `MEDIAtoVIRCON` graba un `.tone` en un WAV o un VSND e importa MIDI.
 
 A continuación: tres juegos completos. El [capítulo 10](10-tutorial-pong.es.md) construye Pong, con un rebote, una sintonía al marcar y una pausa, sobre el gestor de este capítulo.
 

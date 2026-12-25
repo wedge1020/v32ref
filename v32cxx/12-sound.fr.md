@@ -516,12 +516,12 @@ Mesuré avec cet exemple (le CPU avec `v32sim --frame-stats`, par rapport au mê
 |---|---|---|
 | le morceau | 3 000 octets de notes | 2 419 632 octets (13,72 s) |
 | les formes d'onde | 21 600 octets (dont 16 400 pour `noise`) | aucune |
-| la cartouche, avec l'un ou l'autre | environ 40 Ko | environ 2,43 Mo |
-| CPU par trame | environ 1 400 cycles (0,6 % de 250 000) | aucun : le SPU le joue |
+| la cartouche, avec l'un ou l'autre | environ 45 Ko | environ 2,43 Mo |
+| CPU par trame | environ 2 400 cycles (1 % de 250 000) | aucun : le SPU le joue |
 | changer le tempo, les instruments | modifier le `.tone` | l'enregistrer de nouveau |
 | le son possible | chiptune : neuf formes d'onde | n'importe quoi |
 
-L'air synthétisé est environ **60 fois plus petit**, et un morceau plus long n'ajoute que ses notes. Son prix, c'est un peu de CPU et le
+L'air synthétisé est environ **50 fois plus petit**, et un morceau plus long n'ajoute que ses notes. Son prix, c'est un peu de CPU et le
 son lui-même : des ondes carrées et du bruit, pas un orchestre. Un jeu peut avoir les deux : des enregistrements pour une voix ou un jingle sur les
 canaux 0 à 3, et le synthétiseur pour le reste.
 

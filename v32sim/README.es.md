@@ -123,8 +123,8 @@ capítulo siguiente.
 ## Convenciones
 
 - **Versión.** La serie describe **v32sim `20261224-dev`**, con v32as
-  `20261224-dev` para compilar los ejemplos en ensamblador, v32cc y v32opt
-  `20261219-dev` los de C, v32lua `20261224-dev` los de Lua, y v32io
+  `20261225-dev` para compilar los ejemplos en ensamblador, v32cc y v32opt
+  `20261219-dev` los de C, v32lua `20261225-dev` los de Lua, y v32io
   `20261105-dev` la biblioteca v32dev del capítulo 15. Ejecuta `v32sim --version` para ver
   qué tienes; lo que cambió entre versiones está en el
   [CHANGELOG](https://github.com/wedge1020/v32sim/blob/main/CHANGELOG.md) del proyecto.

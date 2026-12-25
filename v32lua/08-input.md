@@ -15,7 +15,7 @@ explains that encoding, the two layers v32lua offers over it
 (`ioports.inp.*` and `btn()`/`btnp()`), the gotchas around selecting
 which pad you are reading, two-player input, and the packed bitmask.
 
-This document describes v32lua `20261224-dev`.
+This document describes v32lua `20261225-dev`.
 
 ## Contents
 

@@ -12,7 +12,7 @@ Todo aquí es markdown sencillo, pensado para leerse en GitHub: allí se muestra
 los diagramas (mermaid) y las notas. Los programas de ejemplo de cada
 tutorial están en las carpetas `examples/` de cada serie, completos y listos para compilar.
 
-**Versión de v32ref:** `20261224-dev`
+**Versión de v32ref:** `20261225-dev`
 
 ## Contenido
 

@@ -186,7 +186,7 @@ herramientas compartida:
 
 ```sh
 sudo mkdir -p /usr/local/Vircon32/v32tools
-sudo unzip v32lua-20261224-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
+sudo unzip v32lua-20261225-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
 ```
 
 > [!IMPORTANT]
@@ -501,7 +501,7 @@ Ejecuta esto en un terminal **nuevo**. Cada comprobación debería tener
    ```
 
    ```text
-   v32lua 20261224-dev
+   v32lua 20261225-dev
    Lua Compiler for Vircon32 (v32lua) by Matthew Haas
      github: https://github.com/wedge1020/v32lua
    ```

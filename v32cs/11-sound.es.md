@@ -203,7 +203,7 @@ El sintetizador avanza un fotograma en cada `Time.EndFrame()` (o `Time.Wait`), a
 
 Usa los **canales 4 a 15**. Reproduce tus propios archivos WAV en los canales 0 a 3, para que las notas del sintetizador y tus sonidos no se corten entre sí: `PlaySound` toma el primer canal parado, que es uno de esos mientras no se solapen más de cuatro sonidos tuyos.
 
-En el cartucho, la canción del ejemplo son unos pocos miles de bytes de notas y seis formas de onda diminutas, y el cartucho entero ocupa unos 71 KB. Los mismos 13,7 segundos grabados en un WAV serían 2,4 MB. El precio es un poco de tiempo de CPU en cada fotograma, y el sonido de las ondas cuadradas, triangulares y el ruido. Una grabación puede sonar como cualquier cosa.
+En el cartucho, la canción del ejemplo son unos pocos miles de bytes de notas y seis formas de onda diminutas, y el cartucho entero ocupa unos 75 KB. Los mismos 13,7 segundos grabados en un WAV serían 2,4 MB. El precio es un poco de tiempo de CPU en cada fotograma, y el sonido de las ondas cuadradas, triangulares y el ruido. Una grabación puede sonar como cualquier cosa.
 
 ## Comprobar el sonido sin escuchar
 

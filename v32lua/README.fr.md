@@ -96,7 +96,7 @@ index, chapitre suivant.
 
 ## Conventions
 
-- **Version.** La série décrit **v32lua `20261224-dev`**.
+- **Version.** La série décrit **v32lua `20261225-dev`**.
   Là où le comportement risque de changer, elle précise « au moment de la
   rédaction ». Lancez `v32lua --version` pour voir ce que vous avez ; les
   différences entre les versions du projet se trouvent dans son

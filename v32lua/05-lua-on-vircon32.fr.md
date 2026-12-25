@@ -16,7 +16,7 @@ pour développer des jeux et, surtout, ce qui est différent ici. Si
 vous n'avez jamais vu de Lua, lisez d'abord un court tutoriel (le livre « Programming
 in Lua » est gratuit en ligne) et revenez.
 
-Ce document décrit v32lua `20261224-dev`. Le sous-ensemble du langage
+Ce document décrit v32lua `20261225-dev`. Le sous-ensemble du langage
 continue de s'étoffer ; là où quelque chose risque de changer, le texte dit « au
 moment de la rédaction ».
 

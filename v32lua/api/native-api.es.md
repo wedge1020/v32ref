@@ -10,7 +10,7 @@ devuelto, qué hace y cuánto cuesta), unas cuantas trampas en las que el
 compilador o el hardware sorprendieron a alguien, y enlaces a los capítulos
 del tutorial que enseñan cada área.
 
-Describe v32lua `20261224-dev`, y se comprobó contra el código fuente del
+Describe v32lua `20261225-dev`, y se comprobó contra el código fuente del
 compilador (`src/intrinsics/*.c`, `src/runtime/*.s`) además de contra el
 [doc/API.md](https://github.com/wedge1020/v32lua/blob/main/doc/API.md) del proyecto original.
 Donde los dos discrepan, gana el código fuente y la diferencia se anota en

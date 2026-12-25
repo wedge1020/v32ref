@@ -516,12 +516,12 @@ Medido con este ejemplo (la CPU con `v32sim --frame-stats`, frente al mismo prog
 |---|---|---|
 | la canción | 3.000 bytes de notas | 2.419.632 bytes (13,72 s) |
 | las formas de onda | 21.600 bytes (16.400 de ellos de `noise`) | ninguna |
-| el cartucho, con una u otra | unos 40 KB | unos 2,43 MB |
-| CPU por fotograma | unos 1.400 ciclos (el 0,6 % de 250.000) | ninguna: la reproduce la SPU |
+| el cartucho, con una u otra | unos 45 KB | unos 2,43 MB |
+| CPU por fotograma | unos 2.400 ciclos (el 1 % de 250.000) | ninguna: la reproduce la SPU |
 | cambiar el tempo, los instrumentos | editar el `.tone` | volver a grabarla |
 | cómo puede sonar | chiptune: nueve formas de onda | como quieras |
 
-La melodía del sintetizador es unas **60 veces más pequeña**, y una canción más larga solo añade sus notas. Su precio es un poco de CPU y el
+La melodía del sintetizador es unas **50 veces más pequeña**, y una canción más larga solo añade sus notas. Su precio es un poco de CPU y el
 propio sonido: ondas cuadradas y ruido, no una orquesta. Un juego puede tener ambos, grabaciones para una voz o una sintonía en los
 canales 0 a 3 y el sintetizador para el resto.
 

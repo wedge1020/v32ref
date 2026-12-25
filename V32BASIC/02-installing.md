@@ -46,7 +46,7 @@ Follow [chapter 2 of the v32cc series](../v32cc/02-installing.md) up to its chec
 
 ### Option A: a release zip
 
-A release build of V32BASIC is a zip named `V32BASIC-VERSION-OS-ARCH.zip` (for example `V32BASIC-20261224-dev-linux-x86_64.zip`), one for each system: Windows, macOS, Linux, Raspberry Pi, and OpenBSD and Haiku when their builds succeed. The project's release workflow makes them, and `make dist` makes one for the machine you build on. Each unpacks straight into your `v32tools` folder:
+A release build of V32BASIC is a zip named `V32BASIC-VERSION-OS-ARCH.zip` (for example `V32BASIC-20261225-dev-linux-x86_64.zip`), one for each system: Windows, macOS, Linux, Raspberry Pi, and OpenBSD and Haiku when their builds succeed. The project's release workflow makes them, and `make dist` makes one for the machine you build on. Each unpacks straight into your `v32tools` folder:
 
 ```text
 /usr/local/Vircon32/v32tools/          (C:\Program Files\Vircon32\v32tools on Windows)
@@ -58,9 +58,9 @@ A release build of V32BASIC is a zip named `V32BASIC-VERSION-OS-ARCH.zip` (for e
 ```
 
 ```sh
-$ sudo unzip V32BASIC-20261224-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
+$ sudo unzip V32BASIC-20261225-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
 $ /usr/local/Vircon32/v32tools/V32BASIC --version
-V32BASIC 20261224-dev
+V32BASIC 20261225-dev
 ```
 
 V32BASIC finds the run time in `include/V32BASIC/` beside itself, so keep the two together.
@@ -88,7 +88,7 @@ $ make
 cc -O2 -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -std=gnu99 -Iinc -c src/util.c -o build/util.o
 ...
 $ bin/V32BASIC --version
-V32BASIC 20261224-dev
+V32BASIC 20261225-dev
 ```
 
 (On FreeBSD and OpenBSD, use `gmake`.) To install it with its run time and manual page:
@@ -157,7 +157,7 @@ The page lists the options. The whole dialect, statement by statement, is in `do
 Run each line; the comment says what to expect.
 
 ```sh
-$ V32BASIC --version                 # V32BASIC 20261224-dev
+$ V32BASIC --version                 # V32BASIC 20261225-dev
 $ v32cc --version                    # v32cc 20261208-dev or later
 $ v32as --version                    # v32as 20261207-release or later
 $ command -v packrom png2vircon wav2vircon    # three paths

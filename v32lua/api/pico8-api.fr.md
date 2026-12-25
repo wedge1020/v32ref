@@ -12,7 +12,7 @@ comment une cartouche y entre, ce que fait chaque fonction prise en charge sur c
 matériel, ce qu'elle coûte et ce qui manque, et se termine par la manière d'écrire de
 *nouveaux* programmes à la manière de PICO-8 pour la console.
 
-Elle décrit v32lua `20261224-dev`, vérifié par rapport aux sources du compilateur
+Elle décrit v32lua `20261225-dev`, vérifié par rapport aux sources du compilateur
 (`src/intrinsics/pico8*.c`, `src/pico8_*.c`, `src/runtime/pico8.s`,
 `src/generator.c`) et au
 [doc/PICO8.md](https://github.com/wedge1020/v32lua/blob/main/doc/PICO8.md) du projet amont.

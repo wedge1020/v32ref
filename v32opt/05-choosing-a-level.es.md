@@ -97,7 +97,7 @@ Los tres Pongs de las series de lenguajes, y el scroller de la serie de v32cc, u
 
 Cada compilación de cada juego tuvo la misma firma que su cartucho normal. (El Pong en ensamblador y el de Lua también tienen la misma firma entre sí: son adaptaciones de un mismo diseño y dibujan los mismos fotogramas).
 
-Todo esto se ejecutó con v32opt `20261219-dev`, v32as `20261224-dev`, v32cc `20261224-dev`, v32lua `20261224-dev` y v32sim `20261224-dev`.
+Todo esto se ejecutó con v32opt `20261219-dev`, v32as `20261225-dev`, v32cc `20261225-dev`, v32lua `20261225-dev` y v32sim `20261224-dev`.
 
 ## Lo que dicen las cifras
 

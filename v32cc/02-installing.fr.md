@@ -123,7 +123,7 @@ bin/v32cc -c --hosted --null 0 -w libc/arena.c -o build/libc/enhanced/arena.v32o
 ...
 bin/v32cc --archive -o bin/lib/libc-v32nix-std.v32a build/libc/standard/arena.v32o ...
 $ bin/v32cc --version
-v32cc 20261224-dev
+v32cc 20261225-dev
 Vircon32 C compiler
 ```
 
@@ -452,7 +452,7 @@ Lancez ces commandes dans un **nouveau** terminal. Chaque vérification doit ré
 
    ```sh
    $ v32cc --version
-   v32cc 20261224-dev
+   v32cc 20261225-dev
    Vircon32 C compiler
    ```
 
@@ -462,7 +462,7 @@ Lancez ces commandes dans un **nouveau** terminal. Chaque vérification doit ré
 
    ```sh
    $ v32as --version
-   v32as 20261224-dev
+   v32as 20261225-dev
    ```
 
    Avec l'assembleur d'origine à la place, `assemble --version` affiche `assemble v26.11.05`.

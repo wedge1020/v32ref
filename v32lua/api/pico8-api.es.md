@@ -12,7 +12,7 @@ explica qué es esa capa, cómo entra un cartucho, qué hace en este hardware
 cada función admitida, cuánto cuesta y qué falta, y termina con cómo escribir
 programas *nuevos* al estilo de PICO-8 para la consola.
 
-Describe v32lua `20261224-dev`, comprobado contra el código fuente del
+Describe v32lua `20261225-dev`, comprobado contra el código fuente del
 compilador (`src/intrinsics/pico8*.c`, `src/pico8_*.c`, `src/runtime/pico8.s`,
 `src/generator.c`) y el
 [doc/PICO8.md](https://github.com/wedge1020/v32lua/blob/main/doc/PICO8.md) del proyecto original.

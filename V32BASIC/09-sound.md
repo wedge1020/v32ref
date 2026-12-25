@@ -211,8 +211,8 @@ $ MEDIAtoVIRCON --song theme --loops 2 -o long.wav tune.tone
 |---|---|---|
 | the song | about 3 KB of notes | 2,419,632 bytes (13.72 seconds) |
 | the waveforms | 21,600 bytes | none |
-| the cartridge, with one or the other | 59,924 bytes | about 2.45 MB |
-| time a frame | about 1,200 cycles, 0.5% of a frame | none: the sound chip plays it |
+| the cartridge, with one or the other | 64,240 bytes | about 2.45 MB |
+| time a frame | about 2,100 cycles, 0.8% of a frame | none: the sound chip plays it |
 | change the tempo or an instrument | edit the `.tone` | record it again |
 | what it can sound like | the built-in waveforms: chiptune | anything |
 

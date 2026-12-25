@@ -14,7 +14,7 @@ puertos en bruto, incluidas las reglas de orden de escritura que hacen fácil eq
 V32SYNTH, un pequeño sintetizador de tonos por software que toca música escrita como notas por una
 fracción del espacio de cartucho que ocupa una grabación.
 
-Este documento describe v32lua `20261224-dev`.
+Este documento describe v32lua `20261225-dev`.
 
 ## Contenido
 
@@ -528,15 +528,15 @@ fotograma en `v32sim` (`--frame-stats`), comparado con el mismo programa sin sin
 
 | | V32SYNTH | grabada |
 |---|---|---|
-| la canción | notas y reproductor: 7.352 bytes de programa | 2.419.632 bytes (13,72 s) |
+| la canción | notas y reproductor: 9.392 bytes de programa | 2.419.632 bytes (13,72 s) |
 | las formas de onda | 21.600 bytes (16.400 de ellos de `noise`) | ninguna |
-| el cartucho | 48.136 bytes | 2.438.816 bytes |
-| CPU por fotograma | unos 660 ciclos (0,26 % de 250.000) | ninguna: la toca la SPU |
+| el cartucho | 50.176 bytes | 2.438.816 bytes |
+| CPU por fotograma | unos 1.060 ciclos (0,42 % de 250.000) | ninguna: la toca la SPU |
 | cambiar el tempo, los instrumentos | editar el `.tone` | volver a grabarla |
 | cómo puede sonar | chiptune: diecisiete formas de onda | cualquier cosa |
 
 La melodía del sintetizador es unas **50 veces más pequeña**, y una canción más larga solo añade
-sus notas. Su precio son unos cientos de ciclos por fotograma y el propio sonido: ondas cuadradas
+sus notas. Su precio son unos 1.000 ciclos por fotograma y el propio sonido: ondas cuadradas
 y ruido. Ambas pueden convivir en un juego: el sintetizador para la música y los efectos, y
 grabaciones para una voz o una sintonía, en los canales 0 a 3.
 

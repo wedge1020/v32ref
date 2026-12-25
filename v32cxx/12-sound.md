@@ -516,12 +516,12 @@ Measured with this example (CPU in `v32sim --frame-stats`, against the same prog
 |---|---|---|
 | the song | 3,000 bytes of notes | 2,419,632 bytes (13.72 s) |
 | the waveforms | 21,600 bytes (16,400 of it `noise`) | none |
-| the cartridge, with one or the other | about 40 KB | about 2.43 MB |
-| CPU a frame | about 1,400 cycles (0.6% of 250,000) | none: the SPU plays it |
+| the cartridge, with one or the other | about 45 KB | about 2.43 MB |
+| CPU a frame | about 2,400 cycles (1% of 250,000) | none: the SPU plays it |
 | change tempo, instruments | edit the `.tone` | record it again |
 | what it can sound like | chiptune: nine waveforms | anything |
 
-The synth tune is about **60 times smaller**, and a longer song adds only its notes. Its price is a little CPU and the
+The synth tune is about **50 times smaller**, and a longer song adds only its notes. Its price is a little CPU and the
 sound itself: square waves and noise, not an orchestra. A game can have both, recordings for a voice or a jingle on
 channels 0 to 3 and the synth for the rest.
 

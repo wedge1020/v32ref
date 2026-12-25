@@ -12,7 +12,7 @@ liberar grupos enteros de objetos en unas pocas instrucciones, y qué hace
 y cuánto cuesta el **recolector de basura** opcional (`--gc marksweep`).
 Termina con los hábitos que mantienen plano el montón de un juego.
 
-Describe v32lua `20261224-dev`. La gestión del montón es un área que
+Describe v32lua `20261225-dev`. La gestión del montón es un área que
 cambia entre versiones, así que los recuentos exactos de palabras de más
 abajo son "en el momento de escribir esto"; las reglas son estables.
 

@@ -126,8 +126,8 @@ chapitre suivant.
 ## Conventions
 
 - **Version.** La série décrit **v32sim `20261224-dev`**, avec v32as
-  `20261224-dev` pour compiler les exemples en assembleur, v32cc et v32opt
-  `20261219-dev` pour ceux en C, v32lua `20261224-dev` pour ceux en Lua, et v32io
+  `20261225-dev` pour compiler les exemples en assembleur, v32cc et v32opt
+  `20261219-dev` pour ceux en C, v32lua `20261225-dev` pour ceux en Lua, et v32io
   `20261105-dev` pour la bibliothèque v32dev du chapitre 15. Lancez `v32sim --version` pour voir
   ce que vous avez ; ce qui a changé d'une version à l'autre est dans le
   [CHANGELOG](https://github.com/wedge1020/v32sim/blob/main/CHANGELOG.md) du projet.

@@ -129,7 +129,7 @@ index, chapitre suivant.
 
 ## Conventions
 
-- **Version.** La série décrit **v32as `20261224-dev`** et les outils de
+- **Version.** La série décrit **v32as `20261225-dev`** et les outils de
   développement officiels **v26.11.05**. Lancez `v32as --version` pour
   voir ce que vous avez ; ce qui a changé d'une version à l'autre figure
   dans le fichier [CHANGES](https://github.com/wedge1020/v32as/blob/main/CHANGES.md)

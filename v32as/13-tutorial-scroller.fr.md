@@ -21,7 +21,7 @@ les outils de macros du [chapitre 6](06-preprocessor-and-macros.fr.md) et les ch
 avec ses modules, et chaque étape ci-dessous est un programme complet dans [`examples/scroller/steps/`](examples/scroller/steps/).
 
 > [!NOTE]
-> Tout ce qui suit a été assemblé avec v32as `20261224-dev` sans avertissement, empaqueté avec le `packrom` officiel, et
+> Tout ce qui suit a été assemblé avec v32as `20261225-dev` sans avertissement, empaqueté avec le `packrom` officiel, et
 > exécuté dans v32sim `20261224-dev` (`-r --fast`) avec des entrées scriptées ; les captures d'écran et les mesures
 > proviennent de ces exécutions. Chaque extrait de code est découpé dans les vrais fichiers source par un script : c'est
 > donc exactement ce qui est compilé.

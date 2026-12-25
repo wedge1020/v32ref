@@ -53,7 +53,7 @@ v32cc regarde le nom sous lequel il a été lancé. Lancé en tant que `compile`
 $ mkdir -p ~/bin && ln -s "$(command -v v32cc)" ~/bin/compile      # Linux, macOS
 $ export PATH="$HOME/bin:$PATH"                                    # avant le compilateur d'origine
 $ compile --version
-v32cc 20261224-dev
+v32cc 20261225-dev
 Vircon32 C compiler
 ```
 

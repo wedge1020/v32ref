@@ -9,7 +9,7 @@ Necesitas los capítulos anteriores, sobre todo [4. Lo esencial del ensamblador]
 Este es un Snake escrito *para* ensamblador, no traducido de [la versión de Lua](../v32lua/11-tutorial-snake.es.md). Dos cosas salen de otra manera, y las dos son un placer: no hay montón (heap) ni recolector de basura en los que pensar (cada variable tiene una dirección fija, así que no hay nada que reservar ni que perder), y el texto en pantalla se dibuja directamente a partir de cadenas en ROM y de números, sin construir cadenas.
 
 > [!NOTE]
-> Todo lo que sigue se ensambló con v32as `20261224-dev` y se ejecutó en [v32sim](https://github.com/wedge1020/v32sim) con entrada guionizada y capturas de pantalla.
+> Todo lo que sigue se ensambló con v32as `20261225-dev` y se ejecutó en [v32sim](https://github.com/wedge1020/v32sim) con entrada guionizada y capturas de pantalla.
 
 ## Contenido
 

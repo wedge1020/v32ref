@@ -411,12 +411,12 @@ V32BASIC de l'exemple.
 |---|---|---|
 | le morceau | 3 000 octets de notes | 2 419 632 octets (13,72 s) |
 | les formes d'onde | 21 600 octets (dont 16 400 pour `noise`) | aucune |
-| la cartouche, avec l'un ou l'autre | 30 244 octets | environ 2,42 Mo |
-| processeur par trame (`v32sim --frame-stats`) | environ 520 cycles (0,2 % de 250 000) | rien : le SPU le joue |
+| la cartouche, avec l'un ou l'autre | 32 348 octets | environ 2,42 Mo |
+| processeur par trame (`v32sim --frame-stats`) | environ 930 cycles (0,4 % de 250 000) | rien : le SPU le joue |
 | changer le tempo, les instruments | modifier le `.tone` | le réenregistrer |
 | le rendu possible | chiptune et sons doux : les formes d'onde fournies | n'importe quoi |
 
-Environ **80 fois plus petit**, et un morceau plus long n'ajoute que ses notes. Le prix, ce sont quelques centaines de
+Environ **75 fois plus petit**, et un morceau plus long n'ajoute que ses notes. Le prix, ce sont environ 900
 cycles par trame et le son lui-même ; un jeu peut garder des enregistrements pour ce qui doit sonner réel, sur les canaux 0
 à 3.
 

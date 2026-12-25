@@ -73,7 +73,7 @@ La relación tiene dos caras, y vale la pena mantenerlas separadas.
 ```sh
 $ ln -s "$(command -v v32cc)" ~/bin/compile      # basta con un enlace: v32cc encuentra sus propias cabeceras
 $ compile --version
-v32cc 20261224-dev
+v32cc 20261225-dev
 Vircon32 C compiler
 $ compile game.c -o game.asm                      # exactamente como antes
 $ assemble game.asm -o game.vbin
@@ -82,7 +82,7 @@ $ assemble game.asm -o game.vbin
 Esto es solo un adelanto. El capítulo [16](16-replacing-the-stock-compiler.es.md) trata este modo a fondo: la tabla de todo lo que cambia, qué comprobar al portar un proyecto y cómo hacer crecer un proyecto oficial más allá del dialecto oficial sin salir de este modo.
 
 > [!NOTE]
-> v32cc es una herramienta de la comunidad, no forma parte de las DevTools oficiales. El proyecto está en [github.com/wedge1020/v32cc](https://github.com/wedge1020/v32cc). Se contrasta con el compilador oficial usando los propios programas de prueba del compilador oficial y los programas de los repositorios oficiales y de la comunidad (el `make realcheck` del proyecto). Esta serie describe **v32cc `20261224-dev`**; cuando este texto y la herramienta no coincidan, fíate de la herramienta e infórmalo.
+> v32cc es una herramienta de la comunidad, no forma parte de las DevTools oficiales. El proyecto está en [github.com/wedge1020/v32cc](https://github.com/wedge1020/v32cc). Se contrasta con el compilador oficial usando los propios programas de prueba del compilador oficial y los programas de los repositorios oficiales y de la comunidad (el `make realcheck` del proyecto). Esta serie describe **v32cc `20261225-dev`**; cuando este texto y la herramienta no coincidan, fíate de la herramienta e infórmalo.
 
 ## De un archivo .c a un cartucho
 

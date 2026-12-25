@@ -126,7 +126,7 @@ bin/v32as --version
 ```
 
 ```text
-v32as 20261224-dev
+v32as 20261225-dev
 ```
 
 Instálalo con uno de estos:
@@ -315,7 +315,7 @@ Ejecuta esto en una terminal **nueva**. Cada comprobación debería tener éxito
    ```
 
    ```text
-   v32as 20261224-dev
+   v32as 20261225-dev
    ```
 
    (Tu versión puede ser más reciente que la que describe esta serie: `20261224-dev`).

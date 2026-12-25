@@ -203,7 +203,7 @@ Le synthétiseur avance d'une trame à chaque `Time.EndFrame()` (ou `Time.Wait`)
 
 Il utilise les **canaux 4 à 15**. Jouez vos propres fichiers WAV sur les canaux 0 à 3, pour que les notes du synthétiseur et vos sons ne se coupent pas mutuellement : `PlaySound` prend le premier canal arrêté, qui est l'un de ceux-là tant que pas plus de quatre de vos sons se chevauchent.
 
-Dans la cartouche, le morceau de l'exemple représente quelques milliers d'octets de notes et six minuscules formes d'onde, et la cartouche entière fait environ 71 Ko. Les mêmes 13,7 secondes enregistrées en WAV feraient 2,4 Mo. Le prix est un peu de temps CPU à chaque trame, et la sonorité des ondes carrées, triangulaires et du bruit. Un enregistrement peut sonner comme n'importe quoi.
+Dans la cartouche, le morceau de l'exemple représente quelques milliers d'octets de notes et six minuscules formes d'onde, et la cartouche entière fait environ 75 Ko. Les mêmes 13,7 secondes enregistrées en WAV feraient 2,4 Mo. Le prix est un peu de temps CPU à chaque trame, et la sonorité des ondes carrées, triangulaires et du bruit. Un enregistrement peut sonner comme n'importe quoi.
 
 ## Vérifier le son sans écouter
 

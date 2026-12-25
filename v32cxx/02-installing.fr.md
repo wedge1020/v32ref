@@ -92,7 +92,7 @@ bin/v32c++ --version
 v32c++ 20261224-dev
 ```
 
-(Cela a été exécuté sur une copie des sources : la compilation a pris environ trois secondes. La série décrit v32cxx `20261224-dev`.) `make test` transpile chaque exemple de `tests/` ; `make realcheck` va plus loin et fait passer la sortie par la vraie chaîne d'outils Vircon32.
+(Cela a été exécuté sur une copie des sources : la compilation a pris environ trois secondes. La série décrit v32cxx `20261225-dev`.) `make test` transpile chaque exemple de `tests/` ; `make realcheck` va plus loin et fait passer la sortie par la vraie chaîne d'outils Vircon32.
 
 Installez-le avec l'une de ces commandes :
 

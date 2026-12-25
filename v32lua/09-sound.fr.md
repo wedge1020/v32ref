@@ -16,7 +16,7 @@ d'écriture qui rendent les erreurs faciles, et V32SYNTH, un petit synthétiseur
 logiciel qui joue de la musique écrite sous forme de notes pour une fraction de
 la place qu'occuperait un enregistrement dans la cartouche.
 
-Ce document décrit v32lua `20261224-dev`.
+Ce document décrit v32lua `20261225-dev`.
 
 ## Sommaire
 
@@ -549,15 +549,15 @@ programme sans aucun synthétiseur :
 
 | | V32SYNTH | enregistré |
 |---|---|---|
-| le morceau | notes et lecteur : 7 352 octets de programme | 2 419 632 octets (13,72 s) |
+| le morceau | notes et lecteur : 9 392 octets de programme | 2 419 632 octets (13,72 s) |
 | les formes d'onde | 21 600 octets (dont 16 400 pour `noise`) | aucune |
-| la cartouche | 48 136 octets | 2 438 816 octets |
-| CPU par trame | environ 660 cycles (0,26 % de 250 000) | aucun : le SPU le joue |
+| la cartouche | 50 176 octets | 2 438 816 octets |
+| CPU par trame | environ 1 060 cycles (0,42 % de 250 000) | aucun : le SPU le joue |
 | changer le tempo, les instruments | modifier le `.tone` | le réenregistrer |
 | le son possible | chiptune : dix-sept formes d'onde | n'importe lequel |
 
 L'air synthétisé est environ **50 fois plus petit**, et un morceau plus long n'ajoute que
-ses notes. Son prix : quelques centaines de cycles par trame, et le son lui-même :
+ses notes. Son prix : environ 1 000 cycles par trame, et le son lui-même :
 ondes carrées et bruit. Les deux peuvent cohabiter dans un même jeu : le synthétiseur pour la musique et
 les effets, des enregistrements pour une voix ou un jingle, sur les canaux 0 à 3.
 

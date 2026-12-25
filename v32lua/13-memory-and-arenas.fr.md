@@ -11,7 +11,7 @@ n'alloue pas, ce que fait l'allocateur par défaut, comment le mode optionnel **
 instructions, et ce que fait et coûte le **ramasse-miettes** optionnel (`--gc marksweep`).
 Il se termine par les habitudes qui gardent le tas d'un jeu stable.
 
-Il décrit v32lua `20261224-dev`. La gestion du tas est un domaine qui
+Il décrit v32lua `20261225-dev`. La gestion du tas est un domaine qui
 change d'une version à l'autre : les nombres exacts de mots ci-dessous valent donc « au
 moment de l'écriture » ; les règles, elles, sont stables.
 
