@@ -2,7 +2,7 @@
 
 # 18. Aide-mémoire
 
-Ce chapitre rassemble en quelques pages tout ce qu'enseigne la série : les commandes de session, les options de ligne de commande, les formats, l'environnement, les fichiers et les codes de sortie. Chaque ligne renvoie au chapitre qui l'explique. Il correspond à v32sim `20261224-dev`. Pour la référence complète de l'outil lui-même, voyez `v32sim --help`, `help COMMAND` à l'invite, `man v32sim` et la page [USAGE](https://github.com/wedge1020/v32sim/blob/main/docs/USAGE.md).
+Ce chapitre rassemble en quelques pages tout ce qu'enseigne la série : les commandes de session, les options de ligne de commande, les formats, l'environnement, les fichiers et les codes de sortie. Chaque ligne renvoie au chapitre qui l'explique. Il correspond à v32sim `20261227-dev`. Pour la référence complète de l'outil lui-même, voyez `v32sim --help`, `help COMMAND` à l'invite, `man v32sim` et la page [USAGE](https://github.com/wedge1020/v32sim/blob/main/docs/USAGE.md).
 
 ## Sommaire
 

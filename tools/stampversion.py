@@ -29,7 +29,7 @@ import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TV = os.path.join(ROOT, 'TOOLVERSIONS')
-TOOLS = ['v32as', 'V32BASIC', 'v32cc', 'v32cxx', 'v32cs', 'v32lua', 'v32opt', 'v32sim', 'v32io', 'MEDIAtoVIRCON', 'devtools']
+TOOLS = ['v32as', 'V32BASIC', 'v32cc', 'v32cxx', 'v32csharp', 'v32lua', 'v32opt', 'v32sim', 'v32io', 'MEDIAtoVIRCON', 'devtools']
 SKIP_DIRS = {'.git', 'obj', 'bin', '__pycache__', 'node_modules', 'tools'}
 SKIP_FILES = {'Make.sh', 'Make.bat'}
 SRC_EXT = {'.asm', '.inc', '.lua', '.c', '.h', '.cpp', '.hpp', '.py', '.sh', '.bas', '.bi', '.cs'}

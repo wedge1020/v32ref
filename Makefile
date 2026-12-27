@@ -7,8 +7,8 @@
 #                   adding or renaming a page or an example. make check says when it is not up to date
 #   make library-zip  the pages, pictures and examples in one file for the IDE: ../v32ref-library-YYYYMMDD.zip
 #   make site       web pages with the IDE and each series beside it, in SITE (default: ../v32ref-site); tools/site.py
-#   make examples   build every v32as, v32sim, v32cc, v32cxx, v32cs, v32lua and V32BASIC example with its generated Make.sh (needs v32as,
-#                   v32cc, v32c++, v32cs, v32lua, V32BASIC, the official compile/assemble/packrom/png2vircon/wav2vircon on the PATH;
+#   make examples   build every v32as, v32sim, v32cc, v32cxx, v32csharp, v32lua and V32BASIC example with its generated Make.sh (needs v32as,
+#                   v32cc, v32c++, v32csharp, v32lua, V32BASIC, the official compile/assemble/packrom/png2vircon/wav2vircon on the PATH;
 #                   v32sim/examples/visits also needs v32io: V32IO=/path/to/v32io when it is not ../v32io; the V32SYNTH
 #                   examples of the sound chapters, the synth/ folders, also need MEDIAtoVIRCON 20261217-dev or later)
 #   make test       after make examples: the game tests and smoke run of the v32sim tutorial's chapter 12,
@@ -18,14 +18,14 @@
 #   make version    stamp v32ref's own version (VERSION) where it is quoted (README.md, .es.md, .fr.md) and report the tool
 #                   versions the documents describe (TOOLVERSIONS); VERSION=YYYYMMDD-status (or V=)
 #                   sets a new v32ref version first:  make version VERSION=20261201-dev
-#                   v32as= V32BASIC= v32cc= v32cxx= v32cs= v32lua= v32opt= v32sim= v32io= MEDIAtoVIRCON= devtools= update that
+#                   v32as= V32BASIC= v32cc= v32cxx= v32csharp= v32lua= v32opt= v32sim= v32io= MEDIAtoVIRCON= devtools= update that
 #                   tool's version everywhere the documents tie it to its name, several at once:
 #                   make version v32lua=20261130-release v32as=20261201-dev devtools=v26.12.01
 #                   (tools: YYYYMMDD-status; devtools: vYY.MM.DD; DRY=1 only lists what would change)
 #   make archive    clean, then zip the repository to ../v32ref-project-YYYYMMDD.zip, YYYYMMDD
 #                   being the date part of the version
 #
-# Layout:  asmref.md the assembly reference   v32as/ v32cc/ v32cxx/ v32cs/ v32lua/ V32BASIC/ the language tutorial series
+# Layout:  asmref.md the assembly reference   v32as/ v32cc/ v32cxx/ v32csharp/ v32lua/ V32BASIC/ the language tutorial series
 #          v32sim/ the v32sim tutorial (debugging and testing; v32sim/README.md)
 #          v32opt/ the v32opt tutorial (the optimizer; v32opt/README.md)
 #          images/ the reference's figures     tools/ checklinks.py, checki18n.py, stampversion.py,
@@ -47,7 +47,7 @@ endif
 VERSION  ?= $(FILEVERSION)
 # Tool versions: any of these given on the command line (make version v32lua=20261130-release) is
 # passed to tools/stampversion.py, which rewrites the documents and TOOLVERSIONS.
-TOOLS     = v32as V32BASIC v32cc v32cxx v32cs v32lua v32opt v32sim v32io MEDIAtoVIRCON devtools
+TOOLS     = v32as V32BASIC v32cc v32cxx v32csharp v32lua v32opt v32sim v32io MEDIAtoVIRCON devtools
 TOOLARGS  = $(foreach t,$(TOOLS),$(if $(filter command line,$(origin $(t))),'$(t)=$($(t))'))
 ARCHDATE  = $(shell echo '$(VERSION)' | cut -c1-8)
 ARCHIVE   = ../$(PROJ)-project-$(ARCHDATE).zip
@@ -70,7 +70,7 @@ ARCHIVE   = ../$(PROJ)-project-$(ARCHDATE).zip
 # V32BASIC examples: every .bas under V32BASIC/examples is a program (include files are .bi), built
 # `V32BASIC NAME.bas -o obj/NAME.vbin --rom-xml=obj/NAME.xml && ./Make.sh`; folders with a Makefile of their own are built
 # with it (and their .bas files are not built one by one).
-# v32cs examples: every .cs under v32cs/examples with a Main is built `v32cs OPTIONS NAME.cs OTHERS.cs -o obj/NAME.vbin
+# v32csharp examples: every .cs under v32csharp/examples with a Main is built `v32csharp OPTIONS NAME.cs OTHERS.cs -o obj/NAME.vbin
 # --rom-xml=obj/NAME.xml && ./Make.sh`: OTHERS are the .cs files beside it without a Main, OPTIONS the --alloc=, --exceptions and
 # the like in its first lines. `// v32ref: expect-fail` and Makefile folders: as above.
 CXX_ROOT    = v32cxx/examples
@@ -78,7 +78,7 @@ CC_ROOT     = v32cc/examples
 CC_MAKE     = $(patsubst %/Makefile,%,$(shell find $(CC_ROOT) -name Makefile ! -path '*/obj/*' 2>/dev/null | sort))
 LUA_ROOT    = v32lua/examples
 BAS_ROOT    = V32BASIC/examples
-CS_ROOT     = v32cs/examples
+CS_ROOT     = v32csharp/examples
 CS_MAKE     = $(patsubst %/Makefile,%,$(shell find $(CS_ROOT) -name Makefile ! -path '*/obj/*' 2>/dev/null | sort))
 CS_MAIN     = static[[:space:]]+(void|int)[[:space:]]+Main[[:space:]]*[(]
 BAS_MAKE    = $(patsubst %/Makefile,%,$(shell find $(BAS_ROOT) -name Makefile ! -path '*/obj/*' 2>/dev/null | sort))
@@ -129,7 +129,7 @@ site:
 
 # The tests of v32sim chapter 12, v32sim/12-testing-a-game.md (build the examples first): the game tests, then the smoke run.
 test:
-	@v32sim/examples/tests/run-tests.sh && v32sim/examples/tests/smoke.sh
+	@bash v32sim/examples/tests/run-tests.sh && bash v32sim/examples/tests/smoke.sh
 
 # Each program is built the way the tutorials do it: v32as writes Make.sh beside the source, every
 # intermediate file goes to obj/ and the cartridges to bin/ (so `make clean` is mostly rm -rf bin obj).
@@ -179,13 +179,13 @@ examples:
 	for d in $(BAS_MAKE); do echo "== $$d (make)"; $(MAKE) -s -C $$d >/dev/null || { echo "FAILED: $$d"; exit 1; }; done; \
 	for src in $(EXAMPLE_CS); do \
 	    dir=$$(dirname $$src); name=$$(basename $$src .cs); echo "== $$src"; \
-	    opts=$$(head -8 $$src | grep 'v32cs ' | grep -oE -- '--(alloc|heap-words|gc-threshold)=[a-z0-9]+|--exceptions|--null-checks|--no-bounds-check' || true); \
+	    opts=$$(head -8 $$src | grep 'v32csharp ' | grep -oE -- '--(alloc|heap-words|gc-threshold)=[a-z0-9]+|--exceptions|--null-checks|--no-bounds-check' || true); \
 	    ( cd $$dir && others=$$(grep -LE '$(CS_MAIN)' *.cs || true) && \
-	      v32cs $$opts $$name.cs $$others -o obj/$$name.vbin --rom-xml=obj/$$name.xml >/dev/null && \
+	      v32csharp $$opts $$name.cs $$others -o obj/$$name.vbin --rom-xml=obj/$$name.xml >/dev/null && \
 	      $(if $(OPT),,NO_OPT=1) bash ./Make.sh >/dev/null ) || { echo "FAILED: $$src"; exit 1; }; \
 	done; \
 	for d in $(CS_MAKE); do echo "== $$d (make)"; $(MAKE) -s -C $$d >/dev/null || { echo "FAILED: $$d"; exit 1; }; done; \
-	echo "all examples built: v32as $(words $(EXAMPLE_ASM)) programs, $(words $(MAKE_DIRS)) Makefile folders; v32cc $(words $(EXAMPLE_CC)) programs + $(words $(CC_MAKE)) Makefile folders; v32cxx $(words $(EXAMPLE_CXX)) programs + 3 special + $(words $(CXX_MAKE)) Makefile folders; v32lua $(words $(EXAMPLE_LUA)) programs + $(words $(LUA_MAKE)) Makefile folders; V32BASIC $(words $(EXAMPLE_BAS)) programs + $(words $(BAS_MAKE)) Makefile folders; v32cs $(words $(EXAMPLE_CS)) programs + $(words $(CS_MAKE)) Makefile folders"
+	echo "all examples built: v32as $(words $(EXAMPLE_ASM)) programs, $(words $(MAKE_DIRS)) Makefile folders; v32cc $(words $(EXAMPLE_CC)) programs + $(words $(CC_MAKE)) Makefile folders; v32cxx $(words $(EXAMPLE_CXX)) programs + 3 special + $(words $(CXX_MAKE)) Makefile folders; v32lua $(words $(EXAMPLE_LUA)) programs + $(words $(LUA_MAKE)) Makefile folders; V32BASIC $(words $(EXAMPLE_BAS)) programs + $(words $(BAS_MAKE)) Makefile folders; v32csharp $(words $(EXAMPLE_CS)) programs + $(words $(CS_MAKE)) Makefile folders"
 
 clean:
 	@for d in $(MAKE_DIRS); do $(MAKE) -s -C $$d clean >/dev/null 2>&1 || true; done

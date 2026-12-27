@@ -17,7 +17,7 @@ You know how to program, and you have met C++ classes. You do not need to know V
 
 It is not a course in C++ in general. It teaches *C++ with v32cxx on Vircon32*: the subset the tool supports (no templates, exceptions, RTTI or multiple inheritance, and a few smaller gaps, all listed honestly), the idioms a game needs, the machine they run on, and the tools around them. Vircon32 is a friendly target for this: a 32-bit CPU with no bytes (everything is a 32-bit word), integer *and* float arithmetic in hardware, and a GPU and a sound chip you drive through a small C library.
 
-The three games (Pong, Snake and a side-scroller) are designed the way that suits C++ best: class hierarchies, value types, RAII and scenes. They are not ports of the assembly or Lua versions; the sister series build their own: [v32as](../v32as/README.md) (assembly), [v32lua](../v32lua/README.md) (Lua) and [v32cs](../v32cs/README.md) (C#). The C++ compiler's output is C, which the Vircon32 C compiler turns into the kind of assembly the v32as series teaches you to write by hand.
+The three games (Pong, Snake and a side-scroller) are designed the way that suits C++ best: class hierarchies, value types, RAII and scenes. They are not ports of the assembly or Lua versions; the sister series build their own: [v32as](../v32as/README.md) (assembly), [v32lua](../v32lua/README.md) (Lua) and [v32csharp](../v32csharp/README.md) (C#). The C++ compiler's output is C, which the Vircon32 C compiler turns into the kind of assembly the v32as series teaches you to write by hand.
 
 ## Reading order
 
@@ -87,7 +87,7 @@ Every chapter ends with a line of links: previous chapter, this index, next chap
 
 ## Conventions
 
-- **Versions.** The series describes **v32cxx `20261225-dev`** and the official development tools **v26.11.05**, with v32cc, v32as and v32sim at `20261224-dev` and v32opt at `20261219-dev`. Run `v32c++ --version` to see what you have. What changed between versions is in the project's [CHANGES](https://github.com/wedge1020/v32cxx/blob/main/CHANGES.md).
+- **Versions.** The series describes **v32cxx `20261227-dev`** and the official development tools **v26.11.05**, with v32cc, v32as and v32sim at `20261224-dev` and v32opt at `20261219-dev`. Run `v32c++ --version` to see what you have. What changed between versions is in the project's [CHANGES](https://github.com/wedge1020/v32cxx/blob/main/CHANGES.md).
 - **Source of truth.** These chapters teach; the project's own documents are the reference: the v32cxx [README](https://github.com/wedge1020/v32cxx/blob/main/README.md) lists every option and, honestly, the known limitations; the [manual page](https://github.com/wedge1020/v32cxx/blob/main/man/man1/v32c++.1) describes every option in full; and [VIRCON32_QUIRKS](https://github.com/wedge1020/v32cxx/blob/main/docs/VIRCON32_QUIRKS.md) lists every way Vircon32 C differs from standard C and how each is handled. When a detail here seems to disagree with the tool, trust the tool and report it.
 - **Word-addressed machine.** Vircon32 has no bytes: every address and every size is counted in 32-bit **words**, and `char`, `bool`, `int`, `float` and pointers are one word each (`sizeof` says so: [chapter 1](01-introduction.md#what-vircon32-is)).
 - **Screen.** 640 x 360 pixels, origin at the top-left, x to the right, y downward, 60 frames per second. Colours are `0xAABBGGRR`.

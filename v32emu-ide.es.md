@@ -2,7 +2,7 @@
 
 # Seguir los tutoriales en el IDE de v32emu
 
-[v32emu](https://github.com/wedge1020/v32emu) es un emulador de Vircon32 para el escritorio y para el navegador web. Su versión web trae un **IDE**: un editor, las v32tools (v32cc, v32c++, v32cs, V32BASIC, v32lua, v32as y v32opt), editores de imágenes, mapas de tiles, música y sonidos, y el emulador con el depurador de v32sim, todo en una sola página web. No hay que instalar nada, así que es el camino más corto para probar lo que enseñan estos tutoriales.
+[v32emu](https://github.com/wedge1020/v32emu) es un emulador de Vircon32 para el escritorio y para el navegador web. Su versión web trae un **IDE**: un editor, las v32tools (v32cc, v32c++, v32csharp, V32BASIC, v32lua, v32as y v32opt), editores de imágenes, mapas de tiles, música y sonidos, y el emulador con el depurador de v32sim, todo en una sola página web. No hay que instalar nada, así que es el camino más corto para probar lo que enseñan estos tutoriales.
 
 El IDE también puede mostrar los propios tutoriales. Se abren en un panel junto a tu programa, y los ejemplos se abren como proyectos que puedes ejecutar y cambiar.
 
@@ -44,7 +44,7 @@ Los capítulos compilan con comandos, y vale la pena conocerlos. **Compilar** y 
 
 | En los capítulos | En el IDE |
 | --- | --- |
-| `v32cc game.c -o obj/game.asm --rom-xml obj/game.xml`, `v32lua`, `v32c++`, `v32cs`, `V32BASIC` | **Compilar**. El panel Salida muestra cada comando con sus opciones |
+| `v32cc game.c -o obj/game.asm --rom-xml obj/game.xml`, `v32lua`, `v32c++`, `v32csharp`, `V32BASIC` | **Compilar**. El panel Salida muestra cada comando con sus opciones |
 | `./Make.sh`: ensamblar, convertir las imágenes y los sonidos, `packrom` | también **Compilar** |
 | `--hosted`, `--int`, `--alloc=gc`, `-Wextra` y otras opciones | **Opciones…**, una línea para cada herramienta |
 | el gemelo optimizado, `gameOpt.v32` | **Opciones…**, *Optimizar con v32opt*, con el nivel |

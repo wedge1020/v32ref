@@ -206,7 +206,7 @@ pacman -S --needed git bison flex mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_6
 pacman -S --needed mingw-w64-ucrt-x86_64-readline
 ```
 
-En una consola **MINGW64** usa los mismos nombres con `mingw-w64-x86_64-` en lugar de `mingw-w64-ucrt-x86_64-` (por ejemplo `mingw-w64-x86_64-gcc`); `bison`, `flex`, `git` y `make` no llevan prefijo porque son programas de MSYS. Comprobé en packages.msys2.org que existen `mingw-w64-ucrt-x86_64-gcc`, `mingw-w64-ucrt-x86_64-make`, `mingw-w64-ucrt-x86_64-readline`, `mingw-w64-x86_64-gcc`, `mingw-w64-x86_64-readline`, `bison`, `flex` y `make`. El paquete de MinGW que proporciona GNU make es `mingw-w64-ucrt-x86_64-make`, cuyo programa se llama `mingw32-make`, así que o bien ejecutas `mingw32-make`, o bien instalas el paquete MSYS `make` y usas ese. Luego:
+Usa la consola **UCRT64**: MSYS2 está retirando el entorno más antiguo **MINGW64** (y sus paquetes `mingw-w64-x86_64-`), y las versiones publicadas se compilan con UCRT64. `bison`, `flex`, `git` y `make` no llevan prefijo porque son programas de MSYS. Comprobé en packages.msys2.org que existen `mingw-w64-ucrt-x86_64-gcc`, `mingw-w64-ucrt-x86_64-make`, `mingw-w64-ucrt-x86_64-readline`, `bison`, `flex` y `make`. El paquete de MinGW que proporciona GNU make es `mingw-w64-ucrt-x86_64-make`, cuyo programa se llama `mingw32-make`, así que o bien ejecutas `mingw32-make`, o bien instalas el paquete MSYS `make` y usas ese. Luego:
 
 ```sh
 git clone https://github.com/wedge1020/v32as
@@ -360,7 +360,7 @@ Ejecuta esto en una terminal **nueva**. Cada comprobación debería tener éxito
 
    No imprime nada cuando todo va bien y deja un `t.vbin` de 16 bytes.
 
-5. **El emulador arranca** y puede abrir un archivo `.v32`. Tendrás uno en unos minutos. `v32sim --version` debería imprimir su versión (la mía: `v32sim 20261224-dev`).
+5. **El emulador arranca** y puede abrir un archivo `.v32`. Tendrás uno en unos minutos. `v32sim --version` debería imprimir su versión (la mía: `v32sim 20261227-dev`).
 
 6. **La cadena completa funciona.** Esta es la prueba de verdad, y es lo primero que hace el capítulo [3](03-hello-world.es.md).
 

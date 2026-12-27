@@ -123,7 +123,7 @@ bin/v32cc -c --hosted --null 0 -w libc/arena.c -o build/libc/enhanced/arena.v32o
 ...
 bin/v32cc --archive -o bin/lib/libc-v32nix-std.v32a build/libc/standard/arena.v32o ...
 $ bin/v32cc --version
-v32cc 20261225-dev
+v32cc 20261227-dev
 Vircon32 C compiler
 ```
 
@@ -346,7 +346,7 @@ Les autres outils de la famille sont [v32lua](../v32lua/README.fr.md) et [v32cxx
 
 ### Le méta-projet v32tools
 
-Compiler et installer sept ou huit outils un par un devient fastidieux. **v32tools** (`github.com/wedge1020/v32tools`) est un méta-dépôt qui fait tout cela ensemble. Il ne contient pas le code des outils : il **pointe vers eux** sous forme de sous-modules git dans `tools/`, et vous donne un seul endroit pour compiler, tester, installer et désinstaller n'importe quelle sélection d'entre eux, sous Linux, BSD, macOS et Windows (MSYS2/MinGW), via un `Makefile` ou CMake. Les outils qu'il connaît sont listés dans un manifeste unique, `tools.list`, dans l'ordre de compilation :
+Compiler et installer sept ou huit outils un par un devient fastidieux. **v32tools** (`github.com/wedge1020/v32tools`) est un méta-dépôt qui fait tout cela ensemble. Il ne contient pas le code des outils : il **les récupère** dans `tools/` (sous forme de sous-modules git là où v32tools les enregistre, de simples clones sinon), et vous donne un seul endroit pour compiler, tester, installer et désinstaller n'importe quelle sélection d'entre eux, sous Linux, BSD, macOS et Windows (MSYS2/MinGW), via un `Makefile` ou CMake. Les outils qu'il connaît sont listés dans un manifeste unique, `tools.list`, dans l'ordre de compilation :
 
 | Outil | Description | Nécessite, pour compiler |
 |---|---|---|
@@ -363,7 +363,7 @@ Une session typique, tirée du README du projet :
 
 ```sh
 git clone <the v32tools repository> v32tools && cd v32tools
-make bootstrap            # git submodule add/init pour chaque outil de tools.list
+make bootstrap            # récupère chaque outil de tools.list : git submodule init, ou git clone
 make doctor               # que manque-t-il sur cette machine ?
 make build                # tout compiler
 make test                 # lancer les cibles de test propres aux outils
@@ -452,7 +452,7 @@ Lancez ces commandes dans un **nouveau** terminal. Chaque vérification doit ré
 
    ```sh
    $ v32cc --version
-   v32cc 20261225-dev
+   v32cc 20261227-dev
    Vircon32 C compiler
    ```
 

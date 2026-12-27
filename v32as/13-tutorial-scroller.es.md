@@ -22,7 +22,7 @@ módulos, y cada paso de los que siguen es un programa completo en [`examples/sc
 
 > [!NOTE]
 > Todo lo de aquí se ensambló con v32as `20261225-dev` sin avisos, se empaquetó con el `packrom` oficial y se
-> ejecutó en v32sim `20261224-dev` (`-r --fast`) con entrada guionizada; las capturas y las mediciones salen de
+> ejecutó en v32sim `20261227-dev` (`-r --fast`) con entrada guionizada; las capturas y las mediciones salen de
 > esas ejecuciones. Cada fragmento de código lo recorta un script de los archivos fuente reales, así que es
 > exactamente lo que se compila.
 

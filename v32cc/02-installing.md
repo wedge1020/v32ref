@@ -123,7 +123,7 @@ bin/v32cc -c --hosted --null 0 -w libc/arena.c -o build/libc/enhanced/arena.v32o
 ...
 bin/v32cc --archive -o bin/lib/libc-v32nix-std.v32a build/libc/standard/arena.v32o ...
 $ bin/v32cc --version
-v32cc 20261225-dev
+v32cc 20261227-dev
 Vircon32 C compiler
 ```
 
@@ -346,7 +346,7 @@ The other tools in the family are [v32lua](../v32lua/README.md) and [v32cxx](../
 
 ### The v32tools meta project
 
-Building and installing seven or eight tools one by one gets tedious. **v32tools** (`github.com/wedge1020/v32tools`) is a meta repository that does it together. It does not contain the tools' code: it **links to them** as git submodules under `tools/`, and gives you one place to build, test, install and uninstall any selection of them, on Linux, BSD, macOS and Windows (MSYS2/MinGW), through either a `Makefile` or CMake. The tools it knows are listed in one manifest, `tools.list`, in build order:
+Building and installing seven or eight tools one by one gets tedious. **v32tools** (`github.com/wedge1020/v32tools`) is a meta repository that does it together. It does not contain the tools' code: it **fetches them** into `tools/` (as git submodules where v32tools records them, as plain clones otherwise), and gives you one place to build, test, install and uninstall any selection of them, on Linux, BSD, macOS and Windows (MSYS2/MinGW), through either a `Makefile` or CMake. The tools it knows are listed in one manifest, `tools.list`, in build order:
 
 | Tool | What | Needs, to build |
 |---|---|---|
@@ -363,7 +363,7 @@ A typical session, from the project's README:
 
 ```sh
 git clone <the v32tools repository> v32tools && cd v32tools
-make bootstrap            # git submodule add/init for every tool in tools.list
+make bootstrap            # fetch every tool in tools.list: git submodule init, or git clone
 make doctor               # what is missing on this host?
 make build                # build everything
 make test                 # run the tools' own test targets
@@ -452,7 +452,7 @@ Run these in a **new** terminal. Each check should succeed.
 
    ```sh
    $ v32cc --version
-   v32cc 20261225-dev
+   v32cc 20261227-dev
    Vircon32 C compiler
    ```
 

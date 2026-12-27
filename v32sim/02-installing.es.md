@@ -76,7 +76,7 @@ bin/v32sim --version
 ```
 
 ```text
-v32sim 20261224-dev
+v32sim 20261227-dev
 ```
 
 `make test` ejecuta las baterías de pruebas que no necesitan nada más que el propio v32sim (la línea de órdenes, la BIOS incluida, el host nativo de v32dev); en la máquina usada para este capítulo terminó con `cli tests: 184 passed, 0 failed` y las demás baterías aprobadas. El `make check` completo necesita toda una cadena de herramientas y se describe en el capítulo 17.
@@ -235,7 +235,7 @@ Ejecuta esto en un terminal **nuevo**.
 
    ```sh
    $ v32sim --version
-   v32sim 20261224-dev
+   v32sim 20261227-dev
    ```
 
    Tu versión puede ser más reciente que la que describe esta serie.

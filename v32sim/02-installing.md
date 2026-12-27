@@ -76,7 +76,7 @@ bin/v32sim --version
 ```
 
 ```text
-v32sim 20261224-dev
+v32sim 20261227-dev
 ```
 
 `make test` runs the suites that need nothing but v32sim itself (the command line, the bundled BIOS, the native v32dev host); on the machine used for this chapter it ended with `cli tests: 184 passed, 0 failed` and the other suites passing. The fuller `make check` needs a whole toolchain and is described in chapter 17.
@@ -235,7 +235,7 @@ Run these in a **new** terminal.
 
    ```sh
    $ v32sim --version
-   v32sim 20261224-dev
+   v32sim 20261227-dev
    ```
 
    Your version may be newer than the one this series describes.

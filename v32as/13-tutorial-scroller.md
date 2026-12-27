@@ -22,7 +22,7 @@ modules, and every step below is a complete program in [`examples/scroller/steps
 
 > [!NOTE]
 > Everything here was assembled with v32as `20261225-dev` without warnings, packed with the official `packrom`, and
-> run in v32sim `20261224-dev` (`-r --fast`) with scripted input; the screenshots and the measurements come from those
+> run in v32sim `20261227-dev` (`-r --fast`) with scripted input; the screenshots and the measurements come from those
 > runs. Every code excerpt is cut from the real source files by a script, so it is exactly what is built.
 
 ## Contents

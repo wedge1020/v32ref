@@ -181,7 +181,7 @@ gcc -O2 -Wall -Wextra -Wno-format-truncation -Iinc src/*.c src/peephole/*.c -o v
 Si usas varias de las herramientas de la comunidad, el proyecto [v32tools](https://github.com/wedge1020/v32tools) compila e instala cualquier selección de ellas de una vez, con make o CMake, en Linux, los BSD, macOS y Windows:
 
 ```sh
-make bootstrap TOOLS="v32as v32opt v32sim"      # descarga el código fuente (submódulos de git)
+make bootstrap TOOLS="v32as v32opt v32sim"      # descarga el código fuente (submódulos de git o clones)
 make build TOOLS="v32as v32opt v32sim"          # los compila
 sudo make sysinstall TOOLS="v32as v32opt v32sim"
 ```

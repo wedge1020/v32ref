@@ -15,7 +15,7 @@ assembleur, chacun avec son symptôme et le moyen le plus rapide de le trouver.
 Il vous faut les chapitres [3](03-hello-world.fr.md) à [5](05-build-pipeline.fr.md) (écrire et compiler
 une cartouche), et le chapitre [6](06-preprocessor-and-macros.fr.md) pour les exemples de macros. Tous
 les programmes se trouvent dans [`examples/ch15-debugging/`](examples/ch15-debugging/). Tout a été
-exécuté avec v32as `20261225-dev` et v32sim `20261224-dev`, avec le StandardBios (`$BIOS`
+exécuté avec v32as `20261225-dev` et v32sim `20261227-dev`, avec le StandardBios (`$BIOS`
 ci-dessous est le chemin de son `StandardBios.v32`) ; les sessions sont de vraies sorties,
 raccourcies avec `head` ou `...` là où c'est indiqué.
 
@@ -412,7 +412,7 @@ avec le source affiché à chaque arrêt (`--source`) :
 
 ```sh
 $ v32sim -B $BIOS --fast --source bin/sum.v32 < sessions/tour.cmd 2>&1 | sed -n 1,5p
-Vircon32 Simulator / Debugger  (v32sim 20261224-dev)
+Vircon32 Simulator / Debugger  (v32sim 20261227-dev)
 =======================================
 [ OFFSET ] [HEXVALUES] [OPC] [DST]
 [10000004] 0E 00 00 00 CALL  0x10000009

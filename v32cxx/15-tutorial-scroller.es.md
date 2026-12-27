@@ -20,8 +20,8 @@ El juego terminado está en [`examples/scroller/`](examples/scroller/) y cada pa
 completo en [`examples/scroller/steps/`](examples/scroller/steps/).
 
 > [!NOTE]
-> Todo lo de aquí se compiló con v32cxx `20261225-dev` (sin avisos de v32c++, y del `compile` oficial
-> solo el inofensivo `variable "Layer_vtable_instance" is not used`, la vtable de la clase abstracta `Layer`; también compila con `--compiler=v32cc`), se ejecutó en v32sim `20261224-dev` con entrada guionizada,
+> Todo lo de aquí se compiló con v32cxx `20261227-dev` (sin avisos de v32c++, y del `compile` oficial
+> solo el inofensivo `variable "Layer_vtable_instance" is not used`, la vtable de la clase abstracta `Layer`; también compila con `--compiler=v32cc`), se ejecutó en v32sim `20261227-dev` con entrada guionizada,
 > y se midió allí. Las capturas de pantalla y todas las cifras salen de esas ejecuciones.
 
 ## Contenido

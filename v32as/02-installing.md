@@ -206,7 +206,7 @@ pacman -S --needed git bison flex mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_6
 pacman -S --needed mingw-w64-ucrt-x86_64-readline
 ```
 
-In a **MINGW64** shell use the same names with `mingw-w64-x86_64-` in place of `mingw-w64-ucrt-x86_64-` (for example `mingw-w64-x86_64-gcc`); `bison`, `flex`, `git` and `make` have no prefix because they are MSYS programs. I checked on packages.msys2.org that `mingw-w64-ucrt-x86_64-gcc`, `mingw-w64-ucrt-x86_64-make`, `mingw-w64-ucrt-x86_64-readline`, `mingw-w64-x86_64-gcc`, `mingw-w64-x86_64-readline`, `bison`, `flex` and `make` exist. The MinGW package that provides GNU make is `mingw-w64-ucrt-x86_64-make`, whose program is called `mingw32-make`, so either run `mingw32-make`, or install the MSYS package `make` and use that. Then:
+Use the **UCRT64** shell: MSYS2 is phasing out the older **MINGW64** environment (and its `mingw-w64-x86_64-` packages), and the release builds use UCRT64. `bison`, `flex`, `git` and `make` have no prefix because they are MSYS programs. I checked on packages.msys2.org that `mingw-w64-ucrt-x86_64-gcc`, `mingw-w64-ucrt-x86_64-make`, `mingw-w64-ucrt-x86_64-readline`, `bison`, `flex` and `make` exist. The MinGW package that provides GNU make is `mingw-w64-ucrt-x86_64-make`, whose program is called `mingw32-make`, so either run `mingw32-make`, or install the MSYS package `make` and use that. Then:
 
 ```sh
 git clone https://github.com/wedge1020/v32as
@@ -360,7 +360,7 @@ Run these in a **new** terminal. Each check should succeed.
 
    It prints nothing when all is well and leaves a 16-byte `t.vbin`.
 
-5. **The emulator starts** and can open a `.v32` file. You will have one in a few minutes. `v32sim --version` should print its version (mine: `v32sim 20261224-dev`).
+5. **The emulator starts** and can open a `.v32` file. You will have one in a few minutes. `v32sim --version` should print its version (mine: `v32sim 20261227-dev`).
 
 6. **The full chain works.** This is the real test, and it is the first thing chapter [3](03-hello-world.md) does.
 

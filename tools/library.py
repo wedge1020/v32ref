@@ -22,7 +22,7 @@ import json, os, re, struct, sys, zipfile, zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ['en', 'es', 'fr']
 SHELVES = [('', '', ['README', 'v32emu-ide', 'asmref', 'starfall']), ('v32cc', 'c', None), ('v32as', 'asm', None), ('v32lua', 'lua', None), ('V32BASIC', 'bas', None),
-           ('v32cxx', 'cpp', None), ('v32cs', 'cs', None), ('v32sim', 'asm', None), ('v32opt', 'asm', None)]
+           ('v32cxx', 'cpp', None), ('v32csharp', 'cs', None), ('v32sim', 'asm', None), ('v32opt', 'asm', None)]
 KIND = {'.c': 'c', '.cpp': 'cpp', '.asm': 'asm', '.lua': 'lua', '.bas': 'bas', '.cs': 'cs', '.p8': 'lua', '.tic': 'lua'}
 SKIP = {'.git', 'obj', 'bin', 'out', '__pycache__', 'node_modules'}
 # Programs that an editor in a browser cannot build as they are: a BIOS, objects and libraries joined by hand, assets that a Makefile makes
@@ -136,7 +136,7 @@ def options(path, text):
         if m:
             o['cxx'] = m.group(0)
     elif e == '.cs':
-        m = [w for l in text.splitlines()[:8] if 'v32cs ' in l for w in re.findall(r'--(?:alloc|heap-words|gc-threshold)=\w+|--exceptions|--null-checks|--no-bounds-check', l)]
+        m = [w for l in text.splitlines()[:8] if 'v32csharp ' in l for w in re.findall(r'--(?:alloc|heap-words|gc-threshold)=\w+|--exceptions|--null-checks|--no-bounds-check', l)]
         if m:
             o['cs'] = ' '.join(m)
     elif e == '.c' and ('--hosted' in head or re.search(r'^#include <(stdio|stdlib)\.h>', text, re.M) or re.search(r'-- hosted|a hosted program|smallest hosted', '\n'.join(text.splitlines()[:3]), re.I)):

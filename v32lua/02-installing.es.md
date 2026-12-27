@@ -186,7 +186,7 @@ herramientas compartida:
 
 ```sh
 sudo mkdir -p /usr/local/Vircon32/v32tools
-sudo unzip v32lua-20261225-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
+sudo unzip v32lua-20261227-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
 ```
 
 > [!IMPORTANT]
@@ -314,10 +314,10 @@ compilan las DevTools oficiales.
 2. Abre una shell **MSYS2 UCRT64** (la que usan las compilaciones de las
    versiones) e instala las herramientas:
    `pacman -S --needed git make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake`.
-   En una shell **MINGW64** usa los mismos nombres con `mingw-w64-x86_64-`
-   en lugar de `mingw-w64-ucrt-x86_64-`. En packages.msys2.org comprobé
-   que existen `mingw-w64-ucrt-x86_64-gcc`, `mingw-w64-ucrt-x86_64-cmake`,
-   `mingw-w64-x86_64-gcc` y `mingw-w64-x86_64-cmake`; `git` y `make` son
+   MSYS2 está retirando el entorno más antiguo **MINGW64** (y sus
+   paquetes `mingw-w64-x86_64-`), así que usa UCRT64. En packages.msys2.org
+   comprobé que existen `mingw-w64-ucrt-x86_64-gcc` y
+   `mingw-w64-ucrt-x86_64-cmake`; `git` y `make` son
    paquetes normales de MSYS (sin prefijo), y `make` lo comprobó la
    [serie de v32as](../v32as/02-installing.es.md#windows-compilar-con-msys2-y-mingw),
    mientras que `git` no se buscó. El paquete de MinGW que proporciona GNU
@@ -501,7 +501,7 @@ Ejecuta esto en un terminal **nuevo**. Cada comprobación debería tener
    ```
 
    ```text
-   v32lua 20261225-dev
+   v32lua 20261227-dev
    Lua Compiler for Vircon32 (v32lua) by Matthew Haas
      github: https://github.com/wedge1020/v32lua
    ```
@@ -558,7 +558,7 @@ Ejecuta esto en un terminal **nuevo**. Cada comprobación debería tener
 | `Permission denied` al ejecutar `./Make.sh` | Se perdió el bit de ejecución (un zip u otro sistema de archivos). Ejecuta `chmod +x Make.sh`, o `bash Make.sh`. |
 | `make` falla con un mensaje sobre `flex` o `bison` | El analizador léxico y el sintáctico incluidos en el repositorio parecían más antiguos que sus fuentes (se perdieron las fechas de los archivos en una copia o un archivo comprimido). Ejecuta `touch src/parser.c inc/parser.h`, espera un segundo, luego `touch src/lexer.c`, y vuelve a ejecutar `make`; o instala `flex` y `bison`. |
 | `cmake` dice que no se admiten compilaciones dentro del árbol de código | Ejecuta `cmake -S . -B build` desde la raíz del proyecto. Borra el `CMakeCache.txt` y el `CMakeFiles/` que se acaban de crear en la raíz. |
-| CMake se queja del compilador en Windows | MSVC no está soportado. Usa una shell MSYS2 MINGW64 y `-G "MSYS Makefiles"` ([más arriba](#windows-compilar-con-msys2-y-mingw)). |
+| CMake se queja del compilador en Windows | MSVC no está soportado. Usa una shell MSYS2 UCRT64 y `-G "MSYS Makefiles"` ([más arriba](#windows-compilar-con-msys2-y-mingw)). |
 | Después de `cmake --install --prefix X`, `--#include` sigue buscando en `/usr/local/...` | La ruta de la biblioteca se fija al *configurar*. Vuelve a ejecutar `cmake` con `-DCMAKE_INSTALL_PREFIX=X`. |
 | El emulador informa de que no puede cargar el cartucho o la BIOS | Comprueba que le pasas un `.v32` (no un `.vbin` ni un `.asm`), y que la ruta de la BIOS del emulador está configurada; consulta su propia documentación. |
 | La cadena de versión difiere de la de esta serie (`20261216-dev`) | Los documentos describen esa versión; las compilaciones más recientes pueden diferir en detalles. El [CHANGELOG](https://github.com/wedge1020/v32lua/blob/main/CHANGELOG.md) enumera lo que cambió. |

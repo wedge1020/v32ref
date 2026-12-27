@@ -206,7 +206,7 @@ pacman -S --needed git bison flex mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_6
 pacman -S --needed mingw-w64-ucrt-x86_64-readline
 ```
 
-Dans un shell **MINGW64**, utilisez les mêmes noms avec `mingw-w64-x86_64-` à la place de `mingw-w64-ucrt-x86_64-` (par exemple `mingw-w64-x86_64-gcc`) ; `bison`, `flex`, `git` et `make` n'ont pas de préfixe car ce sont des programmes MSYS. J'ai vérifié sur packages.msys2.org que `mingw-w64-ucrt-x86_64-gcc`, `mingw-w64-ucrt-x86_64-make`, `mingw-w64-ucrt-x86_64-readline`, `mingw-w64-x86_64-gcc`, `mingw-w64-x86_64-readline`, `bison`, `flex` et `make` existent. Le paquet MinGW qui fournit GNU make est `mingw-w64-ucrt-x86_64-make`, dont le programme s'appelle `mingw32-make` ; lancez donc `mingw32-make`, ou installez le paquet MSYS `make` et utilisez-le. Ensuite :
+Utilisez le shell **UCRT64** : MSYS2 retire l'ancien environnement **MINGW64** (et ses paquets `mingw-w64-x86_64-`), et les versions publiées sont compilées avec UCRT64. `bison`, `flex`, `git` et `make` n'ont pas de préfixe car ce sont des programmes MSYS. J'ai vérifié sur packages.msys2.org que `mingw-w64-ucrt-x86_64-gcc`, `mingw-w64-ucrt-x86_64-make`, `mingw-w64-ucrt-x86_64-readline`, `bison`, `flex` et `make` existent. Le paquet MinGW qui fournit GNU make est `mingw-w64-ucrt-x86_64-make`, dont le programme s'appelle `mingw32-make` ; lancez donc `mingw32-make`, ou installez le paquet MSYS `make` et utilisez-le. Ensuite :
 
 ```sh
 git clone https://github.com/wedge1020/v32as
@@ -360,7 +360,7 @@ Lancez ces commandes dans un **nouveau** terminal. Chaque vérification doit ré
 
    Il n'affiche rien quand tout va bien et laisse un `t.vbin` de 16 octets.
 
-5. **L'émulateur démarre** et peut ouvrir un fichier `.v32`. Vous en aurez un dans quelques minutes. `v32sim --version` doit afficher sa version (la mienne : `v32sim 20261224-dev`).
+5. **L'émulateur démarre** et peut ouvrir un fichier `.v32`. Vous en aurez un dans quelques minutes. `v32sim --version` doit afficher sa version (la mienne : `v32sim 20261227-dev`).
 
 6. **La chaîne complète fonctionne.** C'est le vrai test, et c'est la première chose que fait le chapitre [3](03-hello-world.fr.md).
 

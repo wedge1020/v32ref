@@ -178,7 +178,7 @@ folder:
 
 ```sh
 sudo mkdir -p /usr/local/Vircon32/v32tools
-sudo unzip v32lua-20261225-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
+sudo unzip v32lua-20261227-dev-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
 ```
 
 > [!IMPORTANT]
@@ -303,10 +303,10 @@ are built.
 2. Open an **MSYS2 UCRT64** shell (the one the release builds use) and
    install the tools:
    `pacman -S --needed git make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake`.
-   In a **MINGW64** shell use the same names with `mingw-w64-x86_64-` in
-   place of `mingw-w64-ucrt-x86_64-`. On packages.msys2.org I checked that
-   `mingw-w64-ucrt-x86_64-gcc`, `mingw-w64-ucrt-x86_64-cmake`,
-   `mingw-w64-x86_64-gcc` and `mingw-w64-x86_64-cmake` exist; `git` and
+   MSYS2 is phasing out the older **MINGW64** environment (and its
+   `mingw-w64-x86_64-` packages), so use UCRT64. On packages.msys2.org I
+   checked that `mingw-w64-ucrt-x86_64-gcc` and
+   `mingw-w64-ucrt-x86_64-cmake` exist; `git` and
    `make` are plain MSYS packages (no prefix), and `make` was checked by
    the [v32as series](../v32as/02-installing.md#windows-building-with-msys2-and-mingw),
    while `git` was not looked up. The MinGW package that provides GNU make
@@ -484,7 +484,7 @@ Run these in a **new** terminal. Each check should succeed.
    ```
 
    ```text
-   v32lua 20261225-dev
+   v32lua 20261227-dev
    Lua Compiler for Vircon32 (v32lua) by Matthew Haas
      github: https://github.com/wedge1020/v32lua
    ```
@@ -540,7 +540,7 @@ Run these in a **new** terminal. Each check should succeed.
 | `Permission denied` running `./Make.sh` | The execute bit was lost (a zip or another file system). Run `chmod +x Make.sh`, or `bash Make.sh`. |
 | `make` fails with a message about `flex` or `bison` | The checked-in lexer and parser were seen as older than their sources (file times lost in a copy or archive). Run `touch src/parser.c inc/parser.h`, wait a second, then `touch src/lexer.c`, and `make` again; or install `flex` and `bison`. |
 | `cmake` says in-source builds are not supported | Run `cmake -S . -B build` from the project root. Delete the `CMakeCache.txt` and `CMakeFiles/` that were just created in the root. |
-| CMake complains about the compiler on Windows | MSVC is not supported. Use an MSYS2 MINGW64 shell and `-G "MSYS Makefiles"` ([above](#windows-building-with-msys2-and-mingw)). |
+| CMake complains about the compiler on Windows | MSVC is not supported. Use an MSYS2 UCRT64 shell and `-G "MSYS Makefiles"` ([above](#windows-building-with-msys2-and-mingw)). |
 | After `cmake --install --prefix X`, `--#include` still looks in `/usr/local/...` | The library path is fixed when you *configure*. Re-run `cmake` with `-DCMAKE_INSTALL_PREFIX=X`. |
 | The emulator reports it cannot load the cartridge or BIOS | Check that you pass a `.v32` (not `.vbin` or `.asm`), and that the emulator's BIOS path is set; see its own documentation. |
 | The version string differs from this series (`20261216-dev`) | The documents describe that version; newer builds may differ in small ways. The [CHANGELOG](https://github.com/wedge1020/v32lua/blob/main/CHANGELOG.md) lists what changed. |

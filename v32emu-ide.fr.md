@@ -2,7 +2,7 @@
 
 # Suivre les tutoriels dans l'IDE de v32emu
 
-[v32emu](https://github.com/wedge1020/v32emu) est un émulateur Vircon32 pour le bureau et le navigateur web. Sa version web est livrée avec un **IDE** : un éditeur, les v32tools (v32cc, v32c++, v32cs, V32BASIC, v32lua, v32as et v32opt), des éditeurs d'images, de cartes de tuiles, de musique et de sons, et l'émulateur avec le débogueur de v32sim, le tout dans une seule page web. Il n'y a rien à installer : c'est donc le chemin le plus court pour essayer ce qu'enseignent ces tutoriels.
+[v32emu](https://github.com/wedge1020/v32emu) est un émulateur Vircon32 pour le bureau et le navigateur web. Sa version web est livrée avec un **IDE** : un éditeur, les v32tools (v32cc, v32c++, v32csharp, V32BASIC, v32lua, v32as et v32opt), des éditeurs d'images, de cartes de tuiles, de musique et de sons, et l'émulateur avec le débogueur de v32sim, le tout dans une seule page web. Il n'y a rien à installer : c'est donc le chemin le plus court pour essayer ce qu'enseignent ces tutoriels.
 
 L'IDE peut aussi afficher les tutoriels eux-mêmes. Ils s'ouvrent dans un panneau à côté de votre programme, et les exemples s'ouvrent comme des projets que vous pouvez exécuter et modifier.
 
@@ -44,7 +44,7 @@ Les chapitres compilent avec des commandes, et il vaut la peine de les connaîtr
 
 | Dans les chapitres | Dans l'IDE |
 | --- | --- |
-| `v32cc game.c -o obj/game.asm --rom-xml obj/game.xml`, `v32lua`, `v32c++`, `v32cs`, `V32BASIC` | **Compiler**. Le panneau Sortie montre chaque commande avec ses options |
+| `v32cc game.c -o obj/game.asm --rom-xml obj/game.xml`, `v32lua`, `v32c++`, `v32csharp`, `V32BASIC` | **Compiler**. Le panneau Sortie montre chaque commande avec ses options |
 | `./Make.sh` : assembler, convertir les images et les sons, `packrom` | **Compiler** également |
 | `--hosted`, `--int`, `--alloc=gc`, `-Wextra` et d'autres options | **Options…**, une ligne pour chaque outil |
 | le jumeau optimisé, `gameOpt.v32` | **Options…**, *Optimiser avec v32opt*, avec le niveau |
