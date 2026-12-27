@@ -16,7 +16,7 @@ La máquina se documenta una sola vez, en la
 [referencia del lenguaje ensamblador](../asmref.es.md), y los capítulos enlazan con ella.
 
 > [!NOTE]
-> **Estado:** los 21 capítulos están escritos y siguen v32opt `20261219-dev`.
+> **Estado:** los 21 capítulos están escritos y siguen v32opt `20261227-dev`.
 
 > [!TIP]
 > **Pruébalo en tu navegador**, sin instalar nada: [wedge1020.github.io/v32ref/v32opt](https://wedge1020.github.io/v32ref/v32opt/) muestra esta serie junto a un editor y el emulador, con el optimizador activado. [Cómo seguir los tutoriales](../v32emu-ide.es.md).
@@ -133,7 +133,7 @@ capítulo siguiente.
 
 ## Convenciones
 
-- **Versión.** La serie describe **v32opt `20261219-dev`**. Ejecuta
+- **Versión.** La serie describe **v32opt `20261227-dev`**. Ejecuta
   `v32opt --version` para ver cuál tienes; lo que cambió entre versiones está en
   el archivo [CHANGES](https://github.com/wedge1020/v32opt/blob/main/CHANGES.md) del proyecto.
 - **Fuente de verdad.** Estos capítulos enseñan; los documentos propios del

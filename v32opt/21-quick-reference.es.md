@@ -2,7 +2,7 @@
 
 # 21. Referencia rápida
 
-> **Itinerario:** todos. No hace falta leer nada antes; cada línea apunta al capítulo que la explica. Escrita para v32opt `20261219-dev`: `v32opt --help` y `man v32opt` tienen la última palabra para la versión que tengas.
+> **Itinerario:** todos. No hace falta leer nada antes; cada línea apunta al capítulo que la explica. Escrita para v32opt `20261227-dev`: `v32opt --help` y `man v32opt` tienen la última palabra para la versión que tengas.
 
 ## Contenido
 

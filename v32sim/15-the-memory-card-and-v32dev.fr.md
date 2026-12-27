@@ -132,7 +132,7 @@ flowchart LR
 
 L'hôte peut être l'une de trois choses : `v32dev.py serve`, un programme Python du projet v32io qui travaille sur le *fichier* de la carte pendant qu'un émulateur tourne ; un émulateur officiel modifié doté d'un serveur intégré ; ou l'**hôte natif** de v32sim, qui travaille directement sur la mémoire de la carte. Ce chapitre utilise le dernier.
 
-Le côté cartouche est une bibliothèque C de v32io, `lib/v32dev/` : `v32dev.h` pour la boîte aux lettres, `storage.h` pour un périphérique de blocs (lire et écrire des secteurs du fichier de l'hôte) et `serial.h` pour un flux de mots (un terminal). Les pages de manuel de la bibliothèque et `docs/v32dev/PROTOCOL.md` dans v32io font référence. Ce chapitre utilise v32io `20261105-dev`.
+Le côté cartouche est une bibliothèque C de v32io, `lib/v32dev/` : `v32dev.h` pour la boîte aux lettres, `storage.h` pour un périphérique de blocs (lire et écrire des secteurs du fichier de l'hôte) et `serial.h` pour un flux de mots (un terminal). Les pages de manuel de la bibliothèque et `docs/v32dev/PROTOCOL.md` dans v32io font référence. Ce chapitre utilise v32io `20261227-dev`.
 
 ## Une cartouche qui dialogue avec son ordinateur
 

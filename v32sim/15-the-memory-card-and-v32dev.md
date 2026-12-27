@@ -132,7 +132,7 @@ flowchart LR
 
 The host can be one of three things: `v32dev.py serve`, a Python program of the v32io project that works on the card *file* while an emulator runs; a patched official emulator with a built-in server; or v32sim's own **native host**, which works on the card's memory directly. This chapter uses the last.
 
-The cartridge side is a C library in v32io, `lib/v32dev/`: `v32dev.h` for the mailbox, `storage.h` for a block device (read and write sectors of the host's file) and `serial.h` for a stream of words (a terminal). The library's manual pages and `docs/v32dev/PROTOCOL.md` in v32io are the reference. This chapter uses v32io `20261105-dev`.
+The cartridge side is a C library in v32io, `lib/v32dev/`: `v32dev.h` for the mailbox, `storage.h` for a block device (read and write sectors of the host's file) and `serial.h` for a stream of words (a terminal). The library's manual pages and `docs/v32dev/PROTOCOL.md` in v32io are the reference. This chapter uses v32io `20261227-dev`.
 
 ## A cartridge that talks to its computer
 

@@ -132,7 +132,7 @@ flowchart LR
 
 El host puede ser una de tres cosas: `v32dev.py serve`, un programa en Python del proyecto v32io que trabaja sobre el *archivo* de la tarjeta mientras se ejecuta un emulador; un emulador oficial parcheado con un servidor integrado; o el **host nativo** propio de v32sim, que trabaja directamente sobre la memoria de la tarjeta. Este capítulo usa el último.
 
-El lado del cartucho es una biblioteca de C de v32io, `lib/v32dev/`: `v32dev.h` para el buzón, `storage.h` para un dispositivo de bloques (leer y escribir sectores del archivo del host) y `serial.h` para un flujo de palabras (un terminal). Las páginas de manual de la biblioteca y el `docs/v32dev/PROTOCOL.md` de v32io son la referencia. Este capítulo usa v32io `20261105-dev`.
+El lado del cartucho es una biblioteca de C de v32io, `lib/v32dev/`: `v32dev.h` para el buzón, `storage.h` para un dispositivo de bloques (leer y escribir sectores del archivo del host) y `serial.h` para un flujo de palabras (un terminal). Las páginas de manual de la biblioteca y el `docs/v32dev/PROTOCOL.md` de v32io son la referencia. Este capítulo usa v32io `20261227-dev`.
 
 ## Un cartucho que habla con su ordenador
 

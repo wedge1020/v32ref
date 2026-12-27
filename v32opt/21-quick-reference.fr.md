@@ -2,7 +2,7 @@
 
 # 21. Aide-mémoire
 
-> **Parcours :** tout le monde. Rien à lire avant ; chaque ligne renvoie au chapitre qui l'explique. Écrit pour v32opt `20261219-dev` : `v32opt --help` et `man v32opt` font foi pour la version que vous avez.
+> **Parcours :** tout le monde. Rien à lire avant ; chaque ligne renvoie au chapitre qui l'explique. Écrit pour v32opt `20261227-dev` : `v32opt --help` et `man v32opt` font foi pour la version que vous avez.
 
 ## Sommaire
 
