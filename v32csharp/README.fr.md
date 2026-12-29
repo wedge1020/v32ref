@@ -61,4 +61,4 @@ Lisez les quatre premiers chapitres dans l'ordre. Ensuite, les chapitres 5 à 11
 
 ## Les versions que décrit cette série
 
-v32csharp 20261227-dev, avec v32cc, v32as et v32sim de la même série. Les programmes de [examples/](examples/) ont été compilés et exécutés avec eux, et les images de [images/](images/) sont des captures d'écran de ces exécutions.
+v32csharp 20261229-dev, avec v32cc, v32as et v32sim de la même série. Les programmes de [examples/](examples/) ont été compilés et exécutés avec eux, et les images de [images/](images/) sont des captures d'écran de ces exécutions.

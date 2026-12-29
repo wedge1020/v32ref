@@ -43,7 +43,7 @@ A **cartridge line** starts with `#`, like a preprocessor line, but it speaks to
 | `#texture Name "file.png"` | puts a picture in the cartridge; `Name` is its number, an `int` |
 | `#sound Name "file.wav"` | puts a sound in the cartridge; `Name` is its number |
 | `#tone Name "file.tone"` | a V32SYNTH bank of music and effects, used as `Name.song` ([chapter 11](11-sound.md)) |
-| `#tilemap Name "level.tmx"` | a layer of a Tiled map, read as `Name[y, x]` ([chapter 9](09-graphics.md)) |
+| `#tilemap Name "level.tmx"` | a layer of a Tiled map, or a `.vmap` with its width and height (`"level.vmap" 60 24`), read as `Name[y, x]` ([chapter 9](09-graphics.md)) |
 
 Put them at the top of the file, before the `using` lines.
 

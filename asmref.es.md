@@ -303,6 +303,8 @@ enlazar objetos de `v32as -C`, y `%tilemap _name "level.tmx" "Layer"` incluye un
 capa de un mapa de Tiled como una etiqueta y una palabra por tile, fila a fila,
 con las constantes `_name_WIDTH`, `_name_HEIGHT`, `_name_TILE_WIDTH` y
 `_name_TILE_HEIGHT` (necesita v32as 20261224-dev o posterior).
+También admite un `.vmap`, `%tilemap _name "layer.vmap" WIDTH [HEIGHT]`, que
+solo define las dos primeras (necesita v32as 20261229-dev o posterior).
 
 Lo que debes saber:
 

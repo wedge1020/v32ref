@@ -10,7 +10,7 @@ devuelto, qué hace y cuánto cuesta), unas cuantas trampas en las que el
 compilador o el hardware sorprendieron a alguien, y enlaces a los capítulos
 del tutorial que enseñan cada área.
 
-Describe v32lua `20261227-dev`, y se comprobó contra el código fuente del
+Describe v32lua `20261229-dev`, y se comprobó contra el código fuente del
 compilador (`src/intrinsics/*.c`, `src/runtime/*.s`) además de contra el
 [doc/API.md](https://github.com/wedge1020/v32lua/blob/main/doc/API.md) del proyecto original.
 Donde los dos discrepan, gana el código fuente y la diferencia se anota en
@@ -716,6 +716,10 @@ Las tres llamadas son de clase **call**.
   también es 0, así que deja vacío el primer tile y pasa 0 como `skip`. Los
   datos de capa pueden ser CSV, XML o Base64 (sin comprimir, zlib, gzip); no
   se leen mapas infinitos.
+* **Un `.vmap`** (necesita v32lua `20261229-dev` o posterior), como el que escribe
+  `tiled2vircon`, solo contiene los números de los tiles, así que su tamaño va
+  detrás de la ruta: `--#tilemap MAP "walls.vmap" WIDTH [HEIGHT]`, en tiles.
+  Da los dos: el alto se comprueba.
 * **Constantes.** `MAP_WIDTH` y `MAP_HEIGHT` (en tiles) vienen con todos los
   mapas; `MAP_TILE_WIDTH` y `MAP_TILE_HEIGHT` (en píxeles) con un `.tmx`. Un
   nombre que el propio programa declara no se toca.
@@ -1133,7 +1137,7 @@ avisos, y la indicación se ignora.
 | `--#version` | `"1.2"` | todas | ninguna | Versión del cartucho en el XML. |
 | `--#texture` | `NAME "path.png"` | nativa | ninguna | Añade una textura; `NAME` se convierte en una global que contiene su índice (0, 1, ... en el orden del código fuente). Comillas obligatorias. Otros formatos de imagen se convierten con [MEDIAtoVIRCON](../04-build-pipeline.es.md#otros-formatos-de-recursos-mediatovircon). PICO-8 reserva la textura 0, TIC-80 las texturas 0-16. |
 | `--#sound` | `NAME "path.wav"` | nativa | ninguna | Añade un sonido; `NAME` contiene su índice. Los WAV deben ser de 44100 Hz, 16 bits y estéreo para `wav2vircon`; otros formatos de sonido se convierten con MEDIAtoVIRCON. |
-| `--#tilemap` | `NAME "path.csv"` o `NAME "path.tmx" ["Layer"]` | nativa | ninguna | Incrusta un mapa de tiles. Ruta relativa a la carpeta del archivo fuente. Declarar un nombre dos veces es un error. |
+| `--#tilemap` | `NAME "path.csv"` o `NAME "path.tmx" ["Layer"]`, o `NAME "path.vmap" WIDTH [HEIGHT]` | nativa | ninguna | Incrusta un mapa de tiles. Ruta relativa a la carpeta del archivo fuente. Declarar un nombre dos veces es un error. |
 | `--#include` | `"file.lua"` | todas | ninguna | Inserción textual antes del análisis; orden de búsqueda más arriba. |
 | `--#api` | `"pico8"`, `"tic80"` o `"vircon32"` | todas | `--api` | Los mismos valores que la opción (`native` y `v32` también significan la API nativa). |
 | `--#p8` | `"cart.p8"` | PICO-8 | ninguna | Toma sprites, indicadores, mapa y sonido de un `.p8`; implica `--#api "pico8"`. |

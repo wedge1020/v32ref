@@ -59,7 +59,7 @@ Une version publiée de v32csharp est un zip nommé `v32csharp-VERSION-OS-ARCH.z
 ```sh
 $ sudo unzip v32csharp-VERSION-linux-x86_64.zip -d /usr/local/Vircon32/v32tools
 $ /usr/local/Vircon32/v32tools/v32csharp --version
-v32csharp 20261227-dev
+v32csharp 20261229-dev
 ```
 
 v32csharp trouve l'environnement d'exécution et la bibliothèque dans `include/v32csharp/`, à côté de lui : gardez les deux ensemble.
@@ -87,7 +87,7 @@ $ make
 cc -O2 -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers -std=gnu99 -Iinc -c src/util.c -o build/util.o
 ...
 $ bin/v32csharp --version
-v32csharp 20261227-dev
+v32csharp 20261229-dev
 ```
 
 (Sous les BSD, utilisez `gmake`.) Pour l'installer avec son environnement d'exécution et sa page de manuel :
@@ -159,7 +159,7 @@ La page énumère les options et les lignes de cartouche. Le langage est décrit
 Exécutez chaque ligne ; le commentaire dit à quoi vous attendre.
 
 ```sh
-$ v32csharp --version                    # v32csharp 20261227-dev
+$ v32csharp --version                    # v32csharp 20261229-dev
 $ v32csharp --print-runtime-dir          # the folder that holds csrt.h
 $ v32cc --version                    # v32cc 20261224-dev or later
 $ v32as --version                    # a version line

@@ -7,7 +7,7 @@ Un jeu, c'est du code et des *données* : dispositions de niveaux, tables de con
 Il vous faut [4. L'essentiel de l'assembleur](04-assembly-essentials.fr.md), [6. Le préprocesseur et les macros](06-preprocessor-and-macros.fr.md) et [8. Graphismes](08-graphics.fr.md) ; [12. Tutoriel : Snake](12-tutorial-snake.fr.md) utilise une première forme, simple, de la carte mémoire. Les programmes sont dans [`examples/ch14-data/`](examples/ch14-data/README.fr.md), qui contient aussi un [README](examples/ch14-data/README.fr.md) décrivant le format de carte de tuiles. La version Lua de ce chapitre est [14. Cartes de tuiles et sauvegardes](../v32lua/14-tilemaps-and-saves.fr.md) ; là-bas, le compilateur cache la plus grande partie de la mémoire ; ici, vous la voyez tout entière.
 
 > [!NOTE]
-> Tout ce qui suit a été assemblé avec v32as `20261225-dev` et exécuté dans [v32sim](https://github.com/wedge1020/v32sim) avec des entrées scriptées ; chaque bloc de sortie est réel. Compilez n'importe quel programme du chapitre depuis `examples/ch14-data/` avec `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
+> Tout ce qui suit a été assemblé avec v32as `20261229-dev` et exécuté dans [v32sim](https://github.com/wedge1020/v32sim) avec des entrées scriptées ; chaque bloc de sortie est réel. Compilez n'importe quel programme du chapitre depuis `examples/ch14-data/` avec `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
 
 ## Sommaire
 
@@ -850,6 +850,8 @@ _walls:
 ```
 
 Les mots sont les mêmes : pour cette carte, un programme avec ces deux lignes `datafile` et un autre avec les deux lignes `%tilemap` s'assemblent en binaires identiques. Avec `datafile`, vous écrivez les tailles vous-même (`%define MAP_W 24`), et vous relancez `tiled2vircon` quand la carte change (les scripts générés ne le font pas). [MEDIAtoVIRCON](https://github.com/wedge1020/MEDIAtoVIRCON) écrit les mêmes fichiers `.vmap`.
+
+**Un `.vmap` dans `%tilemap`.** `%tilemap` accepte aussi un `.vmap`, avec la largeur de la carte en tuiles après le fichier et, au choix, sa hauteur (demande v32as `20261229-dev` ou plus récent) : `%tilemap _walls "obj/maps/Walls.vmap" 24 14`. Le fichier ne contient que les numéros des tuiles : la largeur est donc obligatoire ; `_walls_WIDTH` et `_walls_HEIGHT` sont définies, mais pas les deux tailles d'une tuile. Donnez aussi la hauteur : elle est vérifiée, alors qu'une largeur fausse qui divise le nombre de tuiles passe inaperçue et déforme la carte. Si vous avez le `.tmx`, le nommer est plus simple. Un `tiled2vircon` publié (jusqu'à la v26.11.05) écrit un `.vmap` défectueux quand le Tile Layer Format de la carte est Base64 : mettez-le en CSV, ou convertissez avec MEDIAtoVIRCON.
 
 ## Copier en RAM
 

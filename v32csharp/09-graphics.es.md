@@ -180,6 +180,8 @@ Un nivel es una cuadrícula de baldosas. Dibújalo en [Tiled](https://www.mapedi
 
 `Level[y, x]` es la baldosa de la fila `y`, columna `x`, ambas desde 0, con la fila de arriba primero. `Level_WIDTH` y `Level_HEIGHT` son el tamaño en baldosas y `Level_TILE_WIDTH` y `Level_TILE_HEIGHT` el tamaño de una baldosa en píxeles, todos constantes. Las baldosas se cuentan desde 0 y un hueco vacío es también 0, así que deja vacía la primera baldosa de la imagen del conjunto. El mapa se queda en la ROM del cartucho: es de solo lectura, y no es un `int[,]`, así que no se puede pasar a un método ni recorrer con `foreach`. `#tilemap Walls "assets/level.tmx" "walls"` lee la capa con ese nombre.
 
+**Un `.vmap` en `#tilemap`.** `#tilemap` también admite un `.vmap`, con el ancho del mapa en tiles detrás del archivo y, si quieres, el alto (necesita v32csharp y v32cc `20261229-dev` o posteriores): `#tilemap Level "obj/level.vmap" 60 24`. El archivo no contiene más que los números de los tiles, así que el ancho no se puede omitir; `Level_WIDTH` y `Level_HEIGHT` quedan definidas, pero no los dos tamaños del tile. Da también el alto: se comprueba, mientras que un ancho equivocado que resulte dividir el número de tiles pasa inadvertido y deforma el mapa. Si tienes el `.tmx`, nombrarlo es más sencillo. Un `tiled2vircon` publicado (hasta la v26.11.05) escribe un `.vmap` defectuoso cuando el Tile Layer Format del mapa es Base64: ponlo en CSV, o convierte con MEDIAtoVIRCON.
+
 En [tiles.cs](examples/ch09-graphics/tiles.cs) el número de una baldosa es además el número de su región:
 
 ```csharp

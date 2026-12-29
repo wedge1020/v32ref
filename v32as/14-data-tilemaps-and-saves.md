@@ -7,7 +7,7 @@ A game is code and *data*: level layouts, lookup tables, sprite rectangles, high
 You need [4. Assembly essentials](04-assembly-essentials.md), [6. The preprocessor and macros](06-preprocessor-and-macros.md) and [8. Graphics](08-graphics.md); [12. Tutorial: Snake](12-tutorial-snake.md) uses a first, simple form of the memory card. The programs are in [`examples/ch14-data/`](examples/ch14-data/), which also has a [README](examples/ch14-data/README.md) with the tilemap format. The Lua version of this chapter is [14. Tilemaps and saves](../v32lua/14-tilemaps-and-saves.md); there the compiler hides most of the memory; here you see all of it.
 
 > [!NOTE]
-> Everything below was assembled with v32as `20261225-dev` and run in [v32sim](https://github.com/wedge1020/v32sim) with scripted input; every output block is real. Build any program of the chapter from `examples/ch14-data/` with `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
+> Everything below was assembled with v32as `20261229-dev` and run in [v32sim](https://github.com/wedge1020/v32sim) with scripted input; every output block is real. Build any program of the chapter from `examples/ch14-data/` with `v32as --build-scripts -o obj/NAME.vbin NAME.asm && ./Make.sh`.
 
 ## Contents
 
@@ -850,6 +850,8 @@ _walls:
 ```
 
 The words are the same: for this map, a program with these two `datafile` lines and one with the two `%tilemap` lines assemble to identical binaries. With `datafile` you write the sizes yourself (`%define MAP_W 24`), and you run `tiled2vircon` again when the map changes (the generated scripts do not). [MEDIAtoVIRCON](https://github.com/wedge1020/MEDIAtoVIRCON) writes the same `.vmap` files.
+
+**A `.vmap` in `%tilemap`.** `%tilemap` also takes a `.vmap`, with the map's width in tiles after the file and, optionally, its height (needs v32as `20261229-dev` or later): `%tilemap _walls "obj/maps/Walls.vmap" 24 14`. The file holds nothing but the tile numbers, so the width cannot be left out; `_walls_WIDTH` and `_walls_HEIGHT` are defined, but not the two tile sizes. Give the height too: it is checked, while a wrong width that happens to divide the number of tiles goes unnoticed and skews the map. If you have the `.tmx`, naming it is simpler. A released `tiled2vircon` (up to v26.11.05) writes a broken `.vmap` when the map's Tile Layer Format is Base64: set it to CSV, or convert with MEDIAtoVIRCON.
 
 ## Copying to RAM
 

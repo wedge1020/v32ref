@@ -19,7 +19,7 @@ d'origine, la boucle trop lente. Il vous faut les chapitres [5](05-build-pipelin
 compilation) et [6](06-preprocessor-and-macros.fr.md) (macros et `%include`), ainsi que
 [15](15-debugging.fr.md) pour les sessions de débogage. Tous les programmes se trouvent dans
 [`examples/ch16-advanced/`](examples/ch16-advanced/), un dossier par section. Tout a été exécuté avec
-v32as, v32asld et v32opt `20261227-dev` et v32sim `20261227-dev` avec le StandardBios (`$BIOS`
+v32as et v32asld `20261229-dev`, v32opt `20261227-dev` et v32sim `20261227-dev` avec le StandardBios (`$BIOS`
 est le chemin de son `StandardBios.v32`) ; la sortie que vous voyez est réelle, abrégée là où c'est
 indiqué.
 

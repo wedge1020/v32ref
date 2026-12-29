@@ -678,6 +678,8 @@ Each name also brings `NAME_WIDTH` and `NAME_HEIGHT` (in tiles) and `NAME_TILE_W
 > [!IMPORTANT]
 > A cell holds the tile's number in the tile set, counted from 0, and **an empty place is also 0**. Leave the first tile of the picture empty, so that both mean "nothing". These are the numbers of the official `tiled2vircon`. A flipped tile keeps its number and loses the flip, with a warning. Layers saved as CSV, XML or Base64 (plain, zlib or gzip) are read; infinite maps and Zstandard compression are not.
 
+**A `.vmap` in `#tilemap`.** `#tilemap` also takes a `.vmap`, with the map's width in tiles after the file and, optionally, its height (needs v32cxx `20261229-dev` or later, and with `--target=v32cc` also v32cc `20261229-dev` or later): `#tilemap Walls "obj/walls.vmap" 40 12`. The file holds nothing but the tile numbers, so the width cannot be left out; `Walls_WIDTH` and `Walls_HEIGHT` are defined, but not the two tile sizes. Give the height too: it is checked, while a wrong width that happens to divide the number of tiles goes unnoticed and skews the map. If you have the `.tmx`, naming it is simpler. A released `tiled2vircon` (up to v26.11.05) writes a broken `.vmap` when the map's Tile Layer Format is Base64: set it to CSV, or convert with MEDIAtoVIRCON.
+
 The program's `TileMap` class holds a **pointer to the first cell** and the size, and does two jobs: it draws the tiles the screen can see, and it answers collision questions. A pointer lets one class serve any layer of any size, and it avoids a cost of the stock target: there, each `NAME[y][x]` in the generated C calls a small function for the table's address.
 
 ```cpp

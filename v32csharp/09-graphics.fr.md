@@ -180,6 +180,8 @@ Un niveau est une grille de tuiles. Dessinez-le dans [Tiled](https://www.mapedit
 
 `Level[y, x]` est la tuile de la ligne `y`, colonne `x`, toutes deux à partir de 0, la ligne du haut en premier. `Level_WIDTH` et `Level_HEIGHT` sont la taille en tuiles et `Level_TILE_WIDTH` et `Level_TILE_HEIGHT` la taille d'une tuile en pixels, toutes des constantes. Les tuiles se comptent à partir de 0 et un emplacement vide vaut aussi 0, laissez donc vide la première tuile de l'image du jeu de tuiles. La carte reste dans la ROM de la cartouche : elle est en lecture seule, et ce n'est pas un `int[,]`, on ne peut donc ni la passer à une méthode ni la parcourir avec `foreach`. `#tilemap Walls "assets/level.tmx" "walls"` lit la couche portant ce nom.
 
+**Un `.vmap` dans `#tilemap`.** `#tilemap` accepte aussi un `.vmap`, avec la largeur de la carte en tuiles après le fichier et, au choix, sa hauteur (demande v32csharp et v32cc `20261229-dev` ou plus récents) : `#tilemap Level "obj/level.vmap" 60 24`. Le fichier ne contient que les numéros des tuiles : la largeur est donc obligatoire ; `Level_WIDTH` et `Level_HEIGHT` sont définies, mais pas les deux tailles d'une tuile. Donnez aussi la hauteur : elle est vérifiée, alors qu'une largeur fausse qui divise le nombre de tuiles passe inaperçue et déforme la carte. Si vous avez le `.tmx`, le nommer est plus simple. Un `tiled2vircon` publié (jusqu'à la v26.11.05) écrit un `.vmap` défectueux quand le Tile Layer Format de la carte est Base64 : mettez-le en CSV, ou convertissez avec MEDIAtoVIRCON.
+
 Dans [tiles.cs](examples/ch09-graphics/tiles.cs), le numéro d'une tuile est aussi le numéro de sa région :
 
 ```csharp

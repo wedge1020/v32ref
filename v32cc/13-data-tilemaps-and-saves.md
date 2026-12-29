@@ -6,7 +6,7 @@ A game is code and **data**, and on Vircon32 the difference between the two matt
 
 [Chapter 5](05-c-on-vircon32.md#const-rom-and-where-data-lives) introduced ROM and RAM, and [chapter 11](11-tutorial-snake.md#step-4-the-memory-card) built a high-score table on the card with a signature, a version and a checksum. This chapter builds on both and does not repeat them: if you have not read the Snake chapter's [card section](11-tutorial-snake.md#step-4-the-memory-card), read it first, because the six states of a card and the order of the checks are used here without being re-explained. [Chapter 12](12-tutorial-scroller.md) draws its map from plain arrays of strings; this chapter shows what else a map can be and what each choice costs. The programs are in [`examples/ch13-data/`](examples/ch13-data/).
 
-**What was run.** Every program in this chapter was compiled with v32cc `20261227-dev`, assembled with v32as `20261225-dev`, packed with the official `packrom`, and run headless on v32sim `20261227-dev` with scripted gamepad input (`--input`), a memory-card file (`-M`) and screenshots; the screenshots and numbers below come from those runs, and the commands are in [Build it and run it](#build-it-and-run-it).
+**What was run.** Every program in this chapter was compiled with v32cc `20261229-dev`, assembled with v32as `20261229-dev`, packed with the official `packrom`, and run headless on v32sim `20261227-dev` with scripted gamepad input (`--input`), a memory-card file (`-M`) and screenshots; the screenshots and numbers below come from those runs, and the commands are in [Build it and run it](#build-it-and-run-it).
 
 ## Contents
 
@@ -398,6 +398,8 @@ embedded int[ 9 ][ 16 ] walls = "obj/Walls.vmap";      // walls[ y ][ x ], the s
 ```
 
 It is one more build step, and the sizes are written by you. The two ways gave the same 144 numbers for each layer of this map. `MEDIAtoVIRCON assets/level.tmx -o obj` writes the same `.vmap` files.
+
+**A `.vmap` in `#tilemap`.** `#tilemap` also takes a `.vmap`, with the map's width in tiles after the file and, optionally, its height (needs v32cc `20261229-dev` or later): `#tilemap WALLS "obj/Walls.vmap" 16 9`. The file holds nothing but the tile numbers, so the width cannot be left out; `WALLS_WIDTH` and `WALLS_HEIGHT` are defined, but not the two tile sizes. Give the height too: it is checked, while a wrong width that happens to divide the number of tiles goes unnoticed and skews the map. If you have the `.tmx`, naming it is simpler. A released `tiled2vircon` (up to v26.11.05) writes a broken `.vmap` when the map's Tile Layer Format is Base64: set it to CSV, or convert with MEDIAtoVIRCON.
 
 ### Four formats and what they cost
 
@@ -951,7 +953,7 @@ The sizes quoted in this chapter are the `.vbin` file sizes of v32as divided by 
 | a table of strings in ROM | `const char* const t[] = { "a", "b" };` |
 | a table of structs, by name | `const Info t[] = { { .name = "x", .speed = 2.0 }, ... };` |
 | a file of words in ROM | `const embedded int data[] = "path/file.bin";` |
-| a layer of a Tiled map | `#tilemap NAME "level.tmx" "Layer"`, then `NAME[ y ][ x ]`, `NAME_WIDTH`, `NAME_HEIGHT` |
+| a layer of a Tiled map | `#tilemap NAME "level.tmx" "Layer"`, or `"layer.vmap" WIDTH HEIGHT`, then `NAME[ y ][ x ]`, `NAME_WIDTH`, `NAME_HEIGHT` |
 | a file of bytes, one element each | `const char data[] = {` newline `#embed "path/file.txt"` newline `};` |
 | only part of it, with a terminator | `#embed "f" limit( 4 ) suffix( , 0 )` |
 | where an embedded path is written | `--embed-paths=auto|absolute|relative|name` |

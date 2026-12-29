@@ -2,14 +2,14 @@
 # The source of truth for `make version` reports; tools/stampversion.py rewrites it when you run
 #   make version v32lua=20261130-release        (tools: YYYYMMDD-status)
 #   make version devtools=v26.11.05             (official DevTools: vYY.MM.DD)
-v32as 20261225-dev
-V32BASIC 20261227-dev
-v32lua 20261227-dev
+v32as 20261229-dev
+V32BASIC 20261229-dev
+v32lua 20261229-dev
 v32opt 20261227-dev
 v32sim 20261227-dev
 devtools v26.11.05
-v32cc 20261227-dev
-v32cxx 20261227-dev
-v32csharp 20261227-dev
+v32cc 20261229-dev
+v32cxx 20261229-dev
+v32csharp 20261229-dev
 v32io 20261227-dev
-MEDIAtoVIRCON 20261227-dev
+MEDIAtoVIRCON 20261229-dev

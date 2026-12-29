@@ -16,7 +16,7 @@ order rules that make it easy to get wrong, and V32SYNTH, a small tone
 synth in software that plays music written as notes for a fraction of
 the cartridge space of a recording.
 
-This document describes v32lua `20261227-dev`.
+This document describes v32lua `20261229-dev`.
 
 ## Contents
 

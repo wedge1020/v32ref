@@ -178,6 +178,8 @@ Les numéros sont ceux du `tiled2vircon` officiel : les tuiles se comptent à pa
 bad.bas:1: error: TILEMAP: "./assets/room.tmx" has no layer "nope"; it has "scenery", "walls"
 ```
 
+**Un `.vmap` dans `TILEMAP`.** `TILEMAP` accepte aussi un `.vmap`, avec la largeur de la carte en tuiles après le fichier et, au choix, sa hauteur (demande V32BASIC et v32cc `20261229-dev` ou plus récents) : `TILEMAP walls, "maps/walls.vmap", 20, 11`. Le fichier ne contient que les numéros des tuiles : la largeur est donc obligatoire ; `walls_WIDTH` et `walls_HEIGHT` sont définies, mais pas les deux tailles d'une tuile. Donnez aussi la hauteur : elle est vérifiée, alors qu'une largeur fausse qui divise le nombre de tuiles passe inaperçue et déforme la carte. Si vous avez le `.tmx`, le nommer est plus simple. Un `tiled2vircon` publié (jusqu'à la v26.11.05) écrit un `.vmap` défectueux quand le Tile Layer Format de la carte est Base64 : mettez-le en CSV, ou convertissez avec MEDIAtoVIRCON.
+
 [room.bas](examples/ch13-data/room.bas) lit deux calques de [assets/room.tmx](examples/ch13-data/assets/room.tmx), une salle de 20 x 11 : `scenery`, qui est seulement dessiné, et `walls`, qui arrête aussi le joueur. Comme le numéro d'une tuile est celui de son sprite, dessiner c'est `SPRITE t`. Les murs ferment la salle : le joueur n'interroge donc jamais une case hors de la carte.
 
 ![Une salle aux murs de briques, des buissons verts et un petit joueur jaune arrêté contre un mur qui pend du plafond](images/ch13-room.png)

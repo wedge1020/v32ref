@@ -145,12 +145,14 @@ A `.tmx` can be drawn in Tiled or in the tile map editor of the
 [Semantic Error] on line 1: --#tilemap 'M': "assets/level.tmx" has no layer "nope"; it has "scenery", "walls"
 ```
 
+**A `.vmap` in `--#tilemap`.** `--#tilemap` also takes a `.vmap`, with the map's width in tiles after the file and, optionally, its height (needs v32lua `20261229-dev` or later): `--#tilemap WALLS "obj/walls.vmap" 20 11`. The file holds nothing but the tile numbers, so the width cannot be left out; `WALLS_WIDTH` and `WALLS_HEIGHT` are defined, but not the two tile sizes. Give the height too: it is checked, while a wrong width that happens to divide the number of tiles goes unnoticed and skews the map. If you have the `.tmx`, naming it is simpler. A released `tiled2vircon` (up to v26.11.05) writes a broken `.vmap` when the map's Tile Layer Format is Base64: set it to CSV, or convert with MEDIAtoVIRCON.
+
 ### Size constants
 
 Each tilemap comes with `NAME_WIDTH` and `NAME_HEIGHT`, its size in
 tiles, from a `.csv` as well as from a `.tmx`. A `.tmx` also gives
 `NAME_TILE_WIDTH` and `NAME_TILE_HEIGHT`, the size of a tile in pixels; a
-`.csv` does not record it. They are numbers set before your first
+`.csv` or a `.vmap` does not record it. They are numbers set before your first
 statement runs, so the program need not repeat what the file says:
 
 ```lua

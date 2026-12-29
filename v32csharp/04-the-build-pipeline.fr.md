@@ -43,7 +43,7 @@ Une **ligne de cartouche** commence par `#`, comme une ligne du préprocesseur, 
 | `#texture Name "file.png"` | met une image dans la cartouche ; `Name` est son numéro, un `int` |
 | `#sound Name "file.wav"` | met un son dans la cartouche ; `Name` est son numéro |
 | `#tone Name "file.tone"` | une banque V32SYNTH de musiques et d'effets, utilisée sous la forme `Name.song` ([chapitre 11](11-sound.fr.md)) |
-| `#tilemap Name "level.tmx"` | un calque d'une carte Tiled, lu sous la forme `Name[y, x]` ([chapitre 9](09-graphics.fr.md)) |
+| `#tilemap Name "level.tmx"` | un calque d'une carte Tiled, ou un `.vmap` avec sa largeur et sa hauteur (`"level.vmap" 60 24`), lu sous la forme `Name[y, x]` ([chapitre 9](09-graphics.fr.md)) |
 
 Placez-les en haut du fichier, avant les lignes `using`.
 

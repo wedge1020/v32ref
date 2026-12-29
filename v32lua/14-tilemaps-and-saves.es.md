@@ -152,12 +152,14 @@ Un `.tmx` se puede dibujar en Tiled o en el editor de mapas de tiles del
 [Semantic Error] on line 1: --#tilemap 'M': "assets/level.tmx" has no layer "nope"; it has "scenery", "walls"
 ```
 
+**Un `.vmap` en `--#tilemap`.** `--#tilemap` también admite un `.vmap`, con el ancho del mapa en tiles detrás del archivo y, si quieres, el alto (necesita v32lua `20261229-dev` o posterior): `--#tilemap WALLS "obj/walls.vmap" 20 11`. El archivo no contiene más que los números de los tiles, así que el ancho no se puede omitir; `WALLS_WIDTH` y `WALLS_HEIGHT` quedan definidas, pero no los dos tamaños del tile. Da también el alto: se comprueba, mientras que un ancho equivocado que resulte dividir el número de tiles pasa inadvertido y deforma el mapa. Si tienes el `.tmx`, nombrarlo es más sencillo. Un `tiled2vircon` publicado (hasta la v26.11.05) escribe un `.vmap` defectuoso cuando el Tile Layer Format del mapa es Base64: ponlo en CSV, o convierte con MEDIAtoVIRCON.
+
 ### Constantes de tamaño
 
 Cada mapa de tiles viene con `NAME_WIDTH` y `NAME_HEIGHT`, su tamaño en
 tiles, tanto desde un `.csv` como desde un `.tmx`. Un `.tmx` da además
 `NAME_TILE_WIDTH` y `NAME_TILE_HEIGHT`, el tamaño de un tile en píxeles;
-un `.csv` no lo registra. Son números fijados antes de que se ejecute tu
+un `.csv` o un `.vmap` no lo registra. Son números fijados antes de que se ejecute tu
 primera instrucción, así que el programa no necesita repetir lo que dice
 el archivo:
 

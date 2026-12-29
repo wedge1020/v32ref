@@ -43,7 +43,7 @@ Una **línea de cartucho** empieza por `#`, como una línea del preprocesador, p
 | `#texture Name "file.png"` | pone una imagen en el cartucho; `Name` es su número, un `int` |
 | `#sound Name "file.wav"` | pone un sonido en el cartucho; `Name` es su número |
 | `#tone Name "file.tone"` | un banco V32SYNTH de música y efectos, que se usa como `Name.song` ([capítulo 11](11-sound.es.md)) |
-| `#tilemap Name "level.tmx"` | una capa de un mapa de Tiled, que se lee como `Name[y, x]` ([capítulo 9](09-graphics.es.md)) |
+| `#tilemap Name "level.tmx"` | una capa de un mapa de Tiled, o un `.vmap` con su ancho y su alto (`"level.vmap" 60 24`), que se lee como `Name[y, x]` ([capítulo 9](09-graphics.es.md)) |
 
 Ponlas al principio del archivo, antes de las líneas `using`.
 

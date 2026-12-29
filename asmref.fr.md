@@ -302,7 +302,8 @@ lier des objets `v32as -C`, et `%tilemap _name "level.tmx" "Layer"` insère un
 calque d'une carte Tiled sous la forme d'une étiquette et d'un mot par tuile,
 ligne par ligne, avec les constantes `_name_WIDTH`, `_name_HEIGHT`,
 `_name_TILE_WIDTH` et `_name_TILE_HEIGHT` (demande v32as 20261224-dev ou plus
-récent).
+récent). Il accepte aussi un `.vmap`, `%tilemap _name "layer.vmap" WIDTH [HEIGHT]`,
+qui ne définit que les deux premières (demande v32as 20261229-dev ou plus récent).
 
 À savoir :
 

@@ -6,7 +6,7 @@ Un juego es código y **datos**, y en Vircon32 la diferencia entre ambos importa
 
 El [capítulo 5](05-c-on-vircon32.es.md#const-la-rom-y-dónde-viven-los-datos) presentó la ROM y la RAM, y el [capítulo 11](11-tutorial-snake.es.md#paso-4-la-tarjeta-de-memoria) construyó una tabla de puntuaciones máximas en la tarjeta con una firma, una versión y una suma de comprobación. Este capítulo se apoya en los dos y no los repite: si no has leído la [sección de la tarjeta](11-tutorial-snake.es.md#paso-4-la-tarjeta-de-memoria) del capítulo de Snake, léela antes, porque los seis estados de una tarjeta y el orden de las comprobaciones se usan aquí sin volver a explicarlos. El [capítulo 12](12-tutorial-scroller.es.md) dibuja su mapa a partir de simples arrays de cadenas; este capítulo muestra qué más puede ser un mapa y qué cuesta cada opción. Los programas están en [`examples/ch13-data/`](examples/ch13-data/README.es.md).
 
-**Qué se ejecutó.** Todos los programas de este capítulo se compilaron con v32cc `20261227-dev`, se ensamblaron con v32as `20261225-dev`, se empaquetaron con el `packrom` oficial y se ejecutaron sin interfaz en v32sim `20261227-dev` con entrada de mando programada (`--input`), un archivo de tarjeta de memoria (`-M`) y capturas de pantalla; las capturas y los números de abajo salen de esas ejecuciones, y los comandos están en [Compílalo y ejecútalo](#compílalo-y-ejecútalo).
+**Qué se ejecutó.** Todos los programas de este capítulo se compilaron con v32cc `20261229-dev`, se ensamblaron con v32as `20261229-dev`, se empaquetaron con el `packrom` oficial y se ejecutaron sin interfaz en v32sim `20261227-dev` con entrada de mando programada (`--input`), un archivo de tarjeta de memoria (`-M`) y capturas de pantalla; las capturas y los números de abajo salen de esas ejecuciones, y los comandos están en [Compílalo y ejecútalo](#compílalo-y-ejecútalo).
 
 ## Contenido
 
@@ -398,6 +398,8 @@ embedded int[ 9 ][ 16 ] walls = "obj/Walls.vmap";      // walls[ y ][ x ], the s
 ```
 
 Es un paso más en la compilación, y los tamaños los escribes tú. Las dos formas dieron los mismos 144 números para cada capa de este mapa. `MEDIAtoVIRCON assets/level.tmx -o obj` escribe los mismos archivos `.vmap`.
+
+**Un `.vmap` en `#tilemap`.** `#tilemap` también admite un `.vmap`, con el ancho del mapa en tiles detrás del archivo y, si quieres, el alto (necesita v32cc `20261229-dev` o posterior): `#tilemap WALLS "obj/Walls.vmap" 16 9`. El archivo no contiene más que los números de los tiles, así que el ancho no se puede omitir; `WALLS_WIDTH` y `WALLS_HEIGHT` quedan definidas, pero no los dos tamaños del tile. Da también el alto: se comprueba, mientras que un ancho equivocado que resulte dividir el número de tiles pasa inadvertido y deforma el mapa. Si tienes el `.tmx`, nombrarlo es más sencillo. Un `tiled2vircon` publicado (hasta la v26.11.05) escribe un `.vmap` defectuoso cuando el Tile Layer Format del mapa es Base64: ponlo en CSV, o convierte con MEDIAtoVIRCON.
 
 ### Cuatro formatos y lo que cuestan
 
@@ -951,7 +953,7 @@ Los tamaños que se citan en este capítulo son los tamaños de los archivos `.v
 | una tabla de cadenas en ROM | `const char* const t[] = { "a", "b" };` |
 | una tabla de structs, por nombre | `const Info t[] = { { .name = "x", .speed = 2.0 }, ... };` |
 | un archivo de palabras en ROM | `const embedded int data[] = "path/file.bin";` |
-| una capa de un mapa de Tiled | `#tilemap NAME "level.tmx" "Layer"`, luego `NAME[ y ][ x ]`, `NAME_WIDTH`, `NAME_HEIGHT` |
+| una capa de un mapa de Tiled | `#tilemap NAME "level.tmx" "Layer"`, o `"layer.vmap" WIDTH HEIGHT`, luego `NAME[ y ][ x ]`, `NAME_WIDTH`, `NAME_HEIGHT` |
 | un archivo de bytes, un elemento cada uno | `const char data[] = {` salto de línea `#embed "path/file.txt"` salto de línea `};` |
 | solo una parte, con un terminador | `#embed "f" limit( 4 ) suffix( , 0 )` |
 | cómo se escribe la ruta de un archivo incrustado | `--embed-paths=auto|absolute|relative|name` |

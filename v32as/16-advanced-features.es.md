@@ -19,7 +19,7 @@ Necesitas los capítulos [5](05-build-pipeline.es.md) (la compilación) y
 [6](06-preprocessor-and-macros.es.md) (macros e `%include`), y el [15](15-debugging.es.md) para las sesiones
 del depurador. Todos los programas están en
 [`examples/ch16-advanced/`](examples/ch16-advanced/), una carpeta por sección. Todo se ejecutó con
-v32as, v32asld y v32opt `20261227-dev` y v32sim `20261227-dev` con la StandardBios (`$BIOS` es
+v32as y v32asld `20261229-dev`, v32opt `20261227-dev` y v32sim `20261227-dev` con la StandardBios (`$BIOS` es
 la ruta de su `StandardBios.v32`); la salida que ves es real, recortada donde se indica.
 
 ## Contenido

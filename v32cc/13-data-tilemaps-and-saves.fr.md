@@ -6,7 +6,7 @@ Un jeu, c'est du code et des **données**, et sur Vircon32 la différence entre 
 
 Le [chapitre 5](05-c-on-vircon32.fr.md#const-la-rom-et-lemplacement-des-données) a présenté la ROM et la RAM, et le [chapitre 11](11-tutorial-snake.fr.md#étape-4--la-carte-mémoire) a construit une table des meilleurs scores sur la carte avec une signature, une version et une somme de contrôle. Ce chapitre s'appuie sur les deux sans les répéter : si vous n'avez pas lu la [section sur la carte](11-tutorial-snake.fr.md#étape-4--la-carte-mémoire) du chapitre Snake, lisez-la d'abord, car les six états d'une carte et l'ordre des vérifications sont utilisés ici sans être réexpliqués. Le [chapitre 12](12-tutorial-scroller.fr.md) dessine sa carte à partir de simples tableaux de chaînes ; ce chapitre montre ce qu'une carte peut être d'autre et ce que coûte chaque choix. Les programmes se trouvent dans [`examples/ch13-data/`](examples/ch13-data/README.fr.md).
 
-**Ce qui a été exécuté.** Chaque programme de ce chapitre a été compilé avec v32cc `20261227-dev`, assemblé avec v32as `20261225-dev`, empaqueté avec le `packrom` officiel, et exécuté sans affichage sur v32sim `20261227-dev` avec des entrées de manette scriptées (`--input`), un fichier de carte mémoire (`-M`) et des captures d'écran ; les captures et les chiffres ci-dessous proviennent de ces exécutions, et les commandes se trouvent dans [Compilez et lancez](#compilez-et-lancez).
+**Ce qui a été exécuté.** Chaque programme de ce chapitre a été compilé avec v32cc `20261229-dev`, assemblé avec v32as `20261229-dev`, empaqueté avec le `packrom` officiel, et exécuté sans affichage sur v32sim `20261227-dev` avec des entrées de manette scriptées (`--input`), un fichier de carte mémoire (`-M`) et des captures d'écran ; les captures et les chiffres ci-dessous proviennent de ces exécutions, et les commandes se trouvent dans [Compilez et lancez](#compilez-et-lancez).
 
 ## Sommaire
 
@@ -398,6 +398,8 @@ embedded int[ 9 ][ 16 ] walls = "obj/Walls.vmap";      // walls[ y ][ x ], the s
 ```
 
 C'est une étape de compilation de plus, et les tailles sont écrites par vous. Les deux méthodes ont donné les mêmes 144 numéros pour chaque couche de cette carte. `MEDIAtoVIRCON assets/level.tmx -o obj` écrit les mêmes fichiers `.vmap`.
+
+**Un `.vmap` dans `#tilemap`.** `#tilemap` accepte aussi un `.vmap`, avec la largeur de la carte en tuiles après le fichier et, au choix, sa hauteur (demande v32cc `20261229-dev` ou plus récent) : `#tilemap WALLS "obj/Walls.vmap" 16 9`. Le fichier ne contient que les numéros des tuiles : la largeur est donc obligatoire ; `WALLS_WIDTH` et `WALLS_HEIGHT` sont définies, mais pas les deux tailles d'une tuile. Donnez aussi la hauteur : elle est vérifiée, alors qu'une largeur fausse qui divise le nombre de tuiles passe inaperçue et déforme la carte. Si vous avez le `.tmx`, le nommer est plus simple. Un `tiled2vircon` publié (jusqu'à la v26.11.05) écrit un `.vmap` défectueux quand le Tile Layer Format de la carte est Base64 : mettez-le en CSV, ou convertissez avec MEDIAtoVIRCON.
 
 ### Quatre formats et ce qu'ils coûtent
 
@@ -951,7 +953,7 @@ Les tailles citées dans ce chapitre sont les tailles des fichiers `.vbin` de v3
 | une table de chaînes en ROM | `const char* const t[] = { "a", "b" };` |
 | une table de structures, par nom de champ | `const Info t[] = { { .name = "x", .speed = 2.0 }, ... };` |
 | un fichier de mots en ROM | `const embedded int data[] = "path/file.bin";` |
-| une couche d'une carte Tiled | `#tilemap NAME "level.tmx" "Layer"`, puis `NAME[ y ][ x ]`, `NAME_WIDTH`, `NAME_HEIGHT` |
+| une couche d'une carte Tiled | `#tilemap NAME "level.tmx" "Layer"`, ou `"layer.vmap" WIDTH HEIGHT`, puis `NAME[ y ][ x ]`, `NAME_WIDTH`, `NAME_HEIGHT` |
 | un fichier d'octets, un par élément | `const char data[] = {` saut de ligne `#embed "path/file.txt"` saut de ligne `};` |
 | seulement une partie, avec un terminateur | `#embed "f" limit( 4 ) suffix( , 0 )` |
 | comment est écrit le chemin d'un fichier inclus | `--embed-paths=auto|absolute|relative|name` |

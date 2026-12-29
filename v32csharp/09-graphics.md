@@ -180,6 +180,8 @@ A level is a grid of tiles. Draw it in [Tiled](https://www.mapeditor.org) and na
 
 `Level[y, x]` is the tile in row `y`, column `x`, both from 0, the top row first. `Level_WIDTH` and `Level_HEIGHT` are the size in tiles and `Level_TILE_WIDTH` and `Level_TILE_HEIGHT` the size of a tile in pixels, all constants. Tiles count from 0 and an empty place is also 0, so leave the first tile of the tileset's picture empty. The map stays in the cartridge's ROM: it is read only, and it is not an `int[,]`, so it cannot be passed to a method or walked with `foreach`. `#tilemap Walls "assets/level.tmx" "walls"` reads the layer of that name.
 
+**A `.vmap` in `#tilemap`.** `#tilemap` also takes a `.vmap`, with the map's width in tiles after the file and, optionally, its height (needs v32csharp and v32cc `20261229-dev` or later): `#tilemap Level "obj/level.vmap" 60 24`. The file holds nothing but the tile numbers, so the width cannot be left out; `Level_WIDTH` and `Level_HEIGHT` are defined, but not the two tile sizes. Give the height too: it is checked, while a wrong width that happens to divide the number of tiles goes unnoticed and skews the map. If you have the `.tmx`, naming it is simpler. A released `tiled2vircon` (up to v26.11.05) writes a broken `.vmap` when the map's Tile Layer Format is Base64: set it to CSV, or convert with MEDIAtoVIRCON.
+
 In [tiles.cs](examples/ch09-graphics/tiles.cs) a tile's number is also its region's number:
 
 ```csharp

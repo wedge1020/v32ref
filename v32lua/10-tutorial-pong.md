@@ -15,7 +15,7 @@ effects. The finished game is in
 [`examples/pong/pong.lua`](examples/pong/pong.lua).
 
 > [!NOTE]
-> Everything below was checked by compiling with v32lua `20261227-dev`.
+> Everything below was checked by compiling with v32lua `20261229-dev`.
 
 ## Contents
 

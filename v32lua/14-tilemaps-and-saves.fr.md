@@ -148,12 +148,14 @@ tuiles de l'[IDE v32emu](../v32emu-ide.fr.md). Les règles :
 [Semantic Error] on line 1: --#tilemap 'M': "assets/level.tmx" has no layer "nope"; it has "scenery", "walls"
 ```
 
+**Un `.vmap` dans `--#tilemap`.** `--#tilemap` accepte aussi un `.vmap`, avec la largeur de la carte en tuiles après le fichier et, au choix, sa hauteur (demande v32lua `20261229-dev` ou plus récent) : `--#tilemap WALLS "obj/walls.vmap" 20 11`. Le fichier ne contient que les numéros des tuiles : la largeur est donc obligatoire ; `WALLS_WIDTH` et `WALLS_HEIGHT` sont définies, mais pas les deux tailles d'une tuile. Donnez aussi la hauteur : elle est vérifiée, alors qu'une largeur fausse qui divise le nombre de tuiles passe inaperçue et déforme la carte. Si vous avez le `.tmx`, le nommer est plus simple. Un `tiled2vircon` publié (jusqu'à la v26.11.05) écrit un `.vmap` défectueux quand le Tile Layer Format de la carte est Base64 : mettez-le en CSV, ou convertissez avec MEDIAtoVIRCON.
+
 ### Les constantes de taille
 
 Chaque carte de tuiles vient avec `NAME_WIDTH` et `NAME_HEIGHT`, sa taille
 en tuiles, depuis un `.csv` comme depuis un `.tmx`. Un `.tmx` donne aussi
 `NAME_TILE_WIDTH` et `NAME_TILE_HEIGHT`, la taille d'une tuile en pixels ;
-un `.csv` ne l'enregistre pas. Ce sont des nombres fixés avant l'exécution
+un `.csv` ou un `.vmap` ne l'enregistre pas. Ce sont des nombres fixés avant l'exécution
 de votre première instruction : le programme n'a pas à répéter ce que dit
 le fichier :
 
