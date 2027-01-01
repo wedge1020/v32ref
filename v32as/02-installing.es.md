@@ -126,7 +126,7 @@ bin/v32as --version
 ```
 
 ```text
-v32as 20261229-dev
+v32as 20270101-release
 ```
 
 Instálalo con uno de estos:
@@ -315,7 +315,7 @@ Ejecuta esto en una terminal **nueva**. Cada comprobación debería tener éxito
    ```
 
    ```text
-   v32as 20261229-dev
+   v32as 20270101-release
    ```
 
    (Tu versión puede ser más reciente que la que describe esta serie: `20261224-dev`).
@@ -360,7 +360,7 @@ Ejecuta esto en una terminal **nueva**. Cada comprobación debería tener éxito
 
    No imprime nada cuando todo va bien y deja un `t.vbin` de 16 bytes.
 
-5. **El emulador arranca** y puede abrir un archivo `.v32`. Tendrás uno en unos minutos. `v32sim --version` debería imprimir su versión (la mía: `v32sim 20261227-dev`).
+5. **El emulador arranca** y puede abrir un archivo `.v32`. Tendrás uno en unos minutos. `v32sim --version` debería imprimir su versión (la mía: `v32sim 20270101-release`).
 
 6. **La cadena completa funciona.** Esta es la prueba de verdad, y es lo primero que hace el capítulo [3](03-hello-world.es.md).
 

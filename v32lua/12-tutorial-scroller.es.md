@@ -41,9 +41,9 @@ de las reservas de memoria del
 es la que este capítulo responde.
 
 > [!NOTE]
-> Todo lo que sigue se compiló con v32lua `20261229-dev` (cada paso y el
+> Todo lo que sigue se compiló con v32lua `20270101-release` (cada paso y el
 > juego terminado compilan sin avisos, también con `--gc-check`) y se
-> ejecutó en v32sim `20261227-dev` con entrada programada: las
+> ejecutó en v32sim `20270101-release` con entrada programada: las
 > capturas y las mediciones salen de esas ejecuciones. El sonido no se
 > escuchó; lo que se dice de él sale del código y de la actividad de la
 > SPU que cuenta v32sim.
@@ -1575,8 +1575,8 @@ tras la última vida, con la puntuación, y START vuelve al título.
 
 ## Comprobarlo frente a la especificación
 
-El juego terminado se compiló y se ejecutó en v32sim `20261227-dev`
-(cartucho compilado con v32lua `20261229-dev`,
+El juego terminado se compiló y se ejecutó en v32sim `20270101-release`
+(cartucho compilado con v32lua `20270101-release`,
 `v32sim -r --fast --seed=1 --input=...`). Lo que se revisó:
 
 | Punto de la especificación | Cómo se comprobó |

@@ -21,8 +21,8 @@ You need the basics of [chapter 4](04-assembly-essentials.md), the macro tools o
 modules, and every step below is a complete program in [`examples/scroller/steps/`](examples/scroller/steps/).
 
 > [!NOTE]
-> Everything here was assembled with v32as `20261229-dev` without warnings, packed with the official `packrom`, and
-> run in v32sim `20261227-dev` (`-r --fast`) with scripted input; the screenshots and the measurements come from those
+> Everything here was assembled with v32as `20270101-release` without warnings, packed with the official `packrom`, and
+> run in v32sim `20270101-release` (`-r --fast`) with scripted input; the screenshots and the measurements come from those
 > runs. Every code excerpt is cut from the real source files by a script, so it is exactly what is built.
 
 ## Contents

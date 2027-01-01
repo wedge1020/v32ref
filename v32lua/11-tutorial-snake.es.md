@@ -19,7 +19,7 @@ modelo de fotogramas; este capítulo da por sabidos `game_loop()` y
 `rectfill()`.
 
 > [!NOTE]
-> Todo lo que sigue se comprobó compilando con v32lua `20261229-dev`.
+> Todo lo que sigue se comprobó compilando con v32lua `20270101-release`.
 
 ## Contenido
 

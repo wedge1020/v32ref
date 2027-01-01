@@ -19,7 +19,7 @@ et les chapitres y renvoient.
 
 > [!NOTE]
 > **État : terminé.** Les 18 chapitres sont écrits et correspondent à v32sim
-> `20261227-dev`.
+> `20270101-release`.
 
 > [!TIP]
 > **Essayez-la dans votre navigateur**, sans rien installer : [wedge1020.github.io/v32ref/v32sim](https://wedge1020.github.io/v32ref/v32sim/) affiche cette série à côté d'un éditeur, de l'émulateur et de son débogueur, avec un premier programme à arrêter et à examiner. [Comment suivre les tutoriels](../v32emu-ide.fr.md).
@@ -125,9 +125,9 @@ chapitre suivant.
 
 ## Conventions
 
-- **Version.** La série décrit **v32sim `20261227-dev`**, avec v32as
-  `20261229-dev` pour compiler les exemples en assembleur, v32cc
-  `20261229-dev` et v32opt `20261227-dev` pour ceux en C, v32lua `20261229-dev` pour ceux en Lua, et v32io
+- **Version.** La série décrit **v32sim `20270101-release`**, avec v32as
+  `20270101-release` pour compiler les exemples en assembleur, v32cc
+  `20270101-release` et v32opt `20270101-release` pour ceux en C, v32lua `20270101-release` pour ceux en Lua, et v32io
   `20261227-dev` pour la bibliothèque v32dev du chapitre 15. Lancez `v32sim --version` pour voir
   ce que vous avez ; ce qui a changé d'une version à l'autre est dans le
   [CHANGELOG](https://github.com/wedge1020/v32sim/blob/main/CHANGELOG.md) du projet.

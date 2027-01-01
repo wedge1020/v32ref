@@ -2,7 +2,7 @@
 
 # 18. Referencia rápida
 
-Este capítulo reúne en unas pocas páginas todo lo que enseña la serie: las órdenes de sesión, las opciones de la línea de órdenes, los formatos, el entorno, los archivos y los estados de salida. Cada fila remite al capítulo que lo explica. Sigue a v32sim `20261227-dev`. Para la referencia completa de la propia herramienta, consulta `v32sim --help`, `help COMMAND` en el prompt, `man v32sim` y la página [USAGE](https://github.com/wedge1020/v32sim/blob/main/docs/USAGE.md).
+Este capítulo reúne en unas pocas páginas todo lo que enseña la serie: las órdenes de sesión, las opciones de la línea de órdenes, los formatos, el entorno, los archivos y los estados de salida. Cada fila remite al capítulo que lo explica. Sigue a v32sim `20270101-release`. Para la referencia completa de la propia herramienta, consulta `v32sim --help`, `help COMMAND` en el prompt, `man v32sim` y la página [USAGE](https://github.com/wedge1020/v32sim/blob/main/docs/USAGE.md).
 
 ## Contenido
 

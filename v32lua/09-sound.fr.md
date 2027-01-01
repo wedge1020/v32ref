@@ -16,7 +16,7 @@ d'écriture qui rendent les erreurs faciles, et V32SYNTH, un petit synthétiseur
 logiciel qui joue de la musique écrite sous forme de notes pour une fraction de
 la place qu'occuperait un enregistrement dans la cartouche.
 
-Ce document décrit v32lua `20261229-dev`.
+Ce document décrit v32lua `20270101-release`.
 
 ## Sommaire
 

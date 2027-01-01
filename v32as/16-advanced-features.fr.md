@@ -19,7 +19,7 @@ d'origine, la boucle trop lente. Il vous faut les chapitres [5](05-build-pipelin
 compilation) et [6](06-preprocessor-and-macros.fr.md) (macros et `%include`), ainsi que
 [15](15-debugging.fr.md) pour les sessions de débogage. Tous les programmes se trouvent dans
 [`examples/ch16-advanced/`](examples/ch16-advanced/), un dossier par section. Tout a été exécuté avec
-v32as et v32asld `20261229-dev`, v32opt `20261227-dev` et v32sim `20261227-dev` avec le StandardBios (`$BIOS`
+v32as et v32asld `20261229-dev`, v32opt `20270101-release` et v32sim `20270101-release` avec le StandardBios (`$BIOS`
 est le chemin de son `StandardBios.v32`) ; la sortie que vous voyez est réelle, abrégée là où c'est
 indiqué.
 
@@ -742,7 +742,7 @@ $ rm trap.asm
 ```
 
 (`v32opt -t` sur ce même fichier n'indique plus `dce:6`, comme c'était le cas
-avec `v32opt` `20261227-dev`, où `__function_fill` et `__function_checksum` avaient disparu de
+avec `v32opt` `20270101-release`, où `__function_fill` et `__function_checksum` avaient disparu de
 `trapOpt.asm`.) Si vous avez un `v32opt` plus ancien, nommez votre entrée `__function_main` ou
 laissez-la sans étiquette. Dans tous les cas, quand vous utilisez `v32opt` sur de l'assembleur écrit
 à la main, **lancez la cartouche Opt** et comparez-la à la cartouche normale (comme avec la somme de

@@ -6,7 +6,7 @@
 
 Este capítulo instala v32opt y comprueba que funciona. v32opt es un único programa pequeño sin dependencias, así que la mayor parte del capítulo trata de decisiones que tomas una sola vez: un zip ya hecho o compilar desde el código fuente, dónde ponerlo, los dos scripts auxiliares que lo acompañan, el manual en tres idiomas y los conjuntos de pruebas para quien quiera comprobar la propia herramienta.
 
-Los comandos de compilación, instalación y pruebas se ejecutaron en Linux, con v32opt `20261227-dev`. Los pasos de macOS, Windows y BSD provienen de los propios archivos de compilación del proyecto y de su flujo de publicación, y están marcados como *no probado* donde no pude ejecutarlos.
+Los comandos de compilación, instalación y pruebas se ejecutaron en Linux, con v32opt `20270101-release`. Los pasos de macOS, Windows y BSD provienen de los propios archivos de compilación del proyecto y de su flujo de publicación, y están marcados como *no probado* donde no pude ejecutarlos.
 
 ## Contenido
 
@@ -259,10 +259,10 @@ PASS: zero-test-comment (2 checks)
 
 | Comprobación | Comando | Qué esperar |
 |---|---|---|
-| se ejecuta | `v32opt --version` | `v32opt 20261227-dev` (o más reciente) en la primera línea |
+| se ejecuta | `v32opt --version` | `v32opt 20270101-release` (o más reciente) en la primera línea |
 | es el que crees | `command -v v32opt` | la carpeta en la que lo instalaste |
 | lee y escribe | `v32opt --help \| head -3` | la línea de uso |
-| el manual | `man v32opt` | la página, con `v32opt 20261227-dev` en su pie |
+| el manual | `man v32opt` | la página, con `v32opt 20270101-release` en su pie |
 | los scripts (opcional) | `command -v v32prof.py` | junto a `v32opt` |
 
 La prueba de verdad es el capítulo siguiente, que no necesita nada más.

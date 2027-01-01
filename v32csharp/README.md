@@ -61,4 +61,4 @@ Read the first four chapters in order. After that, chapters 5 to 11 are the tool
 
 ## The versions this series describes
 
-v32csharp 20261229-dev, with v32cc, v32as and v32sim of the same series. The programs under [examples/](examples/) were built and run with them, and the pictures in [images/](images/) are screenshots of those runs.
+v32csharp 20270101-release, with v32cc, v32as and v32sim of the same series. The programs under [examples/](examples/) were built and run with them, and the pictures in [images/](images/) are screenshots of those runs.

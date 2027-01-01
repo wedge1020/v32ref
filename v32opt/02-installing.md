@@ -6,7 +6,7 @@
 
 This chapter installs v32opt and checks that it works. v32opt is one small program with no dependencies, so most of the chapter is about choices you meet once: a ready-made zip or a build from source, where it goes, the two helper scripts that come with it, the manual in three languages, and the test suites for those who want to check the tool itself.
 
-The build, install and test commands were run on Linux, with v32opt `20261227-dev`. The macOS, Windows and BSD steps come from the project's own build files and release workflow and are marked *not tested* where I could not run them.
+The build, install and test commands were run on Linux, with v32opt `20270101-release`. The macOS, Windows and BSD steps come from the project's own build files and release workflow and are marked *not tested* where I could not run them.
 
 ## Contents
 
@@ -259,10 +259,10 @@ PASS: zero-test-comment (2 checks)
 
 | Check | Command | Expect |
 |---|---|---|
-| it runs | `v32opt --version` | `v32opt 20261227-dev` (or newer) on the first line |
+| it runs | `v32opt --version` | `v32opt 20270101-release` (or newer) on the first line |
 | it is the one you think | `command -v v32opt` | the folder you installed to |
 | it reads and writes | `v32opt --help \| head -3` | the usage line |
-| the manual | `man v32opt` | the page, with `v32opt 20261227-dev` in its footer |
+| the manual | `man v32opt` | the page, with `v32opt 20270101-release` in its footer |
 | the scripts (optional) | `command -v v32prof.py` | beside `v32opt` |
 
 The real test is the next chapter, which needs nothing else.

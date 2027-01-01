@@ -14,7 +14,7 @@ puertos en bruto, incluidas las reglas de orden de escritura que hacen fácil eq
 V32SYNTH, un pequeño sintetizador de tonos por software que toca música escrita como notas por una
 fracción del espacio de cartucho que ocupa una grabación.
 
-Este documento describe v32lua `20261229-dev`.
+Este documento describe v32lua `20270101-release`.
 
 ## Contenido
 

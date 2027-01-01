@@ -126,7 +126,7 @@ bin/v32as --version
 ```
 
 ```text
-v32as 20261229-dev
+v32as 20270101-release
 ```
 
 Installez-le avec l'une de ces commandes :
@@ -315,7 +315,7 @@ Lancez ces commandes dans un **nouveau** terminal. Chaque vérification doit ré
    ```
 
    ```text
-   v32as 20261229-dev
+   v32as 20270101-release
    ```
 
    (Votre version peut être plus récente que celle que décrit cette série : `20261224-dev`.)
@@ -360,7 +360,7 @@ Lancez ces commandes dans un **nouveau** terminal. Chaque vérification doit ré
 
    Il n'affiche rien quand tout va bien et laisse un `t.vbin` de 16 octets.
 
-5. **L'émulateur démarre** et peut ouvrir un fichier `.v32`. Vous en aurez un dans quelques minutes. `v32sim --version` doit afficher sa version (la mienne : `v32sim 20261227-dev`).
+5. **L'émulateur démarre** et peut ouvrir un fichier `.v32`. Vous en aurez un dans quelques minutes. `v32sim --version` doit afficher sa version (la mienne : `v32sim 20270101-release`).
 
 6. **La chaîne complète fonctionne.** C'est le vrai test, et c'est la première chose que fait le chapitre [3](03-hello-world.fr.md).
 

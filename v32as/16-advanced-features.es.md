@@ -19,7 +19,7 @@ Necesitas los capítulos [5](05-build-pipeline.es.md) (la compilación) y
 [6](06-preprocessor-and-macros.es.md) (macros e `%include`), y el [15](15-debugging.es.md) para las sesiones
 del depurador. Todos los programas están en
 [`examples/ch16-advanced/`](examples/ch16-advanced/), una carpeta por sección. Todo se ejecutó con
-v32as y v32asld `20261229-dev`, v32opt `20261227-dev` y v32sim `20261227-dev` con la StandardBios (`$BIOS` es
+v32as y v32asld `20261229-dev`, v32opt `20270101-release` y v32sim `20270101-release` con la StandardBios (`$BIOS` es
 la ruta de su `StandardBios.v32`); la salida que ves es real, recortada donde se indica.
 
 ## Contenido
@@ -729,7 +729,7 @@ obj/trapOpt.asm:2
 $ rm trap.asm
 ```
 
-(`v32opt -t` sobre el mismo archivo ya no dice `dce:6`, como decía con `v32opt` `20261227-dev`,
+(`v32opt -t` sobre el mismo archivo ya no dice `dce:6`, como decía con `v32opt` `20270101-release`,
 donde `__function_fill` y `__function_checksum` habían desaparecido de `trapOpt.asm`). Si tienes un
 `v32opt` más antiguo, llama a tu entrada `__function_main` o déjala sin etiqueta. En cualquier caso,
 cuando uses `v32opt` con ensamblador escrito a mano, **ejecuta el cartucho Opt** y compáralo con el
